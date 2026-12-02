@@ -28405,7 +28405,7 @@ function pintarSelAnio(){
  e.innerHTML='<label for="sel-anio-pry">Año</label><select id="sel-anio-pry" data-sel-anio="1" title="Año de referencia y de datos: abre el estudio de ese año">'+
   L.map(function(p){ var a=anioPry(p), rep=L.filter(function(q){ return anioPry(q)===a; }).length>1;
    return '<option value="'+esc(p.id)+'"'+(p.id===PRY?' selected':'')+' title="'+esc(p.codigo)+'">'+esc((a||'Sin año')+(rep||!a?' · '+p.codigo:''))+'</option>'; }).join('')+
-  (puedeEditar()?'<option value="__nuevo__">＋ Abrir otro año…</option>':'')+'</select>';
+  (puedeEditar()?'<option value="__nuevo__">＋ Otro año</option>':'')+'</select>';
 }
 document.addEventListener('change',function(ev){ var t=ev.target; if(!t||!t.dataset||!t.dataset.selAnio)return;
  var v=t.value;
