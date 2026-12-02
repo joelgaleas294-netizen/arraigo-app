@@ -2267,6 +2267,9 @@ function dbr(r){
  if(r==='nc/registro')return 'nc/'+(PRY||'sin-proyecto');
  if(r==='gestion/declaraciones')return 'gestion/'+(PRY||'sin-proyecto');
  if(r==='org/perfil')return 'org/'+(PRY||'sin-proyecto');
+ /* 02/12/2026: las facturas y registros de cada proyecto (un año de datos) van en su propio documento; antes
+    todos los proyectos compartían «captura/registros» y solo los separaba el período. */
+ if(r==='captura/registros')return 'captura/registros__'+(PRY||'sin-proyecto');
  if(r==='beneficio/actual')return 'beneficio/'+(PRY||'sin-proyecto');
  if(r==='ods/declaracion')return 'ods/'+(PRY||'sin-proyecto');
  if(r==='gestion/muestreo')return 'gestion/'+(PRY||'sin-proyecto')+'__muestreo';
@@ -6397,7 +6400,7 @@ function docDe(ruta){
  if(ruta==='gestion/factores')return S.factores?{factores:S.factores}:null;
  if(ruta==='ods/declaracion')return {ods:S.ods};
  if(ruta==='beneficio/actual')return {beneficio:S.beneficio};
- if(ruta==='captura/registros')return {registros:S.registros||[],capBase:S.capBase||{},_m:Date.now()};
+ if(ruta==='captura/registros'){ (S.registros||[]).forEach(function(r){ if(r&&!r.pry)r.pry=PRY; }); return {registros:S.registros||[],capBase:S.capBase||{},_m:Date.now()}; }
  return null;
 }
 /* Una sola subida a la vez: la automática (por cambio, por tiempo o al salir) no se encima con otra en curso */
@@ -6506,7 +6509,13 @@ async function cargarDeLaBase(){
   if(ben&&ben.exists&&ben.data&&ben.data.beneficio)S.beneficio=ben.data.beneficio;
   /* Las facturas registradas y la base de cada renglón viajan con el proyecto (antes se quedaban en el equipo) */
   try{ var crg=await db.doc(dbr('captura/registros')).get();
-   if(crg&&crg.exists&&crg.data){ var loc={}; (S.registros||[]).forEach(function(r){loc[r.id]=r;});
+   /* Nada se mezcla entre proyectos: de lo guardado en este equipo solo quedan los renglones de este proyecto.
+      Si el proyecto todavía no tiene su documento, adopta el registro compartido anterior solo si era suyo. */
+   S.registros=(S.registros||[]).filter(function(r){ return r&&r.pry===PRY; });
+   if(!(crg&&crg.exists)){ var leg=await db.doc('captura/registros').get();
+    if(leg&&leg.exists&&leg.data&&leg.data.proyecto_id===PRY){ crg=leg; marcar('captura/registros'); }
+    else { S.capBase={}; } }
+   if(crg&&crg.exists&&crg.data){ S.capBase={}; var loc={}; (S.registros||[]).forEach(function(r){loc[r.id]=r;});
     (crg.data.registros||[]).forEach(function(r){ if(!loc[r.id]){ (S.registros=S.registros||[]).push(r); loc[r.id]=r; } else if(r.estado==='anulado'&&loc[r.id].estado!=='anulado'){ loc[r.id].estado='anulado'; loc[r.id].motivoAnula=r.motivoAnula; } });
     var cb=crg.data.capBase||{}; S.capBase=S.capBase||{}; Object.keys(cb).forEach(function(k){ if(!S.capBase[k])S.capBase[k]=cb[k]; }); } }catch(e){}
   var od=await db.doc(dbr('ods/declaracion')).get();
