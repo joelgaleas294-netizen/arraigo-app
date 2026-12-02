@@ -1918,6 +1918,19 @@ button.mini.peligro{color:#9b2c2c;border-color:#d9a5a5}
 .cap-camara{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;margin:0 0 10px;border-radius:10px;background:#1F6E4E;color:#fff;font-weight:700;font-size:16px;cursor:pointer}
 /* En el teléfono el botón flota abajo a la derecha, encima de la barra de módulos, para tomar la foto con el pulgar */
 .btn-factura-flot{display:none}
+.cadena{position:fixed;left:0;right:0;bottom:0;z-index:90;display:flex;justify-content:center;padding:12px;pointer-events:none}
+.cadena[hidden]{display:none}
+.cad-caja{pointer-events:auto;width:100%;max-width:520px;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 -6px 24px rgba(0,0,0,.22);padding:16px 16px 14px}
+.cad-caja h3{margin:0 0 10px;font-size:18px}
+.cad-cifras{list-style:none;margin:0 0 10px;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cad-cifras li{border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column}
+.cad-cifras b{font-size:22px;line-height:1.1}
+.cad-cifras span{font-size:12.5px;color:var(--ink-3)}
+.cad-lee b{color:#8a5a00}.cad-ok b{color:#1F6E4E}.cad-rev b{color:#9b2c2c}.cad-rep b{color:#555}
+.cad-nota{font-size:13px;color:var(--ink-2);margin:0 0 12px}
+.cad-foto{display:flex;align-items:center;justify-content:center;gap:8px;min-height:56px;border-radius:12px;background:#1F6E4E;color:#fff;font-weight:700;font-size:17px;cursor:pointer;margin-bottom:8px}
+.cad-fin{width:100%;min-height:44px;border-radius:10px;border:1px solid var(--line);background:#fff;font:inherit;font-weight:600;cursor:pointer}
+.cap-verificar{border-left:4px solid #8a5a00}
 @media (max-width:760px){.cap-cola li{flex-wrap:wrap}
  .cap-cola li>button[data-cap="cola-sel"]{flex:1 1 calc(100% - 44px)}
  .cap-cola li>button.cap-ver,.cap-cola li>button.cap-quitar{flex:1 1 40%;min-height:40px;justify-content:center}}
@@ -24467,6 +24480,17 @@ function vistaCaptura(){
   tarjetaCifra('Leídas con ayuda',String(vig.filter(function(x){return x.origen==='ia';}).length),'todas confirmadas por una persona')+
   tarjetaCifra('Anuladas',String(R.length-vig.length),'se conservan con su motivo')+'</dl>';
 
+ /* Facturas que la IA registró sola (captura en cadena): el responsable las verifica o las anula */
+ var PV=registros().filter(function(x){ return x.porVerificar&&x.estado==='vigente'; });
+ if(PV.length){
+  h+='<div class="tarjeta cap-verificar"><h3>Registradas por la IA, por verificar · '+PV.length+'</h3><div class="cuerpo">'+
+   '<p class="pista">Las tomó el operario con «Subir factura» y la IA ya las asignó a su fuente y su mes; ya suman al cálculo. Compare con el papel: si está bien, márquela correcta; si no, anúlela y vuelva a subirla.</p>'+
+   (ed?'<div class="acciones"><button type="button" data-ia-ver-todas="1">✓ Marcar todas como correctas</button></div>':'')+
+   '<div class="tabla-caja"><table class="hoja"><thead><tr><th>Fecha</th><th>Factura</th><th>Fuente</th><th>Cantidad</th><th></th></tr></thead><tbody>'+
+   PV.slice().reverse().map(function(x){ return '<tr><td>'+esc(x.fecha||'')+'</td><td>'+esc(x.numero||'s/n')+'<div class="muted">'+esc(x.proveedor||'')+'</div></td><td>'+esc(x.lineaNom||'')+
+    '</td><td class="n">'+fmt(nv(x.cantidad),2)+' '+esc(x.unidad||'')+'</td><td>'+(ed?('<button type="button" class="mini" data-ia-ver="'+esc(x.id)+'">✓ Correcta</button> <button type="button" class="mini" data-cap="anular" data-id="'+esc(x.id)+'">Anular</button>'):'')+'</td></tr>'; }).join('')+
+   '</tbody></table></div></div></div>';
+ }
  /* 1 · subir: uno o varios documentos; la aplicación decide a qué fuente y a qué finca va cada uno */
  h+='<div class="tarjeta cap-subir"><h3>1 · Subir facturas y registros</h3><div class="cuerpo">'+
   (ed?('<label class="cap-zona"><input type="file" multiple accept="image/*,application/pdf,.docx,.xlsx,.xls,.csv,.ods" data-cap-subir="1" hidden>'+
@@ -28437,14 +28461,61 @@ function pintarSelAnio(){
    return '<option value="'+esc(p.id)+'"'+(p.id===PRY?' selected':'')+' title="'+esc(p.codigo)+'">'+esc((a||'Sin año')+(rep||!a?' · '+p.codigo:''))+'</option>'; }).join('')+
   (puedeEditar()?'<option value="__nuevo__">＋ Otro año</option>':'')+'</select>';
 }
-/* Botón «Subir factura» (02/12/2026): en teléfono y tableta abre directo la cámara; la foto pasa al lector de
-   «Facturas y registros», que identifica proveedor, número, fecha, mes, producto y cantidad y la manda a su fuente.
-   Como siempre, nada se suma hasta que la persona revisa y confirma. */
+/* Botón «Subir factura» con captura en cadena (02/12/2026). El operario solo toma las fotos: cada una se envía y la IA
+   la lee en segundo plano (proveedor, número, fecha, mes, producto y cantidad) y la asigna a su fuente de emisión.
+   · Lectura completa y sin avisos: se registra sola y queda marcada «registrada por la IA, por verificar».
+   · Con avisos (sin cantidad, sin fuente, borrosa): queda registrada como pendiente, sin sumar, para el responsable.
+   · Repetida: no se registra dos veces.
+   El responsable verifica después en «Facturas y registros», en cualquier equipo. Mientras la aplicación esté abierta
+   la lectura sigue aunque el operario continúe tomando fotos. */
+var CADENA={activo:false,n:0,leyendo:0,reg:0,rev:0,rep:0};
+function cadenaPintar(){
+ var e=$('cadena');
+ if(!e){ e=document.createElement('div'); e.id='cadena'; e.className='cadena'; document.body.appendChild(e); }
+ if(!CADENA.activo){ e.hidden=true; e.innerHTML=''; return; }
+ e.hidden=false;
+ var fila=function(n,t,c){ return '<li class="'+c+'"><b>'+n+'</b><span>'+t+'</span></li>'; };
+ e.innerHTML='<div class="cad-caja" role="dialog" aria-label="Facturas enviadas">'+
+  '<h3>📷 Facturas enviadas: '+CADENA.n+'</h3>'+
+  '<ul class="cad-cifras">'+fila(CADENA.leyendo,'la IA las está leyendo','cad-lee')+fila(CADENA.reg,'ya asignadas a su fuente','cad-ok')+
+   fila(CADENA.rev,'para revisión del responsable','cad-rev')+(CADENA.rep?fila(CADENA.rep,'repetidas, no se suman','cad-rep'):'')+'</ul>'+
+  '<p class="cad-nota">Siga tomando fotos: no hace falta esperar. La IA identifica el mes, si es gasolina, diésel, gas o aceite, la cantidad, y la manda a su lugar. Deje la aplicación abierta hasta que «leyendo» llegue a 0.</p>'+
+  '<label class="cad-foto"><input type="file" accept="image/*,application/pdf" capture="environment" data-subir-factura="1" hidden>📷 Tomar otra foto</label>'+
+  '<button type="button" class="cad-fin" data-cadena-fin="1">'+(CADENA.leyendo?'Ocultar (la lectura sigue)':'Terminar')+'</button></div>';
+}
+async function cadenaAsignar(Q){
+ if(!Q||Q.quitado||Q.estado!=='revisar')return;
+ if(Q.dup){ CADENA.rep++; try{ capQuitarDeCola([Q]); }catch(e){} return; }
+ if(!capProblemas(Q).length){
+  var h=Q.hash, pg=Q.pagina||0;
+  if(await capConfirmar(Q,true)){
+   registros().forEach(function(r){ if(r.hash===h&&(r.pagina||0)===pg&&r.estado==='vigente'&&r.porVerificar===undefined){ r.porVerificar=true; } });
+   marcar('captura/registros'); CADENA.reg++; return;
+  }
+ }
+ try{ if(await capRegistrarPendiente(Q)){ CADENA.rev++; return; } }catch(e){}
+ CADENA.rev++;
+}
+async function cadenaProcesar(fs){
+ var antes=capCola().slice();
+ try{ await capSubirVarios(fs); }catch(e){}
+ var nuevos=capCola().filter(function(q){ return antes.indexOf(q)<0; });
+ CADENA.leyendo=Math.max(0,CADENA.leyendo-fs.length);
+ if(!nuevos.length)CADENA.rep+=fs.length;
+ for(var i=0;i<nuevos.length;i++){ try{ await cadenaAsignar(nuevos[i]); }catch(e){} }
+ capColaGuardar(); guardarLocal(); cadenaPintar(); if(vista==='cap')pintar();
+}
 document.addEventListener('change',function(ev){ var t=ev.target; if(!t||!t.dataset||!t.dataset.subirFactura)return;
  var fs=[].slice.call(t.files||[]); t.value=''; if(!fs.length)return;
- if(vista!=='cap')ir('cap');
- msg('Leyendo la factura… en un momento aparece para revisarla');
- Promise.resolve(capSubirVarios(fs)).then(function(){ pintar(); setTimeout(function(){ var z=document.querySelector('#v-cap .cap-rev')||document.querySelector('#v-cap .cap-cola'); if(z)z.scrollIntoView({block:'start',behavior:'smooth'}); },200); });
+ if(!puedeEditar()){ msg('Su perfil no puede subir facturas'); return; }
+ CADENA.activo=true; CADENA.n+=fs.length; CADENA.leyendo+=fs.length; cadenaPintar();
+ cadenaProcesar(fs);
+});
+document.addEventListener('click',function(ev){ var b=ev.target&&ev.target.closest&&ev.target.closest('[data-cadena-fin],[data-ia-ver],[data-ia-ver-todas]'); if(!b)return;
+ if(b.dataset.cadenaFin){ CADENA.activo=false; if(!CADENA.leyendo){ CADENA.n=CADENA.reg=CADENA.rev=CADENA.rep=0; } cadenaPintar(); if(vista==='cap')pintar(); return; }
+ var quien=quienEdita(), ahora=new Date().toISOString(), n=0;
+ registros().forEach(function(r){ if(r.porVerificar&&r.estado==='vigente'&&(b.dataset.iaVerTodas||r.id===b.dataset.iaVer)){ r.porVerificar=false; r.verificadoPor=quien; r.verificadoEn=ahora; n++; } });
+ if(n){ marcar('captura/registros'); guardarLocal(); anotar('dato','Facturas leídas por la IA verificadas',String(n),'',quien); pintar(); msg(n===1?'Factura verificada':(n+' facturas verificadas')); }
 });
 document.addEventListener('change',function(ev){ var t=ev.target; if(!t||!t.dataset||!t.dataset.selAnio)return;
  var v=t.value;
