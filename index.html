@@ -6310,6 +6310,8 @@ function completarEstado(o){
 }
 function leerLocal(){ if(!PRY)return false; try{var t=localStorage.getItem(claveLS(PRY)); if(t){var o=JSON.parse(t);
  if(o&&o.perfil){S=Object.assign(S,o); S.insumos=S.insumos||{}; S.beneficio=S.beneficio||{}; S.ods=S.ods||{};
+  /* De la copia del equipo solo valen las facturas marcadas con este proyecto; las demás vienen de la base, del documento del proyecto */
+  S.registros=(S.registros||[]).filter(function(r){ return r&&r.pry===PRY; });
   completarEstado(o);}
  return true;} }catch(e){} return false; }
 function sellar(ruta){
