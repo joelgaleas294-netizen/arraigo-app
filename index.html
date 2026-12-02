@@ -1929,6 +1929,20 @@ button.mini.peligro{color:#9b2c2c;border-color:#d9a5a5}
 .cad-lee b{color:#8a5a00}.cad-ok b{color:#1F6E4E}.cad-rev b{color:#9b2c2c}.cad-rep b{color:#555}
 .cad-nota{font-size:13px;color:var(--ink-2);margin:0 0 12px}
 .cad-foto{display:flex;align-items:center;justify-content:center;gap:8px;min-height:56px;border-radius:12px;background:#1F6E4E;color:#fff;font-weight:700;font-size:17px;cursor:pointer;margin-bottom:8px}
+.cad-mala{border:1px solid #e0a4a4;background:#fdf1f1;color:#7a1f1f;border-radius:10px;padding:10px 12px;margin:0 0 10px;display:flex;flex-direction:column;gap:4px;font-size:14px}
+.cad-mala-acc{display:flex;gap:8px;margin-top:6px}.cad-mala-acc button{flex:1;min-height:40px;border-radius:8px;border:1px solid #c98b8b;background:#fff;font:inherit;font-weight:600;cursor:pointer}
+.cadena.op{top:0;align-items:stretch;padding:0;background:var(--surface-2,#f3f5f2)}
+.cadena.op .cad-caja{max-width:none;border-radius:0;box-shadow:none;border:0;min-height:100%;padding:18px 16px 24px;display:flex;flex-direction:column}
+.cadena.op .cad-foto{min-height:96px;font-size:22px;margin-top:auto}
+.cad-op-cab{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0 0 14px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.cad-op-cab b{font-size:16px}.cad-op-cab span{font-size:13px;color:var(--ink-3);flex:1 1 100%;order:3}.cad-op-cab button{margin-left:auto}
+body.modo-operario .btn-factura,body.modo-operario .btn-factura-flot{display:none!important}
+.chip-verificar{display:inline-flex;align-items:center;gap:4px;flex:0 0 auto;margin-left:8px;min-height:34px;padding:4px 10px;border-radius:18px;border:1px solid #d9b25a;background:#fff7e3;color:#7a5200;font:inherit;font-size:13px;cursor:pointer}
+.chip-verificar[hidden]{display:none}
+@media (max-width:760px){.chip-verificar .cv-txt{display:none}}
+.cal-tabla td,.cal-tabla th{text-align:center;min-width:34px;padding:6px 4px}.cal-tabla th[scope=row]{text-align:left;min-width:160px;font-weight:600}
+.cal-ok{background:#dff1e5;color:#1F6E4E;font-weight:700}.cal-pend{background:#fff1c9;color:#7a5200;font-weight:700}.cal-falta{background:#fbe3e3;color:#9b2c2c}.cal-futuro{background:#f3f3f3}
+.cal-ley{padding:1px 6px;border-radius:4px}
 .cad-fin{width:100%;min-height:44px;border-radius:10px;border:1px solid var(--line);background:#fff;font:inherit;font-weight:600;cursor:pointer}
 .cap-verificar{border-left:4px solid #8a5a00}
 @media (max-width:760px){.cap-cola li{flex-wrap:wrap}
@@ -2135,6 +2149,7 @@ button.enlace{background:none;border:0;padding:0;font:inherit;color:inherit;text
    <span class="ctx" id="ctx"></span>
    <span class="sel-anio" id="sel-anio" hidden></span>
    <label class="btn-factura" id="btn-factura" hidden title="Abre la cámara: tome la foto de la factura y ARRAIGO la lee y la ubica en su fuente y su mes"><input type="file" accept="image/*,application/pdf" capture="environment" data-subir-factura="1" hidden><span aria-hidden="true">📷</span><span class="bf-txt">Subir factura</span></label>
+   <button type="button" class="chip-verificar" id="chip-verificar" data-chip-verificar="1" hidden></button>
    <span class="barra-sep"></span>
    <button type="button" class="mini btn-refrescar" data-accion="refrescar" title="Vuelve a leer la base y repinta la pantalla"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4.5V11h-6.5"/></svg><span>Refrescar</span></button>
    <span class="chip-modo chip-cmp" id="chip-modo-cmp">Comprobando</span>
@@ -2686,13 +2701,16 @@ function tablaSimple(filas){
   return '<tr><td style="width:34%;color:var(--ink-2)">'+esc(f[0])+'</td><td>'+esc(f[1])+'</td></tr>';
  }).join('')+'</tbody></table></div>';
 }
+function esOperario(){ return !!(SES&&SES.rol==='operario'); }
+/* Subir facturas: quien edita y también el operario (no ve ni cambia nada más) */
+function puedeSubirFacturas(){ if(puedeEditar())return true; return esOperario()&&!cicloCerrado()&&!licBloquea()&&(!db||modo==='edicion'); }
 function puedeEditar(){
  if(cicloCerrado())return false;
  /* Una licencia vencida deja la aplicación en solo lectura. Lo que nunca
     bloquea es sacar lo capturado: el respaldo, los informes y la entrega al
     verificador no pasan por aquí. */
  if(licBloquea())return false;
- if(SES&&(SES.rol==='tecnico'||SES.rol==='auditor'||SES.rol==='aprobador'||SES.rol==='lector'))return false;
+ if(SES&&(SES.rol==='tecnico'||SES.rol==='auditor'||SES.rol==='aprobador'||SES.rol==='lector'||SES.rol==='operario'))return false;
  return !db||modo==='edicion';
 }
 function puedeGestionar(){
@@ -6570,6 +6588,7 @@ async function cargarDeLaBase(){
   }
   sembrarFactores(); _facDe=null; // proyecto sin factores propios: se siembra con los comunes de antes
   if(!S.fincas.length||S.demo)await migrarBaseAntigua();
+  try{ capAplicarEntrantes(); }catch(e){}
   guardarLocal();
   return true;
  }catch(e){ return false; }
@@ -11296,7 +11315,7 @@ function repFuentes(){
 }
 
 /* ====== roles ====== */
-var ROLES=[['tecnico','Capturar en campo'],['responsable','Editar todo'],['auditor','Auditor interno: ver todo y registrar hallazgos'],['aprobador','Aprobar informes: consulta y firma de aprobación'],['lector','Solo consulta']];
+var ROLES=[['operario','Operario: solo subir facturas con la cámara'],['tecnico','Capturar en campo'],['responsable','Editar todo'],['auditor','Auditor interno: ver todo y registrar hallazgos'],['aprobador','Aprobar informes: consulta y firma de aprobación'],['lector','Solo consulta']];
 function rolNom(r){ for(var i=0;i<ROLES.length;i++)if(ROLES[i][0]===r)return ROLES[i][1]; return 'Capturar en campo'; }
 function opcionesRol(){ return ROLES.map(function(x){return '<option value="'+x[0]+'">'+esc(x[1])+'</option>';}).join(''); }
 
@@ -23764,8 +23783,8 @@ function capPrompt(){
  var lo=capLineas('org').map(function(l){return 'org:'+l.id+' = '+l.et+' (se anota en '+l.un+')';});
  var lf=capLineas('finca').map(function(l){return 'finca:'+l.id+' = '+l.et+' (se anota en '+l.un+')';});
  return 'Lee este documento de un programa de huella de carbono de café y cacao (factura, recibo, orden de entrega, bitácora o registro) y devuelve SOLO un objeto JSON, sin texto antes ni después, con esta forma:\n'+
-  '{"giro":0,"proveedor":"","numero":"","fecha":"AAAA-MM-DD","mes_consumo":"AAAA-MM","ambito":"org|finca","finca_codigo":"","productor":"","items":[{"descripcion":"","mes":"AAAA-MM","cantidad":0,"unidad":"","importe":0,"renglon_sugerido":"","confianza":"alta|media|baja"}],"ilegible":[],"confianza":"alta|media|baja","observacion":""}\n'+
-  'La imagen puede venir girada o escrita a mano: léela en su orientación correcta. Indica además en "giro" cuántos grados hay que girar la imagen en sentido horario para que la página quede derecha y vertical, como se lee (0, 90, 180 o 270; 0 si ya está derecha). Si es un talonario o un escaneo con varias facturas, lee solo la factura de esta página; si en la página hay más de una, devuelve la más completa y anota las demás en "observacion". '+
+  '{"giro":0,"vehiculo":"","proveedor":"","numero":"","fecha":"AAAA-MM-DD","mes_consumo":"AAAA-MM","ambito":"org|finca","finca_codigo":"","productor":"","items":[{"descripcion":"","mes":"AAAA-MM","cantidad":0,"unidad":"","importe":0,"renglon_sugerido":"","confianza":"alta|media|baja"}],"ilegible":[],"confianza":"alta|media|baja","observacion":""}\n'+
+  'La imagen puede venir girada o escrita a mano: léela en su orientación correcta. En "vehiculo" anota la placa, el número de unidad, el vehículo o el equipo (planta, secadora, montacargas) si aparece en la factura; si no aparece, déjalo vacío. Indica además en "giro" cuántos grados hay que girar la imagen en sentido horario para que la página quede derecha y vertical, como se lee (0, 90, 180 o 270; 0 si ya está derecha). Si es un talonario o un escaneo con varias facturas, lee solo la factura de esta página; si en la página hay más de una, devuelve la más completa y anota las demás en "observacion". '+
   'La fecha va en formato AAAA-MM-DD. En Honduras las facturas escriben día/mes/año: 05/12/25 es el 5 de diciembre de 2025 (2025-12-05), nunca el año 2005. '+
   'En una factura de combustible, la cantidad son los litros o galones despachados (columna Cantidad, Litros o Galones); nunca el valor en lempiras, el precio unitario ni el total. '+
   'Reglas: copia solo lo que se lee en el documento; no estimes ni completes cantidades. Transcribe todo lo que se distinga aunque la hoja esté girada, inclinada, borrosa, en papel térmico o con sellos y firmas encima; deja vacío y anota en "ilegible" solo lo que de verdad no se distingue. '+
@@ -23929,7 +23948,7 @@ function capNormalizar(r){
   }
  });
  return {giro:([90,180,270].indexOf(Number(r.giro))>=0?Number(r.giro):0),cat:cat,fid:fid,fincaLeida:String(r.finca_codigo||r.productor||'').slice(0,80),
-  datos:{proveedor:String(r.proveedor||'').slice(0,120),numero:String(r.numero||'').slice(0,60),fecha:normFecha(r.fecha),mes:normMes(r.mes_consumo),
+  datos:{vehiculo:String(r.vehiculo||'').trim().slice(0,60),proveedor:String(r.proveedor||'').slice(0,120),numero:String(r.numero||'').slice(0,60),fecha:normFecha(r.fecha),mes:normMes(r.mes_consumo),
   items:items,ilegible:(r.ilegible instanceof Array?r.ilegible:[]).slice(0,12).map(String),
   confianza:String(r.confianza||''),observacion:String(r.observacion||'').slice(0,400)}};
 }
@@ -24097,7 +24116,7 @@ function capQuitarDeCola(lista){
 }
 function capSel(P){ CAP.pend=P||null; }
 async function capSubirVarios(files){
- if(!puedeEditar()){ msg('Su perfil no puede capturar'); return; }
+ if(!puedeSubirFacturas()){ msg('Su perfil no puede capturar'); return; }
  var nuevos=[];
  for(var i=0;i<files.length;i++){
   var file=files[i];
@@ -24189,7 +24208,7 @@ async function capRegistrarPendiente(Q){
  else { var c=clCarpetaDeLinea({id:'',et:(Q.nombre||'')+' '+(it.desc||'')}); if(!/^\d\d$/.test(c||''))c='10'; ref='cdoc:da-'+c; }
  var adj=Q.file?await capGuardarOriginal(ref,Q.file,Q.hash,Q.metHash):'';
  var pr=capSinLectura(Q)?['No se leyó ninguna cantidad']:capProblemas(Q);
- var reg={id:uid('reg'),giro:(Q&&Q.giro)||0,fecha:d.fecha||'',mes:'',mesLeido:(d.fecha?mesCercano(normMes(d.mes),d.fecha,3):(normMes(d.mes)||'')),mesArchivo:d.mesArchivo||capMesDeNombre(Q.nombre),mesManual:normMes(d.mesManual)||'',numero:d.numero||'',proveedor:d.proveedor||'',cat:Q.cat||'org',fid:Q.fid||'',
+ var reg={id:uid('reg'),giro:(Q&&Q.giro)||0,vehiculo:String((Q&&Q.datos&&Q.datos.vehiculo)||''),fecha:d.fecha||'',mes:'',mesLeido:(d.fecha?mesCercano(normMes(d.mes),d.fecha,3):(normMes(d.mes)||'')),mesArchivo:d.mesArchivo||capMesDeNombre(Q.nombre),mesManual:normMes(d.mesManual)||'',numero:d.numero||'',proveedor:d.proveedor||'',cat:Q.cat||'org',fid:Q.fid||'',
   linea:l?l.id:'',lineaNom:l?l.et:'Sin fuente asignada',desc:it.desc||'',cantidad:isFinite(it.cant)?it.cant:0,unidad:it.uni||'',conversion:0,convAuto:false,
   cantidadLinea:0,unidadLinea:l?l.un:'',importe:isFinite(it.importe)?it.importe:null,adjuntoId:adj||'',archivo:Q.nombre||'',pagina:Q.pagina||0,hash:Q.hash||'',metHash:Q.metHash||'',
   origen:Q.origen||'',confianza:'',por:quien,cuando:ahora,nota:'Pendiente de cantidad: '+(pr[0]||'revisar'),estado:'pendiente'};
@@ -24350,7 +24369,53 @@ function capProblemas(P){
  return p;
 }
 /* 3 · confirmar: se guardan los registros, el respaldo y la bitácora */
+/* Año automático (02/12/2026): si la fecha de la factura cae en el año de otro estudio de la misma organización,
+   el registro se guarda en ese estudio y no en el abierto. Al abrir aquel estudio se recalculan sus fuentes. */
+function capAnioActual(){ var a=String((S.prod||{}).per_inicio||'').slice(0,4); return /^\d{4}$/.test(a)?a:anioPry(pryActual()); }
+function capProyectoDelAnio(fecha){
+ var a=String(fecha||'').slice(0,4); if(!/^\d{4}$/.test(a)||a===capAnioActual())return null;
+ return pryMismaOrg().filter(function(p){ return p.id!==PRY&&anioPry(p)===a; })[0]||null;
+}
+async function capMoverAOtroAnio(info,silencio){
+ var otro=capProyectoDelAnio(info.fecha); if(!otro||!db)return 0;
+ var hace=Date.now()-5*60000;
+ var mov=registros().filter(function(r){ return r.hash===info.hash&&(r.pagina||0)===info.pag&&r.estado==='vigente'&&Date.parse(r.cuando||0)>=hace; });
+ if(!mov.length)return 0;
+ var ruta='captura/registros__'+otro.id, fp=pryActual();
+ try{
+  var dd=await db.doc(ruta).get(), data=(dd&&dd.exists&&dd.data)?dd.data:null;
+  if(!data){ var leg=await db.doc('captura/registros').get();
+   data=(leg&&leg.exists&&leg.data&&leg.data.proyecto_id===otro.id)?JSON.parse(JSON.stringify(leg.data)):{registros:[],capBase:{}};
+   (data.registros||[]).forEach(function(r){ if(r&&!r.pry)r.pry=otro.id; }); }
+  data.registros=data.registros||[]; var ya={}; data.registros.forEach(function(r){ ya[r.id]=1; });
+  mov.forEach(function(r){ if(ya[r.id])return; var c=JSON.parse(JSON.stringify(r)); c.pry=otro.id; c.recalcular=true;
+   c.nota=(c.nota?c.nota+' · ':'')+'Llegó desde el estudio '+((fp&&fp.codigo)||'')+' por su fecha'; data.registros.push(c); });
+  data.proyecto_id=otro.id; data.ciclo=otro.ciclo||''; data.actualizado=new Date().toISOString(); data.capturadoPor=quienEdita(); data._m=Date.now();
+  await db.doc(ruta).set(data);
+ }catch(e){ return 0; }
+ S.registros=registros().filter(function(r){ return mov.indexOf(r)<0; });
+ var refs={}; mov.forEach(function(r){ var l=capLinea(r.cat,r.linea); if(l)refs[refLinea(l,r.cat,r.fid||null)]=1; });
+ Object.keys(refs).forEach(function(k){ try{ capRecalcular(k); }catch(e){} });
+ anotar('dato','Factura enviada al estudio de su año',(fp&&fp.codigo)||'',otro.codigo,'fecha '+info.fecha);
+ marcar('captura/registros'); guardarLocal();
+ if(!silencio)msg('La factura es del '+String(info.fecha).slice(0,4)+': se guardó en el estudio '+otro.codigo);
+ return mov.length;
+}
+/* Facturas que llegaron de otro estudio: al abrir este, entran a sus fuentes */
+function capAplicarEntrantes(){
+ var refs={}, n=0;
+ registros().forEach(function(r){ if(r&&r.recalcular){ delete r.recalcular; n++; var l=capLinea(r.cat,r.linea); if(l)refs[refLinea(l,r.cat,r.fid||null)]=1; } });
+ if(!n)return;
+ Object.keys(refs).forEach(function(k){ try{ capRecalcular(k); }catch(e){} });
+ marcar('captura/registros'); guardarLocal(); msg(n===1?'Llegó 1 factura de este año desde otro estudio: ya suma aquí':('Llegaron '+n+' facturas de este año desde otro estudio: ya suman aquí'));
+}
 async function capConfirmar(P0,silencio){
+ var Pi=P0||CAP.pend, info=Pi?{hash:Pi.hash,pag:Pi.pagina||0,fecha:(Pi.datos&&Pi.datos.fecha)||''}:null;
+ var ok=await capConfirmarBase(P0,silencio);
+ if(ok&&info&&info.hash){ try{ var nm=await capMoverAOtroAnio(info,silencio); if(nm)CADENA.otroAnio=(CADENA.otroAnio||0)+1; }catch(e){} }
+ return ok;
+}
+async function capConfirmarBase(P0,silencio){
  var P=P0||CAP.pend; if(!P)return false;
  var pr=capProblemas(P); if(pr.length){ if(!silencio)msg(pr[0]); return false; }
  var d=P.datos, ahora=new Date().toISOString(), quien=quienEdita();
@@ -24363,7 +24428,7 @@ async function capConfirmar(P0,silencio){
    adj[ref]=await capGuardarOriginal(ref,P.file,P.hash,P.metHash);
   }
   var cv=capConvItem(it,l);
-  var reg={id:uid('reg'),giro:(P&&P.giro)||0,fecha:d.fecha||'',fechaNota:d.notaMes||((!d.fecha&&d.mesDeNombre)?'mes tomado del nombre del archivo':''),deduccion:it.deduccion||'',mes:'',mesLeido:(it.mes?mesCercano(it.mes,d.fecha,15):(d.fecha?mesCercano(normMes(d.mes),d.fecha,3):(normMes(d.mes)||''))),mesArchivo:d.mesArchivo||capMesDeNombre(P.nombre),mesManual:normMes(it.mesManual||d.mesManual)||'',numero:d.numero,proveedor:d.proveedor,cat:P.cat,fid:P.fid||'',
+  var reg={id:uid('reg'),giro:(P&&P.giro)||0,vehiculo:String(d.vehiculo||''),fecha:d.fecha||'',fechaNota:d.notaMes||((!d.fecha&&d.mesDeNombre)?'mes tomado del nombre del archivo':''),deduccion:it.deduccion||'',mes:'',mesLeido:(it.mes?mesCercano(it.mes,d.fecha,15):(d.fecha?mesCercano(normMes(d.mes),d.fecha,3):(normMes(d.mes)||''))),mesArchivo:d.mesArchivo||capMesDeNombre(P.nombre),mesManual:normMes(it.mesManual||d.mesManual)||'',numero:d.numero,proveedor:d.proveedor,cat:P.cat,fid:P.fid||'',
    linea:l.id,lineaNom:l.et,desc:it.desc,cantidad:it.cant,unidad:it.uni,conversion:cv.f,convAuto:cv.auto,
    cantidadLinea:Math.round(it.cant*cv.f*1e6)/1e6,unidadLinea:l.un,importe:isFinite(it.importe)?it.importe:null,
    adjuntoId:adj[ref]||'',archivo:P.nombre||'',pagina:P.pagina||0,hash:P.hash||'',metHash:P.metHash||'',
@@ -24491,6 +24556,8 @@ function vistaCaptura(){
     '</td><td class="n">'+fmt(nv(x.cantidad),2)+' '+esc(x.unidad||'')+'</td><td>'+(ed?('<button type="button" class="mini" data-ia-ver="'+esc(x.id)+'">✓ Correcta</button> <button type="button" class="mini" data-cap="anular" data-id="'+esc(x.id)+'">Anular</button>'):'')+'</td></tr>'; }).join('')+
    '</tbody></table></div></div></div>';
  }
+ try{ h+=capCalendarioHTML(); }catch(e){}
+ try{ h+=capVehiculosHTML(); }catch(e){}
  /* 1 · subir: uno o varios documentos; la aplicación decide a qué fuente y a qué finca va cada uno */
  h+='<div class="tarjeta cap-subir"><h3>1 · Subir facturas y registros</h3><div class="cuerpo">'+
   (ed?('<label class="cap-zona"><input type="file" multiple accept="image/*,application/pdf,.docx,.xlsx,.xls,.csv,.ods" data-cap-subir="1" hidden>'+
@@ -24560,6 +24627,7 @@ function vistaCaptura(){
    '<div class="cap-cab">'+
     '<div class="campo"><label for="cap-prov">Proveedor</label><input id="cap-prov" data-cap-h="proveedor" value="'+esc(d.proveedor)+'"></div>'+
     '<div class="campo"><label for="cap-num">N.º de factura</label><input id="cap-num" data-cap-h="numero" value="'+esc(d.numero)+'"></div>'+
+    '<div class="campo"><label for="cap-veh">Vehículo o equipo</label><input id="cap-veh" data-cap-h="vehiculo" value="'+esc(d.vehiculo||'')+'" placeholder="placa, unidad o equipo"></div>'+
     '<div class="campo"><label for="cap-fec">Fecha</label><input id="cap-fec" type="date" data-cap-h="fecha" value="'+esc(d.fecha)+'"></div>'+
     '<div class="campo"><label for="cap-mes">Mes de consumo</label><input id="cap-mes" type="month" data-cap-h="mes" value="'+esc(d.mes||(d.fecha||'').slice(0,7))+'" title="Mes al que corresponde el consumo (en electricidad, el período facturado)"></div></div></div></div>';
   h+='<div class="tabla-caja"><table class="cap-items"><thead><tr><th>✓</th><th>Lo que dice la factura</th><th>Cantidad</th><th>Unidad</th><th>Fuente de emisión</th><th>Conversión</th><th>Entra al inventario</th></tr></thead><tbody>';
@@ -28451,7 +28519,9 @@ function pryMismaOrg(){
   .sort(function(a,b){ return (anioPry(b)+b.codigo).localeCompare(anioPry(a)+a.codigo); });
 }
 function pintarSelAnio(){
- var vf=!(pryActual()&&puedeEditar()); ['btn-factura','btn-factura-flot'].forEach(function(id){ var bf=$(id); if(bf)bf.hidden=vf; });
+ var vf=!(pryActual()&&puedeSubirFacturas());
+ try{ document.body.classList.toggle('modo-operario',esOperario()); if(esOperario()){ CADENA.activo=true; cadenaPintar(); } }catch(e){}
+ try{ pintarChipVerificar(); }catch(e){} ['btn-factura','btn-factura-flot'].forEach(function(id){ var bf=$(id); if(bf)bf.hidden=vf; });
  var e=$('sel-anio'); if(!e)return;
  var fp=pryActual(), L=pryMismaOrg();
  if(!fp||!L.length){ e.hidden=true; e.innerHTML=''; return; }
@@ -28468,33 +28538,76 @@ function pintarSelAnio(){
    · Repetida: no se registra dos veces.
    El responsable verifica después en «Facturas y registros», en cualquier equipo. Mientras la aplicación esté abierta
    la lectura sigue aunque el operario continúe tomando fotos. */
-var CADENA={activo:false,n:0,leyendo:0,reg:0,rev:0,rep:0};
+var CADENA={activo:false,n:0,leyendo:0,reg:0,rev:0,rep:0,otroAnio:0,malas:[],avisado:true};
+/* Calidad de la foto al momento (02/12/2026): oscura, con demasiada luz, borrosa o muy pequeña. Se mide en una copia
+   reducida: brillo medio y nitidez (varianza del laplaciano en la zona con más detalle de la hoja). */
+async function calidadFoto(file){
+ if(!file||String(file.type||'').indexOf('image/')!==0)return {ok:true};
+ try{
+  var bm=await createImageBitmap(file); var W=bm.width, H=bm.height;
+  if(Math.min(W,H)<480){ bm.close&&bm.close(); return {ok:false,motivo:'La foto salió muy pequeña: acérquese a la factura'}; }
+  var k=480/Math.max(W,H), w=Math.max(1,Math.round(W*k)), h=Math.max(1,Math.round(H*k));
+  var c=document.createElement('canvas'); c.width=w; c.height=h; var x=c.getContext('2d',{willReadFrequently:true}); x.drawImage(bm,0,0,w,h); bm.close&&bm.close();
+  var px=x.getImageData(0,0,w,h).data, g=new Float32Array(w*h), suma=0;
+  for(var q=0,n=w*h;q<n;q++){ var v=0.299*px[q*4]+0.587*px[q*4+1]+0.114*px[q*4+2]; g[q]=v; suma+=v; }
+  var media=suma/(w*h);
+  if(media<55)return {ok:false,motivo:'La foto salió oscura: busque más luz'};
+  if(media>247)return {ok:false,motivo:'La foto salió con demasiada luz: evite el reflejo del flash'};
+  var T=6, mejor=0;
+  for(var ty=0;ty<T;ty++)for(var tx=0;tx<T;tx++){
+   var x0=Math.max(1,Math.floor(tx*w/T)), x1=Math.min(w-1,Math.floor((tx+1)*w/T)), y0=Math.max(1,Math.floor(ty*h/T)), y1=Math.min(h-1,Math.floor((ty+1)*h/T));
+   var s1=0,s2=0,m=0;
+   for(var yy=y0;yy<y1;yy++)for(var xx=x0;xx<x1;xx++){ var o=yy*w+xx, L=g[o-1]+g[o+1]+g[o-w]+g[o+w]-4*g[o]; s1+=L; s2+=L*L; m++; }
+   if(m){ var va=s2/m-(s1/m)*(s1/m); if(va>mejor)mejor=va; }
+  }
+  if(mejor<60)return {ok:false,motivo:'La foto salió borrosa: sostenga el teléfono quieto y enfoque la factura'};
+  return {ok:true};
+ }catch(e){ return {ok:true}; }
+}
 function cadenaPintar(){
  var e=$('cadena');
  if(!e){ e=document.createElement('div'); e.id='cadena'; e.className='cadena'; document.body.appendChild(e); }
+ var op=esOperario(); if(op)CADENA.activo=true;
  if(!CADENA.activo){ e.hidden=true; e.innerHTML=''; return; }
- e.hidden=false;
+ e.hidden=false; e.classList.toggle('op',op);
+ var fp=pryActual();
  var fila=function(n,t,c){ return '<li class="'+c+'"><b>'+n+'</b><span>'+t+'</span></li>'; };
- e.innerHTML='<div class="cad-caja" role="dialog" aria-label="Facturas enviadas">'+
+ var mala=CADENA.malas[0];
+ e.innerHTML='<div class="cad-caja" role="dialog" aria-label="Subir facturas">'+
+  (op?('<div class="cad-op-cab"><b>ARRAIGO · Subir facturas</b><span>'+esc((fp&&fp.empresa)||'')+' · año '+esc(capAnioActual()||'')+' · '+esc((SES&&SES.usuario)||'')+'</span>'+
+   '<button type="button" class="mini" data-accion="acc-salir">Cerrar sesión</button></div>'):'')+
   '<h3>📷 Facturas enviadas: '+CADENA.n+'</h3>'+
+  (mala?('<div class="cad-mala"><b>⚠ '+esc(mala.motivo)+'.</b><span>Repítala con el botón de abajo, o envíela así si se lee bien.</span>'+
+   '<div class="cad-mala-acc"><button type="button" data-cadena-igual="1">Enviar así</button><button type="button" data-cadena-descartar="1">Descartar</button></div></div>'):'')+
   '<ul class="cad-cifras">'+fila(CADENA.leyendo,'la IA las está leyendo','cad-lee')+fila(CADENA.reg,'ya asignadas a su fuente','cad-ok')+
-   fila(CADENA.rev,'para revisión del responsable','cad-rev')+(CADENA.rep?fila(CADENA.rep,'repetidas, no se suman','cad-rep'):'')+'</ul>'+
-  '<p class="cad-nota">Siga tomando fotos: no hace falta esperar. La IA identifica el mes, si es gasolina, diésel, gas o aceite, la cantidad, y la manda a su lugar. Deje la aplicación abierta hasta que «leyendo» llegue a 0.</p>'+
-  '<label class="cad-foto"><input type="file" accept="image/*,application/pdf" capture="environment" data-subir-factura="1" hidden>📷 Tomar otra foto</label>'+
-  '<button type="button" class="cad-fin" data-cadena-fin="1">'+(CADENA.leyendo?'Ocultar (la lectura sigue)':'Terminar')+'</button></div>';
+   fila(CADENA.rev,'para revisión del responsable','cad-rev')+(CADENA.rep?fila(CADENA.rep,'repetidas, no se suman','cad-rep'):'')+
+   (CADENA.otroAnio?fila(CADENA.otroAnio,'enviadas al estudio de su año','cad-ok'):'')+'</ul>'+
+  '<p class="cad-nota">Siga tomando fotos: no hace falta esperar. La IA identifica el mes, si es gasolina, diésel, gas o aceite, la cantidad y el vehículo, y la manda a su lugar y a su año. Deje la aplicación abierta hasta que «leyendo» llegue a 0.</p>'+
+  '<label class="cad-foto"><input type="file" accept="image/*,application/pdf" capture="environment" data-subir-factura="1" hidden>📷 '+(mala?'Repetir la foto':(CADENA.n?'Tomar otra foto':'Tomar foto de la factura'))+'</label>'+
+  (op?'':'<button type="button" class="cad-fin" data-cadena-fin="1">'+(CADENA.leyendo?'Ocultar (la lectura sigue)':'Terminar')+'</button>')+'</div>';
 }
 async function cadenaAsignar(Q){
  if(!Q||Q.quitado||Q.estado!=='revisar')return;
  if(Q.dup){ CADENA.rep++; try{ capQuitarDeCola([Q]); }catch(e){} return; }
  if(!capProblemas(Q).length){
-  var h=Q.hash, pg=Q.pagina||0;
+  var h=Q.hash, pg=Q.pagina||0, antes=CADENA.otroAnio||0;
   if(await capConfirmar(Q,true)){
    registros().forEach(function(r){ if(r.hash===h&&(r.pagina||0)===pg&&r.estado==='vigente'&&r.porVerificar===undefined){ r.porVerificar=true; } });
-   marcar('captura/registros'); CADENA.reg++; return;
+   marcar('captura/registros'); if((CADENA.otroAnio||0)===antes)CADENA.reg++; return;
   }
  }
  try{ if(await capRegistrarPendiente(Q)){ CADENA.rev++; return; } }catch(e){}
  CADENA.rev++;
+}
+/* Aviso al responsable en Origen cuando termina un lote (una vez por lote) */
+var _tAviso=null;
+function cadenaAvisar(ya){
+ if(CADENA.leyendo||CADENA.avisado||!CADENA.n)return;
+ /* Se espera a que el operario deje de tomar fotos (90 s sin envíos) o a que pulse «Terminar»: un solo aviso por lote */
+ if(!ya){ clearTimeout(_tAviso); _tAviso=setTimeout(function(){ cadenaAvisar(true); },90000); return; }
+ clearTimeout(_tAviso); CADENA.avisado=true;
+ var fp=pryActual(), t='ARRAIGO · '+((fp&&fp.codigo)||'')+': '+(CADENA.reg+(CADENA.otroAnio||0))+' facturas registradas por la IA por verificar'+(CADENA.rev?(' y '+CADENA.rev+' pendientes de revisar'):'');
+ try{ if(db&&db.central)llamarDb({op:'aviso',titulo:t,texto:'Subidas por '+quienEdita()+'. Revíselas en Facturas y registros.'}).catch(function(){}); }catch(e){}
 }
 async function cadenaProcesar(fs){
  var antes=capCola().slice();
@@ -28503,20 +28616,81 @@ async function cadenaProcesar(fs){
  CADENA.leyendo=Math.max(0,CADENA.leyendo-fs.length);
  if(!nuevos.length)CADENA.rep+=fs.length;
  for(var i=0;i<nuevos.length;i++){ try{ await cadenaAsignar(nuevos[i]); }catch(e){} }
- capColaGuardar(); guardarLocal(); cadenaPintar(); if(vista==='cap')pintar();
+ capColaGuardar(); guardarLocal(); cadenaPintar(); cadenaAvisar(); try{ pintarChipVerificar(); }catch(e){} if(vista==='cap')pintar();
 }
-document.addEventListener('change',function(ev){ var t=ev.target; if(!t||!t.dataset||!t.dataset.subirFactura)return;
+function cadenaEnviar(fs){ if(!fs.length)return; clearTimeout(_tAviso); CADENA.activo=true; CADENA.avisado=false; CADENA.n+=fs.length; CADENA.leyendo+=fs.length; cadenaPintar(); cadenaProcesar(fs); }
+document.addEventListener('change',async function(ev){ var t=ev.target; if(!t||!t.dataset||!t.dataset.subirFactura)return;
  var fs=[].slice.call(t.files||[]); t.value=''; if(!fs.length)return;
- if(!puedeEditar()){ msg('Su perfil no puede subir facturas'); return; }
- CADENA.activo=true; CADENA.n+=fs.length; CADENA.leyendo+=fs.length; cadenaPintar();
- cadenaProcesar(fs);
+ if(!puedeSubirFacturas()){ msg('Su perfil no puede subir facturas'); return; }
+ CADENA.activo=true; CADENA.malas=[];
+ var buenas=[];
+ for(var i=0;i<fs.length;i++){ var c=await calidadFoto(fs[i]); if(c.ok)buenas.push(fs[i]); else CADENA.malas.push({file:fs[i],motivo:c.motivo}); }
+ if(buenas.length)cadenaEnviar(buenas); else cadenaPintar();
 });
-document.addEventListener('click',function(ev){ var b=ev.target&&ev.target.closest&&ev.target.closest('[data-cadena-fin],[data-ia-ver],[data-ia-ver-todas]'); if(!b)return;
- if(b.dataset.cadenaFin){ CADENA.activo=false; if(!CADENA.leyendo){ CADENA.n=CADENA.reg=CADENA.rev=CADENA.rep=0; } cadenaPintar(); if(vista==='cap')pintar(); return; }
+document.addEventListener('click',function(ev){ var b=ev.target&&ev.target.closest&&ev.target.closest('[data-cadena-fin],[data-cadena-igual],[data-cadena-descartar],[data-ia-ver],[data-ia-ver-todas],[data-chip-verificar]'); if(!b)return;
+ if(b.dataset.chipVerificar){ ir('cap'); setTimeout(function(){ var z=document.querySelector('#v-cap .cap-verificar'); if(z)z.scrollIntoView({block:'start',behavior:'smooth'}); },200); return; }
+ if(b.dataset.cadenaIgual){ var m=CADENA.malas.shift(); if(m)cadenaEnviar([m.file]); else cadenaPintar(); return; }
+ if(b.dataset.cadenaDescartar){ CADENA.malas.shift(); cadenaPintar(); return; }
+ if(b.dataset.cadenaFin){ cadenaAvisar(true); CADENA.activo=false; CADENA.malas=[]; if(!CADENA.leyendo){ CADENA.n=CADENA.reg=CADENA.rev=CADENA.rep=CADENA.otroAnio=0; } cadenaPintar(); if(vista==='cap')pintar(); return; }
  var quien=quienEdita(), ahora=new Date().toISOString(), n=0;
  registros().forEach(function(r){ if(r.porVerificar&&r.estado==='vigente'&&(b.dataset.iaVerTodas||r.id===b.dataset.iaVer)){ r.porVerificar=false; r.verificadoPor=quien; r.verificadoEn=ahora; n++; } });
  if(n){ marcar('captura/registros'); guardarLocal(); anotar('dato','Facturas leídas por la IA verificadas',String(n),'',quien); pintar(); msg(n===1?'Factura verificada':(n+' facturas verificadas')); }
 });
+/* Calendario de consumo por mes (02/12/2026): una fila por combustible o fuente con facturas y una columna por mes del
+   estudio. Verde: hay facturas vigentes y verificadas. Amarillo: hay facturas por verificar o pendientes. Rojo: mes ya
+   vencido sin ninguna factura. Gris: mes que todavía no llega. */
+function capMesesEstudio(){
+ var P=S.prod||{}, a=String(P.per_inicio||'').slice(0,7), b=String(P.per_fin||'').slice(0,7);
+ if(!/^\d{4}-\d{2}$/.test(a)||!/^\d{4}-\d{2}$/.test(b)){ var y=capAnioActual()||String(new Date().getFullYear()); a=y+'-01'; b=y+'-12'; }
+ var out=[], y0=+a.slice(0,4), m0=+a.slice(5,7);
+ for(var k=0;k<36;k++){ var y=y0+Math.floor((m0-1+k)/12), m=((m0-1+k)%12)+1, key=y+'-'+String(m).padStart(2,'0'); out.push(key); if(key>=b)break; }
+ return out;
+}
+var CAL_RE=/diesel|di[eé]sel|gasolin|glp|gas|propano|lubric|aceite|kerosen|bunker|le[nñ]a|electric/i;
+function capCalendarioHTML(){
+ var meses=capMesesEstudio(), hoyM=hoy().slice(0,7), R=registros().filter(function(r){ return r.estado!=='anulado'&&r.linea; });
+ var lineas={};
+ capLineas('org').concat(capLineas('finca')).forEach(function(l){ if(CAL_RE.test(l.id+' '+l.et))lineas[l.id]=l.et; });
+ R.forEach(function(r){ if(!lineas[r.linea])lineas[r.linea]=r.lineaNom||r.linea; });
+ var ids=Object.keys(lineas).filter(function(id){ return R.some(function(r){ return r.linea===id; })||/diesel_org|gasolina_org|glp|lubric/.test(id); });
+ if(!ids.length)return '';
+ var NM=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+ var celda=function(id,mes){
+  var rs=R.filter(function(r){ return r.linea===id&&mesDeRegistro(r)===mes; });
+  if(!rs.length)return mes<hoyM?['cal-falta','✕','Sin facturas en '+mes]:['cal-futuro','',mes===hoyM?'Mes en curso':''];
+  var pend=rs.filter(function(r){ return r.estado==='pendiente'||r.porVerificar; }).length;
+  return pend?['cal-pend',String(rs.length),rs.length+' factura(s), '+pend+' por verificar o pendiente(s)']:['cal-ok',String(rs.length),rs.length+' factura(s) verificadas'];
+ };
+ var faltan=0;
+ var filas=ids.map(function(id){ return '<tr><th scope="row">'+esc(lineas[id])+'</th>'+meses.map(function(m){ var c=celda(id,m); if(c[0]==='cal-falta')faltan++;
+  return '<td class="'+c[0]+'" title="'+esc(c[2])+'">'+c[1]+'</td>'; }).join('')+'</tr>'; }).join('');
+ return '<div class="tarjeta cap-cal"><h3>Calendario de consumo · '+esc(capAnioActual()||'')+'</h3><div class="cuerpo">'+
+  '<p class="pista">Cuántas facturas hay por mes y por combustible. <span class="cal-ley cal-ok">verde</span> verificadas · <span class="cal-ley cal-pend">amarillo</span> por verificar o pendientes · <span class="cal-ley cal-falta">rojo</span> mes vencido sin facturas'+(faltan?(' · <b>'+faltan+' mes(es) sin facturas</b>: pídalas o confirme que no hubo consumo'):'')+'.</p>'+
+  '<div class="tabla-caja"><table class="hoja cal-tabla"><thead><tr><th>Fuente</th>'+meses.map(function(m){ return '<th>'+NM[+m.slice(5,7)-1]+'</th>'; }).join('')+'</tr></thead><tbody>'+filas+'</tbody></table></div></div></div>';
+}
+/* Consumo por vehículo o equipo: cargas, total, carga típica y cargas fuera de lo normal (más del doble de la mediana) */
+function capVehiculosHTML(){
+ var R=registros().filter(function(r){ return r.estado==='vigente'&&String(r.vehiculo||'').trim()&&capEnPeriodo(r); });
+ if(!R.length)return '';
+ var G={};
+ R.forEach(function(r){ var k=String(r.vehiculo).trim().toUpperCase()+'|'+r.linea; (G[k]=G[k]||{veh:String(r.vehiculo).trim(),lin:r.lineaNom||r.linea,un:r.unidadLinea||r.unidad||'',rs:[]}).rs.push(r); });
+ var filas=Object.keys(G).sort().map(function(k){ var g=G[k], v=g.rs.map(function(r){ return nv(r.cantidadLinea)||0; }).sort(function(a,b){return a-b;});
+  var tot=v.reduce(function(a,b){return a+b;},0), med=v[Math.floor(v.length/2)]||0, raras=g.rs.filter(function(r){ return med>0&&v.length>=3&&(nv(r.cantidadLinea)||0)>2*med; });
+  return '<tr><td>'+esc(g.veh)+'</td><td>'+esc(g.lin)+'</td><td class="n">'+g.rs.length+'</td><td class="n">'+fmt(tot,2)+' '+esc(g.un)+'</td><td class="n">'+fmt(med,2)+'</td><td>'+
+   (raras.length?('<span class="falta">'+raras.length+' fuera de lo normal: '+raras.map(function(r){ return esc((r.fecha||'')+' '+(r.numero||'')); }).join(', ')+'</span>'):'—')+'</td></tr>'; }).join('');
+ return '<div class="tarjeta"><h3>Consumo por vehículo o equipo</h3><div class="cuerpo"><p class="pista">Sale de la placa, unidad o equipo que trae cada factura. Una carga «fuera de lo normal» es más del doble de la carga típica de ese vehículo: conviene revisarla.</p>'+
+  '<div class="tabla-caja"><table class="hoja"><thead><tr><th>Vehículo o equipo</th><th>Fuente</th><th>Cargas</th><th>Total</th><th>Carga típica</th><th>Revisar</th></tr></thead><tbody>'+filas+'</tbody></table></div></div></div>';
+}
+/* Aviso en la barra: facturas por verificar y pendientes (para quien edita) */
+function pintarChipVerificar(){
+ var c=$('chip-verificar'); if(!c)return;
+ var n=registros().filter(function(x){ return x.porVerificar&&x.estado==='vigente'; }).length, p=registros().filter(function(x){ return x.estado==='pendiente'; }).length;
+ if(!puedeEditar()||!(n+p)){ c.hidden=true; return; }
+ c.hidden=false; c.innerHTML='🔔 <b>'+(n+p)+'</b><span class="cv-txt"> por revisar</span>';
+ c.title=n+' registradas por la IA por verificar'+(p?(' y '+p+' pendientes de completar'):'');
+}
+/* Acceso directo «Subir factura» del ícono instalado: abre el panel de la cámara */
+setTimeout(function(){ try{ if(/[?&]accion=factura\b/.test(location.search)&&pryActual()&&puedeSubirFacturas()){ CADENA.activo=true; cadenaPintar(); } }catch(e){} },2500);
 document.addEventListener('change',function(ev){ var t=ev.target; if(!t||!t.dataset||!t.dataset.selAnio)return;
  var v=t.value;
  if(v==='__nuevo__'){ t.value=PRY||''; ir('pry'); setTimeout(function(){ var z=$('np-codigo'); if(z){ z.scrollIntoView({block:'center'}); z.focus(); } },150); return; }
