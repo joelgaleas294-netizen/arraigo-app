@@ -1990,6 +1990,12 @@ button.cad-foto{border:0;width:100%;font:inherit;font-weight:700;font-size:17px}
 .cam-inf button{font:inherit;color:#fff;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.4);border-radius:12px;min-width:92px;min-height:50px;padding:6px 10px;font-size:14px;cursor:pointer}
 .cam-inf .cam-disp{width:80px;height:80px;min-width:80px;border-radius:50%;background:#fff;border:5px solid rgba(255,255,255,.45);padding:0}
 .cam-disp span{display:block;width:60px;height:60px;margin:auto;border-radius:50%;border:2px solid #16392C}
+.cam-ok{position:absolute;inset:0;z-index:5;background:rgba(0,0,0,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(20px + env(safe-area-inset-bottom,0px))}
+.cam-ok img{max-width:100%;max-height:calc(100% - 150px);object-fit:contain;border-radius:8px;background:#fff}
+.cam-ok-t{margin:0;font-size:15px;text-align:center;color:#fff}
+.cam-ok-b{display:flex;gap:12px;width:100%;max-width:420px}
+.cam-ok-b button{flex:1;min-height:56px;border-radius:14px;font:inherit;font-size:17px;font-weight:700;cursor:pointer}
+#camara .cam-ok-b .cam-rep{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.6)}#camara .cam-ok-b .cam-si{background:#1F6E4E;color:#fff;border:0}
 .cam-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .3s}.cam-flash.on{opacity:.85;transition:none}
 .cam-luz{position:absolute;right:12px;top:calc(12px + env(safe-area-inset-top,0px));width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.4);background:rgba(0,0,0,.4);color:#fff;font-size:20px}
 body.con-camara,body.con-vt{overflow:hidden}
@@ -29313,7 +29319,7 @@ async function camAbrir(){
  clearInterval(CAM.t); CAM.t=setInterval(camAnalizar,280);
 }
 function camParar(){ clearInterval(CAM.t); CAM.t=null; try{ if(CAM.st)CAM.st.getTracks().forEach(function(t){ t.stop(); }); }catch(e){} CAM.st=null; }
-function camCerrar(){ camParar(); var e=$('camara'); if(e){ e.hidden=true; e.innerHTML=''; } document.body.classList.remove('con-camara'); cadenaPintar(); }
+function camCerrar(){ camCerrarOk(); camParar(); var e=$('camara'); if(e){ e.hidden=true; e.innerHTML=''; } document.body.classList.remove('con-camara'); cadenaPintar(); }
 function camPintarAuto(){ var b=document.querySelector('#camara .cam-auto'); if(b)b.innerHTML='Automática<br><b>'+(CAM.auto?'sí':'no')+'</b>'; }
 function camCuenta(){ var c=document.querySelector('#camara .cam-cuenta'); if(!c)return; c.hidden=!CAM.n;
  c.textContent='Enviadas: '+CAM.n+(CADENA.leyendo?(' · la IA está leyendo '+CADENA.leyendo):' · la IA ya las leyó'); }
@@ -29327,7 +29333,7 @@ function camRegion(v){
  return (x2-x>20&&y2-y>20)?{x:x,y:y,w:x2-x,h:y2-y}:null;
 }
 function camAnalizar(){
- var e=$('camara'); if(!e||e.hidden||CAM.ocupada||!CAM.st)return; var v=e.querySelector('video'); if(!v||v.readyState<2)return;
+ var e=$('camara'); if(!e||e.hidden||CAM.ocupada||!CAM.st||CAM.pend)return; var v=e.querySelector('video'); if(!v||v.readyState<2)return;
  var R=camRegion(v); if(!R)return;
  var w=200, h=Math.max(8,Math.round(200*R.h/R.w)), c=CAM.cv||(CAM.cv=document.createElement('canvas')); c.width=w; c.height=h;
  var x=c.getContext('2d',{willReadFrequently:true}); x.drawImage(v,R.x,R.y,R.w,R.h,0,0,w,h);
@@ -29340,7 +29346,7 @@ function camAnalizar(){
  if(CAM.ref&&CAM.ref.length===n){ var d2=0; for(i=0;i<n;i++)d2+=Math.abs(g[i]-CAM.ref[i]); cambio=d2/n; }
  CAM.prev=g; CAM.nitMax=Math.max(CAM.nitMax*0.97,nit);
  var est;
- if(!CAM.armada){ if(cambio>14){ CAM.armada=true; CAM.quietos=0; } est=['ok','Foto enviada ✓ · coloque la siguiente factura']; }
+ if(!CAM.armada){ if(cambio>14){ CAM.armada=true; CAM.quietos=0; } est=['ok','Coloque la siguiente factura']; }
  else if(media<50){ CAM.quietos=0; est=['mal','Falta luz: acérquese a una ventana'+(e.querySelector('.cam-luz').hidden?'':' o encienda la linterna')]; }
  else if(claros/n<0.25){ CAM.quietos=0; est=['esp','Coloque la factura dentro del marco']; }
  else if(mov>5){ CAM.quietos=0; est=['esp','Sostenga el teléfono quieto…']; }
@@ -29369,15 +29375,27 @@ async function camDisparar(manual){
   var f=new File([blob],nom,{type:'image/jpeg',lastModified:t.getTime()});
   f.__tomada=t.toISOString(); f.__geo=geoActual(); f.__enderezada=!!Q;
   if(!manual){ var cq=await calidadFoto(f); if(!cq.ok){ camEstado(['mal',cq.motivo+' · se repite sola']); return; } }
-  CAM.ref=refFrame; CAM.armada=false; CAM.n++; camCuenta();
-  camEstado(['ok','Foto enviada ✓ · coloque la siguiente factura']);
-  facturasEntrantes([f],true).then(camCuenta);
+  /* La foto no se envía sola: quien la toma la revisa y la autoriza con «OK» (o la repite) */
+  camPedirOk(f,refFrame);
  }catch(err){ camEstado(['mal','No se pudo tomar la foto: intente de nuevo']); }
  finally{ CAM.ocupada=false; }
 }
+function camPedirOk(f,refFrame){
+ var e=$('camara'); if(!e)return;
+ CAM.pend={f:f,ref:refFrame,url:URL.createObjectURL(f)};
+ var d=document.createElement('div'); d.className='cam-ok'; d.setAttribute('role','dialog'); d.setAttribute('aria-label','Revisar la foto');
+ d.innerHTML='<img src="'+CAM.pend.url+'" alt="Foto de la factura tomada">'+
+  '<p class="cam-ok-t">Revise la foto. Si la factura se lee bien, toque <b>OK</b> para enviarla.</p>'+
+  '<div class="cam-ok-b"><button type="button" class="cam-rep" data-cam="repetir">Repetir</button><button type="button" class="cam-si" data-cam="ok">OK, enviar</button></div>';
+ e.appendChild(d); camEstado(['esp','Foto tomada: revísela y toque OK']);
+}
+function camCerrarOk(){ var d=document.querySelector('#camara .cam-ok'); if(d)d.remove(); if(CAM.pend&&CAM.pend.url){ try{ URL.revokeObjectURL(CAM.pend.url); }catch(e){} } CAM.pend=null; CAM.quietos=0; CAM.prev=null; }
 function camAccion(a){
+ if(a==='ok'){ var P=CAM.pend; if(!P)return; camCerrarOk(); CAM.ref=P.ref; CAM.armada=false; CAM.n++; camCuenta();
+  camEstado(['ok','Foto enviada ✓ · coloque la siguiente factura']); facturasEntrantes([P.f],true).then(camCuenta); return; }
+ if(a==='repetir'){ camCerrarOk(); CAM.armada=true; camEstado(['esp','Coloque la factura dentro del marco']); return; }
  if(a==='cerrar')return camCerrar();
- if(a==='disparar')return camDisparar(true);
+ if(a==='disparar'){ if(CAM.pend)return; return camDisparar(true); }
  if(a==='auto'){ CAM.auto=!CAM.auto; try{ localStorage.setItem('arraigo-cam-auto',CAM.auto?'1':'0'); }catch(e){} camPintarAuto(); return; }
  if(a==='luz'){ try{ var tr=CAM.st&&CAM.st.getVideoTracks()[0]; CAM.luz=!CAM.luz; tr&&tr.applyConstraints({advanced:[{torch:CAM.luz}]}).catch(function(){}); }catch(e){} }
 }
