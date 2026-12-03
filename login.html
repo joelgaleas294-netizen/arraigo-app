@@ -45,7 +45,7 @@ document.write('<link rel="manifest" href="'+ARR_BASE+'/manifest.webmanifest"><l
   <input id="clave" name="clave" type="password" autocomplete="current-password" required>
   <button id="b" type="submit">Ingresar</button>
   <div class="msg" id="m" role="alert"></div>
-  <a class="origen" href="https://sgd.jjglobalsa.com/arraigo/entrar">Entrar con mi sesión de Origen</a>
+  <a class="origen" id="origen" href="https://sgd.jjglobalsa.com/arraigo/entrar">Entrar con mi sesión de Origen</a>
   <small>¿No tiene acceso? Solicítelo a JJ Global: info@jjglobalsa.com</small>
  </form>
 </main>
@@ -56,6 +56,10 @@ document.write('<link rel="manifest" href="'+ARR_BASE+'/manifest.webmanifest"><l
   var r=new URLSearchParams(location.search).get('r')||(ARR_BASE+'/');
   return (r.charAt(0)==='/'&&r.charAt(1)!=='/'&&r.indexOf('\\')<0)?r:(ARR_BASE+'/');
  }
+ /* Al entrar con la sesión de Origen se vuelve al mismo lugar: JJ Carbon System, la cámara de facturas o ARRAIGO */
+ try{ var rr=destino(), o=document.getElementById('origen'), q='';
+  if(/accion=factura/.test(rr))q='?r='+encodeURIComponent('/?accion=factura'); else if(/carbon\.html/.test(rr))q='?r='+encodeURIComponent('/carbon.html');
+  if(o)o.href='https://sgd.jjglobalsa.com/arraigo/entrar'+q; }catch(e){}
  f.addEventListener('submit',function(ev){
   ev.preventDefault(); m.textContent=''; b.disabled=true; b.textContent='Comprobando…';
   fetch(ARR_BASE+'/api/sesion',{method:'POST',headers:{'content-type':'application/json'},credentials:'same-origin',
