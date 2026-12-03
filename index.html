@@ -7935,7 +7935,7 @@ function datosOrigenDoc(tipo,se){
   ['Reporte',nombreReporte(tipo)],
   ['Sello de trazabilidad',(se&&se.codigo)||''],
   ['Sello del método',selloMetodo()],
-  ['Emisor','JJ Global · Programa ARRAIGO'],
+  ['Emisor','Programa ARRAIGO de JJ Global'],
   ['Organización',S.perfil.organizacion||(f&&f.empresa)||'sin declarar'],
   ['Proyecto',(f&&f.codigo)||'sin declarar'],
   ['Ciclo',S.perfil.ciclo||'sin declarar'],
@@ -8281,7 +8281,7 @@ function membreteCabAnterior(tipo){
 }
 function membretePie(tipo){
  var f=pryActual();
- return isoPieHTML(esc(nombreReporte(tipo))+' · '+esc((f&&f.codigo)||'')+' · '+esc(S.perfil.ciclo||'')+' · sello '+esc((SELLO_ACTUAL&&SELLO_ACTUAL.codigo)||'')+' · método '+esc(selloMetodo()));
+ return isoPieHTML(esc(nombreReporte(tipo))+', proyecto '+esc((f&&f.codigo)||'')+', ciclo '+esc(S.perfil.ciclo||'')+', sello '+esc((SELLO_ACTUAL&&SELLO_ACTUAL.codigo)||'')+' y método '+esc(selloMetodo())+'.');
 }
 function membretePieAnterior(tipo){
  var f=pryActual();
@@ -8297,7 +8297,7 @@ function bloqueControlDoc(tipo){
  var filas=[
   ['Código del documento',codigoDocumento(tipo)],
   ['Título',nombreReporte(tipo)],
-  ['Emisor','JJ Global · Programa ARRAIGO'],
+  ['Emisor','Programa ARRAIGO de JJ Global'],
   ['Organización a la que se refiere',S.perfil.organizacion||(f&&f.empresa)||'sin declarar'],
   ['Proyecto y ciclo',((f&&f.codigo)||'sin declarar')+' · '+(S.perfil.ciclo||'sin declarar')],
   ['Versión del protocolo',VER_PROTOCOLO],
@@ -8313,7 +8313,7 @@ function bloqueControlDoc(tipo){
  ];
  return '<section class="mb-control">'+
   '<h2 class="rep-h2 rep-h2-doc">Control del documento</h2>'+
-  '<p class="rep-ref">ISO 9001:2026, apartado 7.5 (información documentada) · PROT-01, apartado M7.7</p>'+
+  '<p class="rep-ref">ISO 9001:2026, apartado 7.5 (información documentada), PROT-01, apartado M7.7</p>'+
   '<table class="mb-tabla"><tbody>'+
   filas.map(function(x){ return '<tr><th>'+esc(x[0])+'</th><td>'+esc(x[1])+'</td></tr>'; }).join('')+
   '</tbody></table></section>';
@@ -8352,7 +8352,7 @@ function estiloMembrete(){
   '.rep-firma-prog{display:flex;align-items:center;gap:5pt;margin-top:10pt;padding-top:4pt;'+
    'border-top:.5pt solid var(--linea);font-size:7.5pt;color:var(--tinta2)}'+
   '.rep-firma-prog svg{display:block;height:10pt;width:14pt}.rep-firma-prog .rep-insignia{width:48pt;height:48pt;flex:none}'+
-  '.rep-marca{font-size:8pt;letter-spacing:.18em;font-weight:700;color:var(--tinta2);text-transform:uppercase}'+
+  '.rep-marca{font-size:10pt;font-weight:700;color:var(--tinta2)}'+
   '.rep-tit{font-size:18pt;line-height:1.22;margin:4pt 0 0;color:var(--tinta);font-weight:700;text-align:left}'+
   '.rep-sub{font-size:11pt;font-style:italic;color:var(--tinta2);margin-top:3pt;text-align:left}'+
   '.rep-meta{margin-top:10pt;font-size:10pt}'+
@@ -11465,7 +11465,7 @@ function zipAlmacen(archivos){
 function xmlEsc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,''); }
 function colLetra(n){ var s=''; n++; while(n>0){ var m=(n-1)%26; s=String.fromCharCode(65+m)+s; n=Math.floor((n-1)/26); } return s; }
 function xlsxLibro(hojas,op){
- op=op||{}; var PR=op.proteccion||null, NXF=16;
+ op=op||{}; var PR=op.proteccion||null, NXF=17;
  /* El verificador abre esta hoja en su computadora, no en la nuestra: tiene que
     entenderse sin que nadie se la explique. Encabezado fijo, columnas del ancho
     del contenido, cuadrícula, formato numérico por columna, filtro en la
@@ -11510,10 +11510,10 @@ function xlsxLibro(hojas,op){
    '<font><b/><sz val="11"/><name val="Calibri"/></font>'+
    '<font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>'+
    '<font><b/><sz val="14"/><color rgb="FF27664A"/><name val="Calibri"/></font>'+
-   '<font><b/><sz val="14"/><name val="Times New Roman"/></font>'+
+   '<font><b/><sz val="12"/><name val="Times New Roman"/></font>'+
    '<font><sz val="10"/><name val="Times New Roman"/></font>'+
    '<font><b/><sz val="10"/><name val="Times New Roman"/></font>'+
-   '<font><i/><sz val="9"/><name val="Times New Roman"/></font>'+
+   '<font><sz val="10"/><name val="Times New Roman"/></font>'+
   '</fonts>'+
   '<fills count="4">'+
    '<fill><patternFill patternType="none"/></fill>'+
@@ -11528,7 +11528,7 @@ function xlsxLibro(hojas,op){
    '<border><left/><right/><top style="medium"><color rgb="FFC99A3E"/></top><bottom/><diagonal/></border>'+
   '</borders>'+
   '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'+
-  '<cellXfs count="'+(PR?32:16)+'">'+
+  '<cellXfs count="'+(PR?34:17)+'">'+
    '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'+
    '<xf numFmtId="0" fontId="2" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>'+
    '<xf numFmtId="164" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1"/>'+
@@ -11545,6 +11545,7 @@ function xlsxLibro(hojas,op){
    '<xf numFmtId="0" fontId="7" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf>'+
    '<xf numFmtId="0" fontId="5" fillId="0" borderId="2" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>'+
    '<xf numFmtId="0" fontId="7" fillId="0" borderId="3" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="top" wrapText="1"/></xf>'+
+   '<xf numFmtId="0" fontId="6" fillId="0" borderId="2" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>'+
   (PR?(''+
    '<xf applyProtection="1" numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"><protection locked="1" hidden="1"/></xf>'+
    '<xf applyProtection="1" numFmtId="0" fontId="2" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/><protection locked="1" hidden="1"/></xf>'+
@@ -11562,6 +11563,7 @@ function xlsxLibro(hojas,op){
    '<xf applyProtection="1" numFmtId="0" fontId="7" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/><protection locked="1" hidden="1"/></xf>'+
    '<xf applyProtection="1" numFmtId="0" fontId="5" fillId="0" borderId="2" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/><protection locked="1" hidden="1"/></xf>'+
    '<xf applyProtection="1" numFmtId="0" fontId="7" fillId="0" borderId="3" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="top" wrapText="1"/><protection locked="1" hidden="1"/></xf>'+
+   '<xf applyProtection="1" numFmtId="0" fontId="6" fillId="0" borderId="2" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/><protection locked="1" hidden="1"/></xf>'+
   ''):'')+
   '</cellXfs>'+
   '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>'});
@@ -11583,8 +11585,8 @@ function xlsxLibro(hojas,op){
   var hx=function(t){ return xmlEsc(String(t||'').replace(/&/g,'&&')); };
   var prot=PR?('<sheetProtection algorithmName="SHA-512" hashValue="'+PR.hash+'" saltValue="'+PR.salt+'" spinCount="'+PR.spin+'" sheet="1" objects="1" scenarios="1" autoFilter="0" sort="0"/>'):'';
   var merges=(h.unir&&h.unir.length)?('<mergeCells count="'+h.unir.length+'">'+h.unir.map(function(m){ return '<mergeCell ref="'+m+'"/>'; }).join('')+'</mergeCells>'):'';
-  var hf=op.encabezado?('<headerFooter><oddHeader>&amp;L&amp;"Times New Roman,Negrita"&amp;9'+hx(op.encabezado.izq)+'&amp;C&amp;"Times New Roman"&amp;9&amp;A&amp;R&amp;"Times New Roman"&amp;8'+hx(op.encabezado.der)+' · PÁGINA &amp;P DE &amp;N</oddHeader>'+
-   '<oddFooter>&amp;C&amp;"Times New Roman"&amp;7'+hx(op.encabezado.pie)+'</oddFooter></headerFooter>'):'';
+  var hf=op.encabezado?('<headerFooter><oddHeader>&amp;L&amp;"Times New Roman"&amp;9'+hx(op.encabezado.izq)+'&amp;C&amp;"Times New Roman"&amp;9&amp;A&amp;R&amp;"Times New Roman"&amp;9'+hx(op.encabezado.der)+', página &amp;P de &amp;N</oddHeader>'+
+   '<oddFooter>&amp;C&amp;"Times New Roman"&amp;9'+hx(op.encabezado.pie)+'</oddFooter></headerFooter>'):'';
   var dib=(h.imagenes&&h.imagenes.length)?'<drawing r:id="rIdD1"/>':'';
   var dim='A1:'+colLetra(nc-1)+nf;
   A.push({nombre:'xl/worksheets/sheet'+(i+1)+'.xml',texto:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
@@ -18420,26 +18422,27 @@ var LOGO_JJ_SELLO='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAPAAAAEaCAMAAAA
    documental con bordes negros y sin relleno; a la izquierda el sello de JJ Global y la insignia del programa, al centro
    el sistema y el título, a la derecha código, versión, vigencia y página. Pie con línea dorada y datos de contacto. */
 var JJ_CONTACTO={dir:'Corquín, Copán, Honduras, C.A.',tel:'+504 9928-8718',correo:'jjglobalservicessa@gmail.com'};
-var LEYENDA_SGC='Documento controlado del Sistema de Gestión de Calidad · La copia impresa se considera no controlada; verifique la versión vigente antes de su uso.';
+var LEYENDA_SGC='Este es un documento controlado del Sistema de Gestión de Calidad de JJ Global. Una vez impreso deja de estar controlado, así que antes de usarlo conviene confirmar que sea la versión vigente.';
+function contactoJJ(){ return JJ_CONTACTO.dir+', teléfono '+JJ_CONTACTO.tel+', correo '+JJ_CONTACTO.correo; }
 function fechaDMA(iso){ var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso||'')); return m?(m[3]+'/'+m[2]+'/'+m[1]):String(iso||''); }
 function isoCabHTML(o){
  return '<table class="iso-cab"><tr><td class="iso-logo"><img class="iso-jj" src="'+LOGO_JJ_SELLO+'" alt="JJ Global"><img class="iso-ins" src="'+INSIGNIA_ARRAIGO+'" alt="Programa ARRAIGO"></td>'+
-  '<td class="iso-centro"><b>JJ GLOBAL</b><span>Sistema de Gestión de Calidad · Programa ARRAIGO</span><i>'+esc(o.titulo||'')+'</i></td>'+
-  '<td class="iso-ctl"><span><b>CÓDIGO:</b> '+esc(o.codigo||'')+'</span><span><b>VERSIÓN:</b> '+esc(o.version||'01')+'</span><span><b>VIGENCIA:</b> '+esc(o.vigencia||'')+'</span><span><b>PÁGINA:</b> <span class="iso-pg">según la impresión</span></span></td></tr></table>';
+  '<td class="iso-centro"><b>JJ GLOBAL</b><span>Sistema de Gestión de Calidad, Programa ARRAIGO</span><i>'+esc(o.titulo||'')+'</i></td>'+
+  '<td class="iso-ctl"><span><b>Código:</b> '+esc(o.codigo||'')+'</span><span><b>Versión:</b> '+esc(o.version||'01')+'</span><span><b>Vigencia:</b> '+esc(o.vigencia||'')+'</span><span><b>Página:</b> <span class="iso-pg">se numera al imprimir</span></span></td></tr></table>';
 }
 function isoPieHTML(extra){
- return '<div class="iso-pie"><div><b>DIRECCIÓN:</b> '+esc(JJ_CONTACTO.dir)+' · <b>TELÉFONO:</b> '+esc(JJ_CONTACTO.tel)+' · <b>CORREO ELECTRÓNICO:</b> '+esc(JJ_CONTACTO.correo)+'</div>'+
+ return '<div class="iso-pie"><div>JJ Global, '+esc(contactoJJ())+'.</div>'+
   '<div class="iso-ley">'+esc(LEYENDA_SGC)+'</div>'+(extra?('<div class="iso-ext">'+extra+'</div>'):'')+'</div>';
 }
 function isoCSS(){
  return '.iso-cab{width:100%;border-collapse:collapse;font-family:"Times New Roman",Times,serif;color:#000}'+
   '.iso-cab td{border:1pt solid #000;padding:4pt 6pt;vertical-align:middle}'+
   '.iso-logo{width:27%;text-align:center;white-space:nowrap}.iso-logo img{vertical-align:middle;display:inline-block}.iso-jj{height:50pt;width:auto;margin-right:6pt}.iso-ins{height:46pt;width:46pt}'+
-  '.iso-centro{text-align:center}.iso-centro b{display:block;font-size:13pt;letter-spacing:.08em}.iso-centro span{display:block;font-size:9pt}.iso-centro i{display:block;font-style:normal;font-weight:700;font-size:9pt;margin-top:3pt;text-transform:uppercase}'+
-  '.iso-ctl{width:31%;font-size:8pt;line-height:1.5}.iso-ctl>span{display:block}'+
-  '.iso-pie{border-top:1.5pt solid #C99A3E;padding-top:4pt;font:7.5pt/1.4 "Times New Roman",Times,serif;color:#111;text-align:center}.iso-ley{font-style:italic}.iso-ext{color:#444;margin-top:2pt}'+
+  '.iso-centro{text-align:center;font-size:9pt;line-height:1.4}.iso-centro b{display:block;font-size:12pt;letter-spacing:.04em}.iso-centro span{display:block}.iso-centro i{display:block;font-style:normal;font-weight:700;margin-top:2pt}'+
+  '.iso-ctl{width:31%;font-size:9pt;line-height:1.5}.iso-ctl>span{display:block}.iso-ctl b{font-weight:700}'+
+  '.iso-pie{border-top:1.5pt solid #C99A3E;padding-top:4pt;font:9pt/1.4 "Times New Roman",Times,serif;color:#111;text-align:center}.iso-ley,.iso-ext{margin-top:1pt}'+
   '@media print{.iso-ctl>span:last-child{display:none}}'+
-  '@page{size:letter;margin:16mm 18mm 14mm;@top-right{content:"PÁGINA " counter(page) " DE " counter(pages);font:8pt "Times New Roman",Times,serif;color:#000}}';
+  '@page{size:letter;margin:16mm 18mm 14mm;@top-right{content:"Página " counter(page) " de " counter(pages);font:9pt "Times New Roman",Times,serif;color:#000}}';
 }
 function pieRep(){
  var VV=versionesDeclaradas(), VF=verifFicha();
@@ -26568,22 +26571,22 @@ function infPdf(){
  var css='body{font-family:"Times New Roman",Times,serif;color:#1c2421;font-size:12pt;line-height:1.5;margin:0}main{max-width:180mm;margin:0 auto;padding:8pt 0}p{text-align:justify}'+
   '.mb-hoja{width:100%;border-collapse:collapse}.mb-hoja>thead>tr>td,.mb-hoja>tfoot>tr>td,.mb-hoja>tbody>tr>td{border:0;padding:0}.mb-hoja>thead>tr>td{padding-bottom:6pt}.mb-hoja>tfoot>tr>td{padding-top:6pt}'+
   '@media print{.mb-hoja>thead{display:table-header-group}.mb-hoja>tfoot{display:table-footer-group}}@media screen{.mb-hoja{max-width:180mm;margin:12px auto}}'+isoCSS()+
-  'h1{font-size:20pt;margin:0 0 6px}h2{font-size:14pt;margin:24px 0 8px;border-bottom:1px solid #9aa;padding-bottom:3px;page-break-after:avoid;color:#15513a}h3{font-size:11.5pt;margin:16px 0 6px;page-break-after:avoid}.cl{font:9pt Arial,sans-serif;color:#566}'+
-  'table{border-collapse:collapse;width:100%;margin:8px 0;font:9.5pt Arial,sans-serif}th,td{border:1px solid #9aa;padding:4px 6px;text-align:left;vertical-align:top}th{background:#e8eeec}td.n{text-align:right}'+
-  'figure{margin:14px 0;page-break-inside:avoid}figure svg{width:100%;height:auto;display:block}figcaption{font:9.5pt Arial,sans-serif;margin-top:6px;color:#1c2421}'+
-  '.ins{width:120px;height:120px;margin:0 0 6px}.prog{font:600 10pt Arial,sans-serif;color:#15513a;letter-spacing:.04em;margin:0 0 28px}.firma{display:flex;align-items:center;gap:10px;margin-top:28px;padding-top:8px;border-top:1px solid #9aa;font:9pt Arial,sans-serif;color:#566;page-break-inside:avoid}.firma img{width:52px;height:52px}'+
+  'h1{font-size:20pt;margin:0 0 6px}h2{font-size:14pt;margin:24px 0 8px;border-bottom:1px solid #9aa;padding-bottom:3px;page-break-after:avoid;color:#15513a}h3{font-size:11.5pt;margin:16px 0 6px;page-break-after:avoid}.cl{font:10pt "Times New Roman",Times,serif;color:#444}'+
+  'table{border-collapse:collapse;width:100%;margin:8px 0;font:10pt Times New Roman,Times,serif}th,td{border:1px solid #9aa;padding:4px 6px;text-align:left;vertical-align:top}th{background:#e8eeec}td.n{text-align:right}'+
+  'figure{margin:14px 0;page-break-inside:avoid}figure svg{width:100%;height:auto;display:block}figcaption{font:10pt Times New Roman,Times,serif;margin-top:6px;color:#1c2421}'+
+  '.ins{width:120px;height:120px;margin:0 0 6px}.prog{font:700 12pt "Times New Roman",Times,serif;color:#15513a;margin:0 0 28px}.firma{display:flex;align-items:center;gap:10px;margin-top:28px;padding-top:8px;font:10pt "Times New Roman",Times,serif;color:#444;page-break-inside:avoid}.firma img{width:52px;height:52px}'+
   'html{background:#fff}body{background:transparent}.marca-agua{position:fixed;left:50%;top:50%;width:120mm;height:120mm;transform:translate(-50%,-50%);opacity:.07;z-index:-1;pointer-events:none}'+
   '.portada{min-height:85vh;display:flex;flex-direction:column;justify-content:center;page-break-after:always}.ctl td{border:none;padding:2px 8px 2px 0}.inf-nota{font-size:9pt;color:#566}';
  var h='<!doctype html><html lang="es"><head><meta charset="utf-8"><title>'+esc(T.cod+' '+T.t)+'</title><style>'+css+'</style></head><body><img class="marca-agua" src="'+INSIGNIA_ARRAIGO+'" alt="" aria-hidden="true">'+
   '<table class="mb-hoja"><thead><tr><td>'+isoCabHTML({titulo:T.t,codigo:T.cod,version:T.ver,vigencia:pv('inf_fecha')?fechaDMA(pv('inf_fecha')):fechaDMA(hoy())})+'</td></tr></thead>'+
-  '<tfoot><tr><td>'+isoPieHTML(esc(T.o)+' · '+esc(T.per))+'</td></tr></tfoot><tbody><tr><td><main>'+
-  '<div class="portada"><img class="ins" src="'+INSIGNIA_ARRAIGO+'" alt="Programa ARRAIGO · JJ Global"><p class="prog">Programa ARRAIGO · JJ Global</p><p class="cl">ISO 14067:2018</p><h1>'+esc(T.t)+'</h1><p style="font-size:14pt">'+esc(T.p)+'</p><p>'+esc(T.o)+'<br>'+esc(T.per)+'</p>'+
+  '<tfoot><tr><td>'+isoPieHTML(esc(T.o)+', '+esc(T.per)+'.')+'</td></tr></tfoot><tbody><tr><td><main>'+
+  '<div class="portada"><img class="ins" src="'+INSIGNIA_ARRAIGO+'" alt="Programa ARRAIGO de JJ Global"><p class="prog">Programa ARRAIGO de JJ Global</p><p class="cl">ISO 14067:2018</p><h1>'+esc(T.t)+'</h1><p style="font-size:14pt">'+esc(T.p)+'</p><p>'+esc(T.o)+'<br>'+esc(T.per)+'</p>'+
   '<table class="ctl"><tr><td>Código</td><td>'+esc(T.cod)+'</td></tr><tr><td>Versión</td><td>'+esc(T.ver)+'</td></tr><tr><td>Fecha</td><td>'+esc(T.fec)+'</td></tr>'+
   '<tr><td>Elaborado por</td><td>'+esc(pv('inf_elabora',perV('responsable')))+'</td></tr><tr><td>Revisado por</td><td>'+esc(pv('inf_revisa'))+'</td></tr><tr><td>Aprobado por</td><td>'+esc(pv('inf_aprueba',perV('representante')))+'</td></tr></table></div>'+
   (function(){ var gp={}; return S7.concat(AN).map(function(s){ var g=String(s.num).split('.')[0], pre='';
    if(s.num.indexOf('.')>0&&INF_GRUPOS[g]&&!gp[g]){ gp[g]=1; pre='<h2 class="grupo">'+g+'. '+esc(INF_GRUPOS[g])+'</h2>'; }
    return pre+'<h'+(s.num.indexOf('.')>0?'3':'2')+'>'+esc(s.num)+'. '+esc(s.t)+' <span class="cl">· ISO 14067, '+esc(s.cl)+'</span></h'+(s.num.indexOf('.')>0?'3':'2')+'>'+infHtmlBloques(s.b); }).join(''); })()+
-  '<div class="firma"><img src="'+INSIGNIA_ARRAIGO+'" alt=""><span>Medido con el Programa ARRAIGO de JJ Global · '+esc(T.cod)+' · versión '+esc(T.ver)+'</span></div>'+
+  '<div class="firma"><img src="'+INSIGNIA_ARRAIGO+'" alt=""><span>Estudio medido con el Programa ARRAIGO de JJ Global, documento '+esc(T.cod)+', versión '+esc(T.ver)+'.</span></div>'+
   '</main></td></tr></tbody></table><script>(function(){ var im=[].slice.call(document.images), n=im.filter(function(i){ return !i.complete; }).length; var ir=function(){ setTimeout(function(){ print(); },300); }; if(!n)return ir(); im.forEach(function(i){ if(!i.complete)i.onload=i.onerror=function(){ if(--n<=0)ir(); }; }); setTimeout(ir,2500); })()<\/script></body></html>';
  var w=window.open(URL.createObjectURL(new Blob([h],{type:'text/html'})),'_blank'); if(!w)msg('Permita las ventanas emergentes para imprimir el informe');
 }
@@ -26622,27 +26625,27 @@ async function infWord(){
   medias.push({nombre:'word/media/insignia.png',datos:insB}); if(maB)medias.push({nombre:'word/media/marca-agua.png',datos:maB}); if(jjB)medias.push({nombre:'word/media/jj-global.png',datos:jjB});
   relImg+='<Relationship Id="rIdIns" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/insignia.png"/><Relationship Id="rIdHdr" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="header1.xml"/><Relationship Id="rIdFtr" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer1.xml"/>';
   cuerpo='<w:p><w:pPr><w:spacing w:before="0" w:after="60"/><w:jc w:val="left"/></w:pPr>'+dib('rIdIns',1143000,1143000,900,'Insignia ARRAIGO')+'</w:p>'+
-   '<w:p><w:pPr><w:jc w:val="left"/></w:pPr><w:r><w:rPr><w:b/><w:color w:val="15513A"/><w:sz w:val="22"/></w:rPr><w:t xml:space="preserve">Programa ARRAIGO · JJ Global</w:t></w:r></w:p>'+
+   '<w:p><w:pPr><w:jc w:val="left"/></w:pPr><w:r><w:rPr><w:b/><w:color w:val="15513A"/><w:sz w:val="22"/></w:rPr><w:t xml:space="preserve">Programa ARRAIGO de JJ Global</w:t></w:r></w:p>'+
    cuerpo.replace('<w:pStyle w:val="Title"/>','<w:pStyle w:val="Title"/><w:spacing w:before="1200" w:after="240"/>')+
-   '<w:p><w:pPr><w:spacing w:before="480"/><w:jc w:val="left"/></w:pPr>'+dib('rIdIns',548640,548640,902,'Insignia ARRAIGO')+'<w:r><w:rPr><w:color w:val="566663"/><w:sz w:val="18"/></w:rPr><w:t xml:space="preserve">   Medido con el Programa ARRAIGO de JJ Global · '+x(T.cod)+' · versión '+x(T.ver)+'</w:t></w:r></w:p>';
+   '<w:p><w:pPr><w:spacing w:before="480"/><w:jc w:val="left"/></w:pPr>'+dib('rIdIns',548640,548640,902,'Insignia ARRAIGO')+'<w:r><w:rPr><w:color w:val="566663"/><w:sz w:val="18"/></w:rPr><w:t xml:space="preserve">   Estudio medido con el Programa ARRAIGO de JJ Global, documento '+x(T.cod)+', versión '+x(T.ver)+'.</w:t></w:r></w:p>';
   var celda=function(w,cont){ return '<w:tc><w:tcPr><w:tcW w:w="'+w+'" w:type="dxa"/><w:vAlign w:val="center"/></w:tcPr>'+cont+'</w:tc>'; };
   var pc=function(t,o){ o=o||{}; return '<w:p><w:pPr><w:spacing w:before="0" w:after="0"/><w:jc w:val="'+(o.jc||'center')+'"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/>'+(o.b?'<w:b/>':'')+(o.caps?'<w:caps/>':'')+'<w:sz w:val="'+(o.sz||16)+'"/></w:rPr><w:t xml:space="preserve">'+x(t)+'</w:t></w:r>'+(o.mas||'')+'</w:p>'; };
-  var rT=function(t,b){ return '<w:r><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/>'+(b?'<w:b/>':'')+'<w:sz w:val="16"/></w:rPr><w:t xml:space="preserve">'+x(t)+'</w:t></w:r>'; };
-  var fld=function(f){ return '<w:fldSimple w:instr=" '+f+' "><w:r><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/><w:sz w:val="16"/></w:rPr><w:t>1</w:t></w:r></w:fldSimple>'; };
+  var rT=function(t,b){ return '<w:r><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/>'+(b?'<w:b/>':'')+'<w:sz w:val="18"/></w:rPr><w:t xml:space="preserve">'+x(t)+'</w:t></w:r>'; };
+  var fld=function(f){ return '<w:fldSimple w:instr=" '+f+' "><w:r><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/><w:sz w:val="18"/></w:rPr><w:t>1</w:t></w:r></w:fldSimple>'; };
   var pl=function(cont){ return '<w:p><w:pPr><w:spacing w:before="0" w:after="0"/><w:jc w:val="left"/></w:pPr>'+cont+'</w:p>'; };
   var bord='<w:tblBorders><w:top w:val="single" w:sz="8" w:color="000000"/><w:left w:val="single" w:sz="8" w:color="000000"/><w:bottom w:val="single" w:sz="8" w:color="000000"/><w:right w:val="single" w:sz="8" w:color="000000"/><w:insideH w:val="single" w:sz="8" w:color="000000"/><w:insideV w:val="single" w:sz="8" w:color="000000"/></w:tblBorders>';
   hdrXml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:hdr xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'+
    '<w:tbl><w:tblPr><w:tblW w:w="9546" w:type="dxa"/>'+bord+'<w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="80" w:type="dxa"/><w:right w:w="80" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid><w:gridCol w:w="2500"/><w:gridCol w:w="4146"/><w:gridCol w:w="2900"/></w:tblGrid><w:tr>'+
    celda(2500,'<w:p><w:pPr><w:spacing w:before="40" w:after="40"/><w:jc w:val="center"/></w:pPr>'+(jjB?dib('rIdJJ',548640,645160,904,'JJ Global'):'')+'<w:r><w:t xml:space="preserve">  </w:t></w:r>'+dib('rIdIns',548640,548640,901,'Insignia ARRAIGO')+'</w:p>')+
-   celda(4146,pc('JJ GLOBAL',{b:true,sz:26})+pc('Sistema de Gestión de Calidad · Programa ARRAIGO',{sz:18})+pc(T.t,{b:true,caps:true,sz:17}))+
-   celda(2900,pl(rT('CÓDIGO: ',true)+rT(T.cod))+pl(rT('VERSIÓN: ',true)+rT(T.ver))+pl(rT('VIGENCIA: ',true)+rT(pv('inf_fecha')?fechaDMA(pv('inf_fecha')):fechaDMA(hoy())))+pl(rT('PÁGINA: ',true)+fld('PAGE')+rT(' de ')+fld('NUMPAGES')))+
+   celda(4146,pc('JJ GLOBAL',{b:true,sz:24})+pc('Sistema de Gestión de Calidad, Programa ARRAIGO',{sz:18})+pc(T.t,{b:true,sz:18}))+
+   celda(2900,pl(rT('Código: ',true)+rT(T.cod))+pl(rT('Versión: ',true)+rT(T.ver))+pl(rT('Vigencia: ',true)+rT(pv('inf_fecha')?fechaDMA(pv('inf_fecha')):fechaDMA(hoy())))+pl(rT('Página: ',true)+fld('PAGE')+rT(' de ')+fld('NUMPAGES')))+
    '</w:tr></w:tbl><w:p><w:pPr><w:spacing w:before="0" w:after="120"/></w:pPr>'+(maB?'<w:r><w:drawing><wp:anchor distT="0" distB="0" distL="0" distR="0" simplePos="0" relativeHeight="0" behindDoc="1" locked="1" layoutInCell="1" allowOverlap="1" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><wp:simplePos x="0" y="0"/>'+
    '<wp:positionH relativeFrom="page"><wp:align>center</wp:align></wp:positionH><wp:positionV relativeFrom="page"><wp:align>center</wp:align></wp:positionV><wp:extent cx="4572000" cy="4572000"/><wp:effectExtent l="0" t="0" r="0" b="0"/><wp:wrapNone/><wp:docPr id="903" name="Marca de agua ARRAIGO"/>'+
    '<a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="903" name="Marca de agua ARRAIGO"/><pic:cNvPicPr/></pic:nvPicPr>'+
    '<pic:blipFill><a:blip r:embed="rIdMA"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="4572000" cy="4572000"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:anchor></w:drawing></w:r>':'')+'</w:p></w:hdr>';
   ftrXml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:ftr xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'+
-   '<w:p><w:pPr><w:pBdr><w:top w:val="single" w:sz="12" w:space="4" w:color="C99A3E"/></w:pBdr><w:spacing w:before="0" w:after="0"/><w:jc w:val="center"/></w:pPr>'+rT('DIRECCIÓN: ',true)+rT(JJ_CONTACTO.dir+' · ')+rT('TELÉFONO: ',true)+rT(JJ_CONTACTO.tel+' · ')+rT('CORREO ELECTRÓNICO: ',true)+rT(JJ_CONTACTO.correo)+'</w:p>'+
-   '<w:p><w:pPr><w:spacing w:before="0" w:after="0"/><w:jc w:val="center"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/><w:i/><w:sz w:val="15"/></w:rPr><w:t xml:space="preserve">'+x(LEYENDA_SGC)+'</w:t></w:r></w:p></w:ftr>';
+   '<w:p><w:pPr><w:pBdr><w:top w:val="single" w:sz="12" w:space="4" w:color="C99A3E"/></w:pBdr><w:spacing w:before="0" w:after="0"/><w:jc w:val="center"/></w:pPr>'+rT('JJ Global, '+contactoJJ()+'.')+'</w:p>'+
+   '<w:p><w:pPr><w:spacing w:before="0" w:after="0"/><w:jc w:val="center"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/><w:sz w:val="18"/></w:rPr><w:t xml:space="preserve">'+x(LEYENDA_SGC)+'</w:t></w:r></w:p></w:ftr>';
  }
  for(var fi=0;fi<IMGS.length;fi++){ var F=IMGS[fi], png=await figPng(F), k=fi+1;
   if(!png){ cuerpo=cuerpo.replace('@@FIG'+k+'@@',''); continue; }
@@ -27427,25 +27430,25 @@ document.addEventListener('click',async function(ev){ var b=ev.target.closest&&e
 function portadaExcel(titulo,codigo,filasCtl,fijada){
  var vig=fechaDMA(hoy());
  var F=[
-  ['','','JJ GLOBAL','','CÓDIGO: '+codigo],
-  ['','','Sistema de Gestión de Calidad · Programa ARRAIGO','','VERSIÓN: 01'],
-  ['','',titulo.toUpperCase(),'','VIGENCIA: '+vig],
-  ['','','','','PÁGINA: se numera al imprimir'],
+  ['','','JJ GLOBAL','','Código: '+codigo],
+  ['','','Sistema de Gestión de Calidad, Programa ARRAIGO','','Versión: 01'],
+  ['','',titulo,'','Vigencia: '+vig],
+  ['','','','','Página: se numera al imprimir'],
   [''],
   [{v:'Control del documento',s:12},{v:'',s:12},{v:'',s:12},{v:'',s:12},{v:'',s:12}]];
  filasCtl.forEach(function(x){ F.push([{v:x[0],s:12},{v:'',s:12},{v:x[1],s:11},{v:'',s:11},{v:'',s:11}]); });
  F.push(['']);
- F.push([{v:'Libro protegido por JJ Global. Las fórmulas, los factores y los procedimientos del Programa ARRAIGO son propiedad de JJ Global: el libro se puede consultar, filtrar, ordenar e imprimir, pero no modificar. '+(fijada?'Solo JJ Global tiene la clave para desprotegerlo.':'Este libro salió con una clave aleatoria: para una versión editable, solicítela a JJ Global.'),s:13}]);
+ F.push([{v:'Este libro está protegido por JJ Global. Las fórmulas, los factores y los procedimientos del Programa ARRAIGO son de JJ Global, de modo que el libro puede consultarse, filtrarse, ordenarse e imprimirse, pero no modificarse. '+(fijada?'Solo JJ Global tiene la clave para desprotegerlo.':'Si necesita una versión editable, puede solicitarla a JJ Global.'),s:13}]);
  F.push(['']);
- F.push([{v:'DIRECCIÓN: '+JJ_CONTACTO.dir+' · TELÉFONO: '+JJ_CONTACTO.tel+' · CORREO ELECTRÓNICO: '+JJ_CONTACTO.correo+'\n'+LEYENDA_SGC,s:15}]);
+ F.push([{v:'JJ Global, '+contactoJJ()+'.\n'+LEYENDA_SGC,s:15}]);
  var nF=F.length, u=['A1:B4','C1:D1','C2:D2','C3:D4','A6:E6'];
  for(var r=0;r<filasCtl.length;r++){ u.push('A'+(7+r)+':B'+(7+r)); u.push('C'+(7+r)+':E'+(7+r)); }
  u.push('A'+(nF-2)+':E'+(nF-2)); u.push('A'+nF+':E'+nF);
  var est=[0,0,0,0,0];
- F[0][0]={v:'',s:11};F[0][1]={v:'',s:11};F[0][2]={v:'JJ GLOBAL',s:10};F[0][3]={v:'',s:10};F[0][4]={v:'CÓDIGO: '+codigo,s:11};
- F[1]=[{v:'',s:11},{v:'',s:11},{v:'Sistema de Gestión de Calidad · Programa ARRAIGO',s:14},{v:'',s:14},{v:'VERSIÓN: 01',s:11}];
- F[2]=[{v:'',s:11},{v:'',s:11},{v:titulo.toUpperCase(),s:10},{v:'',s:10},{v:'VIGENCIA: '+vig,s:11}];
- F[3]=[{v:'',s:11},{v:'',s:11},{v:'',s:10},{v:'',s:10},{v:'PÁGINA: se numera al imprimir',s:11}];
+ F[0][0]={v:'',s:11};F[0][1]={v:'',s:11};F[0][2]={v:'JJ GLOBAL',s:10};F[0][3]={v:'',s:10};F[0][4]={v:'Código: '+codigo,s:11};
+ F[1]=[{v:'',s:11},{v:'',s:11},{v:'Sistema de Gestión de Calidad, Programa ARRAIGO',s:14},{v:'',s:14},{v:'Versión: 01',s:11}];
+ F[2]=[{v:'',s:11},{v:'',s:11},{v:titulo,s:16},{v:'',s:16},{v:'Vigencia: '+vig,s:11}];
+ F[3]=[{v:'',s:11},{v:'',s:11},{v:'',s:16},{v:'',s:16},{v:'Página: se numera al imprimir',s:11}];
  var altos={0:26,1:22,2:22,3:22}; altos[nF-3]=48; altos[nF-1]=36;
  var jj=bytesDeDataUri(LOGO_JJ_SELLO), ins=bytesDeDataUri(INSIGNIA_ARRAIGO), im=[];
  if(jj)im.push({datos:jj,col:0,row:0,colOff:90000,rowOff:60000,cx:560000,cy:658000,nombre:'JJ Global'});
@@ -27500,10 +27503,10 @@ async function calcExcel(){
   ['Condición del resultado','Medición propia de la organización hasta la verificación independiente.'],['Generado',new Date().toISOString().replace('T',' ').slice(0,16)+' · Programa ARRAIGO, JJ Global']];
  var est=[4,4,4,4,4].concat(MS.map(function(){return 6;})).concat([6,3,8,2,4,8,3,2,9]);
  var PRX=await protParaExportar(), cod=['ARR','CALC',((pryActual()&&pryActual().codigo)||'PRY').replace(/[^A-Za-z0-9-]/g,''),hoy().replace(/-/g,'')].join('-');
- var tituloX='Calculadora de huella de carbono · libro para el auditor';
- var port=portadaExcel(tituloX,cod,[['Organización',perV('razon')||S.perfil.organizacion||''],['Proyecto y ciclo',((pryActual()&&pryActual().codigo)||'')+' · '+(S.perfil.ciclo||'')],['Producto',pv('producto','Café verde (oro) exportado')],
-  ['Período',(P.per_inicio&&P.per_fin)?(fechaDMA(P.per_inicio)+' a '+fechaDMA(P.per_fin)):('ciclo '+(S.perfil.ciclo||''))],['Emisor','JJ Global · Programa ARRAIGO'],['Fecha de emisión',fechaDMA(hoy())],['Elaborado por',quienEdita()||''],
-  ['Estado del resultado',estadoDocumento()],['Clasificación','Confidencial · uso restringido a las partes del proyecto']],PRX.fijada);
+ var tituloX='Calculadora de huella de carbono, libro para el auditor';
+ var port=portadaExcel(tituloX,cod,[['Organización',perV('razon')||S.perfil.organizacion||''],['Proyecto y ciclo',((pryActual()&&pryActual().codigo)||'')+', ciclo '+(S.perfil.ciclo||'')],['Producto',pv('producto','Café verde (oro) exportado')],
+  ['Período',(P.per_inicio&&P.per_fin)?(fechaDMA(P.per_inicio)+' a '+fechaDMA(P.per_fin)):('ciclo '+(S.perfil.ciclo||''))],['Emisor','Programa ARRAIGO de JJ Global'],['Fecha de emisión',fechaDMA(hoy())],['Elaborado por',quienEdita()||''],
+  ['Estado del resultado',estadoDocumento()],['Clasificación','Confidencial, de uso restringido a las partes del proyecto']],PRX.fijada);
  var bytes=xlsxLibro([port,
   {nombre:'Resultado',filas:res,congelar:{x:0,y:1},anchos:[30,18,18,18,22,16,18,18],estilos:[4,4,6,2,2,2,2,6]},
   {nombre:'Camino del cálculo',filas:et,filtro:true,congelar:{x:0,y:1},anchos:[30,46,30,22,18,18],estilos:[4,4,4,4,8,2]},
@@ -27511,7 +27514,7 @@ async function calcExcel(){
   {nombre:'Facturas y registros',filas:rg,filtro:true,congelar:{x:0,y:1},anchos:[11,16,24,13,10,36,32,11,14,11,14,18,30,8,66,18,18,12,12,26,12,12,12,18,50],estilos:[4,4,4,4,4,4,4,6,4,8,3,4,4,9,4,4,4,4,4,4,4,4,4,4,4]},
   {nombre:'Factores',filas:fac,filtro:true,congelar:{x:1,y:1},anchos:[44,12,26,10,60,8,12],estilos:[4,2,4,4,4,4,3]},
   {nombre:'Bases del cálculo',filas:bas,congelar:{x:0,y:1},anchos:[36,110],estilos:[4,4]}],
-  {proteccion:PRX,encabezado:{izq:'JJ GLOBAL · Programa ARRAIGO',centro:tituloX,der:cod+' · v01',pie:'DIRECCIÓN: '+JJ_CONTACTO.dir+' · TELÉFONO: '+JJ_CONTACTO.tel+' · '+JJ_CONTACTO.correo+' · Documento controlado del Sistema de Gestión de Calidad'}});
+  {proteccion:PRX,encabezado:{izq:'JJ Global, Programa ARRAIGO',centro:tituloX,der:cod+', versión 01',pie:'JJ Global, '+contactoJJ()+'. Documento controlado del Sistema de Gestión de Calidad.'}});
  var ok=await bajar('ARRAIGO-calculadora-'+cdsNomSeguro(perV('razon')||S.perfil.organizacion||'organizacion')+'-'+hoy()+'.xlsx',bytes);
  if(ok)anotar('dato','Calculadora · Excel para el auditor descargado','',(da.length-2)+' fuentes, '+(rg.length-1)+' facturas',PRX.fijada?'protegido con la clave de JJ Global':'protegido con clave aleatoria');
 }
@@ -27790,7 +27793,7 @@ function dshCaja(t,cuerpo,pie,ancho){ return '<section class="dsh-c'+(ancho?' ds
 function svgPareto(filas){
  var n=filas.length; if(!n)return '';
  var W=640, H=250, x0=44, x1=W-40, y0=18, y1=H-74, bw=(x1-x0)/n, mx=filas[0].t||1;
- var h='<svg class="svg-g" viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Pareto de fuentes" style="font-family:Arial,Helvetica,sans-serif">';
+ var h='<svg class="svg-g" viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Pareto de fuentes" style="font-family:Times New Roman,Times,serif">';
  [0,25,50,75,100].forEach(function(p){ var y=y1-(y1-y0)*p/100; h+='<line x1="'+x0+'" x2="'+x1+'" y1="'+y+'" y2="'+y+'" stroke="#e3e7e1"/><text x="'+(x1+4)+'" y="'+(y+3)+'" font-size="9" fill="#8a948f">'+p+' %</text>'; });
  var pts=[];
  filas.forEach(function(r,i){ var bh=(y1-y0)*r.t/mx, x=x0+i*bw+bw*0.15, w=bw*0.7;
@@ -27811,7 +27814,7 @@ function svgMeses(meses,series){
  var W=640, H=230, x0=46, x1=W-10, y0=14, y1=H-46, n=meses.length, bw=(x1-x0)/n;
  var tot=meses.map(function(m){ return series.reduce(function(a,s){return a+(s.v[m]||0);},0); }), mx=Math.max.apply(null,tot.concat([1e-9]));
  var paso=Math.pow(10,Math.floor(Math.log10(mx))); if(mx/paso<2)paso/=5; else if(mx/paso<5)paso/=2;
- var h='<svg class="svg-g" viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Emisiones por mes" style="font-family:Arial,Helvetica,sans-serif">';
+ var h='<svg class="svg-g" viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Emisiones por mes" style="font-family:Times New Roman,Times,serif">';
  var dec=paso<1?Math.ceil(-Math.log10(paso)):0; for(var g=0;g<=mx+1e-9;g+=paso){ var y=y1-(y1-y0)*g/mx; h+='<line x1="'+x0+'" x2="'+x1+'" y1="'+y.toFixed(1)+'" y2="'+y.toFixed(1)+'" stroke="#e3e7e1"/><text x="'+(x0-5)+'" y="'+(y+3).toFixed(1)+'" font-size="9" text-anchor="end" fill="#8a948f">'+fmt(g,dec)+'</text>'; }
  meses.forEach(function(m,i){ var acc=0, x=x0+i*bw+bw*0.14, w=bw*0.72;
   series.forEach(function(s,k){ var v=s.v[m]||0; if(!(v>0))return; var bh=(y1-y0)*v/mx; h+='<rect x="'+x.toFixed(1)+'" y="'+(y1-acc-bh).toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+bh.toFixed(1)+'" fill="'+s.c+'"><title>'+esc(mesNom(m))+' · '+esc(s.et)+': '+fmt(v,2)+' t CO₂e</title></rect>'; acc+=bh; });
@@ -27946,7 +27949,7 @@ function svgFlujoEmisiones(F){
  var main=F.P.filter(function(x){return x.p.tipo==='act';}), sub=F.P.filter(function(x){return x.p.tipo==='sub';});
  var W=980, cx=470, bw=300, bh=40, gap=22, y0=70, H=y0+main.length*(bh+gap)+70;
  var pos={}; main.forEach(function(x,i){ pos[x.p.id]=y0+i*(bh+gap); });
- var h='<svg class="svg-g flu-svg" viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Flujograma de puntos de emisión" style="font-family:Arial,Helvetica,sans-serif">';
+ var h='<svg class="svg-g flu-svg" viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Flujograma de puntos de emisión" style="font-family:Times New Roman,Times,serif">';
  h+='<defs><marker id="fluA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6b7a72"/></marker></defs>';
  h+='<text x="'+cx+'" y="22" text-anchor="middle" font-size="15" font-weight="700" fill="#1f3a5f">Puntos de emisión en el flujo del proceso · '+esc(FLU_DOC.codigo)+' v'+FLU_DOC.version+'</text>';
  h+='<rect x="'+(cx-50)+'" y="36" width="100" height="22" rx="11" fill="#1f3a5f"/><text x="'+cx+'" y="51" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">INICIO</text>';
@@ -28308,7 +28311,7 @@ function svgBarras(items,o){
  o=o||{}; var W=o.ancho||640, et=o.et||220, fila=o.fila||24, val=o.val||86, H=items.length*fila+8;
  var mx=Math.max.apply(null,items.map(function(x){return Math.abs(x.v)||0;}).concat([1e-9]));
  var area=W-et-val;
- var h='<svg class="svg-g" viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="'+esc(o.titulo||'Gráfico de barras')+'" style="font-family:Arial,Helvetica,sans-serif">';
+ var h='<svg class="svg-g" viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="'+esc(o.titulo||'Gráfico de barras')+'" style="font-family:Times New Roman,Times,serif">';
  items.forEach(function(x,i){
   var y=4+i*fila, w=Math.max(1,(Math.abs(x.v)||0)/mx*area), c=x.color||SVG_COL[i%SVG_COL.length];
   h+='<text x="'+(et-8)+'" y="'+(y+fila/2+4)+'" text-anchor="end" font-size="11" fill="#1d2522">'+esc(String(x.et).slice(0,40))+'</text>'+
@@ -28319,7 +28322,7 @@ function svgBarras(items,o){
 }
 function svgDona(items,o){
  o=o||{}; var R=70, r=42, cx=90, cy=90, tot=items.reduce(function(a,x){return a+Math.max(0,x.v||0);},0)||1, a0=-Math.PI/2;
- var h='<svg class="svg-g" viewBox="0 0 520 190" width="100%" role="img" aria-label="'+esc(o.titulo||'Gráfico circular')+'" style="font-family:Arial,Helvetica,sans-serif">';
+ var h='<svg class="svg-g" viewBox="0 0 520 190" width="100%" role="img" aria-label="'+esc(o.titulo||'Gráfico circular')+'" style="font-family:Times New Roman,Times,serif">';
  items.forEach(function(x,i){
   var f=Math.max(0,x.v||0)/tot; if(f<=0)return; var a1=a0+f*2*Math.PI, c=x.color||SVG_COL[i%SVG_COL.length], gr=f>0.5?1:0;
   if(f>=0.9999){ h+='<circle cx="'+cx+'" cy="'+cy+'" r="'+((R+r)/2)+'" fill="none" stroke="'+c+'" stroke-width="'+(R-r)+'"/>'; }
@@ -28335,7 +28338,7 @@ function svgDona(items,o){
 function svgTornado(SS){
  var W=640, et=230, val=110, fila=26, H=SS.length*fila+24, area=(W-et-val)/2, c0=et+area;
  var mx=SS.reduce(function(a,x){return Math.max(a,Math.abs(x.dLo),Math.abs(x.dHi));},1e-9);
- var h='<svg class="svg-g" viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Análisis de sensibilidad" style="font-family:Arial,Helvetica,sans-serif">'+
+ var h='<svg class="svg-g" viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Análisis de sensibilidad" style="font-family:Times New Roman,Times,serif">'+
   '<line x1="'+c0+'" y1="2" x2="'+c0+'" y2="'+(H-18)+'" stroke="#5f6b66" stroke-width="1"/>';
  SS.forEach(function(x,i){ var y=4+i*fila, wl=Math.abs(x.dLo)/mx*area, wh=Math.abs(x.dHi)/mx*area;
   h+='<text x="'+(et-8)+'" y="'+(y+fila/2+3)+'" text-anchor="end" font-size="11" fill="#1d2522">'+esc(x.s.nom.slice(0,38))+'</text>'+
@@ -28349,7 +28352,7 @@ function svgMatriz(X){
  var cel={}; X.filas.forEach(function(r){ (cel[r.mag+'|'+r.cal]=cel[r.mag+'|'+r.cal]||[]).push(r); });
  var col={'alta|baja':'#f3d3cc','alta|media':'#f6e3c4','alta|alta':'#e4ecd9','media|baja':'#f6e3c4','media|media':'#eef0ea','media|alta':'#e4ecd9','baja|baja':'#eef0ea','baja|media':'#e4ecd9','baja|alta':'#e4ecd9'};
  var W=640, x0=110, cw=(W-x0)/3, ch=84;
- var h='<svg class="svg-g" viewBox="0 0 '+W+' '+(ch*3+30)+'" width="100%" role="img" aria-label="Matriz de significancia" style="font-family:Arial,Helvetica,sans-serif">';
+ var h='<svg class="svg-g" viewBox="0 0 '+W+' '+(ch*3+30)+'" width="100%" role="img" aria-label="Matriz de significancia" style="font-family:Times New Roman,Times,serif">';
  ['Calidad baja','Calidad media','Calidad alta'].forEach(function(t,i){ h+='<text x="'+(x0+cw*i+cw/2)+'" y="14" text-anchor="middle" font-size="11" font-weight="700" fill="#5f6b66">'+t+'</text>'; });
  ['alta','media','baja'].forEach(function(m,j){
   h+='<text x="'+(x0-8)+'" y="'+(24+ch*j+ch/2)+'" text-anchor="end" font-size="11" font-weight="700" fill="#5f6b66">Magnitud '+m+'</text>';
