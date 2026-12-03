@@ -28742,7 +28742,10 @@ function pintarChipVerificar(){
  c.title=n+' registradas por la IA por verificar'+(p?(' y '+p+' pendientes de completar'):'');
 }
 /* Acceso directo «Subir factura» del ícono instalado: abre el panel de la cámara */
-setTimeout(function(){ try{ if(/[?&]accion=factura\b/.test(location.search)&&pryActual()&&puedeSubirFacturas()){ CADENA.activo=true; cadenaPintar(); } }catch(e){} },2500);
+/* Se espera a que el estudio esté abierto y la conexión en modo edición (hasta 30 s), y se abre la cámara una sola vez */
+(function(){ if(!/[?&]accion=factura\b/.test(location.search))return; var n=0, t=setInterval(function(){ n++;
+ try{ if(pryActual()&&puedeSubirFacturas()){ clearInterval(t); if(!CADENA.activo){ CADENA.activo=true; cadenaPintar(); } return; } }catch(e){}
+ if(n>=30)clearInterval(t); },1000); })();
 document.addEventListener('change',function(ev){ var t=ev.target; if(!t||!t.dataset||!t.dataset.selAnio)return;
  var v=t.value;
  if(v==='__nuevo__'){ t.value=PRY||''; ir('pry'); setTimeout(function(){ var z=$('np-codigo'); if(z){ z.scrollIntoView({block:'center'}); z.focus(); } },150); return; }
