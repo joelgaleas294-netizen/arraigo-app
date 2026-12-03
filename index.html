@@ -31364,8 +31364,15 @@ function conectarBase(x){
     if(!SES&&!$('portal').hidden)pintarPortal(ACC.portal?'entrar':'crear','');
     return cargarProyectosDeLaBase().then(function(){
      /* El operario trabaja en el estudio del año en curso de su empresa (las facturas de otro año se envían solas al suyo) */
-     if(esOperario()){ var y=String(new Date().getFullYear()), L=proyectosVisibles().filter(function(p){ return anioPry(p)===y; });
-      var f=L[0]||proyectosVisibles()[0]; if(f&&f.id!==PRY)abrirProyecto(f.id,true); pintarNav(); cadenaPintar(); }
+     /* En un equipo nuevo (p. ej. la aplicación recién instalada en el teléfono) no hay proyecto abierto: se abre el
+        estudio del año en curso, y si se entró por «Subir factura», la cámara queda lista. El operario siempre trabaja en el del año. */
+     var y=String(new Date().getFullYear()), V=proyectosVisibles().filter(function(p){ return p.estado!=='archivado'; });
+     if(esOperario()||(!pryActual()&&V.length)){
+      var L=V.filter(function(p){ return anioPry(p)===y; }), f=L[0]||V[0];
+      if(f&&f.id!==PRY){ abrirProyecto(f.id,true); if(!esOperario()){ pintar(); } }
+      pintarNav(); cadenaPintar();
+     }
+     try{ if(/[?&]accion=factura\b/.test(location.search)&&pryActual()&&puedeSubirFacturas()){ CADENA.activo=true; cadenaPintar(); } }catch(e){}
     });
    });
   }).then(function(){
