@@ -1937,7 +1937,7 @@ button.mini.peligro{color:#9b2c2c;border-color:#d9a5a5}
 .btn-factura-flot{display:none}
 .cadena{position:fixed;left:0;right:0;bottom:0;z-index:90;display:flex;justify-content:center;padding:12px;pointer-events:none}
 .cadena[hidden]{display:none}
-.cad-caja{pointer-events:auto;width:100%;max-width:520px;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 -6px 24px rgba(0,0,0,.22);padding:16px 16px 14px}
+.cad-caja{pointer-events:auto;width:100%;max-width:520px;max-height:calc(100vh - 24px);overflow:auto;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 -6px 24px rgba(0,0,0,.22);padding:16px 16px 14px}
 .cad-caja h3{margin:0 0 10px;font-size:18px}
 .cad-cifras{list-style:none;margin:0 0 10px;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .cad-cifras li{border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column}
@@ -1962,6 +1962,59 @@ body.modo-operario .btn-factura,body.modo-operario .btn-factura-flot{display:non
 .cal-ley{padding:1px 6px;border-radius:4px}
 .cad-sinred{margin:0 0 10px;padding:8px 10px;border-radius:10px;background:#eef3f8;color:#1F4E6E;font-size:13.5px}
 .cad-fin{width:100%;min-height:44px;border-radius:10px;border:1px solid var(--line);background:#fff;font:inherit;font-weight:600;cursor:pointer}
+button.cad-foto{border:0;width:100%;font:inherit;font-weight:700;font-size:17px}
+.cad-nativa{display:block;text-align:center;text-transform:none;letter-spacing:normal;font-weight:400;font-size:13.5px;color:var(--ink-2);text-decoration:underline;cursor:pointer;margin:0 0 10px}
+.cad-envios{border:1px solid var(--line);border-radius:10px;margin:0 0 10px;background:#fff}
+.cad-envios summary{padding:9px 12px;font-weight:600;font-size:14px;cursor:pointer}.cad-envios .env-r{color:#9b2c2c}
+.cad-envios ul{list-style:none;margin:0;padding:0 8px 8px;max-height:38vh;overflow:auto;display:flex;flex-direction:column;gap:6px}
+.cad-envios li{display:flex;gap:10px;align-items:center;border-top:1px solid var(--line);padding-top:6px}
+.cad-envios img,.env-pdf{width:40px;height:52px;object-fit:cover;border-radius:4px;background:#eee;flex:0 0 40px;display:grid;place-items:center}
+.env-t{display:flex;flex-direction:column;font-size:13px;min-width:0}.env-t small{color:var(--ink-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.env-ok .env-t b{color:#1F6E4E}.env-ver .env-t b{color:#145a3c}.env-rev .env-t b,.env-mala .env-t b{color:#9b2c2c}.env-lee .env-t b{color:#8a5a00}.env-rep .env-t b,.env-anul .env-t b{color:#666}
+.camara{position:fixed;inset:0;z-index:10000;background:#000;color:#fff;overflow:hidden}
+.camara[hidden]{display:none}
+.camara video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cam-marco{position:absolute;left:7%;right:7%;top:calc(104px + env(safe-area-inset-top,0px));bottom:calc(132px + env(safe-area-inset-bottom,0px));border-radius:14px;box-shadow:0 0 0 9999px rgba(0,0,0,.45)}
+.cam-marco i{position:absolute;width:36px;height:36px;border:4px solid #fff;transition:border-color .2s}
+.cam-marco i:nth-child(1){left:-3px;top:-3px;border-right:0;border-bottom:0;border-top-left-radius:14px}
+.cam-marco i:nth-child(2){right:-3px;top:-3px;border-left:0;border-bottom:0;border-top-right-radius:14px}
+.cam-marco i:nth-child(3){right:-3px;bottom:-3px;border-left:0;border-top:0;border-bottom-right-radius:14px}
+.cam-marco i:nth-child(4){left:-3px;bottom:-3px;border-right:0;border-top:0;border-bottom-left-radius:14px}
+.camara.lista .cam-marco i{border-color:#5fd38d}
+.cam-sup{position:absolute;left:0;right:0;top:0;padding:calc(12px + env(safe-area-inset-top,0px)) 60px 8px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:5px}
+.cam-sup b{font-size:17px;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.cam-est{font-size:14.5px;padding:4px 12px;border-radius:14px;background:rgba(0,0,0,.55)}.cam-est.ok{background:#1F6E4E}.cam-est.mal{background:#9b2c2c}
+.cam-cuenta{font-size:13px;opacity:.9}
+.cam-nativa{margin-top:10px;display:inline-flex;align-items:center;gap:8px;min-height:52px;padding:0 18px;border-radius:12px;background:#1F6E4E;color:#fff;font-weight:700;cursor:pointer}
+.cam-inf{position:absolute;left:0;right:0;bottom:0;padding:12px 18px calc(18px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;justify-content:space-between}
+.cam-inf button{font:inherit;color:#fff;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.4);border-radius:12px;min-width:92px;min-height:50px;padding:6px 10px;font-size:14px;cursor:pointer}
+.cam-inf .cam-disp{width:80px;height:80px;min-width:80px;border-radius:50%;background:#fff;border:5px solid rgba(255,255,255,.45);padding:0}
+.cam-disp span{display:block;width:60px;height:60px;margin:auto;border-radius:50%;border:2px solid #16392C}
+.cam-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .3s}.cam-flash.on{opacity:.85;transition:none}
+.cam-luz{position:absolute;right:12px;top:calc(12px + env(safe-area-inset-top,0px));width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.4);background:rgba(0,0,0,.4);color:#fff;font-size:20px}
+body.con-camara,body.con-vt{overflow:hidden}
+.alerta-ia{display:inline-block;margin-left:4px;padding:0 6px;border-radius:8px;background:#fde2c4;color:#8a3b00;font-size:12px;font-weight:700;cursor:help}
+.vt{position:fixed;inset:0;z-index:9998;background:rgba(10,20,15,.6);display:flex;align-items:center;justify-content:center;padding:10px}
+.vt[hidden]{display:none}
+.vt-caja{background:#fff;border-radius:16px;width:100%;max-width:1000px;max-height:100%;display:flex;flex-direction:column;overflow:hidden}
+.vt-fin{padding:24px;align-items:flex-start;max-width:420px}
+.vt-cab{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:#16392C;color:#fff}.vt-cab button{background:none;border:0;color:#fff;font-size:20px;cursor:pointer}
+.vt-cuerpo{display:flex;gap:14px;padding:12px;overflow:auto;flex:1;min-height:0}
+.vt-foto{flex:1 1 55%;min-height:260px;background:#f1f3f1;border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:auto;cursor:zoom-in}
+.vt-foto img{max-width:100%;max-height:70vh;object-fit:contain}.vt-foto.zoom{cursor:zoom-out;align-items:flex-start;justify-content:flex-start}.vt-foto.zoom img{max-width:none;max-height:none;width:200%}
+.vt-msj{color:var(--ink-3);padding:16px;text-align:center}
+.vt-datos{flex:1 1 45%;min-width:0}.vt-datos dl{margin:0;display:grid;gap:6px}.vt-datos dl div{display:grid;grid-template-columns:130px 1fr;gap:8px;border-bottom:1px solid var(--line);padding-bottom:5px}
+.vt-datos dt{color:var(--ink-3);font-size:13px}.vt-datos dd{margin:0;font-weight:600}
+.vt-alertas{list-style:none;margin:0 0 10px;padding:8px 10px;background:#fff4e5;border:1px solid #f0c58a;border-radius:10px;color:#7a3b00;font-size:14px;display:flex;flex-direction:column;gap:4px}
+.vt-sin{margin:0 0 10px;padding:8px 10px;background:#e9f5ee;border-radius:10px;color:#1F6E4E;font-size:14px}
+.vt-acc,.vt-motivos{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line);flex-wrap:wrap}
+.vt-acc button,.vt-motivos button{flex:1;min-height:50px;border-radius:10px;border:1px solid var(--line);background:#fff;font:inherit;font-weight:700;font-size:16px;cursor:pointer}
+.vt-acc .vt-bien{background:#1F6E4E;color:#fff;border-color:#1F6E4E;flex:2}.vt-acc .vt-mal{color:#9b2c2c;border-color:#e0a4a4}
+.vt-motivos b{flex:1 1 100%;font-size:14px}.vt-motivos button{font-size:14px;min-width:140px}
+@media (max-width:720px){.vt{padding:0}.vt-caja{border-radius:0;height:100%}.vt-cuerpo{flex-direction:column}.vt-foto{min-height:42vh;flex:0 0 auto}.vt-datos dl div{grid-template-columns:110px 1fr}}
+.cal-mes{font:inherit;font-weight:600;border:1px dashed transparent;background:none;cursor:pointer;padding:2px 4px;border-radius:4px}.cal-mes:hover{border-color:#999}.cal-mes.rev,.cal-rev{color:#1F6E4E}
+.cal-tarde{outline:2px solid #c0392b;outline-offset:-2px}
+.prov-rtn{width:150px;font:inherit;padding:4px 6px;border:1px solid var(--line);border-radius:6px}
 .cap-verificar{border-left:4px solid #8a5a00}
 @media (max-width:760px){.cap-cola li{flex-wrap:wrap}
  .cap-cola li>button[data-cap="cola-sel"]{flex:1 1 calc(100% - 44px)}
@@ -23806,7 +23859,7 @@ function capPrompt(){
  var lo=capLineas('org').map(function(l){return 'org:'+l.id+' = '+l.et+' (se anota en '+l.un+')';});
  var lf=capLineas('finca').map(function(l){return 'finca:'+l.id+' = '+l.et+' (se anota en '+l.un+')';});
  return 'Lee este documento de un programa de huella de carbono de café y cacao (factura, recibo, orden de entrega, bitácora o registro) y devuelve SOLO un objeto JSON, sin texto antes ni después, con esta forma:\n'+
-  '{"giro":0,"vehiculo":"","proveedor":"","numero":"","fecha":"AAAA-MM-DD","mes_consumo":"AAAA-MM","ambito":"org|finca","finca_codigo":"","productor":"","items":[{"descripcion":"","mes":"AAAA-MM","cantidad":0,"unidad":"","importe":0,"renglon_sugerido":"","confianza":"alta|media|baja"}],"ilegible":[],"confianza":"alta|media|baja","observacion":""}\n'+
+  '{"giro":0,"vehiculo":"","proveedor":"","rtn_proveedor":"","cliente":"","cliente_rtn":"","numero":"","fecha":"AAAA-MM-DD","mes_consumo":"AAAA-MM","ambito":"org|finca","finca_codigo":"","productor":"","items":[{"descripcion":"","mes":"AAAA-MM","cantidad":0,"unidad":"","importe":0,"renglon_sugerido":"","confianza":"alta|media|baja"}],"ilegible":[],"confianza":"alta|media|baja","observacion":""}\n'+
   'La imagen puede venir girada o escrita a mano: léela en su orientación correcta. En "vehiculo" anota la placa, el número de unidad, el vehículo o el equipo (planta, secadora, montacargas) si aparece en la factura; si no aparece, déjalo vacío. Indica además en "giro" cuántos grados hay que girar la imagen en sentido horario para que la página quede derecha y vertical, como se lee (0, 90, 180 o 270; 0 si ya está derecha). Si es un talonario o un escaneo con varias facturas, lee solo la factura de esta página; si en la página hay más de una, devuelve la más completa y anota las demás en "observacion". '+
   'La fecha va en formato AAAA-MM-DD. En Honduras las facturas escriben día/mes/año: 05/12/25 es el 5 de diciembre de 2025 (2025-12-05), nunca el año 2005. '+
   'En una factura de combustible, la cantidad son los litros o galones despachados (columna Cantidad, Litros o Galones); nunca el valor en lempiras, el precio unitario ni el total. '+
@@ -23819,6 +23872,7 @@ function capPrompt(){
   'Si aparece el código de la finca o el nombre del productor o de la finca, cópialo en "finca_codigo" o "productor": solo se usa para asociar el documento a su finca. '+
   'En "numero" va el número de la factura o del documento fiscal; si no tiene (recibos de la ENEE o del agua), déjalo vacío: no copies el código de cliente, la clave, el NIS ni el número de medidor, que se repiten todos los meses. '+
   'Si quien emite es una persona natural, escribe "persona natural" en proveedor. No copies números de identidad, RTN de personas ni datos de tarjetas. '+
+  'Si quien emite es una empresa (gasolinera, distribuidora, comercio), copia su RTN en "rtn_proveedor", solo los dígitos. En "cliente" y "cliente_rtn" copia el nombre y el RTN de la empresa compradora a cuyo nombre está la factura, si aparecen; si el comprador es una persona o «consumidor final», déjalos vacíos. '+
   'En "renglon_sugerido" usa uno de estos códigos con su prefijo, o déjalo vacío si ninguno corresponde:\n'+lo.concat(lf).join('\n');
 }
 function capEsHoja(file){ return /\.(xlsx|xls|csv|ods|tsv)$/i.test(file.name||'')||/spreadsheet|excel|csv/i.test(file.type||''); }
@@ -23971,7 +24025,7 @@ function capNormalizar(r){
   }
  });
  return {giro:([90,180,270].indexOf(Number(r.giro))>=0?Number(r.giro):0),cat:cat,fid:fid,fincaLeida:String(r.finca_codigo||r.productor||'').slice(0,80),
-  datos:{vehiculo:String(r.vehiculo||'').trim().slice(0,60),proveedor:String(r.proveedor||'').slice(0,120),numero:String(r.numero||'').slice(0,60),fecha:normFecha(r.fecha),mes:normMes(r.mes_consumo),
+  datos:{vehiculo:String(r.vehiculo||'').trim().slice(0,60),rtn:capRtn(r.rtn_proveedor),cliente:String(r.cliente||'').trim().slice(0,120),clienteRtn:capRtn(r.cliente_rtn),proveedor:String(r.proveedor||'').slice(0,120),numero:String(r.numero||'').slice(0,60),fecha:normFecha(r.fecha),mes:normMes(r.mes_consumo),
   items:items,ilegible:(r.ilegible instanceof Array?r.ilegible:[]).slice(0,12).map(String),
   confianza:String(r.confianza||''),observacion:String(r.observacion||'').slice(0,400)}};
 }
@@ -24145,8 +24199,8 @@ async function capSubirVarios(files){
   var file=files[i];
   if(file.size>MAX_ARCHIVO){ msg(file.name+' pesa más de 200 MB'); continue; }
   var s0=await selloDeBytes(new Uint8Array(await file.arrayBuffer()));
-  if(capCola().some(function(x){return x.hash===s0.val;})){ msg(file.name+' ya está en la lista'); continue; }
-  if(!capEsPdf(file)&&registros().some(function(r){return r.estado!=='anulado'&&r.hash===s0.val;})){ msg(file.name+' ya está registrado: no se admiten facturas duplicadas'); anotar('dato','Factura duplicada rechazada',file.name,'','sello '+s0.val.slice(0,16)); continue; }
+  if(capCola().some(function(x){return x.hash===s0.val;})){ envioSet(file.__envio,{hash:s0.val,estado:'repetida'}); msg(file.name+' ya está en la lista'); continue; }
+  if(!capEsPdf(file)&&registros().some(function(r){return r.estado!=='anulado'&&r.hash===s0.val;})){ envioSet(file.__envio,{hash:s0.val,estado:'repetida'}); msg(file.name+' ya está registrado: no se admiten facturas duplicadas'); anotar('dato','Factura duplicada rechazada',file.name,'','sello '+s0.val.slice(0,16)); continue; }
   /* Un PDF escaneado de varias páginas suele ser un talonario: cada página es una factura y entra a la cola por separado.
      Si el PDF trae texto propio y pocas páginas, se lee como un solo documento (informe, bitácora, estado de cuenta). */
   var pags=[0];
@@ -24164,6 +24218,7 @@ async function capSubirVarios(files){
     hash:s0.val,metHash:s0.met,cat:'org',fid:'',fincaLeida:'',
     url:(file.type.indexOf('image/')===0)?URL.createObjectURL(file):'',origen:'manual',estado:'leyendo',
     datos:{proveedor:'',numero:'',fecha:'',items:[],ilegible:[],confianza:'',observacion:''},error:''};
+   P.geo=file.__geo||null; P.tomada=file.__tomada||''; P.envio=file.__envio||''; envioSet(P.envio,{hash:s0.val});
    P.dup=capDuplicado(s0.val,'','',pg);
    capCola().push(P); nuevos.push(P);
   });
@@ -24247,13 +24302,14 @@ async function capLeerLista(nuevos){
    No se inventa ninguna cifra: lo pendiente suma cero hasta que se complete con una nueva lectura. */
 async function capRegistrarPendiente(Q){
  if(!Q||Q.estado==='leyendo'||Q.dup)return false;
+ try{ capProvNormalizar(Q.datos); }catch(e){}
  var d=Q.datos, it=(d.items||[]).filter(function(x){return x.linea;})[0]||(d.items||[])[0]||{}, ahora=new Date().toISOString(), quien=quienEdita();
  var l=it.linea?capLinea(Q.cat,it.linea):null, ref;
  if(l)ref=refLinea(l,Q.cat,Q.fid||null);
  else { var c=clCarpetaDeLinea({id:'',et:(Q.nombre||'')+' '+(it.desc||'')}); if(!/^\d\d$/.test(c||''))c='10'; ref='cdoc:da-'+c; }
- var adj=Q.file?await capGuardarOriginal(ref,Q.file,Q.hash,Q.metHash):'';
+ var adj=Q.file?await capGuardarOriginal(ref,Q.file,Q.hash,Q.metHash,Q.geo):'';
  var pr=capSinLectura(Q)?['No se leyó ninguna cantidad']:capProblemas(Q);
- var reg={id:uid('reg'),giro:(Q&&Q.giro)||0,vehiculo:String((Q&&Q.datos&&Q.datos.vehiculo)||''),fecha:d.fecha||'',mes:'',mesLeido:(d.fecha?mesCercano(normMes(d.mes),d.fecha,3):(normMes(d.mes)||'')),mesArchivo:d.mesArchivo||capMesDeNombre(Q.nombre),mesManual:normMes(d.mesManual)||'',numero:d.numero||'',proveedor:d.proveedor||'',cat:Q.cat||'org',fid:Q.fid||'',
+ var reg={id:uid('reg'),giro:(Q&&Q.giro)||0,vehiculo:String((Q&&Q.datos&&Q.datos.vehiculo)||''),rtn:d.rtn||'',cliente:d.cliente||'',clienteRtn:d.clienteRtn||'',tomada:Q.tomada||'',lat:Q.geo?Q.geo.lat:null,lon:Q.geo?Q.geo.lon:null,acc:Q.geo?Q.geo.acc:null,fecha:d.fecha||'',mes:'',mesLeido:(d.fecha?mesCercano(normMes(d.mes),d.fecha,3):(normMes(d.mes)||'')),mesArchivo:d.mesArchivo||capMesDeNombre(Q.nombre),mesManual:normMes(d.mesManual)||'',numero:d.numero||'',proveedor:d.proveedor||'',cat:Q.cat||'org',fid:Q.fid||'',
   linea:l?l.id:'',lineaNom:l?l.et:'Sin fuente asignada',desc:it.desc||'',cantidad:isFinite(it.cant)?it.cant:0,unidad:it.uni||'',conversion:0,convAuto:false,
   cantidadLinea:0,unidadLinea:l?l.un:'',importe:isFinite(it.importe)?it.importe:null,adjuntoId:adj||'',archivo:Q.nombre||'',pagina:Q.pagina||0,hash:Q.hash||'',metHash:Q.metHash||'',
   origen:Q.origen||'',confianza:'',por:quien,cuando:ahora,nota:'Pendiente de cantidad: '+(pr[0]||'revisar'),estado:'pendiente'};
@@ -24354,7 +24410,7 @@ function capColaGuardar(){
     if(!CAP.colaBlobs[q.hash]){ try{ await archivoGuardar({id:'cola-'+q.hash,blob:q.file,ref:'cola'}); CAP.colaBlobs[q.hash]=1; }catch(e){} } }
    Object.keys(CAP.colaBlobs||{}).forEach(function(h){ if(!vivos[h]){ try{ archivoBorrar('cola-'+h); }catch(e){} delete CAP.colaBlobs[h]; } });
    var meta=L.map(function(q){ return {id:q.id,nombre:q.nombre,archivo:q.file.name||q.nombre,tipo:q.file.type||'',pagina:q.pagina||0,paginas:q.paginas||0,hash:q.hash,metHash:q.metHash,
-    cat:q.cat,fid:q.fid,fincaLeida:q.fincaLeida,origen:q.origen,estado:q.estado,datos:q.datos,error:q.error,cadena:!!q.cadena,giro:q.giro||0}; });
+    cat:q.cat,fid:q.fid,fincaLeida:q.fincaLeida,origen:q.origen,estado:q.estado,datos:q.datos,error:q.error,cadena:!!q.cadena,giro:q.giro||0,geo:q.geo||null,tomada:q.tomada||'',envio:q.envio||''}; });
    var jm=JSON.stringify(meta);
    try{ await archivoGuardar({id:'cola-meta-'+(PRY||'sin-proyecto'),blob:new Blob([jm],{type:'application/json'}),ref:'cola'}); }catch(e){}
    localStorage.setItem(capColaClave(),jm);
@@ -24372,7 +24428,7 @@ async function capColaRestaurar(){
   if(!arch[m.hash]){ try{ var rec=await archivoLeer('cola-'+m.hash); if(rec&&rec.blob){ arch[m.hash]=new File([rec.blob],m.archivo,{type:m.tipo||rec.blob.type}); CAP.colaBlobs=CAP.colaBlobs||{}; CAP.colaBlobs[m.hash]=1; } }catch(e){} }
   if(!arch[m.hash])continue;
   var Q={id:m.id,file:arch[m.hash],nombre:m.nombre,pagina:m.pagina,paginas:m.paginas,hash:m.hash,metHash:m.metHash,cat:m.cat,fid:m.fid,fincaLeida:m.fincaLeida,
-   url:(m.tipo||'').indexOf('image/')===0?URL.createObjectURL(arch[m.hash]):'',origen:m.origen,estado:m.estado==='leyendo'?'leyendo':(m.estado==='espera'?'espera':'revisar'),cadena:!!m.cadena,giro:m.giro||0,datos:m.datos||{proveedor:'',numero:'',fecha:'',items:[],ilegible:[],confianza:'',observacion:''},error:m.error||''};
+   url:(m.tipo||'').indexOf('image/')===0?URL.createObjectURL(arch[m.hash]):'',origen:m.origen,estado:m.estado==='leyendo'?'leyendo':(m.estado==='espera'?'espera':'revisar'),cadena:!!m.cadena,giro:m.giro||0,geo:m.geo||null,tomada:m.tomada||'',envio:m.envio||'',datos:m.datos||{proveedor:'',numero:'',fecha:'',items:[],ilegible:[],confianza:'',observacion:''},error:m.error||''};
   if(Q.estado==='leyendo'){ Q.datos={proveedor:'',numero:'',fecha:'',items:[],ilegible:[],confianza:'',observacion:''}; releer.push(Q); }
   capCola().push(Q);
  }
@@ -24469,15 +24525,16 @@ async function capConfirmarBase(P0,silencio){
  var pr=capProblemas(P); if(pr.length){ if(!silencio)msg(pr[0]); return false; }
  var d=P.datos, ahora=new Date().toISOString(), quien=quienEdita();
  if(P.cat==='finca'){ S.insumos[P.fid]=S.insumos[P.fid]||{uLitros:true}; }
+ try{ capProvNormalizar(d); }catch(e){}
  var adj={}, tocadas={};
  var inc=d.items.filter(function(x){return x.incluir;});
  for(var i=0;i<inc.length;i++){
   var it=inc[i], l=capLinea(P.cat,it.linea), ref=refLinea(l,P.cat,P.fid);
   if(P.file&&!adj[ref]){
-   adj[ref]=await capGuardarOriginal(ref,P.file,P.hash,P.metHash);
+   adj[ref]=await capGuardarOriginal(ref,P.file,P.hash,P.metHash,P.geo);
   }
   var cv=capConvItem(it,l);
-  var reg={id:uid('reg'),giro:(P&&P.giro)||0,vehiculo:String(d.vehiculo||''),fecha:d.fecha||'',fechaNota:d.notaMes||((!d.fecha&&d.mesDeNombre)?'mes tomado del nombre del archivo':''),deduccion:it.deduccion||'',mes:'',mesLeido:(it.mes?mesCercano(it.mes,d.fecha,15):(d.fecha?mesCercano(normMes(d.mes),d.fecha,3):(normMes(d.mes)||''))),mesArchivo:d.mesArchivo||capMesDeNombre(P.nombre),mesManual:normMes(it.mesManual||d.mesManual)||'',numero:d.numero,proveedor:d.proveedor,cat:P.cat,fid:P.fid||'',
+  var reg={id:uid('reg'),giro:(P&&P.giro)||0,vehiculo:String(d.vehiculo||''),rtn:d.rtn||'',cliente:d.cliente||'',clienteRtn:d.clienteRtn||'',tomada:P.tomada||'',lat:P.geo?P.geo.lat:null,lon:P.geo?P.geo.lon:null,acc:P.geo?P.geo.acc:null,fecha:d.fecha||'',fechaNota:d.notaMes||((!d.fecha&&d.mesDeNombre)?'mes tomado del nombre del archivo':''),deduccion:it.deduccion||'',mes:'',mesLeido:(it.mes?mesCercano(it.mes,d.fecha,15):(d.fecha?mesCercano(normMes(d.mes),d.fecha,3):(normMes(d.mes)||''))),mesArchivo:d.mesArchivo||capMesDeNombre(P.nombre),mesManual:normMes(it.mesManual||d.mesManual)||'',numero:d.numero,proveedor:d.proveedor,cat:P.cat,fid:P.fid||'',
    linea:l.id,lineaNom:l.et,desc:it.desc,cantidad:it.cant,unidad:it.uni,conversion:cv.f,convAuto:cv.auto,
    cantidadLinea:Math.round(it.cant*cv.f*1e6)/1e6,unidadLinea:l.un,importe:isFinite(it.importe)?it.importe:null,
    adjuntoId:adj[ref]||'',archivo:P.nombre||'',pagina:P.pagina||0,hash:P.hash||'',metHash:P.metHash||'',
@@ -24599,14 +24656,16 @@ function vistaCaptura(){
  if(PV.length){
   h+='<div class="tarjeta cap-verificar"><h3>Registradas por la IA, por verificar · '+PV.length+'</h3><div class="cuerpo">'+
    '<p class="pista">Las tomó el operario con «Subir factura» y la IA ya las asignó a su fuente y su mes; ya suman al cálculo. Compare con el papel: si está bien, márquela correcta; si no, anúlela y vuelva a subirla.</p>'+
-   (ed?'<div class="acciones"><button type="button" data-ia-ver-todas="1">✓ Marcar todas como correctas</button></div>':'')+
+   (ed?'<div class="acciones"><button type="button" class="primario" data-vt-abrir="1">▶ Verificar una por una, con la foto</button><button type="button" data-ia-ver-todas="1">✓ Marcar todas como correctas</button></div>':'')+
    '<div class="tabla-caja"><table class="hoja"><thead><tr><th>Fecha</th><th>Factura</th><th>Fuente</th><th>Cantidad</th><th></th></tr></thead><tbody>'+
-   PV.slice().reverse().map(function(x){ return '<tr><td>'+esc(x.fecha||'')+'</td><td>'+esc(x.numero||'s/n')+'<div class="muted">'+esc(x.proveedor||'')+'</div></td><td>'+esc(x.lineaNom||'')+
+   PV.slice().reverse().map(function(x){ return '<tr><td>'+esc(x.fecha||'')+'</td><td>'+esc(x.numero||'s/n')+'<div class="muted">'+esc(x.proveedor||'')+'</div></td><td>'+esc(x.lineaNom||'')+alertaChip(x)+
     '</td><td class="n">'+fmt(nv(x.cantidad),2)+' '+esc(x.unidad||'')+'</td><td>'+(ed?('<button type="button" class="mini" data-ia-ver="'+esc(x.id)+'">✓ Correcta</button> <button type="button" class="mini" data-cap="anular" data-id="'+esc(x.id)+'">Anular</button>'):'')+'</td></tr>'; }).join('')+
    '</tbody></table></div></div></div>';
  }
  try{ h+=capCalendarioHTML(); }catch(e){}
  try{ h+=capVehiculosHTML(); }catch(e){}
+ try{ h+=capEvidenciasHTML(); }catch(e){}
+ try{ h+=capProveedoresHTML(); }catch(e){}
  /* 1 · subir: uno o varios documentos; la aplicación decide a qué fuente y a qué finca va cada uno */
  h+='<div class="tarjeta cap-subir"><h3>1 · Subir facturas y registros</h3><div class="cuerpo">'+
   (ed?('<label class="cap-zona"><input type="file" multiple accept="image/*,application/pdf,.docx,.xlsx,.xls,.csv,.ods" data-cap-subir="1" hidden>'+
@@ -24832,7 +24891,7 @@ document.addEventListener('click',function(ev){
 
 /* La factura se guarda tal cual llegó (sin recomprimir), para que su sello
    SHA-256 siga siendo el del documento original y se pueda comprobar después. */
-async function capGuardarOriginal(ref,file,sello,met){
+async function capGuardarOriginal(ref,file,sello,met,geo){
  var c=contenedor(ref); if(!c)return '';
  /* Si el documento ya estaba guardado en una carpeta del Centro de datos (Ingreso de datos), se vincula a su fuente sin guardarlo dos veces */
  if(sello&&ref.indexOf('linea:')===0){
@@ -24845,7 +24904,7 @@ async function capGuardarOriginal(ref,file,sello,met){
  if(ya)return ya.id;
  var id='ev-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,6);
  var meta={id:id,tipo:'documento',nombre:file.name||'factura',mime:file.type||'application/octet-stream',bytes:file.size,
-  ancho:0,alto:0,fecha:new Date().toISOString(),tecnico:tecnico(),lat:null,lon:null,acc:null,assetId:null,
+  ancho:0,alto:0,fecha:new Date().toISOString(),tecnico:tecnico(),lat:geo?geo.lat:null,lon:geo?geo.lon:null,acc:geo?geo.acc:null,assetId:null,
   sello:sello||'',selloMet:met||'',selladoEn:new Date().toISOString(),selloOrigen:'al subir',original:true};
  try{ await archivoGuardar({id:id,blob:file,ref:ref}); }catch(e){ msg('Este navegador no permite guardar archivos'); return ''; }
  c.obj.adjuntos=c.obj.adjuntos||[]; c.obj.adjuntos.push(meta); marcar(c.ruta);
@@ -28634,17 +28693,17 @@ function cadenaPintar(){
    (CADENA.sinRed?fila(CADENA.sinRed,'guardadas sin señal: se leen al volver la conexión','cad-lee'):'')+'</ul>'+
   (capSinRed()?'<p class="cad-sinred">📵 Sin conexión. Siga tomando fotos: quedan guardadas en el teléfono y la IA las lee y las asigna en cuanto vuelva la señal.</p>':'')+
   '<p class="cad-nota">Siga tomando fotos: no hace falta esperar. La IA identifica el mes, si es gasolina, diésel, gas o aceite, la cantidad y el vehículo, y la manda a su lugar y a su año. Deje la aplicación abierta hasta que «leyendo» llegue a 0.</p>'+
-  '<label class="cad-foto"><input type="file" accept="image/*,application/pdf" capture="environment" data-subir-factura="1" hidden>📷 '+(mala?'Repetir la foto':(CADENA.n?'Tomar otra foto':'Tomar foto de la factura'))+'</label>'+
+  cadFotoHTML(mala)+envHTML()+
   (op?'':'<button type="button" class="cad-fin" data-cadena-fin="1">'+(CADENA.leyendo?'Ocultar (la lectura sigue)':'Terminar')+'</button>')+'</div>';
 }
 async function cadenaAsignar(Q){
  if(!Q||Q.quitado||Q.estado!=='revisar')return;
- if(Q.dup){ CADENA.rep++; try{ capQuitarDeCola([Q]); }catch(e){} return; }
+ if(Q.dup){ CADENA.rep++; envioSet(Q.envio,{estado:'repetida'}); try{ capQuitarDeCola([Q]); }catch(e){} return; }
  if(!capProblemas(Q).length){
   var h=Q.hash, pg=Q.pagina||0, antes=CADENA.otroAnio||0;
   if(await capConfirmar(Q,true)){
    registros().forEach(function(r){ if(r.hash===h&&(r.pagina||0)===pg&&r.estado==='vigente'&&r.porVerificar===undefined){ r.porVerificar=true; } });
-   marcar('captura/registros'); if((CADENA.otroAnio||0)===antes)CADENA.reg++; return;
+   marcar('captura/registros'); if((CADENA.otroAnio||0)===antes)CADENA.reg++; else envioSet(Q.envio,{estado:'otroAnio'}); return;
   }
  }
  try{ if(await capRegistrarPendiente(Q)){ CADENA.rev++; return; } }catch(e){}
@@ -28674,14 +28733,11 @@ function cadenaEnviar(fs){ if(!fs.length)return; clearTimeout(_tAviso); CADENA.a
 document.addEventListener('change',async function(ev){ var t=ev.target; if(!t||!t.dataset||!t.dataset.subirFactura)return;
  var fs=[].slice.call(t.files||[]); t.value=''; if(!fs.length)return;
  if(!puedeSubirFacturas()){ msg('Su perfil no puede subir facturas'); return; }
- CADENA.activo=true; CADENA.malas=[];
- var buenas=[];
- for(var i=0;i<fs.length;i++){ var c=await calidadFoto(fs[i]); if(c.ok)buenas.push(fs[i]); else CADENA.malas.push({file:fs[i],motivo:c.motivo}); }
- if(buenas.length)cadenaEnviar(buenas); else cadenaPintar();
+ await facturasEntrantes(fs,false);
 });
 document.addEventListener('click',function(ev){ var b=ev.target&&ev.target.closest&&ev.target.closest('[data-cadena-fin],[data-cadena-igual],[data-cadena-descartar],[data-ia-ver],[data-ia-ver-todas],[data-chip-verificar]'); if(!b)return;
  if(b.dataset.chipVerificar){ ir('cap'); setTimeout(function(){ var z=document.querySelector('#v-cap .cap-verificar'); if(z)z.scrollIntoView({block:'start',behavior:'smooth'}); },200); return; }
- if(b.dataset.cadenaIgual){ var m=CADENA.malas.shift(); if(m)cadenaEnviar([m.file]); else cadenaPintar(); return; }
+ if(b.dataset.cadenaIgual){ var m=CADENA.malas.shift(); if(m){ envioSet(m.file.__envio,{estado:''}); cadenaEnviar([m.file]); } else cadenaPintar(); return; }
  if(b.dataset.cadenaDescartar){ CADENA.malas.shift(); cadenaPintar(); return; }
  if(b.dataset.cadenaFin){ cadenaAvisar(true); CADENA.activo=false; CADENA.malas=[]; if(!CADENA.leyendo){ CADENA.n=CADENA.reg=CADENA.rev=CADENA.rep=CADENA.otroAnio=0; } cadenaPintar(); if(vista==='cap')pintar(); return; }
  var quien=quienEdita(), ahora=new Date().toISOString(), n=0;
@@ -28714,11 +28770,11 @@ function capCalendarioHTML(){
   return pend?['cal-pend',String(rs.length),rs.length+' factura(s), '+pend+' por verificar o pendiente(s)']:['cal-ok',String(rs.length),rs.length+' factura(s) verificadas'];
  };
  var faltan=0;
- var filas=ids.map(function(id){ return '<tr><th scope="row">'+esc(lineas[id])+'</th>'+meses.map(function(m){ var c=celda(id,m); if(c[0]==='cal-falta')faltan++;
+ var filas=ids.map(function(id){ return '<tr><th scope="row">'+esc(lineas[id])+'</th>'+meses.map(function(m){ var c=calAjusteRev(celda(id,m),id,m,R); if(c[0]==='cal-falta')faltan++;
   return '<td class="'+c[0]+'" title="'+esc(c[2])+'">'+c[1]+'</td>'; }).join('')+'</tr>'; }).join('');
  return '<div class="tarjeta cap-cal"><h3>Calendario de consumo · '+esc(capAnioActual()||'')+'</h3><div class="cuerpo">'+
-  '<p class="pista">Cuántas facturas hay por mes y por combustible. <span class="cal-ley cal-ok">verde</span> verificadas · <span class="cal-ley cal-pend">amarillo</span> por verificar o pendientes · <span class="cal-ley cal-falta">rojo</span> mes vencido sin facturas'+(faltan?(' · <b>'+faltan+' mes(es) sin facturas</b>: pídalas o confirme que no hubo consumo'):'')+'.</p>'+
-  '<div class="tabla-caja"><table class="hoja cal-tabla"><thead><tr><th>Fuente</th>'+meses.map(function(m){ return '<th>'+NM[+m.slice(5,7)-1]+'</th>'; }).join('')+'</tr></thead><tbody>'+filas+'</tbody></table></div></div></div>';
+  '<p class="pista">Cuántas facturas hay por mes y por combustible. <span class="cal-ley cal-ok">verde</span> verificadas · <span class="cal-ley cal-pend">amarillo</span> por verificar o pendientes · <span class="cal-ley cal-falta">rojo</span> mes vencido sin facturas · <b>✓</b> mes revisado'+(puedeEditar()?' (toque el mes para marcarlo; no se bloquea: si después entra otra factura de ese mes, se avisa con «!»)':'')+(faltan?(' · <b>'+faltan+' mes(es) sin facturas</b>: pídalas o confirme que no hubo consumo'):'')+'.</p>'+
+  '<div class="tabla-caja"><table class="hoja cal-tabla"><thead><tr><th>Fuente</th>'+meses.map(function(m){ return calMesTH(m,NM); }).join('')+'</tr></thead><tbody>'+filas+'</tbody></table></div></div></div>';
 }
 /* Consumo por vehículo o equipo: cargas, total, carga típica y cargas fuera de lo normal (más del doble de la mediana) */
 function capVehiculosHTML(){
@@ -28741,10 +28797,536 @@ function pintarChipVerificar(){
  c.hidden=false; c.innerHTML='🔔 <b>'+(n+p)+'</b><span class="cv-txt"> por revisar</span>';
  c.title=n+' registradas por la IA por verificar'+(p?(' y '+p+' pendientes de completar'):'');
 }
+/* ====== Mejoras de la captura de facturas (02/12/2026) ======
+   1 · Cámara propia con marco guía y disparo automático cuando la imagen está nítida y quieta.
+   2 · Recorte y enderezado de la hoja (quita la mesa del fondo, como un escáner).
+   3 · «Mis envíos de hoy»: qué mandó el operario y en qué estado está cada factura.
+   4 · Ubicación (GPS) y hora exacta de cada foto, como respaldo de la evidencia.
+   5 · Verificación tarjeta por tarjeta, con la foto y los datos leídos.
+   6 · Alertas de lectura sospechosa: precio, cantidad, numeración, fecha y empresa.
+   7 · Catálogo de proveedores con RTN, que se llena solo con las facturas.
+   8 · Meses revisados: marca sin bloqueo; si después entra una factura de ese mes, se avisa.
+   10 · Facturas para el auditor: un ZIP con una carpeta por mes y, dentro, una por combustible. */
+function pad2(n){ return String(n).padStart(2,'0'); }
+function hoyLocal(){ var d=new Date(); return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate()); }
+function horaLocal(iso){ try{ var d=new Date(iso); return pad2(d.getHours())+':'+pad2(d.getMinutes()); }catch(e){ return ''; } }
+function fechaHoraLocal(iso){ try{ var d=new Date(iso); if(isNaN(d))return ''; return pad2(d.getDate())+'/'+pad2(d.getMonth()+1)+'/'+d.getFullYear()+' '+pad2(d.getHours())+':'+pad2(d.getMinutes()); }catch(e){ return ''; } }
+var NOMMES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+function mesNombre(m){ return /^\d{4}-\d{2}$/.test(String(m||''))?(NOMMES[+m.slice(5,7)-1]+' '+m.slice(0,4)):'Sin mes'; }
+function capRtn(x){ var d=String(x||'').replace(/\D/g,''); return d.length>=10?d.slice(0,14):''; }
+
+/* ---- 4 · ubicación y hora de la toma ---- */
+var GEO={ult:null,watch:null};
+function geoPedir(){
+ if(GEO.watch!=null||!navigator.geolocation)return;
+ try{ GEO.watch=navigator.geolocation.watchPosition(function(p){
+   GEO.ult={lat:Math.round(p.coords.latitude*1e6)/1e6,lon:Math.round(p.coords.longitude*1e6)/1e6,acc:Math.round(p.coords.accuracy||0),en:Date.now()}; },
+  function(){},{enableHighAccuracy:true,maximumAge:120000,timeout:30000}); }catch(e){}
+}
+function geoActual(){ var g=GEO.ult; return (g&&Date.now()-g.en<15*60000)?{lat:g.lat,lon:g.lon,acc:g.acc}:null; }
+
+/* ---- 3 · mis envíos de hoy (se guardan en este teléfono, por usuario) ---- */
+var ENV={L:null,abierto:false};
+function envClave(){ return 'arraigo-envios-'+String((SES&&SES.usuario)||'equipo').toLowerCase(); }
+function envLista(){
+ if(!ENV.L){ try{ ENV.L=JSON.parse(localStorage.getItem(envClave())||'[]')||[]; }catch(e){ ENV.L=[]; } }
+ var d=hoyLocal(); ENV.L=ENV.L.filter(function(e){ return e&&e.d===d; });
+ return ENV.L;
+}
+function envGuardar(){ try{ localStorage.setItem(envClave(),JSON.stringify(envLista().slice(-80))); }catch(e){ /* sin espacio en el equipo: la lista queda en memoria */ } }
+async function miniatura(file,w){
+ if(String(file.type||'').indexOf('image/')!==0)return '';
+ var bm=await createImageBitmap(file), k=w/Math.max(bm.width,bm.height), c=document.createElement('canvas');
+ c.width=Math.max(1,Math.round(bm.width*k)); c.height=Math.max(1,Math.round(bm.height*k)); c.getContext('2d').drawImage(bm,0,0,c.width,c.height); bm.close&&bm.close();
+ return c.toDataURL('image/jpeg',0.6);
+}
+async function envNuevo(file){
+ if(file.__envio)return file.__envio;
+ var e={id:uid('env'),d:hoyLocal(),t:new Date().toISOString(),pry:PRY||'',hash:'',estado:'',mini:''};
+ try{ e.mini=await miniatura(file,64); }catch(x){}
+ envLista().push(e); envGuardar(); file.__envio=e.id; return e.id;
+}
+function envioSet(id,o){ if(!id)return; var e=envLista().filter(function(x){ return x.id===id; })[0]; if(!e)return; Object.assign(e,o); envGuardar(); }
+function envEstado(e){
+ if(e.estado==='mala')return ['mala','Por repetir: la foto salió mal',''];
+ if(e.estado==='repetida')return ['rep','Repetida: ya estaba registrada',''];
+ if(e.estado==='otroAnio')return ['ok','Enviada al estudio de su año',''];
+ if(e.pry&&e.pry!==PRY)return ['ok','En el estudio de otro año',''];
+ var R=e.hash?registros().filter(function(r){ return r.hash===e.hash; }):[];
+ var V=R.filter(function(r){ return r.estado==='vigente'; });
+ if(V.length){ var r=V[0], det=[r.proveedor,r.numero?('n.º '+r.numero):'',V.map(function(x){ return (x.lineaNom||'')+' '+fmt(nv(x.cantidad),2)+' '+(x.unidad||''); }).join(' · ')].filter(Boolean).join(' · ');
+  return V.some(function(x){ return x.porVerificar; })?['ok','Asignada por la IA · '+mesNombre(mesDeRegistro(r)),det]:['ver','Verificada por el responsable ✓',det]; }
+ if(R.some(function(r){ return r.estado==='pendiente'; }))return ['rev','Para revisión del responsable','La IA no pudo leer todo: el responsable la completa'];
+ if(R.length)return ['anul','Anulada por el responsable',R[0].motivoAnula||''];
+ var Q=capCola().filter(function(q){ return q.hash===e.hash; })[0];
+ if(Q&&Q.estado==='espera')return ['lee','Guardada sin señal: se lee al volver la conexión',''];
+ if(Q&&Q.estado==='revisar')return ['rev','Para revisión del responsable',''];
+ return ['lee','La IA la está leyendo…',''];
+}
+function envHTML(){
+ var L=envLista().slice().reverse(); if(!L.length)return '';
+ var cu={};
+ var li=L.slice(0,40).map(function(e){ var s=envEstado(e); cu[s[0]]=(cu[s[0]]||0)+1;
+  return '<li class="env-'+s[0]+'">'+(e.mini?'<img src="'+esc(e.mini)+'" alt="">':'<span class="env-pdf" aria-hidden="true">📄</span>')+
+   '<span class="env-t"><b>'+esc(horaLocal(e.t))+' · '+esc(s[1])+'</b>'+(s[2]?'<small>'+esc(s[2])+'</small>':'')+'</span></li>'; }).join('');
+ return '<details class="cad-envios" data-env-det="1"'+(ENV.abierto?' open':'')+'><summary>Mis envíos de hoy · '+L.length+
+  (cu.rev?(' · <span class="env-r">'+cu.rev+' para revisión</span>'):'')+(cu.mala?(' · <span class="env-r">'+cu.mala+' por repetir</span>'):'')+'</summary><ul>'+li+'</ul></details>';
+}
+document.addEventListener('toggle',function(ev){ var t=ev.target; if(t&&t.dataset&&t.dataset.envDet)ENV.abierto=t.open; },true);
+
+/* ---- 2 · recorte y enderezado de la hoja ----
+   Se busca la hoja (la zona clara más grande), sus cuatro esquinas, y se lleva a un rectángulo con una
+   transformación de perspectiva. Si la detección no es segura (la hoja se sale de la foto, la mesa es tan
+   clara como el papel, la forma no es un cuadrilátero), la foto queda como estaba. */
+function homografia(src,dst){
+ var A=[],b=[],i,c,r,k;
+ for(i=0;i<4;i++){ var u=src[i][0],v=src[i][1],x=dst[i][0],y=dst[i][1];
+  A.push([u,v,1,0,0,0,-u*x,-v*x]); b.push(x); A.push([0,0,0,u,v,1,-u*y,-v*y]); b.push(y); }
+ for(c=0;c<8;c++){ var p=c; for(r=c+1;r<8;r++)if(Math.abs(A[r][c])>Math.abs(A[p][c]))p=r;
+  var t=A[c];A[c]=A[p];A[p]=t; t=b[c];b[c]=b[p];b[p]=t; if(Math.abs(A[c][c])<1e-10)return null;
+  for(r=c+1;r<8;r++){ var f=A[r][c]/A[c][c]; for(k=c;k<8;k++)A[r][k]-=f*A[c][k]; b[r]-=f*b[c]; } }
+ var h=new Array(8); for(r=7;r>=0;r--){ var s=b[r]; for(k=r+1;k<8;k++)s-=A[r][k]*h[k]; h[r]=s/A[r][r]; }
+ return h;
+}
+function detectarHoja(c){
+ var W=c.width,H=c.height,k=320/Math.max(W,H),w=Math.max(8,Math.round(W*k)),h=Math.max(8,Math.round(H*k));
+ var s=document.createElement('canvas'); s.width=w; s.height=h; var x=s.getContext('2d',{willReadFrequently:true}); x.drawImage(c,0,0,w,h);
+ var px=x.getImageData(0,0,w,h).data, n=w*h, g=new Uint8Array(n), hist=new Array(256).fill(0), i, t;
+ for(i=0;i<n;i++){ var v=(px[i*4]*0.299+px[i*4+1]*0.587+px[i*4+2]*0.114)|0; g[i]=v; hist[v]++; }
+ var sum=0; for(t=0;t<256;t++)sum+=t*hist[t];
+ var sB=0,wB=0,max=0,th=128,mB=0,mF=0;
+ for(t=0;t<256;t++){ wB+=hist[t]; if(!wB)continue; var wF=n-wB; if(!wF)break; sB+=t*hist[t]; var a=sB/wB,bb=(sum-sB)/wF,bt=wB*wF*(a-bb)*(a-bb); if(bt>max){ max=bt; th=t; mB=a; mF=bb; } }
+ if(mF-mB<40)return null;                                   /* papel y fondo casi del mismo tono */
+ var lab=new Int32Array(n), cola=new Int32Array(n), best=0, bestN=0, id=0;
+ for(i=0;i<n;i++){ if(g[i]<=th||lab[i])continue; id++; var qh=0,qt=0,cnt=0; cola[qt++]=i; lab[i]=id;
+  while(qh<qt){ var p=cola[qh++]; cnt++; var xx=p%w;
+   if(xx>0&&g[p-1]>th&&!lab[p-1]){ lab[p-1]=id; cola[qt++]=p-1; }
+   if(xx<w-1&&g[p+1]>th&&!lab[p+1]){ lab[p+1]=id; cola[qt++]=p+1; }
+   if(p>=w&&g[p-w]>th&&!lab[p-w]){ lab[p-w]=id; cola[qt++]=p-w; }
+   if(p<n-w&&g[p+w]>th&&!lab[p+w]){ lab[p+w]=id; cola[qt++]=p+w; } }
+  if(cnt>bestN){ bestN=cnt; best=id; } }
+ var frac=bestN/n; if(frac<0.12||frac>0.95)return null;
+ var tl,tr,br,bl,a1=1e9,a2=-1e9,a3=-1e9,a4=1e9,borde=0;
+ for(i=0;i<n;i++){ if(lab[i]!==best)continue; var X=i%w,Y=(i/w)|0,s1=X+Y,s2=X-Y;
+  if(s1<a1){a1=s1;tl=[X,Y];} if(s1>a2){a2=s1;br=[X,Y];} if(s2>a3){a3=s2;tr=[X,Y];} if(s2<a4){a4=s2;bl=[X,Y];}
+  if(X===0||Y===0||X===w-1||Y===h-1)borde++; }
+ if(borde>0.06*2*(w+h))return null;                         /* la hoja se sale de la foto: no se recorta */
+ var Q=[tl,tr,br,bl], ar=0; for(i=0;i<4;i++){ var P1=Q[i],P2=Q[(i+1)%4]; ar+=P1[0]*P2[1]-P2[0]*P1[1]; } ar=Math.abs(ar)/2;
+ if(ar<0.85*bestN||ar>1.5*bestN)return null;                /* no es un cuadrilátero */
+ var f=1/k; return Q.map(function(q){ return [(q[0]+0.5)*f,(q[1]+0.5)*f]; });
+}
+function enderezar(c,Q){
+ var d=function(a,b){ return Math.hypot(a[0]-b[0],a[1]-b[1]); };
+ var Wd=(d(Q[0],Q[1])+d(Q[3],Q[2]))/2, Hd=(d(Q[0],Q[3])+d(Q[1],Q[2]))/2, k=Math.min(1,2400/Math.max(Wd,Hd));
+ Wd=Math.round(Wd*k); Hd=Math.round(Hd*k); if(Wd<160||Hd<160)return null;
+ var Hm=homografia([[0,0],[Wd,0],[Wd,Hd],[0,Hd]],Q); if(!Hm)return null;
+ var sw=c.width, sh=c.height, sd=c.getContext('2d',{willReadFrequently:true}).getImageData(0,0,sw,sh).data;
+ var o=document.createElement('canvas'); o.width=Wd; o.height=Hd; var ox=o.getContext('2d'), od=ox.createImageData(Wd,Hd), D=od.data;
+ for(var v=0;v<Hd;v++){ for(var u=0;u<Wd;u++){
+  var den=Hm[6]*u+Hm[7]*v+1, X=(Hm[0]*u+Hm[1]*v+Hm[2])/den, Y=(Hm[3]*u+Hm[4]*v+Hm[5])/den, j=(v*Wd+u)*4;
+  var xi=X|0, yi=Y|0; D[j+3]=255;
+  if(xi<0||yi<0||xi>=sw-1||yi>=sh-1){ D[j]=D[j+1]=D[j+2]=255; continue; }
+  var fx=X-xi, fy=Y-yi, p=(yi*sw+xi)*4, q=p+sw*4;
+  for(var ch=0;ch<3;ch++)D[j+ch]=(sd[p+ch]*(1-fx)+sd[p+4+ch]*fx)*(1-fy)+(sd[q+ch]*(1-fx)+sd[q+4+ch]*fx)*fy; } }
+ ox.putImageData(od,0,0); return o;
+}
+function recortarCanvas(c,R){
+ var x=Math.max(0,Math.round(R.x)), y=Math.max(0,Math.round(R.y)), w=Math.min(c.width-x,Math.round(R.w)), h=Math.min(c.height-y,Math.round(R.h));
+ if(w<50||h<50)return c;
+ var o=document.createElement('canvas'); o.width=w; o.height=h; o.getContext('2d').drawImage(c,x,y,w,h,0,0,w,h); return o;
+}
+function canvasABlob(c){ return new Promise(function(ok){ c.toBlob(function(b){ ok(b); },'image/jpeg',0.9); }); }
+/* Foto que llega de la cámara del teléfono o de la galería: se endereza solo si la hoja se detecta con seguridad */
+async function capEnderezarArchivo(file){
+ if(String(file.type||'').indexOf('image/')!==0||file.size>25*1024*1024)return file;
+ var bm=await createImageBitmap(file), k=Math.min(1,3000/Math.max(bm.width,bm.height));
+ var c=document.createElement('canvas'); c.width=Math.round(bm.width*k); c.height=Math.round(bm.height*k); c.getContext('2d').drawImage(bm,0,0,c.width,c.height); bm.close&&bm.close();
+ var Q=detectarHoja(c); if(!Q)return file;
+ var o=enderezar(c,Q); if(!o)return file;
+ var b=await canvasABlob(o); if(!b)return file;
+ var f=new File([b],String(file.name||'factura').replace(/\.[a-z0-9]+$/i,'')+'.jpg',{type:'image/jpeg',lastModified:file.lastModified||Date.now()});
+ f.__enderezada=true; return f;
+}
+
+/* Entrada única de fotos y archivos de factura: cámara propia, cámara del teléfono o archivo guardado */
+async function facturasEntrantes(fs,deCamara){
+ CADENA.activo=true; if(!deCamara)CADENA.malas=[]; geoPedir();
+ if(!deCamara){ var cm=$('camara'); if(cm&&!cm.hidden&&!CAM.st)camCerrar(); }
+ var buenas=[];
+ for(var i=0;i<fs.length;i++){ var f=fs[i];
+  if(!deCamara&&String(f.type||'').indexOf('image/')===0){ try{ var f2=await capEnderezarArchivo(f); if(f2&&f2!==f){ f2.__geo=f.__geo; f=f2; } }catch(e){} }
+  if(!f.__tomada)f.__tomada=new Date(deCamara?Date.now():(f.lastModified||Date.now())).toISOString();
+  if(f.__geo===undefined)f.__geo=geoActual();
+  try{ await envNuevo(f); }catch(e){}
+  var c=deCamara?{ok:true}:await calidadFoto(f);
+  if(c.ok)buenas.push(f); else { CADENA.malas.push({file:f,motivo:c.motivo}); envioSet(f.__envio,{estado:'mala'}); }
+ }
+ if(buenas.length)cadenaEnviar(buenas); else cadenaPintar();
+}
+
+/* ---- 1 · cámara propia con marco guía y disparo automático ---- */
+var CAM={st:null,t:null,prev:null,ref:null,quietos:0,armada:true,auto:true,n:0,ocupada:false,luz:false,nitMax:0,pausa:false,yaAuto:false};
+try{ CAM.auto=localStorage.getItem('arraigo-cam-auto')!=='0'; }catch(e){}
+function camSoportada(){ return !!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)&&window.isSecureContext!==false; }
+function camEl(){
+ var e=$('camara'); if(e)return e;
+ e=document.createElement('div'); e.id='camara'; e.className='camara'; e.hidden=true; e.setAttribute('role','dialog'); e.setAttribute('aria-label','Cámara de facturas');
+ e.addEventListener('click',function(ev){ var b=ev.target.closest('[data-cam]'); if(b)camAccion(b.dataset.cam); });
+ document.body.appendChild(e); return e;
+}
+async function camAbrir(){
+ if(!puedeSubirFacturas()){ msg('Su perfil no puede subir facturas'); return; }
+ if(CAM.st)return;
+ var e=camEl();
+ e.innerHTML='<video playsinline muted autoplay></video><div class="cam-marco" aria-hidden="true"><i></i><i></i><i></i><i></i></div>'+
+  '<div class="cam-sup"><b>Coloque la factura dentro del marco</b><span class="cam-est">Abriendo la cámara…</span><span class="cam-cuenta" hidden></span></div>'+
+  '<div class="cam-flash"></div>'+
+  '<div class="cam-inf"><button type="button" data-cam="cerrar">Listo</button>'+
+  '<button type="button" class="cam-disp" data-cam="disparar" aria-label="Tomar la foto"><span></span></button>'+
+  '<button type="button" class="cam-auto" data-cam="auto"></button></div>'+
+  '<button type="button" class="cam-luz" data-cam="luz" hidden aria-label="Linterna">🔦</button>';
+ e.hidden=false; document.body.classList.add('con-camara');
+ CAM.armada=true; CAM.quietos=0; CAM.prev=null; CAM.ref=null; CAM.nitMax=0; CAM.luz=false; CAM.pausa=false;
+ camPintarAuto(); camCuenta(); geoPedir();
+ try{
+  CAM.st=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:3840},height:{ideal:2160}}});
+ }catch(err){
+  CAM.st=null;
+  e.querySelector('.cam-sup').innerHTML='<b>No se pudo abrir la cámara aquí</b><span class="cam-est mal">'+esc(String((err&&err.name)==='NotAllowedError'?'El permiso de la cámara está negado para esta aplicación.':'La cámara no respondió.'))+'</span>'+
+   '<label class="cam-nativa"><input type="file" accept="image/*" capture="environment" data-subir-factura="1" hidden>📷 Usar la cámara del teléfono</label>';
+  return;
+ }
+ if($('camara').hidden){ camParar(); return; }
+ var v=e.querySelector('video'); v.srcObject=CAM.st; try{ await v.play(); }catch(x){}
+ try{ var tr=CAM.st.getVideoTracks()[0], cp=tr.getCapabilities?tr.getCapabilities():null;
+  if(cp&&cp.torch)e.querySelector('.cam-luz').hidden=false;
+  if(cp&&cp.focusMode&&cp.focusMode.indexOf('continuous')>=0)tr.applyConstraints({advanced:[{focusMode:'continuous'}]}).catch(function(){}); }catch(x){}
+ clearInterval(CAM.t); CAM.t=setInterval(camAnalizar,280);
+}
+function camParar(){ clearInterval(CAM.t); CAM.t=null; try{ if(CAM.st)CAM.st.getTracks().forEach(function(t){ t.stop(); }); }catch(e){} CAM.st=null; }
+function camCerrar(){ camParar(); var e=$('camara'); if(e){ e.hidden=true; e.innerHTML=''; } document.body.classList.remove('con-camara'); cadenaPintar(); }
+function camPintarAuto(){ var b=document.querySelector('#camara .cam-auto'); if(b)b.innerHTML='Automática<br><b>'+(CAM.auto?'sí':'no')+'</b>'; }
+function camCuenta(){ var c=document.querySelector('#camara .cam-cuenta'); if(!c)return; c.hidden=!CAM.n;
+ c.textContent='Enviadas: '+CAM.n+(CADENA.leyendo?(' · la IA está leyendo '+CADENA.leyendo):' · la IA ya las leyó'); }
+function camEstado(e){ var x=document.querySelector('#camara .cam-est'); if(!x)return; x.className='cam-est '+e[0]; x.textContent=e[1];
+ var cm=$('camara'); if(cm)cm.classList.toggle('lista',e[0]==='ok'&&CAM.armada); }
+function camRegion(v){
+ var e=$('camara'), m=e&&e.querySelector('.cam-marco'); if(!m)return null;
+ var mr=m.getBoundingClientRect(), r=v.getBoundingClientRect(), vw=v.videoWidth, vh=v.videoHeight; if(!vw||!vh||!r.width)return null;
+ var s=Math.max(r.width/vw,r.height/vh), ox=r.left+(r.width-vw*s)/2, oy=r.top+(r.height-vh*s)/2;
+ var x=Math.max(0,(mr.left-ox)/s), y=Math.max(0,(mr.top-oy)/s), x2=Math.min(vw,(mr.right-ox)/s), y2=Math.min(vh,(mr.bottom-oy)/s);
+ return (x2-x>20&&y2-y>20)?{x:x,y:y,w:x2-x,h:y2-y}:null;
+}
+function camAnalizar(){
+ var e=$('camara'); if(!e||e.hidden||CAM.ocupada||!CAM.st)return; var v=e.querySelector('video'); if(!v||v.readyState<2)return;
+ var R=camRegion(v); if(!R)return;
+ var w=200, h=Math.max(8,Math.round(200*R.h/R.w)), c=CAM.cv||(CAM.cv=document.createElement('canvas')); c.width=w; c.height=h;
+ var x=c.getContext('2d',{willReadFrequently:true}); x.drawImage(v,R.x,R.y,R.w,R.h,0,0,w,h);
+ var px=x.getImageData(0,0,w,h).data, n=w*h, g=new Float32Array(n), s=0, claros=0, i;
+ for(i=0;i<n;i++){ var y=0.299*px[i*4]+0.587*px[i*4+1]+0.114*px[i*4+2]; g[i]=y; s+=y; if(y>140)claros++; }
+ var media=s/n, lap=0, m=0;
+ for(var yy=1;yy<h-1;yy++)for(var xx=1;xx<w-1;xx++){ var o=yy*w+xx, L=g[o-1]+g[o+1]+g[o-w]+g[o+w]-4*g[o]; lap+=L*L; m++; }
+ var nit=m?lap/m:0, mov=99, cambio=99;
+ if(CAM.prev&&CAM.prev.length===n){ var d=0; for(i=0;i<n;i++)d+=Math.abs(g[i]-CAM.prev[i]); mov=d/n; }
+ if(CAM.ref&&CAM.ref.length===n){ var d2=0; for(i=0;i<n;i++)d2+=Math.abs(g[i]-CAM.ref[i]); cambio=d2/n; }
+ CAM.prev=g; CAM.nitMax=Math.max(CAM.nitMax*0.97,nit);
+ var est;
+ if(!CAM.armada){ if(cambio>14){ CAM.armada=true; CAM.quietos=0; } est=['ok','Foto enviada ✓ · coloque la siguiente factura']; }
+ else if(media<50){ CAM.quietos=0; est=['mal','Falta luz: acérquese a una ventana'+(e.querySelector('.cam-luz').hidden?'':' o encienda la linterna')]; }
+ else if(claros/n<0.25){ CAM.quietos=0; est=['esp','Coloque la factura dentro del marco']; }
+ else if(mov>5){ CAM.quietos=0; est=['esp','Sostenga el teléfono quieto…']; }
+ else if(nit<40||nit<0.6*CAM.nitMax){ CAM.quietos=0; est=['esp','Enfocando… acerque o aleje un poco el teléfono']; }
+ else { CAM.quietos++; est=['ok',CAM.auto?'Quieto… tomando la foto':'Lista: toque el botón blanco']; }
+ camEstado(est);
+ if(CAM.auto&&CAM.armada&&CAM.quietos>=4)camDisparar(false);
+}
+function camFlash(){ var f=document.querySelector('#camara .cam-flash'); if(!f)return; f.classList.add('on'); setTimeout(function(){ f.classList.remove('on'); },60); }
+async function camDisparar(manual){
+ if(CAM.ocupada)return; var e=$('camara'), v=e&&e.querySelector('video'); if(!v||!v.videoWidth)return;
+ CAM.ocupada=true; CAM.quietos=0;
+ try{
+  var vw=v.videoWidth, vh=v.videoHeight, k=Math.min(1,3000/Math.max(vw,vh)), c=document.createElement('canvas');
+  c.width=Math.round(vw*k); c.height=Math.round(vh*k); c.getContext('2d').drawImage(v,0,0,c.width,c.height);
+  var refFrame=CAM.prev;
+  camFlash(); try{ navigator.vibrate&&navigator.vibrate(40); }catch(x){}
+  camEstado(['esp','Preparando la foto…']);
+  var R=camRegion(v), Rk=R?{x:R.x*k,y:R.y*k,w:R.w*k,h:R.h*k}:null;
+  /* Se busca la hoja dentro del marco, con un margen; si no se detecta, se recorta al marco */
+  var base=Rk?recortarCanvas(c,{x:Rk.x-Rk.w*0.06,y:Rk.y-Rk.h*0.06,w:Rk.w*1.12,h:Rk.h*1.12}):c, sal=null, Q=null;
+  try{ Q=detectarHoja(base); if(Q)sal=enderezar(base,Q); }catch(x){ sal=null; }
+  if(!sal)sal=Rk?recortarCanvas(c,Rk):c;
+  var blob=await canvasABlob(sal); if(!blob)throw new Error('sin imagen');
+  var t=new Date(), nom='factura-'+t.getFullYear()+pad2(t.getMonth()+1)+pad2(t.getDate())+'-'+pad2(t.getHours())+pad2(t.getMinutes())+pad2(t.getSeconds())+'.jpg';
+  var f=new File([blob],nom,{type:'image/jpeg',lastModified:t.getTime()});
+  f.__tomada=t.toISOString(); f.__geo=geoActual(); f.__enderezada=!!Q;
+  if(!manual){ var cq=await calidadFoto(f); if(!cq.ok){ camEstado(['mal',cq.motivo+' · se repite sola']); return; } }
+  CAM.ref=refFrame; CAM.armada=false; CAM.n++; camCuenta();
+  camEstado(['ok','Foto enviada ✓ · coloque la siguiente factura']);
+  facturasEntrantes([f],true).then(camCuenta);
+ }catch(err){ camEstado(['mal','No se pudo tomar la foto: intente de nuevo']); }
+ finally{ CAM.ocupada=false; }
+}
+function camAccion(a){
+ if(a==='cerrar')return camCerrar();
+ if(a==='disparar')return camDisparar(true);
+ if(a==='auto'){ CAM.auto=!CAM.auto; try{ localStorage.setItem('arraigo-cam-auto',CAM.auto?'1':'0'); }catch(e){} camPintarAuto(); return; }
+ if(a==='luz'){ try{ var tr=CAM.st&&CAM.st.getVideoTracks()[0]; CAM.luz=!CAM.luz; tr&&tr.applyConstraints({advanced:[{torch:CAM.luz}]}).catch(function(){}); }catch(e){} }
+}
+/* Si el operario cambia de aplicación, la cámara se apaga y vuelve a encender al regresar */
+document.addEventListener('visibilitychange',function(){ var e=$('camara'); if(!e||e.hidden)return;
+ if(document.hidden){ CAM.pausa=true; camParar(); } else if(CAM.pausa){ CAM.pausa=false; camAbrir(); } });
+function cadFotoHTML(mala){
+ var t=mala?'Repetir la foto':(CADENA.n?'Tomar otra foto':'Tomar foto de la factura');
+ var nat='<input type="file" accept="image/*,application/pdf" capture="environment" data-subir-factura="1" hidden>';
+ if(!camSoportada())return '<label class="cad-foto">'+nat+'📷 '+t+'</label>';
+ return '<button type="button" class="cad-foto" data-cam-abrir="1">📷 '+(mala?'Repetir la foto':(CADENA.n?'Seguir tomando fotos':'Abrir la cámara'))+'</button>'+
+  '<label class="cad-nativa"><input type="file" accept="image/*,application/pdf" multiple data-subir-factura="1" hidden>o elegir fotos o PDF ya guardados en el teléfono</label>';
+}
+/* El botón «Subir factura» de la barra abre la cámara propia; si el equipo no la permite, la del teléfono */
+document.addEventListener('click',function(ev){
+ var b=ev.target&&ev.target.closest&&ev.target.closest('[data-cam-abrir],label.btn-factura');
+ if(!b||!camSoportada())return;
+ ev.preventDefault(); CADENA.activo=true; cadenaPintar(); camAbrir();
+},true);
+
+/* ---- 6 · alertas de lectura sospechosa ---- */
+function medianaDe(v){ v=v.filter(function(x){ return isFinite(x)&&x>0; }).sort(function(a,b){ return a-b; }); return v.length?v[Math.floor(v.length/2)]:NaN; }
+function serieNum(n){ var m=/^(.*?)(\d{4,})\s*$/.exec(String(n||'').trim()); return m?m[1].replace(/[^0-9a-z]/gi,''):''; }
+function capRtnEmpresa(){
+ var r=capRtn(S.prod&&S.prod.rtnEmpresa); if(r)return r;
+ var c={}, t=0; registros().forEach(function(x){ var k=capRtn(x.clienteRtn); if(k&&x.estado!=='anulado'){ c[k]=(c[k]||0)+1; t++; } });
+ var k=Object.keys(c).sort(function(a,b){ return c[b]-c[a]; })[0];
+ return (k&&c[k]>=3&&c[k]>=0.6*t)?k:'';
+}
+function capTarde(r){ var m=mesDeRegistro(r), x=((S.prod&&S.prod.mesesRev)||{})[m]; return !!(x&&r.cuando&&r.cuando>x.en); }
+function capAlertas(r){
+ var A=[]; if(!r||r.estado==='anulado')return A;
+ var otros=registros().filter(function(x){ return x!==r&&x.estado!=='anulado'&&(!r.hash||x.hash!==r.hash); });
+ if(r.fecha&&r.fecha>hoyLocal())A.push('La fecha '+r.fecha+' es posterior a hoy');
+ else if(r.fecha&&!capEnPeriodo(r))A.push('La fecha '+r.fecha+' queda fuera del período del estudio');
+ var pu=function(x){ var q=nv(x.cantidad), i=nv(x.importe); return (q>0&&i>0)?i/q:NaN; };
+ var p=pu(r);
+ if(isFinite(p)){ var mp=medianaDe(otros.filter(function(x){ return x.linea===r.linea&&x.unidad===r.unidad; }).map(pu));
+  if(isFinite(mp)&&(p>mp*1.6||p<mp/1.6))A.push('Precio por '+(r.unidad||'unidad')+' de L '+fmt(p,2)+' fuera de lo normal (lo típico es L '+fmt(mp,2)+'): revise la cantidad leída'); }
+ var q=nv(r.cantidadLinea), vh=String(r.vehiculo||'').trim().toUpperCase();
+ if(q>0){
+  var base=otros.filter(function(x){ return x.linea===r.linea&&(!vh||String(x.vehiculo||'').trim().toUpperCase()===vh); });
+  if(base.length<4)base=otros.filter(function(x){ return x.linea===r.linea; });
+  var mq=base.length>=4?medianaDe(base.map(function(x){ return nv(x.cantidadLinea); })):NaN;
+  if(isFinite(mq)&&q>3*mq)A.push('Cantidad '+fmt(q,2)+' '+(r.unidadLinea||'')+' muy alta para '+(vh?('el vehículo '+vh):'esta fuente')+' (lo típico es '+fmt(mq,2)+')');
+  if(vh&&/diesel|gasolin/i.test(r.linea+' '+(r.lineaNom||''))){ var un=String(r.unidadLinea||'').toLowerCase(), gal=/gal/.test(un)?q:(/^l|litro/.test(un)?q/3.785:NaN);
+   if(isFinite(gal)&&gal>150)A.push('Más de 150 galones en una sola carga del vehículo '+vh+': confirme que no es el total en lempiras'); }
+ }
+ if(r.numero){ var nn=String(r.numero).replace(/[^0-9a-z]/gi,'').toLowerCase(), np=capNormTx(r.proveedor);
+  if(nn.length>=4&&otros.some(function(x){ return String(x.numero||'').replace(/[^0-9a-z]/gi,'').toLowerCase()===nn&&capNormTx(x.proveedor)===np; }))
+   A.push('El número de factura '+r.numero+' ya aparece en otra factura de '+(r.proveedor||'este proveedor'));
+  var se=serieNum(r.numero), del=otros.filter(function(x){ return np&&capNormTx(x.proveedor)===np&&serieNum(x.numero); });
+  if(se&&del.length>=3&&!del.some(function(x){ return serieNum(x.numero)===se; }))A.push('La serie de numeración no es la habitual de '+(r.proveedor||'este proveedor'));
+ }
+ var re=capRtnEmpresa(), cr=capRtn(r.clienteRtn);
+ if(re&&cr&&cr!==re)A.push('La factura está a nombre de otro RTN ('+cr+(r.cliente?(', '+r.cliente):'')+'), no de la empresa');
+ if(r.proveedor&&!/persona natural/i.test(r.proveedor)){ var P=capProveedores(); if(P.length>=3&&!capProvBuscar(P,r.proveedor,r.rtn,r))A.push('Proveedor nuevo: confirme que la compra es de la empresa'); }
+ if(capTarde(r))A.push('Entró después de marcar '+mesNombre(mesDeRegistro(r))+' como revisado');
+ return A;
+}
+function alertaChip(r){ var A=capAlertas(r); return A.length?(' <span class="alerta-ia" title="'+esc(A.join(' · '))+'">⚠ '+A.length+'</span>'):''; }
+
+/* ---- 7 · catálogo de proveedores ---- */
+function capProveedores(){
+ var G={}, porRtn={}, porNom={};
+ registros().forEach(function(r){
+  if(r.estado==='anulado'||!r.proveedor||/persona natural/i.test(r.proveedor))return;
+  var rt=capRtn(r.rtn), nn=capNormTx(r.proveedor), k=(rt&&porRtn[rt])||porNom[nn]||(rt?('rtn:'+rt):('nom:'+nn));
+  var g=G[k]||(G[k]={k:k,nombres:{},rtn:'',lineas:{},n:0,ult:'',pu:[],ids:{}});
+  if(rt){ if(!g.rtn)g.rtn=rt; porRtn[rt]=k; } porNom[nn]=k;
+  g.nombres[r.proveedor]=(g.nombres[r.proveedor]||0)+1; g.lineas[r.lineaNom||r.linea||'']=1; g.n++; g.ids[r.id]=1;
+  if((r.fecha||'')>g.ult)g.ult=r.fecha||'';
+  var p=nv(r.importe)/nv(r.cantidad); if(isFinite(p)&&p>0)g.pu.push(p);
+ });
+ var ov=(S.prod&&S.prod.proveedores)||{};
+ return Object.keys(G).map(function(k){ var g=G[k];
+  g.nombre=Object.keys(g.nombres).sort(function(a,b){ return g.nombres[b]-g.nombres[a]; })[0];
+  var o=ov[k]||{}; if(o.nombre)g.nombre=o.nombre; if(o.rtn)g.rtn=o.rtn; return g; })
+  .sort(function(a,b){ return b.n-a.n; });
+}
+function capPalabras(s){ return capNormTx(s).split(' ').filter(function(w){ return w.length>=3&&['sociedad','anonima','variable','capital','responsabilidad','limitada','de','del','los','las'].indexOf(w)<0; }); }
+function capProvBuscar(P,nombre,rtn,excluir){
+ var rt=capRtn(rtn), nn=capNormTx(nombre), pal=capPalabras(nombre);
+ return P.filter(function(g){
+  if(excluir&&g.ids[excluir.id]&&g.n<=1)return false;
+  if(rt&&g.rtn===rt)return true;
+  if(!nn)return false;
+  if(Object.keys(g.nombres).some(function(x){ return capNormTx(x)===nn; })||capNormTx(g.nombre)===nn)return true;
+  var gp=capPalabras(g.nombre); if(!pal.length||!gp.length)return false;
+  var com=pal.filter(function(w){ return gp.indexOf(w)>=0; }).length;
+  return com/Math.max(pal.length,gp.length)>=0.6;
+ })[0]||null;
+}
+/* Al registrar: el proveedor se escribe como en el catálogo (aunque la foto se leyera a medias) y se completa su RTN */
+function capProvNormalizar(d){
+ if(!d)return; var P=capProveedores(); if(!P.length)return;
+ var g=capProvBuscar(P,d.proveedor,d.rtn); if(!g)return;
+ if(d.proveedor&&d.proveedor!==g.nombre)d.proveedorLeido=d.proveedor;
+ d.proveedor=g.nombre; if(!capRtn(d.rtn)&&g.rtn)d.rtn=g.rtn;
+}
+function capProveedoresHTML(){
+ if(!puedeEditar())return ''; var P=capProveedores(); if(!P.length)return '';
+ var re=capRtnEmpresa();
+ return '<div class="tarjeta cap-prov"><h3>Proveedores habituales · '+P.length+'</h3><div class="cuerpo">'+
+  '<p class="pista">Se llena solo con las facturas. Sirve para reconocer al proveedor aunque la foto no se lea bien (por su RTN o por su nombre) y para avisar cuando llega una factura de un proveedor nuevo o a nombre de otra empresa.</p>'+
+  '<div class="campo"><label for="rtn-emp">RTN de la empresa (a cuyo nombre deben venir las facturas)</label><input id="rtn-emp" inputmode="numeric" data-rtn-emp="1" value="'+esc((S.prod&&S.prod.rtnEmpresa)||'')+'" placeholder="'+esc(re?('Detectado en las facturas: '+re):'14 dígitos')+'"></div>'+
+  '<details><summary>Ver el listado de proveedores</summary><div class="tabla-caja"><table class="hoja"><thead><tr><th>Proveedor</th><th>RTN</th><th>Productos</th><th>Facturas</th><th>Última</th><th>Precio típico</th></tr></thead><tbody>'+
+  P.slice(0,80).map(function(g){ var med=medianaDe(g.pu), otros=Object.keys(g.nombres).filter(function(n){ return n!==g.nombre; });
+   return '<tr><td>'+esc(g.nombre)+(otros.length?('<div class="muted">también leído como: '+esc(otros.slice(0,3).join(' · '))+'</div>'):'')+'</td>'+
+    '<td><input class="prov-rtn" inputmode="numeric" data-prov-rtn="'+esc(g.k)+'" value="'+esc(g.rtn)+'" placeholder="agregar"></td>'+
+    '<td>'+esc(Object.keys(g.lineas).filter(Boolean).join(', '))+'</td><td class="n">'+g.n+'</td><td>'+esc(g.ult)+'</td><td class="n">'+(isFinite(med)?('L '+fmt(med,2)):'—')+'</td></tr>'; }).join('')+
+  '</tbody></table></div></details></div></div>';
+}
+document.addEventListener('change',function(ev){ var t=ev.target; if(!t||!t.dataset)return;
+ if(t.dataset.rtnEmp){ if(!puedeEditar())return; S.prod=S.prod||{}; S.prod.rtnEmpresa=capRtn(t.value); t.value=S.prod.rtnEmpresa;
+  marcar('gestion/declaraciones'); guardarLocal(); msg(S.prod.rtnEmpresa?'RTN de la empresa guardado':'RTN de la empresa borrado: se usa el detectado en las facturas'); return; }
+ if(t.dataset.provRtn){ if(!puedeEditar())return; S.prod=S.prod||{}; S.prod.proveedores=S.prod.proveedores||{};
+  var k=t.dataset.provRtn, o=S.prod.proveedores[k]=S.prod.proveedores[k]||{}; o.rtn=capRtn(t.value); t.value=o.rtn;
+  marcar('gestion/declaraciones'); guardarLocal(); msg('RTN del proveedor guardado'); }
+});
+
+/* ---- 8 · meses revisados (sin bloqueo) ---- */
+function calMesTH(m,NM){
+ var x=((S.prod&&S.prod.mesesRev)||{})[m], et=NM[+m.slice(5,7)-1]+(x?' ✓':'');
+ if(!puedeEditar())return '<th'+(x?(' class="cal-rev" title="Mes revisado por '+esc(x.por||'')+' el '+esc(String(x.en||'').slice(0,10))+'"'):'')+'>'+et+'</th>';
+ return '<th><button type="button" class="cal-mes'+(x?' rev':'')+'" data-mes-rev="'+esc(m)+'" title="'+esc(x?('Revisado por '+(x.por||'')+' el '+String(x.en||'').slice(0,10)+'. Toque para quitar la marca'):'Toque para marcar '+mesNombre(m)+' como revisado')+'">'+et+'</button></th>';
+}
+function calAjusteRev(c,id,m,R){
+ var x=((S.prod&&S.prod.mesesRev)||{})[m]; if(!x)return c;
+ var t=R.filter(function(r){ return r.linea===id&&mesDeRegistro(r)===m&&r.cuando&&r.cuando>x.en; }).length;
+ c=c.slice(); c[0]+=' cal-revisado';
+ if(t){ c[0]+=' cal-tarde'; c[1]=(c[1]||'')+'!'; c[2]=(c[2]?c[2]+' · ':'')+t+' entraron después de marcar el mes como revisado'; }
+ return c;
+}
+document.addEventListener('click',function(ev){ var b=ev.target&&ev.target.closest&&ev.target.closest('[data-mes-rev]'); if(!b||!puedeEditar())return;
+ var m=b.dataset.mesRev; S.prod=S.prod||{}; var M=S.prod.mesesRev=S.prod.mesesRev||{};
+ if(M[m]){ delete M[m]; anotar('dato','Mes sin marca de revisado',mesNombre(m),'',quienEdita()); msg(mesNombre(m)+': se quitó la marca de revisado'); }
+ else { M[m]={por:quienEdita(),en:new Date().toISOString()}; anotar('dato','Mes marcado como revisado',mesNombre(m),'','No se bloquea: si entra otra factura de ese mes, se avisa'); msg(mesNombre(m)+' marcado como revisado. Si entra otra factura de ese mes, se le avisará.'); }
+ marcar('gestion/declaraciones'); guardarLocal(); pintar();
+});
+
+/* ---- 5 · verificación tarjeta por tarjeta ---- */
+var VT={L:[],i:0,url:''};
+function vtGrupos(){ var M={}, orden=[];
+ registros().filter(function(r){ return r.porVerificar&&r.estado==='vigente'; }).forEach(function(r){ var k=r.hash?(r.hash+'|'+(r.pagina||0)):r.id; if(!M[k]){ M[k]=[]; orden.push(k); } M[k].push(r); });
+ return orden.map(function(k){ return M[k]; });
+}
+function vtAbrir(){
+ if(!puedeEditar())return; VT.L=vtGrupos(); VT.i=0; if(!VT.L.length){ msg('No hay facturas por verificar'); return; }
+ var e=$('vt'); if(!e){ e=document.createElement('div'); e.id='vt'; e.className='vt'; e.setAttribute('role','dialog'); e.setAttribute('aria-label','Verificar facturas'); document.body.appendChild(e);
+  e.addEventListener('click',function(ev){ var b=ev.target.closest('[data-vt]'); if(b)vtAccion(b.dataset.vt,b); }); }
+ e.hidden=false; document.body.classList.add('con-vt'); vtPintar();
+}
+function vtMeta(id){ if(!id)return null; var x=adjuntosTodos().filter(function(y){ return y.a.id===id; })[0]; return x?x.a:null; }
+async function vtPintar(){
+ var e=$('vt'); if(!e||e.hidden)return;
+ if(VT.url){ try{ URL.revokeObjectURL(VT.url); }catch(x){} VT.url=''; }
+ if(VT.i>=VT.L.length){ e.innerHTML='<div class="vt-caja vt-fin"><h3>✓ Terminado</h3><p>No quedan facturas por verificar en esta tanda.</p><button type="button" class="primario" data-vt="cerrar">Cerrar</button></div>'; return; }
+ var G=VT.L[VT.i], r=G[0], A=[];
+ G.forEach(function(x){ capAlertas(x).forEach(function(a){ if(A.indexOf(a)<0)A.push(a); }); });
+ var fila=function(t,v){ return v?('<div><dt>'+esc(t)+'</dt><dd>'+esc(v)+'</dd></div>'):''; };
+ e.innerHTML='<div class="vt-caja"><div class="vt-cab"><b>Verificar facturas · '+(VT.i+1)+' de '+VT.L.length+'</b><button type="button" data-vt="cerrar" aria-label="Cerrar">✕</button></div>'+
+  '<div class="vt-cuerpo"><div class="vt-foto" data-vt="zoom" title="Toque para acercar"><span class="vt-msj">Cargando la foto…</span></div>'+
+  '<div class="vt-datos">'+(A.length?('<ul class="vt-alertas">'+A.map(function(a){ return '<li>⚠ '+esc(a)+'</li>'; }).join('')+'</ul>'):'<p class="vt-sin">Sin alertas: los datos se ven normales.</p>')+
+  '<dl>'+fila('Fecha',r.fecha)+fila('Suma en el mes',mesNombre(mesDeRegistro(r)))+fila('Factura',r.numero||'sin número')+fila('Proveedor',(r.proveedor||'')+(r.rtn?(' · RTN '+r.rtn):''))+
+   G.map(function(x){ return fila(x.lineaNom||'Fuente',fmt(nv(x.cantidad),2)+' '+(x.unidad||'')+((x.unidadLinea&&x.unidadLinea!==x.unidad)?(' = '+fmt(nv(x.cantidadLinea),2)+' '+x.unidadLinea):'')); }).join('')+
+   (r.importe!=null&&isFinite(nv(r.importe))?fila('Importe','L '+fmt(nv(r.importe),2)):'')+fila('Vehículo o equipo',r.vehiculo)+
+   fila('Foto tomada',[r.tomada?fechaHoraLocal(r.tomada):'',r.por||''].filter(Boolean).join(' · '))+
+   (r.lat!=null?('<div><dt>Ubicación</dt><dd><a href="https://www.google.com/maps?q='+encodeURIComponent(r.lat+','+r.lon)+'" target="_blank" rel="noopener">'+esc(r.lat+', '+r.lon)+'</a>'+(r.acc?(' ±'+esc(r.acc)+' m'):'')+'</dd></div>'):'')+'</dl></div></div>'+
+  '<div class="vt-acc"><button type="button" class="vt-mal" data-vt="mal">✗ Está mal</button><button type="button" data-vt="saltar">Saltar</button><button type="button" class="vt-bien" data-vt="bien">✓ Correcta</button></div>'+
+  '<div class="vt-motivos" hidden><b>¿Qué tiene mal? La factura se anula (queda con su motivo) y se vuelve a subir.</b>'+
+   ['Datos mal leídos','No es de la empresa','Factura repetida','Foto ilegible'].map(function(m){ return '<button type="button" data-vt="anular" data-m="'+esc(m)+'">'+esc(m)+'</button>'; }).join('')+
+   '<button type="button" data-vt="no-anular">Cancelar</button></div></div>';
+ var f=e.querySelector('.vt-foto'), meta=vtMeta(r.adjuntoId);
+ if(!meta){ f.innerHTML='<span class="vt-msj">Esta factura no tiene foto guardada</span>'; return; }
+ var b=await cdsBlob(meta); if(VT.L[VT.i]!==G||e.hidden)return;
+ if(!b){ f.innerHTML='<span class="vt-msj">La foto todavía no llega a este equipo: se está subiendo desde el teléfono del operario</span>'; return; }
+ if(String(b.type||meta.mime||'').indexOf('pdf')>=0){ VT.url=URL.createObjectURL(b); f.innerHTML='<a class="vt-msj" href="'+VT.url+'" target="_blank" rel="noopener">Abrir el PDF'+(r.pagina?(' (página '+r.pagina+')'):'')+'</a>'; return; }
+ if(r.giro){ try{ b=await capGirarBlob(b,r.giro); }catch(x){} }
+ VT.url=URL.createObjectURL(b); f.innerHTML='<img src="'+VT.url+'" alt="Foto de la factura">';
+}
+function vtAccion(a,b){
+ var e=$('vt'); if(!e)return;
+ if(a==='cerrar'){ e.hidden=true; e.innerHTML=''; document.body.classList.remove('con-vt'); if(VT.url){ try{ URL.revokeObjectURL(VT.url); }catch(x){} VT.url=''; } pintar(); try{ pintarChipVerificar(); }catch(x){} return; }
+ if(a==='zoom'){ var f=e.querySelector('.vt-foto'); if(f)f.classList.toggle('zoom'); return; }
+ if(a==='mal'){ e.querySelector('.vt-motivos').hidden=false; e.querySelector('.vt-acc').hidden=true; return; }
+ if(a==='no-anular'){ e.querySelector('.vt-motivos').hidden=true; e.querySelector('.vt-acc').hidden=false; return; }
+ var G=VT.L[VT.i]; if(!G)return;
+ if(a==='bien'){ var quien=quienEdita(), ahora=new Date().toISOString();
+  G.forEach(function(r){ r.porVerificar=false; r.verificadoPor=quien; r.verificadoEn=ahora; });
+  marcar('captura/registros'); guardarLocal(); anotar('dato','Factura verificada con su foto',(G[0].numero||'s/n')+' · '+(G[0].proveedor||''),'',quien); }
+ if(a==='anular'){ var m='Verificación con la foto: '+((b&&b.dataset.m)||'datos mal leídos'); G.forEach(function(r){ capAnular(r.id,m); }); }
+ VT.i++; vtPintar(); try{ pintarChipVerificar(); }catch(x){}
+}
+document.addEventListener('click',function(ev){ var b=ev.target&&ev.target.closest&&ev.target.closest('[data-vt-abrir]'); if(b)vtAbrir(); });
+document.addEventListener('keydown',function(ev){ var e=$('vt'); if(!e||e.hidden)return;
+ if(ev.key==='Escape')vtAccion('cerrar'); else if(ev.key==='ArrowRight')vtAccion('saltar'); else if(ev.key==='Enter'&&!e.querySelector('.vt-acc').hidden){ ev.preventDefault(); vtAccion('bien'); } });
+
+/* ---- 10 · facturas para el auditor: carpeta por mes y, dentro, por combustible ---- */
+function combNombre(r){ var t=(String(r.linea||'')+' '+String(r.lineaNom||'')).toLowerCase();
+ if(/diesel|di[eé]sel/.test(t))return 'Diésel'; if(/gasolin/.test(t))return 'Gasolina'; if(/glp|propano|gas lic|gas_|\bgas\b/.test(t))return 'Gas LPG';
+ if(/lubric|aceite/.test(t))return 'Aceite y lubricantes'; if(/kerosen/.test(t))return 'Kerosene'; if(/elec/.test(t))return 'Electricidad'; if(/le[nñ]a/.test(t))return 'Leña';
+ return String(r.lineaNom||r.linea||'Otros'); }
+function nomSeg(s){ return String(s||'').normalize('NFC').replace(/[\\\/:*?"<>|\u0000-\u001f]+/g,'-').replace(/\s+/g,' ').trim().slice(0,100)||'x'; }
+function capEvidenciasHTML(){
+ if(!puedeEditar())return ''; var R=registros().filter(function(r){ return r.estado!=='anulado'&&r.adjuntoId; }); if(!R.length)return '';
+ var ms={}; R.forEach(function(r){ var m=mesDeRegistro(r)||'sin-mes'; ms[m]=(ms[m]||0)+1; });
+ return '<div class="tarjeta cap-evid"><h3>Facturas para el auditor</h3><div class="cuerpo">'+
+  '<p class="pista">Descarga las fotos y los PDF de las facturas en un archivo ZIP: una carpeta por mes y, dentro de cada mes, una carpeta por combustible o fuente de emisión que corresponda (Diésel, Gasolina, Gas LPG, Aceite, Electricidad…), con un índice que se abre en Excel. Las anuladas no se incluyen.</p>'+
+  '<div class="acciones"><select data-evid-mes="1" aria-label="Mes"><option value="">Todos los meses ('+R.length+' facturas)</option>'+
+  Object.keys(ms).sort().map(function(m){ return '<option value="'+esc(m)+'">'+esc(mesNombre(m))+' ('+ms[m]+')</option>'; }).join('')+
+  '</select><button type="button" class="primario" data-evid-bajar="1">⬇ Descargar facturas</button></div></div></div>';
+}
+async function capEvidenciasBajar(mes){
+ var R=registros().filter(function(r){ return r.estado!=='anulado'&&r.adjuntoId&&(!mes||(mesDeRegistro(r)||'sin-mes')===mes); });
+ if(!R.length){ msg('No hay facturas con archivo en ese mes'); return; }
+ msg('Armando el paquete de facturas…');
+ var metas={}; adjuntosTodos().forEach(function(x){ metas[x.a.id]=x.a; });
+ var fp=pryActual(), raiz=nomSeg('Facturas '+((fp&&fp.codigo)||'ARRAIGO')+' '+(capAnioActual()||'')), arch=[], usados={}, cache={}, idx=[], fallos=0;
+ R.sort(function(a,b){ return ((mesDeRegistro(a)||'')+(a.fecha||'')).localeCompare((mesDeRegistro(b)||'')+(b.fecha||'')); });
+ for(var i=0;i<R.length;i++){ var r=R[i], m=mesDeRegistro(r)||'sin-mes', a=metas[r.adjuntoId];
+  var carpeta=raiz+'/'+(m==='sin-mes'?'Sin mes':(m.slice(5,7)+' '+NOMMES[+m.slice(5,7)-1]+' '+m.slice(0,4)))+'/'+nomSeg(combNombre(r));
+  if(!a){ fallos++; continue; }
+  var ext=((/\.([a-z0-9]{2,5})$/i.exec(a.nombre||'')||[])[1]||(/pdf/.test(a.mime||'')?'pdf':'jpg')).toLowerCase();
+  var nom=carpeta+'/'+nomSeg([r.fecha||'sin fecha',r.numero||'sin numero',r.proveedor||''].join(' ')).slice(0,90)+(r.pagina?(' p'+r.pagina):'');
+  if(usados[nom+'.'+ext]&&usados[nom+'.'+ext]!==a.id)nom+=' ('+a.id.slice(-4)+')';
+  nom+='.'+ext;
+  if(!usados[nom]){
+   var u8=cache[a.id];
+   if(!u8){ var bl=await cdsBlob(a); if(!bl){ fallos++; continue; } u8=cache[a.id]=await bytesDeBlob(bl); }
+   arch.push({nombre:nom,datos:u8}); usados[nom]=a.id;
+  }
+  idx.push([mesNombre(m),combNombre(r),nom.slice(raiz.length+1),r.fecha,r.numero,r.proveedor,r.rtn||'',r.desc||'',r.cantidad,r.unidad,r.cantidadLinea,r.unidadLinea,
+   r.importe==null?'':r.importe,r.estado,r.porVerificar?'por verificar':(r.verificadoPor?('verificada por '+r.verificadoPor):'confirmada'),
+   r.tomada?fechaHoraLocal(r.tomada):'',r.lat==null?'':r.lat,r.lon==null?'':r.lon,a.sello||'']);
+ }
+ var q=function(v){ v=(v==null)?'':String(v); return /[",;\n]/.test(v)?('"'+v.replace(/"/g,'""')+'"'):v; };
+ arch.push({nombre:raiz+'/indice.csv',datos:'﻿'+['mes','tipo','archivo','fecha','numero','proveedor','rtn_proveedor','descripcion','cantidad','unidad','cantidad_al_inventario','unidad_inventario','importe_L','estado','verificacion','foto_tomada','latitud','longitud','sello_sha256'].join(',')+'\r\n'+
+  idx.map(function(f){ return f.map(q).join(','); }).join('\r\n')+'\r\n'});
+ arch.push({nombre:raiz+'/LEEME.txt',datos:'Facturas del Programa ARRAIGO · '+((fp&&fp.empresa)||'')+'\r\nArmado el '+hoyLocal()+' por '+quienEdita()+'.\r\n\r\n'+
+  'Una carpeta por mes de consumo y, dentro, una por combustible o fuente de emisión que corresponda. Cada archivo es la factura tal como se guardó en la plataforma; '+
+  'su sello SHA-256 está en indice.csv y se comprueba con cualquier herramienta SHA-256.\r\n'+(fallos?('\r\nNo se incluyeron '+fallos+' archivos que no están en este equipo ni en la base central.\r\n'):'')});
+ var blob=armarZip(arch), nomZ=raiz+(mes?(' '+mesNombre(mes)):'')+'.zip';
+ anotar('reporte','Facturas por mes y combustible descargadas',mes?mesNombre(mes):'todos los meses',String(arch.length-2)+' archivos',fallos?(fallos+' faltantes'):'');
+ var dl=await usarCap('downloads');
+ if(dl){ try{ await dl.save({filename:nomZ,data:blob}); msg('Facturas descargadas'); return; }catch(e){ if(e&&e.code==='declined')return; } }
+ try{ var u=URL.createObjectURL(blob), el=document.createElement('a'); el.href=u; el.download=nomZ; document.body.appendChild(el); el.click();
+  setTimeout(function(){ URL.revokeObjectURL(u); el.remove(); },4000); msg('Facturas descargadas'+(fallos?(' · '+fallos+' no estaban disponibles'):'')); }
+ catch(e){ msg('No se pudo descargar en esta vista'); }
+}
+document.addEventListener('click',function(ev){ var b=ev.target&&ev.target.closest&&ev.target.closest('[data-evid-bajar]'); if(!b)return;
+ var s=b.closest('.cap-evid'), sel=s&&s.querySelector('[data-evid-mes]'); b.disabled=true;
+ capEvidenciasBajar(sel?sel.value:'').finally(function(){ b.disabled=false; }); });
+
 /* Acceso directo «Subir factura» del ícono instalado: abre el panel de la cámara */
 /* Se espera a que el estudio esté abierto y la conexión en modo edición (hasta 30 s), y se abre la cámara una sola vez */
 (function(){ if(!/[?&]accion=factura\b/.test(location.search))return; var n=0, t=setInterval(function(){ n++;
- try{ if(pryActual()&&puedeSubirFacturas()){ clearInterval(t); if(!CADENA.activo){ CADENA.activo=true; cadenaPintar(); } return; } }catch(e){}
+ try{ if(pryActual()&&puedeSubirFacturas()){ clearInterval(t); if(!CADENA.activo){ CADENA.activo=true; cadenaPintar(); } try{ if(camSoportada())setTimeout(camAbrir,300); }catch(e2){} return; } }catch(e){}
  if(n>=30)clearInterval(t); },1000); })();
 document.addEventListener('change',function(ev){ var t=ev.target; if(!t||!t.dataset||!t.dataset.selAnio)return;
  var v=t.value;
