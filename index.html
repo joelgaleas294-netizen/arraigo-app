@@ -2851,7 +2851,7 @@ var dbCentral={
 };
 async function conectarCentral(){
  if(location.protocol==='file:'||(typeof navigator!=='undefined'&&navigator.onLine===false))return null;
- try{ var d=await llamarDb({op:'empresas'}); CENTRAL={empresas:d.empresas||[],superadmin:!!d.superadmin,empresaId:d.empresaId||null}; return dbCentral; }
+ try{ var d=await llamarDb({op:'empresas'}); CENTRAL={empresas:d.empresas||[],superadmin:!!d.superadmin,empresaId:d.empresaId||null,operario:!!d.operario,nombre:d.nombre||''}; return dbCentral; }
  catch(e){ return null; }
 }
 function usarCap(n){
@@ -31349,12 +31349,21 @@ function conectarBase(x){
    return paisesDeLaBase().then(orgsDeLaBase).then(accesoDeLaBase).then(function(){
     /* Con la sesión de Origen de JJ Global no se pide la contraseña del portal (02/12/2026). En un equipo donde se
        cerró la sesión a mano (p. ej. el teléfono del operario) sí se pide, para que entre cada quien con su usuario. */
+    /* Operario de ARRAIGO con cuenta propia de Origen: entra directo a la pantalla de la cámara */
+    if(CENTRAL&&CENTRAL.operario&&(!SES||!esOperario())){
+     SES={tipo:'portal',usuario:CENTRAL.nombre||'Operario',pry:null,rol:'operario',origen:true};
+     cerrarPortal(); vista='portada'; pintar(); pintarNav();
+    }
     if(!SES&&CENTRAL&&CENTRAL.superadmin&&!sinEntradaAuto()){
      SES={tipo:'portal',usuario:'JJ Global',pry:null,rol:'responsable',origen:true};
      cerrarPortal(); vista='portada'; pintar(); pintarNav(); reiniciarInactividad(); msg('Entró con su sesión de Origen');
     }
     if(!SES&&!$('portal').hidden)pintarPortal(ACC.portal?'entrar':'crear','');
-    return cargarProyectosDeLaBase();
+    return cargarProyectosDeLaBase().then(function(){
+     /* El operario trabaja en el estudio del año en curso de su empresa (las facturas de otro año se envían solas al suyo) */
+     if(esOperario()){ var y=String(new Date().getFullYear()), L=proyectosVisibles().filter(function(p){ return anioPry(p)===y; });
+      var f=L[0]||proyectosVisibles()[0]; if(f&&f.id!==PRY)abrirProyecto(f.id,true); pintarNav(); cadenaPintar(); }
+    });
    });
   }).then(function(){
    if(!PRY)return null;
