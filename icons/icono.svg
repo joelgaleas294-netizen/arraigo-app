@@ -1,1 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="0" fill="#0E3A5F"/><g fill="none" stroke="#5FE3A8" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"><path d="M256 120v272"/><path d="M256 250c-60 0-104-40-112-104 64 4 104 44 112 104z" fill="#1C6B43"/><path d="M256 210c56 0 98-38 106-98-60 4-98 40-106 98z" fill="#1C6B43"/><path d="M256 392c-30 0-56 14-74 30M256 392c30 0 56 14 74 30M256 392v34"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" fill="#fff"/>
+<defs><path id="arr" d="M 88,256 A 168,168 0 0 1 424,256"/><path id="aba" d="M 82,262 A 174,174 0 0 0 430,262"/></defs>
+<path d="M51.2,364.9 A232,232 0 0 1 231.7,25.3" stroke="#C99A3B" stroke-width="18" fill="none"/><path d="M280.3,25.3 A232,232 0 0 1 460.8,364.9" stroke="#1F6E4E" stroke-width="18" fill="none"/><path d="M411.2,428.4 A232,232 0 0 1 100.8,428.4" stroke="#1F6E8C" stroke-width="18" fill="none"/>
+<circle cx="256" cy="256" r="138" fill="none" stroke="#163A2C" stroke-width="2"/>
+<text font-family="Montserrat,Arial,Helvetica,sans-serif" font-weight="800" font-size="38" fill="#163A2C" letter-spacing="9"><textPath href="#arr" startOffset="50%" text-anchor="middle">ARRAIGO</textPath></text>
+<text font-family="Montserrat,Arial,Helvetica,sans-serif" font-weight="700" font-size="20" fill="#1F6E4E" letter-spacing="5"><textPath href="#aba" startOffset="50%" text-anchor="middle">PROGRAMA DE JJ GLOBAL</textPath></text>
+<g transform="translate(110,94) scale(0.57)" stroke-linecap="round" stroke-linejoin="round">
+ <path d="M256 300 C256 260 256 230 258 196" stroke="#163A2C" stroke-width="16" fill="none"/>
+ <path d="M258 214 C214 214 178 190 170 146 C214 144 250 166 258 214 Z" fill="#1F6E4E"/>
+ <path d="M258 196 C268 140 312 106 372 104 C368 166 322 200 258 196 Z" fill="#2E8B5E"/>
+ <path d="M196 300 H316" stroke="#163A2C" stroke-width="12"/>
+ <path d="M256 300 C256 330 248 352 232 372" stroke="#8A6526" stroke-width="12" fill="none"/>
+ <path d="M256 304 C262 336 278 356 300 368" stroke="#8A6526" stroke-width="12" fill="none"/>
+ <path d="M246 336 C230 340 212 334 200 322" stroke="#8A6526" stroke-width="9" fill="none"/>
+ <path d="M270 340 C286 346 304 342 318 330" stroke="#8A6526" stroke-width="9" fill="none"/>
+ <path d="M240 356 C238 372 242 388 252 400" stroke="#8A6526" stroke-width="7" fill="none"/>
+</g></svg>
