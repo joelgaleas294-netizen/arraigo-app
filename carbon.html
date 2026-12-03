@@ -64,10 +64,12 @@ footer{margin-top:auto;font-size:12px;color:var(--suave);text-align:center;paddi
   <button type="button" id="inst-btn" hidden>Instalar</button>
  </div>
 
- <p class="nota">Entra con el mismo usuario de ARRAIGO. Lo que se toma aquí queda en la base de JJ Global, con su foto y su sello de respaldo.</p>
+ <p class="nota">Funciona sin internet: las fotos quedan guardadas en el teléfono y, al volver la señal, se sincronizan y la IA las lee. Entra con el mismo usuario de ARRAIGO. Lo que se toma aquí queda en la base de JJ Global, con su foto y su sello de respaldo.</p>
  <footer>© JJ Global S.A. · Corquín, Copán, Honduras</footer>
 </main>
 <script>
+/* Trabajo sin conexión: la aplicación queda guardada en el teléfono y abre aunque no haya señal */
+if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',function(){ navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(function(){}); });
 (function(){
  var inst=document.getElementById('inst'), btn=document.getElementById('inst-btn'), txt=document.getElementById('inst-txt'), ev=null;
  var instalada=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone;
