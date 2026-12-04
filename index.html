@@ -15988,6 +15988,7 @@ function accionesLinea(l,cat,fid,q){
    esc(nivelNom(niv).split(' · ')[0])+(propio(l)?' propio':'')+'</button>'+
   '<button type="button" class="pin ev'+(ne?' con':(q?' falta':''))+'" data-accion="lin-ev" data-ref="'+esc(ref)+'">'+
    'Evidencia'+(ne?(' · '+ne):(q?' · falta':''))+'</button>'+
+  (l.id==='aguas_mieles'?('<button type="button" class="pin '+((regDe(l)||{}).am?'n1':'n3')+'" data-accion="lin-am" data-ref="'+esc(ref)+'" title="Calcular el factor con la DQO medida y el tratamiento">'+((regDe(l)||{}).am?'DQO medida':'Calcular con DQO')+'</button>'):'')+
   (esTransporte(l)?('<button type="button" class="pin '+(rutaActual(l,cat,fid)==='comb'?'n1':(rutaActual(l,cat,fid)==='tkm'?'n2':'n3'))+'" data-accion="lin-tr" data-ref="'+esc(ref)+'" title="Ruta de cálculo del transporte">'+
    esc(rutaTrNom(rutaActual(l,cat,fid))[1])+'</button>'):'')+
   (q?('<button type="button" class="pin '+(function(){var cc=calDe(l,cat,fid),mm=califMin(cc);
@@ -16008,6 +16009,7 @@ function panelLinea(l,cat,fid){
  }
  if(sel.linModo==='tr'&&esTransporte(l))return panelTransporte(l,cat,fid,ref);
  if(sel.linModo==='cal')return panelCalidad(l,cat,fid,ref);
+ if(sel.linModo==='am'&&l.id==='aguas_mieles')return panelAguasMieles(l,cat,fid,ref);
  var r=regDe(l)||{}, ed=puedeEditar();
  var ops=NIVELES.map(function(n){return '<option value="'+n[0]+'"'+(nivelDe(l)===n[0]?' selected':'')+'>'+esc(n[1])+'</option>';}).join('');
  var desc='';
@@ -16030,6 +16032,61 @@ function panelLinea(l,cat,fid){
   '<button type="button" class="mini" data-accion="lin-cerrar">Cerrar</button></div></div>';
 }
 
+
+/* ====== Aguas mieles con la DQO medida (IPCC 2006, vol. 5, cap. 6, aguas residuales industriales) ======
+   Metano = carga de DQO degradada × Bo (0,25 kg CH₄ por kg de DQO) × MCF del tratamiento, en m³ de agua miel.
+   La DQO que sale en un subproducto que no se degrada sin aire (el abono foliar aplicado en finca) se resta.
+   El metano es biogénico: se lleva a CO₂e con el potencial del metano biogénico de la serie declarada.
+   Si el gas de un tanque sellado se quema, se destruye el 98 % del metano capturado.                    */
+var AM_SIST=[
+ ['laguna_prof','Laguna o fosa anaerobia profunda, más de 2 m',0.8,0],
+ ['laguna_baja','Laguna anaerobia poco profunda, menos de 2 m',0.2,0],
+ ['tanque_venteo','Tanque o biodigestor sellado, el gas se libera por válvulas',0.8,0],
+ ['tanque_quema','Tanque o biodigestor sellado, el gas se quema o se aprovecha',0.8,0.98],
+ ['aerobio_mal','Tratamiento aerobio mal manejado o sobrecargado',0.3,0],
+ ['descarga','Descarga directa a río o quebrada, sin tratamiento',0.1,0],
+ ['aerobio','Tratamiento aerobio bien manejado o riego al suelo',0,0]];
+function amSist(id){ for(var i=0;i<AM_SIST.length;i++)if(AM_SIST[i][0]===id)return AM_SIST[i]; return AM_SIST[0]; }
+function amFactor(d){
+ var dIn=numDe(d.dqoIn), dOut=numDe(d.dqoOut), S0=amSist(d.sist);
+ if(!(dIn>0))return null;
+ var deg=Math.max(0,dIn-(dOut>0?dOut:0)), ch4=deg*0.25*S0[2]*(1-S0[3]), pcg=pcgDe(serieDeclarada(),'ch4');
+ return {deg:deg,ch4:ch4,f:Math.round(ch4*pcg*100)/100,pcg:pcg,sist:S0};
+}
+function panelAguasMieles(l,cat,fid,ref){
+ var r=regDe(l)||{}, d=Object.assign({dqoIn:'',dqoOut:'',sist:'laguna_prof',m3qq:conver(l,cat,fid),doc:'',just:''},r.am||{}), ed=puedeEditar(), dis=ed?'':' disabled';
+ var A=amFactor(d), ops=AM_SIST.map(function(x){ return '<option value="'+x[0]+'"'+(d.sist===x[0]?' selected':'')+'>'+esc(x[1])+' (MCF '+String(x[2]).replace('.',',')+(x[3]?', quema del 98 %':'')+')</option>'; }).join('');
+ return '<div class="lin-panel" data-am-panel="1">'+
+  '<p class="lin-nota"><b>Aguas mieles con dato medido.</b> El metano sale de la carga de DQO que se degrada sin aire: volumen × DQO × 0,25 kg CH₄ por kg de DQO × el factor del tratamiento (MCF). En un beneficio ecológico el agua miel es poca y muy concentrada: lo que cuenta es la carga total, no la concentración.</p>'+
+  '<div class="campos">'+
+  '<div class="campo"><label for="am-in">DQO del agua miel, kg por m³ (mg/L ÷ 1 000)</label><input id="am-in" type="text" inputmode="decimal" data-am="dqoIn" value="'+esc(d.dqoIn)+'" placeholder="64,5"'+dis+'></div>'+
+  '<div class="campo"><label for="am-out">DQO que sale en el abono foliar, kg por m³ (opcional)</label><input id="am-out" type="text" inputmode="decimal" data-am="dqoOut" value="'+esc(d.dqoOut)+'" placeholder="sin dato: se toma 0, conservador"'+dis+'></div>'+
+  '<div class="campo"><label for="am-m3">Agua miel por quintal de pergamino seco, m³</label><input id="am-m3" type="text" inputmode="decimal" data-am="m3qq" value="'+esc(d.m3qq)+'" placeholder="0,005"'+dis+'></div>'+
+  '<div class="campo ancho"><label for="am-s">Tratamiento o destino del agua miel</label><select id="am-s" data-am="sist"'+dis+'>'+ops+'</select></div>'+
+  '<div class="campo ancho"><label for="am-doc">Documento de la DQO (laboratorio, informe y fecha)</label><input id="am-doc" type="text" data-am="doc" value="'+esc(d.doc)+'" placeholder="FHIA, informe LQA 389/26, 03/12/2026"'+dis+'></div>'+
+  '<div class="campo ancho"><label for="am-j">Justificación del volumen</label><input id="am-j" type="text" data-am="just" value="'+esc(d.just)+'" placeholder="Beneficio ecológico: 1 000 quintales de pergamino seco se lavan con 5 000 litros"'+dis+'></div>'+
+  '</div>'+
+  (A?('<div class="aviso bien" style="margin-top:12px">Factor resultante: <b>'+fmt(A.f,2)+' kg CO₂e por m³</b> de agua miel ('+fmt(A.deg,2)+' kg de DQO degradada × 0,25 × '+String(A.sist[2]).replace('.',',')+(A.sist[3]?' × 0,02 no quemado':'')+' × '+A.pcg+'). '+
+    (numDe(d.m3qq)>0?('Por quintal de pergamino: <b>'+fmt(A.f*numDe(d.m3qq),2)+' kg CO₂e</b>.'):'')+'</div>'):'<p class="pista">Escriba la DQO medida para ver el factor.</p>')+
+  '<div class="acciones">'+(ed?'<button type="button" class="primario mini" data-accion="am-aplicar" data-linea-id="'+esc(l.id)+'">Aplicar al renglón</button>':'')+
+  '<button type="button" class="mini" data-accion="lin-cerrar">Cerrar</button></div></div>';
+}
+document.addEventListener('change',function(ev){ var t=ev.target; if(!t||!t.dataset||!t.dataset.am)return;
+ if(!puedeEditar())return; var l=lineaDeId('aguas_mieles'); if(!l)return; var R=regFactores(); R[l.id]=R[l.id]||{}; R[l.id].am=R[l.id].am||{};
+ R[l.id].am[t.dataset.am]=t.value; marcar('org/perfil'); guardarLocal(); pintar(); });
+function amAplicar(){
+ if(!puedeEditar()){ msg('Los factores los cambia quien tiene acceso de edición'); return; }
+ var l=lineaDeId('aguas_mieles'); if(!l)return; var R=regFactores(), r=R[l.id]=R[l.id]||{}, d=r.am||{}, A=amFactor(d);
+ if(!A){ msg('Falta la DQO medida'); return; }
+ r.f=A.f; r.nivel='nacional'; r.anio=String(new Date().getFullYear()); r._m=Date.now();
+ r.fuente='Dato primario medido. DQO del agua miel de '+fmt(numDe(d.dqoIn),1)+' kg/m³'+(numDe(d.dqoOut)>0?(' menos '+fmt(numDe(d.dqoOut),1)+' kg/m³ que salen en el abono foliar'):'')+(d.doc?(' ('+d.doc+')'):'')+
+  '; Bo 0,25 kg CH₄/kg DQO y MCF '+String(A.sist[2]).replace('.',',')+' de «'+A.sist[1]+'»'+(A.sist[3]?', con quema del 98 % del gas':'')+', IPCC 2006, vol. 5, cap. 6, cuadro 6.8; metano biogénico'+
+  (numDe(d.m3qq)>0?('. Volumen de '+String(numDe(d.m3qq)).replace('.',',')+' m³ por quintal de pergamino seco'+(d.just?(': '+d.just):'')):'');
+ if(numDe(d.m3qq)>0){ var st=S.beneficio=S.beneficio||{}; st.conversiones=st.conversiones||{}; st.conversiones[l.id]=String(numDe(d.m3qq)); marcar('beneficio/actual'); }
+ marcar('org/perfil'); guardarLocal();
+ anotar('dato','Aguas mieles: factor con DQO medida',String(l.f),String(A.f),r.fuente);
+ msg('Aplicado: '+fmt(A.f,2)+' kg CO₂e por m³'); sel.linRef=null; sel.linModo=null; pintar();
+}
 function rutaActual(l,cat,fid){ var t=trDe(l,cat,fid); return t?t.ruta:'km'; }
 function panelCalidad(l,cat,fid,ref){
  var c=calAsegura(l,cat,fid), ed=puedeEditar(), dis=ed?'':' disabled';
@@ -31601,12 +31658,13 @@ document.addEventListener('click',function(ev){
   pintar();
   var z=document.querySelector('#v-cal .tarjeta h3'); if(z)z.scrollIntoView({block:'center'});
   return;}
- if(a==='lin-ev'||a==='lin-fac'||a==='lin-tr'||a==='lin-cal'){
-  var nref=b.dataset.ref, nmodo=(a==='lin-ev')?'ev':(a==='lin-tr'?'tr':(a==='lin-cal'?'cal':'fac'));
+ if(a==='lin-ev'||a==='lin-fac'||a==='lin-tr'||a==='lin-cal'||a==='lin-am'){
+  var nref=b.dataset.ref, nmodo=(a==='lin-ev')?'ev':(a==='lin-tr'?'tr':(a==='lin-cal'?'cal':(a==='lin-am'?'am':'fac')));
   if(sel.linRef===nref&&sel.linModo===nmodo){sel.linRef=null;sel.linModo=null;}
   else {sel.linRef=nref;sel.linModo=nmodo;}
   pintar(); return;}
  if(a==='lin-cerrar'){sel.linRef=null;sel.linModo=null;pintar();return;}
+ if(a==='am-aplicar'){ amAplicar(); return; }
  if(a==='lin-restaurar'){
   var rid=b.dataset.lineaId; delete regFactores()[rid];
   marcar('org/perfil'); pintar(); msg('Factor devuelto a su valor de origen'); return;}
