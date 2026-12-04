@@ -6675,7 +6675,9 @@ async function cargarDeLaBase(){
     else { S.capBase={}; } }
    if(crg&&crg.exists&&crg.data){ S.capBase={}; var loc={}; (S.registros||[]).forEach(function(r){loc[r.id]=r;});
     (crg.data.registros||[]).forEach(function(r){ if(!loc[r.id]){ (S.registros=S.registros||[]).push(r); loc[r.id]=r; } else if(r.estado==='anulado'&&loc[r.id].estado!=='anulado'){ loc[r.id].estado='anulado'; loc[r.id].motivoAnula=r.motivoAnula; } });
-    var cb=crg.data.capBase||{}; S.capBase=S.capBase||{}; Object.keys(cb).forEach(function(k){ if(!S.capBase[k])S.capBase[k]=cb[k]; }); } }catch(e){}
+    var cb=crg.data.capBase||{}; S.capBase=S.capBase||{}; Object.keys(cb).forEach(function(k){ if(!S.capBase[k])S.capBase[k]=cb[k]; });
+    /* Facturas que este equipo tiene y el servidor todavía no: se vuelven a subir (el servidor las suma, no reemplaza) */
+    var enSrv={}; (crg.data.registros||[]).forEach(function(r){ enSrv[r.id]=1; }); if((S.registros||[]).some(function(r){ return r&&!enSrv[r.id]; }))marcar('captura/registros'); } }catch(e){}
   var od=await db.doc(dbr('ods/declaracion')).get();
   if(od&&od.exists&&od.data&&od.data.ods)S.ods=od.data.ods;
   var bi=await db.doc(dbr('bitacora/registro')).get();

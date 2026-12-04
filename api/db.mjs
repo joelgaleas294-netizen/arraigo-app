@@ -22,7 +22,7 @@ export async function POST(req) {
   const token = leerCookie(req, COOKIE);
   if (!token) return json({ ok: false, code: 'unauthenticated', error: 'Inicie sesión de nuevo.' }, 401);
   const cuerpo = await req.text();
-  if (cuerpo.length > 1_000_000) return json({ ok: false, error: 'Documento demasiado grande.' }, 413);
+  if (cuerpo.length > 4_200_000) return json({ ok: false, error: 'Documento demasiado grande.' }, 413);
   try {
     const r = await fetch(SGD + '/api/arraigo/db', {
       method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + token }, body: cuerpo, cache: 'no-store',
