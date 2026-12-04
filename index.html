@@ -27131,11 +27131,15 @@ function calcAplicarSoloFacturas(C){
   marcar('captura/registros'); guardarLocal(); pintar(); msg(ch.length+' fuente'+(ch.length===1?'':'s')+' recalculada'+(ch.length===1?'':'s')+' con sus facturas');
  });
 }
+/* Repetida = la misma factura registrada dos veces: mismo proveedor, número, fuente y cantidad (o el mismo archivo,
+   página y cantidad). Una factura con dos renglones de distinta cantidad (dos vehículos en un mismo tiquete) no es
+   repetida: los dos renglones suman. Solo se buscan dentro del período del estudio, que es lo que entra al cálculo. */
 function calcRepetidas(C){
  var ids={}; C.filas.forEach(function(f){ ids[f.l.id+'|'+f.cat]=1; });
- var vistos={}, rep=[], norm=function(t){return String(t||'').toLowerCase().replace(/[^a-z0-9]/g,'');};
- registros().filter(function(r){return r.estado!=='anulado'&&ids[r.linea+'|'+r.cat];}).sort(function(a,b){return String(a.cuando).localeCompare(String(b.cuando));}).forEach(function(r){
-  var k=(norm(r.numero)&&norm(r.proveedor))?('n|'+norm(r.proveedor)+'|'+norm(r.numero)+'|'+r.linea):(r.hash?('h|'+r.hash+'|'+(r.pagina||0)+'|'+r.linea+'|'+r.cantidadLinea):'');
+ var PE=cxPeriodo(), enPer=function(r){ var f=String(r.fecha||'').slice(0,10); return !(PE.ini&&PE.fin&&/^\d{4}-\d{2}-\d{2}$/.test(f))||(f>=PE.ini&&f<=PE.fin); };
+ var vistos={}, rep=[], norm=function(t){return String(t||'').toLowerCase().replace(/[^a-z0-9]/g,'');}, cq=function(r){ var v=numDe(r.cantidad); return isFinite(v)?v.toFixed(2):String(r.cantidadLinea); };
+ registros().filter(function(r){return r.estado!=='anulado'&&ids[r.linea+'|'+r.cat]&&enPer(r);}).sort(function(a,b){return String(a.cuando).localeCompare(String(b.cuando));}).forEach(function(r){
+  var k=(norm(r.numero)&&norm(r.proveedor))?('n|'+norm(r.proveedor)+'|'+norm(r.numero)+'|'+r.linea+'|'+cq(r)):(r.hash?('h|'+r.hash+'|'+(r.pagina||0)+'|'+r.linea+'|'+cq(r)):'');
   if(!k)return; if(vistos[k])rep.push(r); else vistos[k]=1; });
  return rep;
 }
@@ -29507,7 +29511,7 @@ async function camAbrir(){
  if(CAM.st)return;
  var e=camEl();
  e.innerHTML='<video playsinline muted autoplay></video><div class="cam-marco" aria-hidden="true"><i></i><i></i><i></i><i></i></div>'+
-  '<div class="cam-sup"><b>Coloque la factura dentro del marco</b><span class="cam-est">Abriendo la cámara…</span><span class="cam-cuenta" hidden></span><small class="cam-ver" style="opacity:.6;font-size:11px">Cada foto espera su OK · versión del 4 de diciembre (4)</small></div>'+
+  '<div class="cam-sup"><b>Coloque la factura dentro del marco</b><span class="cam-est">Abriendo la cámara…</span><span class="cam-cuenta" hidden></span><small class="cam-ver" style="opacity:.6;font-size:11px">Cada foto espera su OK · versión del 4 de diciembre (5)</small></div>'+
   '<div class="cam-flash"></div>'+
   '<div class="cam-inf"><button type="button" data-cam="cerrar">Listo</button>'+
   '<button type="button" class="cam-disp" data-cam="disparar" aria-label="Tomar la foto"><span></span></button>'+
