@@ -29365,7 +29365,7 @@ async function camAbrir(){
  if(CAM.st)return;
  var e=camEl();
  e.innerHTML='<video playsinline muted autoplay></video><div class="cam-marco" aria-hidden="true"><i></i><i></i><i></i><i></i></div>'+
-  '<div class="cam-sup"><b>Coloque la factura dentro del marco</b><span class="cam-est">Abriendo la cámara…</span><span class="cam-cuenta" hidden></span></div>'+
+  '<div class="cam-sup"><b>Coloque la factura dentro del marco</b><span class="cam-est">Abriendo la cámara…</span><span class="cam-cuenta" hidden></span><small class="cam-ver" style="opacity:.6;font-size:11px">Cada foto espera su OK · versión del 4 de diciembre</small></div>'+
   '<div class="cam-flash"></div>'+
   '<div class="cam-inf"><button type="button" data-cam="cerrar">Listo</button>'+
   '<button type="button" class="cam-disp" data-cam="disparar" aria-label="Tomar la foto"><span></span></button>'+
@@ -29404,7 +29404,8 @@ function camRegion(v){
  return (x2-x>20&&y2-y>20)?{x:x,y:y,w:x2-x,h:y2-y}:null;
 }
 function camAnalizar(){
- var e=$('camara'); if(!e||e.hidden||CAM.ocupada||!CAM.st||CAM.pend)return; var v=e.querySelector('video'); if(!v||v.readyState<2)return;
+ var e=$('camara'); if(!e||e.hidden||CAM.ocupada||!CAM.st||CAM.pend)return;
+ if(CAM.espera&&Date.now()<CAM.espera)return; var v=e.querySelector('video'); if(!v||v.readyState<2)return;
  var R=camRegion(v); if(!R)return;
  var w=200, h=Math.max(8,Math.round(200*R.h/R.w)), c=CAM.cv||(CAM.cv=document.createElement('canvas')); c.width=w; c.height=h;
  var x=c.getContext('2d',{willReadFrequently:true}); x.drawImage(v,R.x,R.y,R.w,R.h,0,0,w,h);
@@ -29434,7 +29435,6 @@ async function camDisparar(manual){
   var vw=v.videoWidth, vh=v.videoHeight, k=Math.min(1,3000/Math.max(vw,vh)), c=document.createElement('canvas');
   c.width=Math.round(vw*k); c.height=Math.round(vh*k); c.getContext('2d').drawImage(v,0,0,c.width,c.height);
   var refFrame=CAM.prev;
-  camFlash(); try{ navigator.vibrate&&navigator.vibrate(40); }catch(x){}
   camEstado(['esp','Preparando la foto…']);
   var R=camRegion(v), Rk=R?{x:R.x*k,y:R.y*k,w:R.w*k,h:R.h*k}:null;
   /* Se busca la hoja dentro del marco, con un margen; si no se detecta, se recorta al marco */
@@ -29445,7 +29445,8 @@ async function camDisparar(manual){
   var t=new Date(), nom='factura-'+t.getFullYear()+pad2(t.getMonth()+1)+pad2(t.getDate())+'-'+pad2(t.getHours())+pad2(t.getMinutes())+pad2(t.getSeconds())+'.jpg';
   var f=new File([blob],nom,{type:'image/jpeg',lastModified:t.getTime()});
   f.__tomada=t.toISOString(); f.__geo=geoActual(); f.__enderezada=!!Q;
-  if(!manual){ var cq=await calidadFoto(f); if(!cq.ok){ camEstado(['mal',cq.motivo+' · se repite sola']); return; } }
+  if(!manual){ var cq=await calidadFoto(f); if(!cq.ok){ CAM.espera=Date.now()+2500; camEstado(['mal',cq.motivo]); return; } }
+  camFlash(); try{ navigator.vibrate&&navigator.vibrate(40); }catch(x){}
   /* La foto no se envía sola: quien la toma la revisa y la autoriza con «OK» (o la repite) */
   camPedirOk(f,refFrame);
  }catch(err){ camEstado(['mal','No se pudo tomar la foto: intente de nuevo']); }
@@ -29464,7 +29465,7 @@ function camCerrarOk(){ var d=document.querySelector('#camara .cam-ok'); if(d)d.
 function camAccion(a){
  if(a==='ok'){ var P=CAM.pend; if(!P)return; camCerrarOk(); CAM.ref=P.ref; CAM.armada=false; CAM.n++; camCuenta();
   camEstado(['ok','Foto enviada ✓ · coloque la siguiente factura']); facturasEntrantes([P.f],true).then(camCuenta); return; }
- if(a==='repetir'){ camCerrarOk(); CAM.armada=true; camEstado(['esp','Coloque la factura dentro del marco']); return; }
+ if(a==='repetir'){ camCerrarOk(); CAM.armada=true; CAM.espera=Date.now()+2000; camEstado(['esp','Coloque la factura dentro del marco']); return; }
  if(a==='cerrar')return camCerrar();
  if(a==='disparar'){ if(CAM.pend)return; return camDisparar(true); }
  if(a==='auto'){ CAM.auto=!CAM.auto; try{ localStorage.setItem('arraigo-cam-auto',CAM.auto?'1':'0'); }catch(e){} camPintarAuto(); return; }
