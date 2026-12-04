@@ -12566,7 +12566,7 @@ function desgloseGasesRaw(){
   tot+=v;
   if(!Pf.declarado)sinPerfil+=v;
   if(sum<=0){ G.otros+=v; fluor+=v; D.otros+=v; return; }
-  var rg=regDe(x.l), fos=(rg&&gasValido(rg.gas))?gasFosil(rg.gas,x.l):ch4EsFosil(x.l);
+  var rg=regDe(x.l), fos=(rg&&gasValido(rg.gas))?gasFosil(rg.gas,x.l):(Pf.fos!=null?Pf.fos:ch4EsFosil(x.l));
   var sOl=Pf.serie||sO;   /* un factor declarado por gas ya viene en la serie declarada */
   var kCH4o=fos?pcgDe(sOl,'ch4f'):pcgDe(sOl,'ch4'), kCH4d=fos?pcgDe(sD,'ch4f'):pcgDe(sD,'ch4');
   var eCO2=v*g.co2/100, eCH4=v*g.ch4/100, eN2O=v*g.n2o/100;
@@ -12619,7 +12619,7 @@ function tarjetaGases(){
  if(D.pctSinPerfil>0)
   h+='<div class="aviso" style="margin-top:12px"><b>'+fmt(D.pctSinPerfil,1)+' por ciento del total no tiene perfil de gases declarado</b> y se informa entero como CO₂. Es un reparto por defecto, no una medición: mientras siga así, el desglose por gas es indicativo y así hay que presentarlo.</div>';
  h+='<h4 style="margin-top:16px">Potenciales por gas y por serie</h4>'+tablaPCG();
- h+='<p class="pista" style="margin-top:10px">El reparto entre gases de cada renglón sale de la composición típica de su proceso, no de una medición directa. Es defendible para informar la estructura del inventario y no lo es para declarar una cifra por gas ante un registro: para eso hacen falta factores desglosados del propio proveedor del factor.</p>';
+ h+='<p class="pista" style="margin-top:10px">Donde el factor trae su composición por gas (combustibles, electricidad de Honduras, agua miel, compostaje, biomasa, lubricantes y nitrógeno aplicado), el reparto es el del propio factor y la masa de cada gas es exacta respecto de esa fuente. En el resto se usa la composición típica del proceso, que sirve para mostrar la estructura del inventario pero no para declarar una cifra por gas: la calculadora las señala una por una.</p>';
  return h+'</div></div>';
 }
 var PERFILES_GAS=[
@@ -12634,6 +12634,23 @@ var PERFILES_GAS=[
  [/km|transporte|acopio|distrib|viaje|maritim|aereo|personal|flete/, {co2:97,ch4:1,n2o:2}, 'Combustión de motores, casi toda CO₂, con trazas de los otros dos gases.'],
  [/refriger|r134|r404|hfc/, {co2:0,ch4:0,n2o:0}, 'Son hidrofluorocarbonos, gases fluorados distintos de los tres principales: se informan en su propia línea y no se reparten entre CO₂, CH₄ y N₂O.'],
 ];
+/* Masa de cada gas por unidad técnica, tal como la da la fuente del factor (kg de gas por unidad). Con esto el reparto
+   entre gases no es un supuesto: es la composición del propio factor. La serie de potenciales declarada lo lleva a CO₂e. */
+var GAS_EXACTO=[
+ [/^diesel_org$/,{co2:2.6765,ch4:0.00014087,n2o:0.00014087},'IPCC 2006, vol. 2, cuadros 3.2.1 y 3.2.2, diésel de transporte terrestre: 74 100 kg CO₂, 3,9 kg CH₄ y 3,9 kg N₂O por TJ (43 TJ/Gg; 0,84 kg/L)'],
+ [/^(diesel_gen|respaldo)$/,{co2:2.6765,ch4:0.00010836,n2o:0.000021672},'IPCC 2006, vol. 2, cuadros 2.3 y 2.4, diésel en combustión estacionaria: 74 100 kg CO₂, 3 kg CH₄ y 0,6 kg N₂O por TJ'],
+ [/^(diesel_finca|montacargas)$/,{co2:2.6765,ch4:0.00014990,n2o:0.0010330},'IPCC 2006, vol. 2, cuadro 3.3.1, diésel fuera de ruta: 74 100 kg CO₂, 4,15 kg CH₄ y 28,6 kg N₂O por TJ'],
+ [/^gasolina_org$/,{co2:2.2871,ch4:0.0010891,n2o:0.00010561},'IPCC 2006, vol. 2, cuadros 3.2.1 y 3.2.2, gasolina de transporte terrestre: 69 300 kg CO₂, 33 kg CH₄ y 3,2 kg N₂O por TJ (44,3 TJ/Gg; 0,745 kg/L)'],
+ [/^gasolina_finca$/,{co2:2.2871,ch4:0.0046205,n2o:0.000013202},'IPCC 2006, vol. 2, cuadro 3.3.1, gasolina de motores de dos tiempos fuera de ruta: 69 300 kg CO₂, 140 kg CH₄ y 0,4 kg N₂O por TJ'],
+ [/^glp$/,{co2:2.9846,ch4:0.0002365,n2o:0.00000473},'IPCC 2006, vol. 2, cuadros 1.4 y 2.4, GLP en combustión estacionaria: 63 100 kg CO₂, 5 kg CH₄ y 0,1 kg N₂O por TJ (47,3 TJ/Gg)'],
+ [/^lubricantes$/,{co2:1,ch4:0,n2o:0},'IPCC 2006, vol. 3, cap. 5.2: el uso no energético de lubricantes solo emite CO₂ (fracción oxidada durante el uso)'],
+ [/^elec_/,{co2:0.3625,ch4:0.00001142,n2o:0.000003524},'Cálculo del Programa ARRAIGO con el IEASEN 2025 de la Secretaría de Energía de Honduras: búnker, diésel y coque de la generación con los factores del IPCC 2006 (CH₄ 3, 3 y 1 kg/TJ; N₂O 0,6, 0,6 y 1,5 kg/TJ), entre la generación neta',function(){ return paisProyecto()==='HN'; }],
+ [/^aguas_mieles$/,{co2:0,ch4:1,n2o:0,ch4Fosil:false},'IPCC 2006, vol. 5, cap. 6: el método de la DQO (Bo y MCF) da solo metano biogénico de la degradación anaerobia'],
+ [/^compostaje/,{co2:0,ch4:4,n2o:0.24,ch4Fosil:false},'IPCC 2006, vol. 5, cap. 4, cuadro 4.1, compostaje: 4 g de CH₄ y 0,24 g de N₂O por kg de materia fresca; el CO₂ es biogénico'],
+ [/^(cascarilla|lena|leña)/,{co2:0,ch4:0.300,n2o:0.004,ch4Fosil:false},'IPCC 2006, vol. 2, cuadro 2.5, biomasa sólida: 300 kg CH₄ y 4 kg N₂O por TJ; el CO₂ es biogénico y se informa aparte'],
+ [/^(n_compost|fert_(?!urea))/,{co2:0,ch4:0,n2o:1},'IPCC, Refinamiento 2019, vol. 4, cap. 11: el nitrógeno aplicado al suelo emite N₂O directo e indirecto']
+];
+function gasExactoDe(l){ var id=String(l&&l.id||'').toLowerCase(); for(var i=0;i<GAS_EXACTO.length;i++){ var e=GAS_EXACTO[i]; if(e[0].test(id)&&(!e[3]||e[3]()))return e; } return null; }
 function perfilGas(l){
  var r=regDe(l);
  if(r&&gasValido(r.gas)){
@@ -12647,10 +12664,40 @@ function perfilGas(l){
   var comb=combClaseVeh(claseVeh(l)), lc=LINEAS_TODAS().map(function(x){return x.l;}).filter(function(x){ return x.id===(comb==='gasolina'?'gasolina_org':'diesel_org'); })[0];
   if(lc){ var pc=perfilGas(lc); if(pc.exacto)return {g:pc.g,razon:'Mismo reparto por gas que el combustible del que se deriva el factor por kilómetro.',declarado:true,exacto:true,serie:pc.serie}; }
  }
+ var ex=gasExactoDe(l);
+ if(ex){ var sDx=serieDeclarada(), m=ex[1], fx=(m.ch4Fosil!=null)?m.ch4Fosil:ch4EsFosil(l), kc=pcgDe(sDx,fx?'ch4f':'ch4'), tx=m.co2*pcgDe(sDx,'co2')+m.ch4*kc+m.n2o*pcgDe(sDx,'n2o');
+  if(tx>0)return {g:{co2:m.co2*pcgDe(sDx,'co2')/tx*100,ch4:m.ch4*kc/tx*100,n2o:m.n2o*pcgDe(sDx,'n2o')/tx*100},razon:ex[2],declarado:true,exacto:true,serie:sDx,fos:fx}; }
  var id=String(l.id||'').toLowerCase();
  for(var i=0;i<PERFILES_GAS.length;i++)if(PERFILES_GAS[i][0].test(id))
   return {g:PERFILES_GAS[i][1],razon:PERFILES_GAS[i][2],declarado:true};
  return {g:{co2:100,ch4:0,n2o:0},razon:'Sin perfil declarado para este renglón: se informa todo como CO₂ hasta obtener el factor desglosado.',declarado:false};
+}
+/* Gases de una fuente: masa en kg de cada gas y su parte en t CO₂e, con la serie declarada */
+function gasesDe(l,t){
+ if(!(t>0))return null;
+ var sD=serieDeclarada(), P=perfilGas(l), g=P.g, sum=g.co2+g.ch4+g.n2o;
+ if(sum<=0){ var kr=pcgRefrig(); return {co2:0,ch4:0,n2o:0,hfc:kr?t*1000/kr:null,eCo2:0,eCh4:0,eN2o:0,eHfc:t,fos:false,exacto:!!kr,razon:P.razon,total:t}; }
+ var rg=regDe(l), fos=(rg&&gasValido(rg.gas))?gasFosil(rg.gas,l):(P.fos!=null?P.fos:ch4EsFosil(l));
+ var eC=t*g.co2/sum, eM=t*g.ch4/sum, eN=t*g.n2o/sum;
+ return {co2:eC*1000/pcgDe(sD,'co2'), ch4:eM*1000/pcgDe(sD,fos?'ch4f':'ch4'), n2o:eN*1000/pcgDe(sD,'n2o'), hfc:0,
+  eCo2:eC, eCh4:eM, eN2o:eN, eHfc:0, fos:fos, exacto:!!P.exacto, razon:P.razon, total:t};
+}
+/* Cuadro de la calculadora: masa de cada gas por fuente y su equivalente, con el CO₂ biogénico aparte */
+function gasesCalcTabla(filas){
+ var sD=serieDeclarada(), T={co2:0,ch4f:0,ch4b:0,n2o:0,hfc:0,eCo2:0,eCh4:0,eN2o:0,eHfc:0,total:0}, tipicas=0, rows='';
+ filas.forEach(function(x){ var G=gasesDe(x.l,x.tLim); if(!G)return;
+  T.co2+=G.co2; if(G.fos)T.ch4f+=G.ch4; else T.ch4b+=G.ch4; T.n2o+=G.n2o; T.hfc+=G.hfc||0; T.eCo2+=G.eCo2; T.eCh4+=G.eCh4; T.eN2o+=G.eN2o; T.eHfc+=G.eHfc; T.total+=G.total; if(!G.exacto)tipicas+=G.total;
+  rows+='<tr><td>'+esc(x.l.et)+'<br><small class="muted">'+(G.exacto?'Composición del factor: ':'Reparto típico (no medido): ')+esc(String(G.razon||'').slice(0,160))+'</small></td>'+
+   '<td class="n">'+fmt(G.co2,1)+'</td><td class="n">'+(G.ch4?fmt(G.ch4,3)+(G.fos?' f':' b'):'—')+'</td><td class="n">'+(G.n2o?fmt(G.n2o,3):'—')+'</td><td class="n">'+(G.hfc?fmt(G.hfc,2):'—')+'</td>'+
+   '<td class="n">'+fmt(G.eCo2,3)+'</td><td class="n">'+fmt(G.eCh4,3)+'</td><td class="n">'+fmt(G.eN2o,3)+'</td><td class="n">'+(G.eHfc?fmt(G.eHfc,3):'—')+'</td><td class="n"><b>'+fmt(G.total,3)+'</b></td></tr>';
+ });
+ var B=null; try{ B=co2Biogenico(); }catch(e){}
+ var bio=B&&isFinite(B.total)?B.total:(B&&isFinite(B.tot)?B.tot:null);
+ return {T:T, tipicas:tipicas, html:'<div class="tabla-caja"><table class="tg"><thead><tr><th rowspan="2">Fuente</th><th colspan="4" class="n">Masa de cada gas, kg</th><th colspan="5" class="n">t CO₂e con '+esc(sD)+'</th></tr><tr><th class="n">CO₂</th><th class="n">CH₄</th><th class="n">N₂O</th><th class="n">HFC</th><th class="n">CO₂</th><th class="n">CH₄</th><th class="n">N₂O</th><th class="n">HFC</th><th class="n">Total</th></tr></thead><tbody>'+rows+
+  '<tr style="background:var(--acento-suave)"><td><b>Total dentro del límite</b></td><td class="n"><b>'+fmt(T.co2,0)+'</b></td><td class="n"><b>'+fmt(T.ch4f+T.ch4b,2)+'</b><br><small>'+fmt(T.ch4f,2)+' f · '+fmt(T.ch4b,2)+' b</small></td><td class="n"><b>'+fmt(T.n2o,2)+'</b></td><td class="n"><b>'+(T.hfc?fmt(T.hfc,2):'—')+'</b></td><td class="n"><b>'+fmt(T.eCo2,2)+'</b></td><td class="n"><b>'+fmt(T.eCh4,2)+'</b></td><td class="n"><b>'+fmt(T.eN2o,2)+'</b></td><td class="n"><b>'+(T.eHfc?fmt(T.eHfc,2):'—')+'</b></td><td class="n"><b>'+fmt(T.total,2)+'</b></td></tr></tbody></table></div>'+
+  '<p class="pista" style="margin-top:8px">Potenciales de '+esc(sD)+' a cien años: CO₂ 1; CH₄ fósil (f) '+fmt(pcgDe(sD,'ch4f'),1)+' y biogénico (b) '+fmt(pcgDe(sD,'ch4'),1)+'; N₂O '+fmt(pcgDe(sD,'n2o'),0)+(pcgRefrig()?('; '+esc(refrigDeclarado())+' '+fmt(pcgRefrig(),0)):'')+'. Cada t CO₂e es la masa del gas por su potencial (ISO 14067, 6.4.9). '+
+  (bio!=null?('El CO₂ biogénico de la leña, la casulla y las quemas, '+fmt(bio,2)+' t, se informa aparte y no suma a la huella. '):'')+
+  (tipicas>0.005?('<b>'+fmt(tipicas,2)+' t CO₂e ('+fmt(T.total>0?tipicas/T.total*100:0,1)+' %) se reparten entre gases con la composición típica de su proceso</b>, porque su factor no trae el dato por gas: así hay que presentarlo ante el verificador.'):'Todas las fuentes se reparten con la composición de su propio factor.')+'</p>'};
 }
 function textoGases(l){
  var P=perfilGas(l), g=P.g, t=[];
@@ -26599,8 +26646,15 @@ function infSecciones(){
  ]);
  sec('fos','6.3','Emisiones de GEI de origen fósil y por gas','7.2 b)','cumple',[
   {p:'La huella incluye el CO₂ de origen fósil y el metano y el óxido nitroso de todas las fuentes, sean fósiles o biogénicas. La tabla presenta la distribución por gas.'},
-  {tabla:{c:['Gas','t CO₂e','% del total'],f:[['CO₂',fx(D.G.co2,3),fx(D.G.total?D.G.co2/D.G.total*100:0,1)],['CH₄',fx(D.G.ch4,3),fx(D.G.total?D.G.ch4/D.G.total*100:0,1)],['N₂O',fx(D.G.n2o,3),fx(D.G.total?D.G.n2o/D.G.total*100:0,1)],['Otros (HFC)',fx(D.G.otros,3),fx(D.G.total?D.G.otros/D.G.total*100:0,1)]]}},
-  {nota:'El desglose por gas se calcula sobre el inventario completo de la organización y puede diferir del total dentro del límite del sistema.'}
+  (function(){ var GT=gasesCalcTabla(cxFuentes().filas.filter(function(x){ return x.tLim>0; })), T=GT.T, tt=T.total||0, pc=function(v){ return fx(tt?v/tt*100:0,1); };
+   var f=[['Dióxido de carbono, CO₂',fx(T.co2/1000,3),fx(pcgDe(sD,'co2'),0),fx(T.eCo2,3),pc(T.eCo2)],
+    ['Metano fósil, CH₄',fx(T.ch4f/1000,4),fx(pcgDe(sD,'ch4f'),1),fx(T.ch4f*pcgDe(sD,'ch4f')/1000,3),pc(T.ch4f*pcgDe(sD,'ch4f')/1000)],
+    ['Metano biogénico, CH₄',fx(T.ch4b/1000,4),fx(pcgDe(sD,'ch4'),1),fx(T.ch4b*pcgDe(sD,'ch4')/1000,3),pc(T.ch4b*pcgDe(sD,'ch4')/1000)],
+    ['Óxido nitroso, N₂O',fx(T.n2o/1000,4),fx(pcgDe(sD,'n2o'),0),fx(T.eN2o,3),pc(T.eN2o)]];
+   if(T.eHfc>0)f.push(['Hidrofluorocarbonos, HFC'+(refrigDeclarado()?' ('+refrigDeclarado()+')':''),T.hfc?fx(T.hfc/1000,4):'—',pcgRefrig()?fx(pcgRefrig(),0):'—',fx(T.eHfc,3),pc(T.eHfc)]);
+   f.push(['Total dentro del límite','—','—',fx(tt,3),'100,0']);
+   return {tabla:{c:['Gas','t de gas','PCG a 100 años','t CO₂e','% del total'],f:f}}; })(),
+  {nota:'Cada fila es la masa del gas por su potencial de calentamiento (ISO 14067, 6.4.9), sumada fuente por fuente dentro del límite del sistema. Donde el factor trae su composición por gas el reparto es el del propio factor; en el resto, la composición típica del proceso, señalada en el libro de la calculadora. El CO₂ biogénico se informa aparte.'}
  ]);
  sec('bio','6.4','Emisiones biogénicas','7.2 c)','cumple',[
   {p:'El CO₂ biogénico de la combustión de biomasa se informa por separado y no se suma a la huella: '+fx(D.B.total,3)+' t CO₂ en el período. El metano y el óxido nitroso de esa combustión sí están incluidos en la huella.'},
@@ -27432,6 +27486,8 @@ function vistaCalculadora(){
   '<div class="cx-tile"><span>Emisiones dentro del límite</span><b>'+fmt(totLim,2)+'</b><small>t CO₂e · '+esc(LIM.limite)+'</small></div>'+
   '<div class="cx-tile"><span>Huella del café oro</span><b>'+(HP.prod>0?fmt(HP.porKg,3):'—')+'</b><small>'+(HP.prod>0?'kg CO₂e por kg':'falta la producción del período')+'</small></div>'+
   '<div class="cx-tile'+(resp<90?' cx-tile-mal':'')+'"><span>Emisión respaldada por facturas</span><b>'+fmt(resp,0)+' %</b><small>'+(sinT+repT>0.005?(fmt(sinT+repT,2)+' t CO₂e sin respaldo o repetidas'):'todo lo calculado tiene su factura')+'</small></div></div>';
+ /* 1b · por gas */
+ try{ var GC=gasesCalcTabla(X.filas.filter(function(x){ return x.tLim>0; })); h+='<div class="cx-gases" style="margin:18px 0"><h3>Emisiones por gas <small>masa de cada gas y su equivalente</small></h3>'+GC.html+'</div>'; }catch(e){}
  /* 2 · revisar antes de declarar */
  var malos=X.filas.filter(function(x){ return x.tLim>0&&(x.tSin>0.005||x.F.rep||x.F.futuras||!x.adm.ok||x.adm.jur==='extranjera'||/sin fuente publicada confirmada/i.test(x.adm.fuente||'')||avisosFactor(x.adm).length); });
  var sinFacturaNinguna=X.filas.filter(function(x){ return x.tLim>0&&!x.dir&&!x.F.n; });
@@ -27658,9 +27714,17 @@ async function calcExcel(){
  var port=portadaExcel(tituloX,cod,[['Organización',perV('razon')||S.perfil.organizacion||''],['Proyecto y ciclo',((pryActual()&&pryActual().codigo)||'')+', ciclo '+(S.perfil.ciclo||'')],['Producto',pv('producto','Café verde (oro) exportado')],
   ['Período',(P.per_inicio&&P.per_fin)?(fechaDMA(P.per_inicio)+' a '+fechaDMA(P.per_fin)):('ciclo '+(S.perfil.ciclo||''))],['Emisor','Programa ARRAIGO de JJ Global'],['Fecha de emisión',fechaDMA(hoy())],['Elaborado por',quienEdita()||''],
   ['Estado del resultado',estadoDocumento()],['Clasificación','Confidencial, de uso restringido a las partes del proyecto']],PRX.fijada);
+  /* por gas: masa de cada gas por su potencial, con fórmulas */
+ var sDg=serieDeclarada(), gs=[[{b:'Fuente'},{b:'Reparto entre gases'},{b:'kg de CO₂'},{b:'kg de CH₄'},{b:'CH₄ fósil o biogénico'},{b:'kg de N₂O'},{b:'kg de HFC'},{b:'PCG CO₂'},{b:'PCG CH₄'},{b:'PCG N₂O'},{b:'PCG HFC'},{b:'t CO₂e del CO₂'},{b:'t CO₂e del CH₄'},{b:'t CO₂e del N₂O'},{b:'t CO₂e del HFC'},{b:'t CO₂e total'}]];
+ cxFuentes().filas.filter(function(x){ return x.tLim>0; }).forEach(function(x){ var G=gasesDe(x.l,x.tLim); if(!G)return; var R=gs.length+1, r6=function(v){ return Math.round((v||0)*1e6)/1e6; };
+  gs.push([x.l.et,(G.exacto?'Composición del factor: ':'Reparto típico, no medido: ')+String(G.razon||''),r6(G.co2),r6(G.ch4),G.ch4?(G.fos?'fósil':'biogénico'):'',r6(G.n2o),r6(G.hfc),pcgDe(sDg,'co2'),pcgDe(sDg,G.fos?'ch4f':'ch4'),pcgDe(sDg,'n2o'),pcgRefrig()||0,
+   {f:'C'+R+'*H'+R+'/1000',v:G.eCo2,s:3},{f:'D'+R+'*I'+R+'/1000',v:G.eCh4,s:3},{f:'F'+R+'*J'+R+'/1000',v:G.eN2o,s:3},{f:'G'+R+'*K'+R+'/1000',v:G.eHfc,s:3},{f:'SUM(L'+R+':O'+R+')',v:G.total,s:3}]); });
+ if(gs.length>1){ var ng=gs.length; gs.push(['Total dentro del límite','',{f:'SUM(C2:C'+ng+')',s:7},{f:'SUM(D2:D'+ng+')',s:7},'',{f:'SUM(F2:F'+ng+')',s:7},{f:'SUM(G2:G'+ng+')',s:7},'','','','',{f:'SUM(L2:L'+ng+')',s:7},{f:'SUM(M2:M'+ng+')',s:7},{f:'SUM(N2:N'+ng+')',s:7},{f:'SUM(O2:O'+ng+')',s:7},{f:'SUM(P2:P'+ng+')',s:7}]);
+  gs.push(['Serie de potenciales: '+sDg+' a cien años (ISO 14067, 6.4.9). El CO₂ biogénico se informa aparte y no suma a la huella.']); }
  var bytes=xlsxLibro([port,
   {nombre:'Resultado',filas:res,congelar:{x:0,y:1},anchos:[30,18,18,18,22,16,18,18],estilos:[4,4,6,2,2,2,2,6]},
   {nombre:'Camino del cálculo',filas:et,filtro:true,congelar:{x:0,y:1},anchos:[30,46,30,22,18,18],estilos:[4,4,4,4,8,2]},
+  {nombre:'Por gas',filas:gs,filtro:true,congelar:{x:1,y:1},anchos:[40,60,14,14,12,14,12,9,9,9,9,14,14,14,14,14],estilos:[4,4,2,2,4,2,2,2,2,2,2,3,3,3,3,3]},
   {nombre:'Datos de actividad',filas:da,filtro:true,congelar:{x:4,y:1},anchos:[16,12,22,44,20].concat(MS.map(function(){return 11;})).concat([14,14,14,12,22,10,13,13,12]),estilos:est},
   {nombre:'Facturas y registros',filas:rg,filtro:true,paginasAncho:3,repetirFila1:true,congelar:{x:0,y:1},anchos:[11,16,24,13,10,36,32,11,14,11,14,18,30,8,66,18,18,12,12,26,12,12,12,18,50],estilos:[4,4,4,4,4,4,4,6,4,8,3,4,4,9,4,4,4,4,4,4,4,4,4,4,4]},
   {nombre:'Factores',filas:fac,filtro:true,congelar:{x:1,y:1},anchos:[44,12,26,10,60,8,12],estilos:[4,2,4,4,4,4,3]},
@@ -29443,7 +29507,7 @@ async function camAbrir(){
  if(CAM.st)return;
  var e=camEl();
  e.innerHTML='<video playsinline muted autoplay></video><div class="cam-marco" aria-hidden="true"><i></i><i></i><i></i><i></i></div>'+
-  '<div class="cam-sup"><b>Coloque la factura dentro del marco</b><span class="cam-est">Abriendo la cámara…</span><span class="cam-cuenta" hidden></span><small class="cam-ver" style="opacity:.6;font-size:11px">Cada foto espera su OK · versión del 4 de diciembre (3)</small></div>'+
+  '<div class="cam-sup"><b>Coloque la factura dentro del marco</b><span class="cam-est">Abriendo la cámara…</span><span class="cam-cuenta" hidden></span><small class="cam-ver" style="opacity:.6;font-size:11px">Cada foto espera su OK · versión del 4 de diciembre (4)</small></div>'+
   '<div class="cam-flash"></div>'+
   '<div class="cam-inf"><button type="button" data-cam="cerrar">Listo</button>'+
   '<button type="button" class="cam-disp" data-cam="disparar" aria-label="Tomar la foto"><span></span></button>'+
@@ -32473,7 +32537,7 @@ window.__nucleo=(function(){ var O={
  tarjetaPresentaciones:function(){return tarjetaPresentaciones();},
  repCFPPresentaciones:function(){return repCFPPresentaciones();},
  emisionesEnLimite:function(n,o){return emisionesEnLimite(n,o);},
- facDelAnio:function(p){return facDelAnio(p);}, facRetirado:function(a,b,c){return facRetirado(a,b,c);}, fusionarFac:function(a,b){fusionarFac(a,b);return a;}, origenFactorId:function(id){return origenFactor(lineaDeId(id));}, anioEstudio:function(){return anioEstudio();},
+ gasesTotales:function(){ var G=gasesCalcTabla(cxFuentes().filas.filter(function(x){ return x.tLim>0; })); return {T:G.T,tipicas:G.tipicas,filas:cxFuentes().filas.filter(function(x){return x.tLim>0;}).map(function(x){ var g=gasesDe(x.l,x.tLim); return [x.l.id,Math.round(x.tLim*1000)/1000,g&&g.exacto,g&&Math.round(g.co2),g&&+g.ch4.toFixed(3),g&&+g.n2o.toFixed(4)]; })}; }, vistaCalc:function(){ return vistaCalculadora(); }, gasesDeId:function(id,t){ var x=LINEAS_TODAS().filter(function(y){return y.l.id===id;})[0]; return x?gasesDe(x.l,t):null; }, facDelAnio:function(p){return facDelAnio(p);}, facRetirado:function(a,b,c){return facRetirado(a,b,c);}, fusionarFac:function(a,b){fusionarFac(a,b);return a;}, origenFactorId:function(id){return origenFactor(lineaDeId(id));}, anioEstudio:function(){return anioEstudio();},
  cargarEjemploDemo:function(){return cargarEjemplo();},
  estiloMembrete:function(){return estiloMembrete();},
  bloqueControlDoc:function(t){return bloqueControlDoc(t);},
