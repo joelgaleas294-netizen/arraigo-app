@@ -29299,11 +29299,15 @@ function detectarHoja(c){
  if(borde>0.06*2*(w+h))return null;                         /* la hoja se sale de la foto: no se recorta */
  var Q=[tl,tr,br,bl], ar=0; for(i=0;i<4;i++){ var P1=Q[i],P2=Q[(i+1)%4]; ar+=P1[0]*P2[1]-P2[0]*P1[1]; } ar=Math.abs(ar)/2;
  if(ar<0.85*bestN||ar>1.5*bestN)return null;                /* no es un cuadrilátero */
+ for(i=0;i<4;i++){ var A0=Q[(i+3)%4],B0=Q[i],C0=Q[(i+1)%4], u1=[A0[0]-B0[0],A0[1]-B0[1]], u2=[C0[0]-B0[0],C0[1]-B0[1]],
+  cs=(u1[0]*u2[0]+u1[1]*u2[1])/((Math.hypot(u1[0],u1[1])*Math.hypot(u2[0],u2[1]))||1); if(Math.abs(cs)>0.42)return null; } /* esquinas de 65° a 115° */
+ var dd=function(a,b){ return Math.hypot(a[0]-b[0],a[1]-b[1]); }, r1=dd(Q[0],Q[1])/(dd(Q[3],Q[2])||1), r2=dd(Q[0],Q[3])/(dd(Q[1],Q[2])||1);
+ if(r1<0.7||r1>1.43||r2<0.7||r2>1.43)return null;          /* lados opuestos muy distintos: la deformaría */
  var f=1/k; return Q.map(function(q){ return [(q[0]+0.5)*f,(q[1]+0.5)*f]; });
 }
 function enderezar(c,Q){
  var d=function(a,b){ return Math.hypot(a[0]-b[0],a[1]-b[1]); };
- var Wd=(d(Q[0],Q[1])+d(Q[3],Q[2]))/2, Hd=(d(Q[0],Q[3])+d(Q[1],Q[2]))/2, k=Math.min(1,2400/Math.max(Wd,Hd));
+ var Wd=(d(Q[0],Q[1])+d(Q[3],Q[2]))/2, Hd=(d(Q[0],Q[3])+d(Q[1],Q[2]))/2, k=Math.min(1,1600/Math.max(Wd,Hd));
  Wd=Math.round(Wd*k); Hd=Math.round(Hd*k); if(Wd<160||Hd<160)return null;
  var Hm=homografia([[0,0],[Wd,0],[Wd,Hd],[0,Hd]],Q); if(!Hm)return null;
  var sw=c.width, sh=c.height, sd=c.getContext('2d',{willReadFrequently:true}).getImageData(0,0,sw,sh).data;
@@ -29365,7 +29369,7 @@ async function camAbrir(){
  if(CAM.st)return;
  var e=camEl();
  e.innerHTML='<video playsinline muted autoplay></video><div class="cam-marco" aria-hidden="true"><i></i><i></i><i></i><i></i></div>'+
-  '<div class="cam-sup"><b>Coloque la factura dentro del marco</b><span class="cam-est">Abriendo la cámara…</span><span class="cam-cuenta" hidden></span><small class="cam-ver" style="opacity:.6;font-size:11px">Cada foto espera su OK · versión del 4 de diciembre</small></div>'+
+  '<div class="cam-sup"><b>Coloque la factura dentro del marco</b><span class="cam-est">Abriendo la cámara…</span><span class="cam-cuenta" hidden></span><small class="cam-ver" style="opacity:.6;font-size:11px">Cada foto espera su OK · versión del 4 de diciembre (2)</small></div>'+
   '<div class="cam-flash"></div>'+
   '<div class="cam-inf"><button type="button" data-cam="cerrar">Listo</button>'+
   '<button type="button" class="cam-disp" data-cam="disparar" aria-label="Tomar la foto"><span></span></button>'+
@@ -29440,7 +29444,7 @@ async function camDisparar(manual){
   /* Se busca la hoja dentro del marco, con un margen; si no se detecta, se recorta al marco */
   var base=Rk?recortarCanvas(c,{x:Rk.x-Rk.w*0.06,y:Rk.y-Rk.h*0.06,w:Rk.w*1.12,h:Rk.h*1.12}):c, sal=null, Q=null;
   try{ Q=detectarHoja(base); if(Q)sal=enderezar(base,Q); }catch(x){ sal=null; }
-  if(!sal)sal=Rk?recortarCanvas(c,Rk):c;
+  var plana=Rk?recortarCanvas(c,Rk):c; if(!sal)sal=plana;
   var blob=await canvasABlob(sal); if(!blob)throw new Error('sin imagen');
   var t=new Date(), nom='factura-'+t.getFullYear()+pad2(t.getMonth()+1)+pad2(t.getDate())+'-'+pad2(t.getHours())+pad2(t.getMinutes())+pad2(t.getSeconds())+'.jpg';
   var f=new File([blob],nom,{type:'image/jpeg',lastModified:t.getTime()});
@@ -29448,16 +29452,18 @@ async function camDisparar(manual){
   if(!manual){ var cq=await calidadFoto(f); if(!cq.ok){ CAM.espera=Date.now()+2500; camEstado(['mal',cq.motivo]); return; } }
   camFlash(); try{ navigator.vibrate&&navigator.vibrate(40); }catch(x){}
   /* La foto no se envía sola: quien la toma la revisa y la autoriza con «OK» (o la repite) */
-  camPedirOk(f,refFrame);
+  var fPlana=null; if(sal!==plana){ var bp=await canvasABlob(plana); if(bp){ fPlana=new File([bp],nom,{type:'image/jpeg',lastModified:t.getTime()}); fPlana.__tomada=f.__tomada; fPlana.__geo=f.__geo; fPlana.__enderezada=false; } }
+  camPedirOk(f,refFrame,fPlana);
  }catch(err){ camEstado(['mal','No se pudo tomar la foto: intente de nuevo']); }
  finally{ CAM.ocupada=false; }
 }
-function camPedirOk(f,refFrame){
+function camPedirOk(f,refFrame,fPlana){
  var e=$('camara'); if(!e)return;
- CAM.pend={f:f,ref:refFrame,url:URL.createObjectURL(f)};
+ CAM.pend={f:f,ref:refFrame,url:URL.createObjectURL(f),plana:fPlana||null};
  var d=document.createElement('div'); d.className='cam-ok'; d.setAttribute('role','dialog'); d.setAttribute('aria-label','Revisar la foto');
  d.innerHTML='<img src="'+CAM.pend.url+'" alt="Foto de la factura tomada">'+
   '<p class="cam-ok-t">Revise la foto. Si la factura se lee bien, toque <b>OK</b> para enviarla.</p>'+
+  (fPlana?'<button type="button" class="cam-plana" data-cam="plana" style="margin:0 auto 8px;display:block;background:transparent;color:#fff;border:1px solid rgba(255,255,255,.5);border-radius:10px;padding:8px 12px;font:inherit">Ver sin enderezar</button>':'')+
   '<div class="cam-ok-b"><button type="button" class="cam-rep" data-cam="repetir">Repetir</button><button type="button" class="cam-si" data-cam="ok">OK, enviar</button></div>';
  e.appendChild(d); camEstado(['esp','Foto tomada: revísela y toque OK']);
 }
@@ -29465,6 +29471,8 @@ function camCerrarOk(){ var d=document.querySelector('#camara .cam-ok'); if(d)d.
 function camAccion(a){
  if(a==='ok'){ var P=CAM.pend; if(!P)return; camCerrarOk(); CAM.ref=P.ref; CAM.armada=false; CAM.n++; camCuenta();
   camEstado(['ok','Foto enviada ✓ · coloque la siguiente factura']); facturasEntrantes([P.f],true).then(camCuenta); return; }
+ if(a==='plana'){ var Pp=CAM.pend; if(!Pp)return; var tmp=Pp.f; Pp.f=Pp.plana||Pp.f; Pp.plana=tmp; try{ URL.revokeObjectURL(Pp.url); }catch(e){} Pp.url=URL.createObjectURL(Pp.f);
+  var im=document.querySelector('#camara .cam-ok img'), bt=document.querySelector('#camara .cam-plana'); if(im)im.src=Pp.url; if(bt)bt.textContent=Pp.f.__enderezada?'Ver sin enderezar':'Ver enderezada'; return; }
  if(a==='repetir'){ camCerrarOk(); CAM.armada=true; CAM.espera=Date.now()+2000; camEstado(['esp','Coloque la factura dentro del marco']); return; }
  if(a==='cerrar')return camCerrar();
  if(a==='disparar'){ if(CAM.pend)return; return camDisparar(true); }
