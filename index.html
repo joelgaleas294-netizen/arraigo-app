@@ -2938,7 +2938,7 @@ function consultaDb(col,where){
 var dbCentral={
  doc:function(ruta){ return {
   get:async function(){ var d=await llamarDb({op:'get',ruta:ruta}); return {id:String(ruta).split('/')[1],exists:!!d.exists,data:d.data}; },
-  set:async function(data){ await llamarDb({op:'set',ruta:ruta,data:JSON.parse(JSON.stringify(data))}); },
+  set:async function(data){ return await llamarDb({op:'set',ruta:ruta,data:JSON.parse(JSON.stringify(data))}); },
   delete:async function(){ await llamarDb({op:'delete',ruta:ruta}); }
  }; },
  collection:function(col){ return consultaDb(col,null); },
@@ -6428,6 +6428,7 @@ var _lsFallo=null;
 function guardarLocal(){
  if(!PRY)return;
  try{
+  var grande=false; try{ grande=localStorage.getItem(claveLS(PRY)+'-idb')==='1'; }catch(e0){} if(grande)throw new Error('almacenamiento grande');
   var t=JSON.stringify(S);
   localStorage.setItem(claveLS(PRY),t);
   _lsFallo=null;
@@ -6436,10 +6437,50 @@ function guardarLocal(){
    msg('El equipo va por '+Math.round(t.length/104858)/10+' MB de los cinco que admite el navegador. Descargue el respaldo y sincronice con la base antes de seguir.');
   }
  }catch(e){
-  _avisoLS=Date.now();
-  _lsFallo=hoy();
-  msg('El navegador ya no puede guardar más en este equipo. Lo capturado sigue en pantalla: descargue el respaldo ahora mismo antes de cerrar.');
+  /* El almacenamiento corto del navegador (unos 5 MB) se llenó: la copia del estudio pasa al almacenamiento grande
+     del equipo, el mismo de las fotos, que admite cientos de megas. Solo si ese también falla se avisa. */
+  try{ localStorage.removeItem(claveLS(PRY)); localStorage.setItem(claveLS(PRY)+'-idb','1'); }catch(e2){}
+  var pid=PRY, txt=null; try{ txt=JSON.stringify(S); }catch(e3){}
+  _lsFallo=null;
+  archivoGuardar({id:'estado-'+pid,t:Date.now(),texto:txt}).catch(function(){
+   _avisoLS=Date.now(); _lsFallo=hoy(); pintarSync();
+   msg('El equipo ya no puede guardar más. Lo capturado sigue en pantalla y se está subiendo al servidor: no cierre la aplicación hasta que diga «Al día».');
+  });
  }
+}
+/* Facturas ya guardadas con galones que el precio desmiente (L 10 a 40 por «galón»): pasan a litros, quedan para
+   verificar y con la nota de la corrección. Se hace una sola vez por factura. */
+function capCorregirUnidades(){
+ var n=0, refs={};
+ registros().forEach(function(r){
+  if(!r||r.estado==='anulado'||r.uniCorregida||r.unidad!=='gal')return;
+  var c=nv(r.cantidad), imp=nv(r.importe); if(!(c>0&&imp>0))return; var pu=imp/c;
+  if(!(pu>=10&&pu<40))return;
+  if(!/litro/i.test(String(r.unidadLinea||'')))return;
+  r.unidad='L'; r.conversion=1; r.convAuto=true; r.cantidadLinea=c; r.porVerificar=true; r.uniCorregida=true; r.editado=new Date().toISOString();
+  r.deduccion=(r.deduccion?r.deduccion+'; ':'')+'unidad corregida a litros: L '+fmt(pu,2)+' por galón es imposible';
+  var l=capLinea(r.cat,r.linea); if(l)refs[refLinea(l,r.cat,r.fid||null)]=1; n++;
+ });
+ if(!n)return 0;
+ Object.keys(refs).forEach(function(k){ try{ capRecalcular(k); }catch(e){} });
+ anotar('dato','Unidad corregida a litros por el precio','',String(n),'facturas leídas en galones con precio de litro');
+ marcar('captura/registros'); guardarLocal();
+ msg(n===1?'1 factura leída en galones era de litros: quedó corregida y para verificar':(n+' facturas leídas en galones eran de litros: quedaron corregidas y para verificar'));
+ return n;
+}
+/* Copia del estudio en el almacenamiento grande: al abrir, se recuperan las facturas que no alcanzaron a subir */
+async function leerLocalGrande(){
+ if(!PRY)return;
+ var hay=false; try{ hay=localStorage.getItem(claveLS(PRY)+'-idb')==='1'; }catch(e){}
+ if(!hay)return;
+ try{
+  var o=await idbOp('readonly',function(st){ return st.get('estado-'+PRY); });
+  if(!o||!o.texto)return; var E=JSON.parse(o.texto); if(!E||!E.perfil)return;
+  var tieneLS=false; try{ tieneLS=!!localStorage.getItem(claveLS(PRY)); }catch(e){}
+  if(!tieneLS&&!(S.registros||[]).length){ S=Object.assign(S,E); completarEstado(E); }
+  var ya={}; (S.registros||[]).forEach(function(r){ if(r)ya[r.id]=1; });
+  (E.registros||[]).forEach(function(r){ if(r&&r.pry===PRY&&!ya[r.id]){ (S.registros=S.registros||[]).push(r); ya[r.id]=1; } });
+ }catch(e){}
 }
 function completarEstado(o){
  S.insumos=S.insumos||{}; S.beneficio=S.beneficio||{}; S.ods=S.ods||{};
@@ -6524,10 +6565,13 @@ function pintarSync(){ tocaEstado();
     (EL.e==='vigente'?'Licencia vigente':(EL.e==='comprobando'?'Comprobando licencia':'Licencia: '+EL.e));
    cl.className='chip-modo'+(EL.e==='vigente'?' edicion':((EL.e==='por vencer'||EL.e==='por revisar')?' captura':' mal')); }
  }
+ var cl=PRY?conteoLocal():{vigentes:0}, ss=PRY&&db?capSinSubir():0, fct=cl.vigentes===1?'1 factura':(cl.vigentes+' facturas');
  if(_lsFallo){p.className='punto mal'; t.textContent='Sin guardar en este equipo';}
- else if(!db){p.className='punto mal'; t.textContent='Solo en este equipo';}
- else if(n>0){p.className='punto pend'; t.textContent=n+' sin subir';}
- else {p.className='punto ok'; t.textContent='Al día';}
+ else if(!db){p.className='punto mal'; t.textContent='Solo en este equipo · '+fct;}
+ else if(SYNC.error&&!SYNC.error.sinRed){p.className='punto mal'; t.textContent='No se pudo subir: '+ss+' de '+fct+' · se reintenta';}
+ else if(ss>0||n>0){p.className='punto pend'; t.textContent=(ss>0?(ss+' de '+fct+' sin subir'):(n+' cambios sin subir'))+(SYNC.error&&SYNC.error.sinRed?' · sin señal':'');}
+ else {p.className='punto ok'; t.textContent='Al día · '+fct+' en el servidor';}
+ if(t)t.title=cl.porMes?Object.keys(cl.porMes).sort().map(function(m){ return m+': '+cl.porMes[m]; }).join(' · '):'';
  if(p2)p2.className=p.className;
 }
 function docDe(ruta){
@@ -6568,6 +6612,17 @@ function sincronizar(silencio){
  _subiendo=sincronizarAhora(silencio).finally(function(){ _subiendo=null; });
  return _subiendo;
 }
+/* Conteo y estado de la subida de facturas, visibles en pantalla */
+var SYNC={conteo:null,error:null,subidas:0}, CAP_ENV={};
+/* Firma corta de una factura: si no cambió desde la última vez que el servidor la confirmó, no se vuelve a enviar */
+function firmaReg(r){ var t=JSON.stringify(r), h=0; for(var i=0;i<t.length;i++){ h=((h<<5)-h+t.charCodeAt(i))|0; } return t.length+':'+h; }
+function capDelta(lista){
+ lista=lista||[]; var cambia=lista.filter(function(r){ return r&&r.id&&CAP_ENV[r.id]!==firmaReg(r); });
+ return {lista:cambia,confirmar:function(){ cambia.forEach(function(r){ CAP_ENV[r.id]=firmaReg(r); }); }};
+}
+function capAnotarBorrados(regs){ S.capBorrados=S.capBorrados||[]; (regs||[]).forEach(function(r){ if(r&&r.id&&S.capBorrados.indexOf(r.id)<0)S.capBorrados.push(r.id); delete CAP_ENV[r&&r.id]; }); }
+function conteoLocal(){ var pm={}, v=0; registros().forEach(function(r){ if(!r||r.estado==='anulado')return; v++; var m=/^\d{4}-\d{2}/.test(r.fecha||'')?r.fecha.slice(0,7):'sin-fecha'; pm[m]=(pm[m]||0)+1; }); return {vigentes:v,porMes:pm}; }
+function capSinSubir(){ return registros().filter(function(r){ return r&&r.id&&CAP_ENV[r.id]!==firmaReg(r); }).length; }
 async function sincronizarAhora(silencio){
  if(!db){ if(!silencio)msg('Sin base de datos: lo capturado queda en este equipo'); return; }
  var rutas=Object.keys(pendientes), fallo=0, negados=0;
@@ -6578,13 +6633,18 @@ async function sincronizarAhora(silencio){
   cuerpo.ciclo=S.perfil.ciclo;
   cuerpo.capturadoPor=tecnico();
   cuerpo.proyecto_id=PRY;
-  try{ await db.doc(dbr(r)).set(cuerpo); delete pendientes[r]; delete rechazos[r]; }
+  var envio=null;
+  if(r==='captura/registros'&&db.central){ envio=capDelta(cuerpo.registros); cuerpo.registros=envio.lista; cuerpo.borrados=(S.capBorrados||[]).slice(); }
+  try{ var resp=await db.doc(dbr(r)).set(cuerpo); delete pendientes[r]; delete rechazos[r];
+   if(envio){ envio.confirmar(); S.capBorrados=(S.capBorrados||[]).filter(function(x){ return cuerpo.borrados.indexOf(x)<0; }); if(resp&&resp.conteo)SYNC.conteo=resp.conteo; SYNC.subidas=(SYNC.subidas||0)+envio.lista.length; }
+   if(SYNC.error&&SYNC.error.ruta===r)SYNC.error=null; }
   catch(e){
    if(e&&e.code==='invalid_argument'){ negados++; rechazos[r]=true; delete pendientes[r]; }
-   else fallo++;
+   else { fallo++; SYNC.error={ruta:r,motivo:(e&&e.message)||'sin respuesta',sinRed:!!(e&&/conexi/i.test(e.message||'')),cuando:new Date().toISOString(),n:envio?envio.lista.length:0}; }
   }
  }
  pintarSync();
+ if(SYNC.error&&!SYNC.error.sinRed&&SYNC.error.ruta==='captura/registros'&&Date.now()-(SYNC.avisado||0)>60000){ SYNC.avisado=Date.now(); msg('Las facturas no se pudieron guardar en el servidor ('+SYNC.error.motivo+'). Siguen en este equipo y se reintenta solo.'); }
  if(rutas.length)guardarSnapshotAui();
  if(negados&&!silencio)msg('Su acceso no permite cambiar la configuración ni el beneficio');
  else if(negados)msg('Cambio no guardado: necesita acceso de edición');
@@ -6651,6 +6711,7 @@ async function migrarBaseAntigua(){
 }
 async function cargarDeLaBase(){
  if(!db)return false;
+ await leerLocalGrande();
  try{
   await cargarProyectosDeLaBase();
   var per=await db.doc(dbr('org/perfil')).get();
@@ -6667,6 +6728,10 @@ async function cargarDeLaBase(){
   if(ben&&ben.exists&&ben.data&&ben.data.beneficio)S.beneficio=ben.data.beneficio;
   /* Las facturas registradas y la base de cada renglón viajan con el proyecto (antes se quedaban en el equipo) */
   try{ var crg=await db.doc(dbr('captura/registros')).get();
+   if(crg&&crg.exists&&crg.data&&Array.isArray(crg.data.partes)&&crg.data.partes.length){ var todas=(crg.data.registros||[]).slice();
+    for(var pi=0;pi<crg.data.partes.length;pi++){ try{ var pp=await db.doc(dbr('captura/registros')+'__'+crg.data.partes[pi]).get(); if(pp&&pp.exists&&pp.data&&pp.data.registros)todas=todas.concat(pp.data.registros); }catch(e2){} }
+    crg.data.registros=todas; }
+   if(crg&&crg.exists&&crg.data){ setTimeout(function(){ try{ if(puedeEditar())capCorregirUnidades(); }catch(e){} },1500); CAP_ENV={}; (crg.data.registros||[]).forEach(function(r){ if(r&&r.id)CAP_ENV[r.id]=firmaReg(r); }); SYNC.conteo=crg.data.conteo||null; }
    /* Nada se mezcla entre proyectos: de lo guardado en este equipo solo quedan los renglones de este proyecto.
       Si el proyecto todavía no tiene su documento, adopta el registro compartido anterior solo si era suyo. */
    S.registros=(S.registros||[]).filter(function(r){ return r&&r.pry===PRY; });
@@ -24560,6 +24625,11 @@ function capCompletar(Q){
    else if(ul==='L'||ul==='gal'){ if(pu>=10&&pu<45)u='L'; else if(pu>=45&&pu<=160)u='gal'; }
    if(u){ it.uni=u; it.deduccion=(it.deduccion?it.deduccion+'; ':'')+'unidad deducida'+(isFinite(pu)?(' por el precio (L '+fmt(pu,2)+' por unidad)'):''); }
   }
+  else { var ulx=capUniLinea(l), pux=(isFinite(it.importe)&&it.importe>0)?it.importe/it.cant:NaN;
+   /* La IA leyó una unidad que el precio desmiente: L 10 a 40 solo puede ser por litro y L 60 a 160 solo por galón */
+   if((ulx==='L'||ulx==='gal')&&isFinite(pux)){
+    if(/^gal/i.test(it.uni)&&pux>=10&&pux<40){ it.uni='L'; it.deduccion=(it.deduccion?it.deduccion+'; ':'')+'unidad corregida a litros: L '+fmt(pux,2)+' por galón es imposible'; }
+    else if(/^(l|lt|litros?)$/i.test(it.uni)&&pux>=60&&pux<=160){ it.uni='gal'; it.deduccion=(it.deduccion?it.deduccion+'; ':'')+'unidad corregida a galones: L '+fmt(pux,2)+' por litro es imposible'; } } }
  });
  var mn=capMesDeNombre(nom);
  if(mn&&!d.mesRevisado){
@@ -24700,7 +24770,7 @@ async function capMoverAOtroAnio(info,silencio){
   data.proyecto_id=otro.id; data.ciclo=otro.ciclo||''; data.actualizado=new Date().toISOString(); data.capturadoPor=quienEdita(); data._m=Date.now();
   await db.doc(ruta).set(data);
  }catch(e){ return 0; }
- S.registros=registros().filter(function(r){ return mov.indexOf(r)<0; });
+ S.registros=registros().filter(function(r){ return mov.indexOf(r)<0; }); capAnotarBorrados(mov);
  var refs={}; mov.forEach(function(r){ var l=capLinea(r.cat,r.linea); if(l)refs[refLinea(l,r.cat,r.fid||null)]=1; });
  Object.keys(refs).forEach(function(k){ try{ capRecalcular(k); }catch(e){} });
  anotar('dato','Factura enviada al estudio de su año',(fp&&fp.codigo)||'',otro.codigo,'fecha '+info.fecha);
@@ -25748,7 +25818,7 @@ function docEliminarVarios(lista){
   if(!m)return; var refs={};
   ads.forEach(function(x){ var c=contenedor(x.ref); if(c){ c.obj.adjuntos=(c.obj.adjuntos||[]).filter(function(a){return idl.indexOf(a.id)<0;}); marcar(c.ruta); } if(x.ref.indexOf('linea:')===0)refs[x.ref]=1; });
   regs.forEach(function(r){ var l=capLinea(r.cat,r.linea); if(l)refs[refLinea(l,r.cat,r.fid||null)]=1; });
-  S.registros=registros().filter(function(r){return regs.indexOf(r)<0;});
+  S.registros=registros().filter(function(r){return regs.indexOf(r)<0;}); capAnotarBorrados(regs);
   idl.forEach(function(id){ try{archivoBorrar(id);}catch(e){} });
   CAP.cola=capCola().filter(function(q){return !sellos[q.hash];});
   Object.keys(refs).forEach(capRecalcular);
@@ -25773,7 +25843,7 @@ function docEliminar(idAdj){
   var refs={};
   ads.forEach(function(x){ var c=contenedor(x.ref); if(c){ c.obj.adjuntos=(c.obj.adjuntos||[]).filter(function(a){return ids.indexOf(a.id)<0;}); marcar(c.ruta); } if(x.ref.indexOf('linea:')===0)refs[x.ref]=1; });
   regs.forEach(function(r){ var l=capLinea(r.cat,r.linea); if(l)refs[refLinea(l,r.cat,r.fid||null)]=1; });
-  S.registros=registros().filter(function(r){return regs.indexOf(r)<0;});
+  S.registros=registros().filter(function(r){return regs.indexOf(r)<0;}); capAnotarBorrados(regs);
   ids.forEach(function(id){ try{ archivoBorrar(id); }catch(e){} });
   if(sello)CAP.cola=capCola().filter(function(q){return q.hash!==sello;});
   Object.keys(refs).forEach(capRecalcular);
@@ -29210,7 +29280,9 @@ function envHTML(){
   var det=r?[fmt(nv(r.cantidad),2)+' '+(r.unidad||''),r.proveedor||''].filter(Boolean).join(' · '):(s[0]==='mala'?'Tómela otra vez':(s[2]||s[1]));
   return '<li class="env-c env-'+s[0]+'"><span class="env-img">'+(e.mini?'<img src="'+esc(e.mini)+'" alt="">':ICO.documento)+'<b class="env-tag">'+esc(s[0]==='ok'?'Asignada':s[0]==='ver'?'Verificada':s[0]==='lee'?'Leyendo':s[0]==='mala'?'Por repetir':s[0]==='rev'?'Para revisión':s[0]==='rep'?'Repetida':s[0]==='anul'?'Anulada':'Enviada')+'</b></span>'+
    '<span class="env-tx"><span class="env-ti">'+tit+'</span><small>'+esc(det)+'</small><small class="env-h">'+esc(horaLocal(e.t))+'</small></span></li>'; }).join('');
- return '<details class="cad-envios" data-env-det="1"'+(ENV.abierto?' open':'')+'><summary>'+ICO.galeria+' Mis envíos de hoy · '+L.length+(cu.mala?(' · <span class="env-r">'+cu.mala+' por repetir</span>'):'')+'</summary>'+
+ var cl0=conteoLocal(), ss0=db?capSinSubir():0, pm0=Object.keys(cl0.porMes).sort().map(function(m){ return (m==='sin-fecha'?'sin fecha':mesNombre(m))+' '+cl0.porMes[m]; }).join(' · ');
+ var cont='<p class="env-conteo" style="margin:6px 0 10px;font-size:14px"><b>'+cl0.vigentes+' facturas en el estudio</b>'+(ss0?(' · <span class="env-r">'+ss0+' sin subir al servidor</span>'):(db?' · todas guardadas en el servidor':''))+(pm0?('<br><span style="color:#5D6B63">'+esc(pm0)+'</span>'):'')+'</p>';
+ return cont+'<details class="cad-envios" data-env-det="1"'+(ENV.abierto?' open':'')+'><summary>'+ICO.galeria+' Mis envíos de hoy · '+L.length+(cu.mala?(' · <span class="env-r">'+cu.mala+' por repetir</span>'):'')+'</summary>'+
   '<div class="env-filtros">'+ch('','Todas',L.length)+ch('ok','Asignadas',cu.ok)+ch('lee','Leyendo',cu.lee)+ch('mala','Por repetir',cu.mala)+'</div>'+
   '<ul class="env-grid">'+(cards||'<li class="env-vacio">Nada en este filtro</li>')+'</ul></details>';
 }
@@ -29371,7 +29443,7 @@ async function camAbrir(){
  if(CAM.st)return;
  var e=camEl();
  e.innerHTML='<video playsinline muted autoplay></video><div class="cam-marco" aria-hidden="true"><i></i><i></i><i></i><i></i></div>'+
-  '<div class="cam-sup"><b>Coloque la factura dentro del marco</b><span class="cam-est">Abriendo la cámara…</span><span class="cam-cuenta" hidden></span><small class="cam-ver" style="opacity:.6;font-size:11px">Cada foto espera su OK · versión del 4 de diciembre (2)</small></div>'+
+  '<div class="cam-sup"><b>Coloque la factura dentro del marco</b><span class="cam-est">Abriendo la cámara…</span><span class="cam-cuenta" hidden></span><small class="cam-ver" style="opacity:.6;font-size:11px">Cada foto espera su OK · versión del 4 de diciembre (3)</small></div>'+
   '<div class="cam-flash"></div>'+
   '<div class="cam-inf"><button type="button" data-cam="cerrar">Listo</button>'+
   '<button type="button" class="cam-disp" data-cam="disparar" aria-label="Tomar la foto"><span></span></button>'+
