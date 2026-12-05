@@ -2307,6 +2307,10 @@ main .rv-barra button.mini{background:transparent!important;color:#fff!important
 .rv-motivo{white-space:normal;max-width:300px}
 main .mv-inicio button.mv-revisar{background:#FFF8E6!important;border:1px solid #E8D29A!important;color:#6B4600!important;padding:14px 16px}
 main .mv-inicio button.mv-huella{background:var(--surface)!important;padding:14px 16px}
+.usu-dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px 18px;margin:0}.usu-dl dt{font-size:12px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.05em}.usu-dl dd{margin:2px 0 0;font-weight:700}
+.usu-tabla{table-layout:fixed;width:100%}.usu-tabla td{vertical-align:top;overflow-wrap:anywhere;white-space:normal!important}.usu-tabla select{width:100%;min-width:0;padding:8px}.usu-acc{display:flex;flex-direction:column;gap:6px;align-items:stretch}
+.usu-clave{display:flex;gap:6px}.usu-clave input{flex:1;min-width:0;padding:6px 8px}
+@media (max-width:760px){.usu-tabla,.usu-tabla tbody,.usu-tabla tr,.usu-tabla td{display:block;width:100%!important}.usu-tabla thead,.usu-tabla colgroup{display:none}.usu-tabla tr{border-top:1px solid var(--line);padding:10px 0}.usu-tabla td{border:0;padding:4px 0}}.usu-inactivo{opacity:.6}.usu-roles{margin:14px 0 0;padding-left:18px;font-size:13.5px;color:var(--ink-2)}.usu-roles li{margin:3px 0}
 .solo-movil{display:none}
 .nav-movil{display:none}
 @media (max-width:760px){
@@ -2424,6 +2428,7 @@ main .mv-inicio button.mv-huella{background:var(--surface)!important;padding:14p
    <section id="v-pod" hidden></section>
    <section id="v-cap" hidden></section>
    <section id="v-rvm" hidden></section>
+   <section id="v-usu" hidden></section>
    <section id="v-cds" hidden></section>
    <section id="v-ins" hidden></section>
    <section id="v-ben" hidden></section>
@@ -3060,7 +3065,7 @@ var dbCentral={
 };
 async function conectarCentral(){
  if(location.protocol==='file:'||(typeof navigator!=='undefined'&&navigator.onLine===false))return null;
- try{ var d=await llamarDb({op:'empresas'}); CENTRAL={empresas:d.empresas||[],superadmin:!!d.superadmin,empresaId:d.empresaId||null,operario:!!d.operario,nombre:d.nombre||''}; return dbCentral; }
+ try{ var d=await llamarDb({op:'empresas'}); CENTRAL={empresas:d.empresas||[],superadmin:!!d.superadmin,empresaId:d.empresaId||null,operario:!!d.operario,nombre:d.nombre||'',rol:d.rol||null}; return dbCentral; }
  catch(e){ return null; }
 }
 function usarCap(n){
@@ -6082,6 +6087,7 @@ var ICO={
  cds:'<ellipse cx="12" cy="5.5" rx="7" ry="2.5"/><path d="M5 5.5v6c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-6"/><path d="M5 11.5v6c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-6"/>',
  cap:'<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><path d="M12.5 17v-6"/><path d="M10 13.5l2.5-2.5 2.5 2.5"/>',
  bos:'<path d="M12 21v-5"/><path d="M12 16 6.5 12.5h3L5 8.5h3L12 4l4 4.5h3l-4.5 4h3z"/><path d="M8 21h8"/>',
+ usu:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.6"/><path d="M16 14.2a5 5 0 0 1 5.5 5.3"/>',
  aju:'<circle cx="12" cy="12" r="3.2"/><path d="M19.4 14.5a1.6 1.6 0 0 0 .32 1.77l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.6 1.6 0 0 0-1.77-.32 1.6 1.6 0 0 0-.97 1.47V21a2 2 0 1 1-4 0v-.11a1.6 1.6 0 0 0-1.05-1.46 1.6 1.6 0 0 0-1.77.32l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.6 1.6 0 0 0 .32-1.77 1.6 1.6 0 0 0-1.47-.97H3a2 2 0 1 1 0-4h.11a1.6 1.6 0 0 0 1.46-1.05 1.6 1.6 0 0 0-.32-1.77l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.6 1.6 0 0 0 1.77.32H9a1.6 1.6 0 0 0 .97-1.47V3a2 2 0 1 1 4 0v.11a1.6 1.6 0 0 0 .97 1.47 1.6 1.6 0 0 0 1.77-.32l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.6 1.6 0 0 0-.32 1.77V9a1.6 1.6 0 0 0 1.47.97H21a2 2 0 1 1 0 4h-.11a1.6 1.6 0 0 0-1.47.97z"/>',
  arc:'<path d="M3 7.5a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 11.5h18"/>',
  mue:'<path d="M3.5 20.5v-6"/><path d="M9 20.5V9"/><path d="M14.5 20.5v-8"/><path d="M20 20.5V4"/><path d="M2 20.5h20"/>',
@@ -7783,7 +7789,7 @@ function repCFPPresentaciones(){
 }
 
 /* ====== navegación ====== */
-var VISTAS=['rvm','calc','dsh','flu','exc','sig','ici','fot','ing','per','hcp','inf','portada','cap','cds','pre','asi','aju','map','rep','apr','org','pry','pai','bib','cfg','tal','fincas','pod','ins','ben','cal','ods','car','con','evi','arc','dia','res','mit','ver','aui','iai','vqr'];
+var VISTAS=['usu','rvm','calc','dsh','flu','exc','sig','ici','fot','ing','per','hcp','inf','portada','cap','cds','pre','asi','aju','map','rep','apr','org','pry','pai','bib','cfg','tal','fincas','pod','ins','ben','cal','ods','car','con','evi','arc','dia','res','mit','ver','aui','iai','vqr'];
 var VISTA_HIST=[];
 function ir(v,atras){
  /* Un enlace a un módulo que ya no existe lleva a la portada en lugar de dejar la pantalla en blanco */
@@ -29209,7 +29215,7 @@ var NAV_GRUPOS=[
   ['inf','Informe ISO 14067',['inf']],
   ['ver','Verificación externa',['ver','con']]]]
 ];
-var NAV_MAS=[['ods','Vinculación con los ODS'],['rep','Otros reportes'],['aju','Ajustes']];
+var NAV_MAS=[['usu','Usuarios y mi cuenta'],['ods','Vinculación con los ODS'],['rep','Otros reportes'],['aju','Ajustes']];
 var SUBPEST_NOM={rvm:'Revisión del mes',exc:'Exclusiones y criterio de corte',hcp:'Estudio',per:'Perfil de la organización',cfg:'Configuración del cálculo',cap:'Subir facturas',cds:'Conciliar sustentos',
  arc:'Documentos',fot:'Evidencia fotográfica',flu:'Flujograma de emisiones',ben:'Beneficio y planta',fincas:'Fincas y productores',ins:'Emisiones de la finca',ver:'Verificación',con:'Control de la medición'};
 function navMiembroVisible(id){
@@ -29258,6 +29264,7 @@ function pintarNavNuevo(){
  h+='<details class="nv-bloque nv-mas"'+(masAct?' open':'')+'><summary class="nv-grupo">Más</summary>';
  NAV_MAS.forEach(function(t){
   if(t[0]==='ods'&&!moduloVisible('ods'))return;
+  if(t[0]==='usu'&&!CENTRAL)return;
   h+='<button type="button" data-vista="'+t[0]+'" style="--mod:var(--lat-marca)"'+(vista===t[0]?' aria-current="page"':'')+'>'+
    '<span class="nv-ico">'+svgIco(t[0])+'</span><span class="nv-txt">'+esc(t[1])+'</span></button>';
  });
@@ -30305,6 +30312,92 @@ document.addEventListener('click',function(ev){ var t=ev.target; if(!t||!t.close
 });
 (function(){ var _p=pintarNavNuevo; pintarNavNuevo=function(){ var r=_p.apply(this,arguments); try{ pintarNavMovil(); }catch(e){} return r; }; })();
 
+/* USUARIOS */
+/* ====================================================================
+   Usuarios propios de ARRAIGO (05/12/2026): independientes de Origen. JJ Global administra todas las cuentas;
+   el administrador de cada empresa, las de su empresa. Cada quien cambia aquí su propia contraseña.
+   ==================================================================== */
+var USU={d:null,cargando:false,err:'',yo:null};
+async function llamarUsuarios(cuerpo){
+ var r; try{ r=await fetch(ARR_BASE+'/api/usuarios',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(cuerpo),credentials:'same-origin',cache:'no-store'}); }
+ catch(e){ throw new Error('Sin conexión con el servidor'); }
+ var d={}; try{ d=await r.json(); }catch(e){}
+ if(r.status===401)throw new Error('La sesión venció: vuelva a entrar');
+ if(!r.ok||d.ok===false)throw new Error(d.error||('Error '+r.status));
+ return d;
+}
+function usuCargar(){
+ if(USU.cargando)return; USU.cargando=true; USU.err='';
+ llamarUsuarios({op:'yo'}).then(function(y){ USU.yo=y; return y.administra?llamarUsuarios({op:'lista'}):null; })
+  .then(function(d){ USU.d=d; }).catch(function(e){ USU.err=e.message; })
+  .then(function(){ USU.cargando=false; if(vista==='usu')pintar(); });
+}
+function usuEmpresaNom(id){ if(!id)return 'JJ Global (todas)'; var e=((USU.d&&USU.d.empresas)||[]).filter(function(x){ return x.id===id; })[0]; return e?(e.siglas||e.nombre):id; }
+function vistaUsuarios(){
+ var h='<div class="modcab" style="--mod:var(--mE)"><span><span class="mod-cod">ARRAIGO</span><h1>Usuarios y mi cuenta</h1></span>'+
+  '<button type="button" class="mini volver" data-vista="portada">Panel</button></div>'+
+  '<p class="vista-sub">Las cuentas de ARRAIGO son propias del programa e independientes de Origen: se crean, cambian y desactivan aquí, sin tocar las cuentas de Origen. JJ Global administra todas; el administrador de cada empresa, las de su empresa.</p>';
+ if(!/^https?:$/.test(location.protocol)||!CENTRAL)return h+'<div class="aviso">Los usuarios se administran con conexión a la base central de ARRAIGO.</div>';
+ if(!USU.yo&&!USU.err){ usuCargar(); return h+'<p class="pista">Cargando…</p>'; }
+ if(USU.err)return h+'<div class="aviso">'+esc(USU.err)+' <button type="button" class="mini" data-usu="recargar">Reintentar</button></div>';
+ var Y=USU.yo, yo=Y.yo, R=Y.roles||{};
+ h+='<section class="tarjeta"><h3>Mi cuenta</h3><div class="cuerpo"><dl class="usu-dl"><div><dt>Nombre</dt><dd>'+esc(yo.nombre)+'</dd></div><div><dt>Correo</dt><dd>'+esc(yo.email)+'</dd></div>'+
+  '<div><dt>Acceso</dt><dd>'+esc(R[yo.rol]||yo.rol)+'</dd></div><div><dt>Empresa</dt><dd>'+esc(yo.empresaId?usuEmpresaNom(yo.empresaId):'JJ Global (todas)')+'</dd></div></dl>'+
+  '<form class="campos" data-usu-form="miClave" autocomplete="off" style="margin-top:12px">'+
+  '<div class="campo"><label for="mc-a">Contraseña actual</label><input id="mc-a" type="password" autocomplete="current-password"></div>'+
+  '<div class="campo"><label for="mc-n">Contraseña nueva</label><input id="mc-n" type="password" autocomplete="new-password" placeholder="al menos 8 caracteres"></div>'+
+  '<div class="campo"><label for="mc-r">Repita la nueva</label><input id="mc-r" type="password" autocomplete="new-password"></div>'+
+  '<div class="acciones campo ancho"><button type="submit" class="primario">Cambiar mi contraseña</button></div></form></div></section>';
+ if(!Y.administra)return h;
+ var D=USU.d||{usuarios:[],empresas:[],asignables:[]}, A=D.asignables||[], esJJ=yo.rol==='jj';
+ var optRol=function(sel){ return A.map(function(r){ return '<option value="'+r+'"'+(r===sel?' selected':'')+'>'+esc(R[r])+'</option>'; }).join(''); };
+ var optEmp=function(sel){ return (D.empresas||[]).map(function(e){ return '<option value="'+esc(e.id)+'"'+(e.id===sel?' selected':'')+'>'+esc(e.siglas?(e.siglas+' · '+e.nombre):e.nombre)+'</option>'; }).join(''); };
+ h+='<section class="tarjeta"><h3>Usuarios de ARRAIGO · '+D.usuarios.length+'</h3><div class="cuerpo"><div class="tabla-caja"><table class="usu-tabla"><colgroup><col style="width:24%"><col style="width:17%"><col style="width:25%"><col style="width:10%"><col style="width:24%"></colgroup><thead><tr><th>Usuario</th><th>Empresa</th><th>Acceso</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>'+
+  D.usuarios.map(function(u){ var mio=u.id===yo.id;
+   return '<tr'+(u.activo?'':' class="usu-inactivo"')+'><td><b>'+esc(u.nombre)+'</b><br><small>'+esc(u.email)+(u.cargo?(' · '+esc(u.cargo)):'')+'</small>'+(u.migradoDeOrigen?'<br><small class="pista">Pasó de Origen a cuenta propia</small>':'')+'</td>'+
+    '<td>'+(!mio&&esJJ?('<select data-usu-emp="'+esc(u.id)+'" aria-label="Empresa de '+esc(u.nombre)+'"><option value="">Sin empresa (solo JJ Global)</option>'+optEmp(u.empresaId)+'</select>'):esc(usuEmpresaNom(u.empresaId)))+'</td>'+
+    '<td>'+(mio?esc(R[u.rol]||u.rol):('<select data-usu-rol="'+esc(u.id)+'" aria-label="Acceso de '+esc(u.nombre)+'">'+(A.indexOf(u.rol)<0?'<option value="'+u.rol+'" selected>'+esc(R[u.rol]||u.rol)+'</option>':'')+optRol(u.rol)+'</select>'))+'</td>'+
+    '<td>'+(u.activo?'Activo':'Desactivado')+'</td>'+
+    '<td class="usu-acc">'+(mio?'<small>Su cuenta</small>':('<button type="button" class="mini" data-usu="editar" data-id="'+esc(u.id)+'">Guardar acceso</button>'+
+     '<button type="button" class="mini" data-usu="alternar" data-id="'+esc(u.id)+'">'+(u.activo?'Desactivar':'Reactivar')+'</button>'+
+     '<span class="usu-clave"><input type="password" autocomplete="new-password" data-usu-clave="'+esc(u.id)+'" placeholder="nueva contraseña" aria-label="Contraseña nueva de '+esc(u.nombre)+'"><button type="button" class="mini" data-usu="clave" data-id="'+esc(u.id)+'">Restablecer</button></span>'))+'</td></tr>'; }).join('')+
+  '</tbody></table></div></div></section>';
+ h+='<section class="tarjeta"><h3>Crear un usuario</h3><div class="cuerpo"><p>La persona entra en la página de acceso de ARRAIGO con este correo y la contraseña inicial, y puede cambiarla en «Mi cuenta». Entréguele la contraseña por un canal seguro.</p>'+
+  '<form class="campos" data-usu-form="crear" autocomplete="off">'+
+  '<div class="campo"><label for="nu-nom">Nombre</label><input id="nu-nom" type="text" maxlength="120"></div>'+
+  '<div class="campo"><label for="nu-mail">Correo</label><input id="nu-mail" type="email" maxlength="200" autocomplete="off"></div>'+
+  '<div class="campo"><label for="nu-cargo">Cargo</label><input id="nu-cargo" type="text" maxlength="120"></div>'+
+  '<div class="campo"><label for="nu-rol">Acceso</label><select id="nu-rol">'+optRol('revisor')+'</select></div>'+
+  (esJJ?('<div class="campo"><label for="nu-emp">Empresa</label><select id="nu-emp"><option value="">Elegir empresa</option>'+optEmp('')+'</select></div>'):'')+
+  '<div class="campo"><label for="nu-cl">Contraseña inicial</label><input id="nu-cl" type="password" autocomplete="new-password" placeholder="al menos 8 caracteres"></div>'+
+  '<div class="campo"><label for="nu-cl2">Repita la contraseña</label><input id="nu-cl2" type="password" autocomplete="new-password"></div>'+
+  '<div class="acciones campo ancho"><button type="submit" class="primario">Crear usuario</button></div></form>'+
+  '<ul class="usu-roles">'+Object.keys(R).filter(function(r){ return A.indexOf(r)>=0; }).map(function(r){ return '<li><b>'+esc(R[r].split(' (')[0])+'</b>'+(R[r].indexOf('(')>0?(' — '+esc(R[r].slice(R[r].indexOf('(')+1,-1))):'')+'</li>'; }).join('')+'</ul></div></section>';
+ return h;
+}
+function usuHecho(d){ msg(d.aviso||'Listo'); USU.d=null; USU.yo=null; usuCargar(); }
+document.addEventListener('submit',function(ev){ var f=ev.target&&ev.target.closest&&ev.target.closest('[data-usu-form]'); if(!f)return; ev.preventDefault();
+ var v=function(id){ var e=$(id); return e?e.value:''; };
+ if(f.dataset.usuForm==='miClave'){
+  if(v('mc-n')!==v('mc-r')){ msg('Las contraseñas nuevas no coinciden'); return; }
+  llamarUsuarios({op:'miClave',actual:v('mc-a'),nueva:v('mc-n')}).then(function(d){ msg(d.aviso||'Contraseña cambiada'); setTimeout(function(){ salir(false); },1200); }).catch(function(e){ msg(e.message); });
+  return; }
+ if(f.dataset.usuForm==='crear'){
+  if(v('nu-cl')!==v('nu-cl2')){ msg('Las contraseñas no coinciden'); return; }
+  llamarUsuarios({op:'crear',nombre:v('nu-nom'),email:v('nu-mail'),cargo:v('nu-cargo'),rol:v('nu-rol'),empresaId:v('nu-emp'),clave:v('nu-cl')}).then(usuHecho).catch(function(e){ msg(e.message); });
+ }
+});
+document.addEventListener('click',function(ev){ var b=ev.target&&ev.target.closest&&ev.target.closest('[data-usu]'); if(!b)return;
+ var a=b.dataset.usu, id=b.dataset.id, q=function(s){ return document.querySelector(s); };
+ if(a==='recargar'){ USU.err=''; USU.yo=null; usuCargar(); pintar(); return; }
+ if(a==='editar'){ var r=q('[data-usu-rol="'+id+'"]'), e=q('[data-usu-emp="'+id+'"]');
+  llamarUsuarios({op:'editar',id:id,rol:r?r.value:undefined,empresaId:e?e.value:undefined}).then(usuHecho).catch(function(x){ msg(x.message); }); return; }
+ if(a==='alternar'){ pedir({titulo:b.textContent+' la cuenta',ok:b.textContent,peligro:/Desactivar/.test(b.textContent),texto:[/Desactivar/.test(b.textContent)?'La persona deja de poder entrar a ARRAIGO y sus sesiones abiertas se cierran. Lo que cargó se conserva.':'La persona vuelve a poder entrar a ARRAIGO con su contraseña.']}).then(function(si){
+   if(si)llamarUsuarios({op:'alternar',id:id}).then(usuHecho).catch(function(x){ msg(x.message); }); }); return; }
+ if(a==='clave'){ var c=q('[data-usu-clave="'+id+'"]'); if(!c||c.value.length<8){ msg('Escriba una contraseña de al menos 8 caracteres'); if(c)c.focus(); return; }
+  llamarUsuarios({op:'clave',id:id,clave:c.value}).then(usuHecho).catch(function(x){ msg(x.message); }); return; }
+});
+
 /* ---- 10 · facturas para el auditor: carpeta por mes y, dentro, por combustible ---- */
 function combNombre(r){ var t=(String(r.linea||'')+' '+String(r.lineaNom||'')).toLowerCase();
  if(/diesel|di[eé]sel/.test(t))return 'Diésel'; if(/gasolin/.test(t))return 'Gasolina'; if(/glp|propano|gas lic|gas_|\bgas\b/.test(t))return 'Gas LPG';
@@ -30771,6 +30864,7 @@ function pintarBase(){
  else if(vista==='pod')$('v-pod').innerHTML=vistaPodas();
  else if(vista==='cap')$('v-cap').innerHTML=vistaCaptura();
  else if(vista==='rvm')$('v-rvm').innerHTML=vistaRevisionMes();
+ else if(vista==='usu')$('v-usu').innerHTML=vistaUsuarios();
  else if(vista==='cds')$('v-cds').innerHTML=vistaCentroDatos();
  else if(vista==='ins')$('v-ins').innerHTML=vistaLineas('finca');
  else if(vista==='ben')$('v-ben').innerHTML=vistaLineas('org');
@@ -32986,9 +33080,11 @@ function conectarBase(x){
      SES={tipo:'portal',usuario:CENTRAL.nombre||'Operario',pry:null,rol:'operario',origen:true};
      cerrarPortal(); vista='portada'; pintar(); pintarNav();
     }
-    if(!SES&&CENTRAL&&CENTRAL.superadmin&&!sinEntradaAuto()){
-     SES={tipo:'portal',usuario:'JJ Global',pry:null,rol:'responsable',origen:true};
-     cerrarPortal(); vista='portada'; pintar(); pintarNav(); reiniciarInactividad(); msg('Entró con su sesión de Origen');
+    /* Cuentas propias de ARRAIGO (05/12/2026): quien ya entró con su correo y contraseña de ARRAIGO no vuelve a
+       escribir otra contraseña. El lector o auditor entra solo a consultar; el servidor limita lo que ve cada uno. */
+    if(!SES&&CENTRAL&&(CENTRAL.superadmin||(CENTRAL.rol&&CENTRAL.rol!=='operario'))&&!sinEntradaAuto()){
+     SES={tipo:'portal',usuario:CENTRAL.nombre||'JJ Global',pry:null,rol:CENTRAL.rol==='lector'?'lector':'responsable',origen:true,cuenta:CENTRAL.rol||'jj'};
+     cerrarPortal(); vista='portada'; pintar(); pintarNav(); reiniciarInactividad(); msg('Bienvenido, '+(CENTRAL.nombre||'')+' · ARRAIGO');
     }
     if(!SES&&!$('portal').hidden)pintarPortal(ACC.portal?'entrar':'crear','');
     return cargarProyectosDeLaBase().then(function(){
@@ -33033,6 +33129,7 @@ window.__nucleo=(function(){ var O={
  emisionesEnLimite:function(n,o){return emisionesEnLimite(n,o);},
  gasesTotales:function(){ var G=gasesCalcTabla(cxFuentes().filas.filter(function(x){ return x.tLim>0; })); return {T:G.T,tipicas:G.tipicas,filas:cxFuentes().filas.filter(function(x){return x.tLim>0;}).map(function(x){ var g=gasesDe(x.l,x.tLim); return [x.l.id,Math.round(x.tLim*1000)/1000,g&&g.exacto,g&&Math.round(g.co2),g&&+g.ch4.toFixed(3),g&&+g.n2o.toFixed(4)]; })}; }, vistaCalc:function(){ return vistaCalculadora(); }, amFactor:function(d){ return amFactor(d); }, pcg:function(g){ return pcgDe(serieDeclarada(),g); }, firmaReg:function(r){ return firmaReg(r); }, capDeltaDe:function(lista,env){ CAP_ENV=env||{}; return capDelta(lista).lista.map(function(r){ return r.id; }); }, facBase:function(p,id){ return (FACPAIS_BASE[p]||{})[id]||null; }, lineaF:function(id){ var x=LINEAS_TODAS().filter(function(y){return y.l.id===id;})[0]; return x?x.l.f:null; }, verLibre:function(){ return verLibre(); }, lectorPdf:function(){ return lecPdfLib().then(function(L){ return !!(L&&L.getDocument); }); }, pasosImg:function(){ return Object.keys(PASOSIMG).length; }, gasesDeId:function(id,t){ var x=LINEAS_TODAS().filter(function(y){return y.l.id===id;})[0]; return x?gasesDe(x.l,t):null; }, facDelAnio:function(p){return facDelAnio(p);}, facRetirado:function(a,b,c){return facRetirado(a,b,c);}, fusionarFac:function(a,b){fusionarFac(a,b);return a;}, origenFactorId:function(id){return origenFactor(lineaDeId(id));}, anioEstudio:function(){return anioEstudio();},
  cargarEjemploDemo:function(){return cargarEjemplo();},
+ usuPrueba:function(c){ CENTRAL=c; USU={d:null,cargando:false,err:'',yo:null}; try{ cerrarPortal(); }catch(e){} if(!PRY)PRY='prueba-interfaz'; ir('usu'); },
  interfazPrueba:function(regs,prod,quien){ if(regs)S.registros=regs; if(prod)S.prod=Object.assign(S.prod||{},prod); if(!PRY)PRY='prueba-interfaz'; if(quien)SES=Object.assign({},SES||{},{usuario:quien}); tocaEstado(); try{ cerrarPortal(); }catch(e){} return {rep:Object.keys(rvRepetidas()),dudas:registros().map(function(r){return [r.id,rvDudaRapida(r)];}),meses:rvMesesEstudio(),clas:function(m){ var C=rvClasificar(m); return {du:C.du.map(function(x){return x.r.id;}),li:C.li.map(function(x){return x.id;}),prop:C.prop.map(function(x){return x.id;})}; },buscar:function(q){ BUS.idx=null; return busBuscar(q).map(function(x){ return x.g+':'+(x.r?x.r.id:(x.l?x.l.id:(x.id||(x.d&&x.d.nombre)||''))); }); },avance:function(){ return rvAvanceHTML(); },revision:function(){ return vistaRevisionMes(); },movil:function(){ return movilInicioHTML(); }}; },
  estiloMembrete:function(){return estiloMembrete();},
  bloqueControlDoc:function(t){return bloqueControlDoc(t);},

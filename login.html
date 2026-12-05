@@ -38,15 +38,14 @@ document.write('<link rel="manifest" href="'+ARR_BASE+'/manifest.webmanifest"><l
  <form class="caja" id="f" autocomplete="on">
   <div class="marca"><img src="icons/icono-192.png" alt=""><div><b>ARRAIGO</b><span>Programa de JJ Global S.A.</span></div></div>
   <h1>Acceso restringido</h1>
-  <p>Ingrese con su cuenta de la plataforma de gestión de JJ Global.</p>
+  <p>Ingrese con su cuenta de ARRAIGO. Las cuentas de ARRAIGO son propias del programa y se administran dentro de ARRAIGO, aparte de Origen.</p>
   <label for="email">Correo electrónico</label>
   <input id="email" name="email" type="email" autocomplete="username" required>
   <label for="clave">Contraseña</label>
   <input id="clave" name="clave" type="password" autocomplete="current-password" required>
   <button id="b" type="submit">Ingresar</button>
   <div class="msg" id="m" role="alert"></div>
-  <a class="origen" id="origen" href="https://sgd.jjglobalsa.com/arraigo/entrar">Entrar con mi sesión de Origen</a>
-  <small>¿No tiene acceso? Solicítelo a JJ Global: info@jjglobalsa.com</small>
+  <small>¿No tiene cuenta u olvidó su contraseña? Pídala al administrador de ARRAIGO de su empresa o a JJ Global: info@jjglobalsa.com</small>
  </form>
 </main>
 <script>
@@ -56,23 +55,19 @@ document.write('<link rel="manifest" href="'+ARR_BASE+'/manifest.webmanifest"><l
   var r=new URLSearchParams(location.search).get('r')||(ARR_BASE+'/');
   return (r.charAt(0)==='/'&&r.charAt(1)!=='/'&&r.indexOf('\\')<0)?r:(ARR_BASE+'/');
  }
- /* Al entrar con la sesión de Origen se vuelve al mismo lugar: JJ Carbon System, la cámara de facturas o ARRAIGO */
- try{ var rr=destino(), o=document.getElementById('origen'), q='';
-  if(/accion=factura/.test(rr))q='?r='+encodeURIComponent('/?accion=factura'); else if(/carbon\.html/.test(rr))q='?r='+encodeURIComponent('/carbon.html');
-  if(o)o.href='https://sgd.jjglobalsa.com/arraigo/entrar'+q; }catch(e){}
  f.addEventListener('submit',function(ev){
   ev.preventDefault(); m.textContent=''; b.disabled=true; b.textContent='Comprobando…';
   fetch(ARR_BASE+'/api/sesion',{method:'POST',headers:{'content-type':'application/json'},credentials:'same-origin',
    body:JSON.stringify({email:f.email.value,clave:f.clave.value})})
   .then(function(r){return r.json().catch(function(){return {};}).then(function(d){return {r:r,d:d};});})
   .then(function(x){
-   if(x.r.ok&&x.d.ok){ location.replace(destino()); return; }
+   if(x.r.ok&&x.d.ok){ try{ localStorage.removeItem('arraigo-sin-auto'); }catch(e){} location.replace(destino()); return; }
    m.textContent=x.d.error||'No se pudo iniciar sesión.'; b.disabled=false; b.textContent='Ingresar'; f.clave.value=''; f.clave.focus();
   })
   .catch(function(){ m.textContent='Sin conexión. Intente de nuevo.'; b.disabled=false; b.textContent='Ingresar'; });
  });
  var e=new URLSearchParams(location.search).get('e');
- var EM={entrada:'El pase de Origen venció o ya se usó. Vuelva a tocar «Entrar con mi sesión de Origen» o ingrese con su correo.',
+ var EM={entrada:'ARRAIGO tiene ahora sus propios usuarios: ingrese con su correo y su contraseña de ARRAIGO.',
   origen:'La entrada directa solo funciona desde Origen (sgd.jjglobalsa.com).',red:'No se pudo comprobar el acceso con Origen. Intente de nuevo.'};
  if(e&&EM[e])m.textContent=EM[e];
 })();
