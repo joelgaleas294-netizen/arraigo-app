@@ -3,12 +3,13 @@
    dentro de Origen (/arraigo-app/): la base sale del alcance con que se registró el trabajador.
    Las fotos y los datos capturados viven en el equipo y se sincronizan al volver la conexión;
    las funciones del servidor (/api) nunca se guardan en caché. */
-const CACHE = 'arraigo-v13';
+const CACHE = 'arraigo-v14';
 const BASE = new URL(self.registration.scope).pathname; // '/' o '/arraigo-app/'
 const INDEX = BASE, CARBON = BASE + 'carbon.html';
 const PRECARGA = [INDEX, CARBON, BASE + 'carbon.webmanifest', BASE + 'manifest.webmanifest',
   BASE + 'icons/icono-192.png', BASE + 'icons/icono-512.png', BASE + 'icons/icono.svg',
-  BASE + 'icons/jjcs-180.png', BASE + 'icons/jjcs-192.png', BASE + 'icons/jjcs-512.png'];
+  BASE + 'icons/jjcs-180.png', BASE + 'icons/jjcs-192.png', BASE + 'icons/jjcs-512.png',
+  BASE + 'vendor/pdf.min.js', BASE + 'vendor/pdf.worker.min.js', BASE + 'datos/pasos-img.js'];
 self.addEventListener('install', (e) => {
   // Cada archivo por separado: si uno falla (p. ej. la página principal sin sesión), los demás quedan guardados
   e.waitUntil(caches.open(CACHE).then((c) => Promise.all(PRECARGA.map((u) =>
