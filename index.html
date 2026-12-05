@@ -5792,7 +5792,36 @@ async function quitarAdjunto(ref,id){
  marcar(c.ruta); pintar();
 }
 var assets=null, subiendo=false;
+/* Almacén central de originales (fuera de Claude): cada foto o PDF de factura se guarda en la plataforma de gestión,
+   en la carpeta del estudio, del mes y de la fuente, con el número de la factura como nombre. Se sube cuando la IA ya
+   la leyó (para saber su mes, su fuente y su número) y desde ahí se ve y se descarga en cualquier equipo. */
+var urlsSrv={};
+function centralArchivos(){ return !assets&&db&&db.central&&!!PRY; }
+async function srvBajar(clave){
+ var r=await fetch(ARR_BASE+'/api/archivo',{method:'POST',headers:{'content-type':'application/json'},credentials:'same-origin',body:JSON.stringify({op:'bajar',clave:clave})});
+ if(!r.ok)throw new Error('No se pudo bajar el original'); return await r.blob();
+}
+async function subirOriginalesCentral(silencio){
+ var regs={}; registros().forEach(function(r){ if(r&&r.adjuntoId&&r.estado!=='anulado'&&!regs[r.adjuntoId])regs[r.adjuntoId]=r; });
+ var pend=adjuntosTodos().filter(function(x){ return !x.a.assetId&&regs[x.a.id]; }), ok=0, fallo=0, ultimo='';
+ for(var i=0;i<pend.length;i++){ var x=pend[i], r=regs[x.a.id];
+  try{ var reg=await archivoLeer(x.a.id); if(!reg||!reg.blob){ continue; }
+   var mes=/^\d{4}-\d{2}/.test(r.fecha||'')?r.fecha.slice(0,7):'sin-fecha';
+   var meta={pry:PRY,mes:mes,fuente:r.lineaNom||r.linea||'fuente',numero:r.numero||'',nombre:x.a.nombre||'factura',sello:x.a.sello||r.hash||'',adjuntoId:x.a.id};
+   var resp=await fetch(ARR_BASE+'/api/archivo?op=subir',{method:'POST',credentials:'same-origin',headers:{'content-type':reg.blob.type||x.a.mime||'application/octet-stream','x-arraigo-meta':encodeURIComponent(JSON.stringify(meta))},body:reg.blob});
+   var d=await resp.json().catch(function(){ return {}; });
+   if(!resp.ok||!d.ok){ fallo++; ultimo=d.error||('error '+resp.status); continue; }
+   var c=contenedor(x.ref), m=c&&(c.obj.adjuntos||[]).find(function(q){ return q.id===x.a.id; });
+   if(m){ m.assetId='srv:'+d.clave; m.claveSrv=d.clave; marcar(c.ruta); } ok++;
+  }catch(e){ fallo++; ultimo=e.message||'sin conexión'; }
+ }
+ if(ok||fallo){ guardarLocal(); pintarSync(); }
+ if(fallo&&!silencio)msg('No se pudieron guardar '+fallo+' originales en el servidor ('+ultimo+'). Siguen en este equipo y se reintenta solo.');
+ else if(ok&&!silencio)msg(ok+' originales guardados en el servidor');
+ return {ok:ok,fallo:fallo};
+}
 async function subirPendientes(silencio){
+ if(centralArchivos()){ if(subiendo)return; subiendo=true; try{ await subirOriginalesCentral(silencio); }finally{ subiendo=false; } return; }
  if(!assets||subiendo)return;
  var pend=adjuntosTodos().filter(function(x){return !x.a.assetId;});
  if(!pend.length){ if(!silencio)msg('No hay archivos pendientes'); return; }
@@ -5815,6 +5844,8 @@ async function subirPendientes(silencio){
  pintar();
 }
 function fuenteAdjunto(meta){
+ if(meta.assetId&&String(meta.assetId).indexOf('srv:')===0){ if(urlsSrv[meta.id])return Promise.resolve(urlsSrv[meta.id]);
+  return archivoLeer(meta.id).then(function(reg){ if(reg&&reg.blob)return reg.blob; return srvBajar(meta.assetId.slice(4)); }).then(function(b){ var u=URL.createObjectURL(b); urlsSrv[meta.id]=u; return u; }).catch(function(){ return ''; }); }
  if(meta.assetId)return Promise.resolve(ARR_BASE+'/_blob/'+meta.assetId);
  if(urlsCache[meta.id])return Promise.resolve(urlsCache[meta.id]);
  return archivoLeer(meta.id).then(function(reg){
@@ -6644,6 +6675,7 @@ async function sincronizarAhora(silencio){
   }
  }
  pintarSync();
+ if(centralArchivos()&&!fallo)setTimeout(function(){ subirPendientes(true); },800);
  if(SYNC.error&&!SYNC.error.sinRed&&SYNC.error.ruta==='captura/registros'&&Date.now()-(SYNC.avisado||0)>60000){ SYNC.avisado=Date.now(); msg('Las facturas no se pudieron guardar en el servidor ('+SYNC.error.motivo+'). Siguen en este equipo y se reintenta solo.'); }
  if(rutas.length)guardarSnapshotAui();
  if(negados&&!silencio)msg('Su acceso no permite cambiar la configuración ni el beneficio');
@@ -25271,6 +25303,7 @@ function cdsSustentos(){
 }
 async function cdsBlob(a){
  try{ var reg=await archivoLeer(a.id); if(reg&&reg.blob)return reg.blob; }catch(e){}
+ if(a.assetId&&String(a.assetId).indexOf('srv:')===0){ try{ return await srvBajar(a.assetId.slice(4)); }catch(e){} return null; }
  if(a.assetId){ try{ var r=await fetch(ARR_BASE+'/_blob/'+a.assetId); if(r.ok)return await r.blob(); }catch(e){} }
  return null;
 }
@@ -29511,7 +29544,7 @@ async function camAbrir(){
  if(CAM.st)return;
  var e=camEl();
  e.innerHTML='<video playsinline muted autoplay></video><div class="cam-marco" aria-hidden="true"><i></i><i></i><i></i><i></i></div>'+
-  '<div class="cam-sup"><b>Coloque la factura dentro del marco</b><span class="cam-est">Abriendo la cámara…</span><span class="cam-cuenta" hidden></span><small class="cam-ver" style="opacity:.6;font-size:11px">Cada foto espera su OK · versión del 4 de diciembre (5)</small></div>'+
+  '<div class="cam-sup"><b>Coloque la factura dentro del marco</b><span class="cam-est">Abriendo la cámara…</span><span class="cam-cuenta" hidden></span><small class="cam-ver" style="opacity:.6;font-size:11px">Cada foto espera su OK · versión del 4 de diciembre (6)</small></div>'+
   '<div class="cam-flash"></div>'+
   '<div class="cam-inf"><button type="button" data-cam="cerrar">Listo</button>'+
   '<button type="button" class="cam-disp" data-cam="disparar" aria-label="Tomar la foto"><span></span></button>'+
