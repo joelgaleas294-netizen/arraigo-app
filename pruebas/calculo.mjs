@@ -53,6 +53,18 @@ caso('Solo se sube lo que cambió desde la última confirmación del servidor', 
 const R2 = await p.evaluate(async () => ({ pdf: await window.__nucleo.lectorPdf().catch((e) => 'error: ' + e.message), img: window.__nucleo.pasosImg() }));
 caso('El lector de PDF carga desde su archivo aparte', R2.pdf === true, R2.pdf);
 caso('Las imágenes de las lecciones cargan en segundo plano', R2.img > 0, R2.img);
+const R3 = await p.evaluate(() => {
+  const reg = (id, o) => Object.assign({ id, estado: 'vigente', cat: 'org', linea: 'diesel_org', lineaNom: 'Diésel', unidad: 'L', unidadLinea: 'litros', conversion: 1, proveedor: 'Power Gas', cuando: '2026-03-0' + id.length + 'T10:00:00Z', por: 'Ana', fecha: '2026-03-1' + id.length, porVerificar: true }, o);
+  const T = window.__nucleo.interfazPrueba([reg('a', { numero: '002-003-01-00187657', cantidad: 36, cantidadLinea: 36, importe: 900 }), reg('bb', { numero: '002-003-01-00187657', cantidad: 36, cantidadLinea: 36, importe: 900 }),
+    reg('ccc', { numero: '190000', cantidad: 0, cantidadLinea: 0, importe: 500 }), reg('dddd', { numero: '190001', cantidad: 30, cantidadLinea: 30, importe: 750 }), reg('eeeee', { numero: '190002', cantidad: 40, cantidadLinea: 40, importe: 1000, por: 'Revisor' }),
+    reg('ffffff', { numero: '190003', cantidad: 20, cantidadLinea: 20, importe: 500, fecha: '2025-12-30' })], { per_inicio: '2026-01-01', per_fin: '2026-12-31' }, 'Revisor');
+  return { rep: T.rep, clas: T.clas('2026-03'), b1: T.buscar('187657'), b2: T.buscar('revisión del mes'), b3: T.buscar('DIESEL VEHICULOS'), meses: T.meses.length };
+});
+caso('Revisión del mes: la segunda copia de una factura es la repetida, y la de fuera del período no cuenta', JSON.stringify(R3.rep) === '["bb"]', JSON.stringify(R3.rep));
+caso('Revisión del mes: dudosas primero, limpias en bloque, y quien cargó no aprueba la suya', R3.clas.du.includes('bb') && R3.clas.du.includes('ccc') && JSON.stringify(R3.clas.li) === '["dddd"]' && JSON.stringify(R3.clas.prop) === '["eeeee"]', JSON.stringify(R3.clas));
+caso('Buscador: por número encuentra la factura, su repetida, su original y su aporte al cálculo', R3.b1.filter((x) => x.startsWith('Facturas:')).length === 2 && R3.b1.some((x) => x.startsWith('Cálculo:')), JSON.stringify(R3.b1));
+caso('Buscador: sin tildes ni mayúsculas encuentra pantallas y factores', R3.b2.includes('Pantallas:rvm') && R3.b3.includes('Factores:diesel_org'), JSON.stringify([R3.b2, R3.b3.slice(-2)]));
+caso('Avance: el estudio 2026 se muestra en 12 meses', R3.meses === 12, R3.meses);
 await b.close(); srv.close();
 
 const malos = casos.filter((c) => !c.ok);
