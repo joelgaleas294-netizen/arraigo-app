@@ -65,6 +65,8 @@ caso('Revisión del mes: dudosas primero, limpias en bloque, y quien cargó no a
 caso('Buscador: por número encuentra la factura, su repetida, su original y su aporte al cálculo', R3.b1.filter((x) => x.startsWith('Facturas:')).length === 2 && R3.b1.some((x) => x.startsWith('Cálculo:')), JSON.stringify(R3.b1));
 caso('Buscador: sin tildes ni mayúsculas encuentra pantallas y factores', R3.b2.includes('Pantallas:rvm') && R3.b3.includes('Factores:diesel_org'), JSON.stringify([R3.b2, R3.b3.slice(-2)]));
 caso('Avance: el estudio 2026 se muestra en 12 meses', R3.meses === 12, R3.meses);
+const R4 = await p.evaluate(() => { const N = window.__nucleo; return [N.incUadPrueba(1, false), N.incUadPrueba(0, false), N.incUadPrueba(0, true), N.incUadPrueba(0.5, false), N.incUadPrueba(0.5, true)]; });
+caso('Incertidumbre del dato según su respaldo: 5 % con factura, 10 % con otro documento, 20 % sin respaldo, en proporción', JSON.stringify(R4) === '[5,20,10,12.5,7.5]', JSON.stringify(R4));
 await b.close(); srv.close();
 
 const malos = casos.filter((c) => !c.ok);

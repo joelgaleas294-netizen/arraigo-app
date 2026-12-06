@@ -2351,6 +2351,10 @@ main .hero .ht-n{font-family:'IBM Plex Sans',sans-serif!important;font-weight:70
 main .hero .ht-u{color:#CFE3D7!important}
 .cifra dd{font-family:'IBM Plex Sans',sans-serif!important;font-weight:700!important;letter-spacing:-.02em}
 @media (max-width:860px){main .hero{padding:22px 20px!important}.hero-sello{width:200px;height:200px}.marca-lat>span:last-child{margin-left:0}}
+.evo-dos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}@media (max-width:900px){.evo-dos{grid-template-columns:1fr}}
+.evo-svg{width:100%;height:auto;display:block}.evo-rej{stroke:var(--line);stroke-width:1}.evo-et{font-size:11px;fill:var(--ink-3);font-family:'IBM Plex Sans',sans-serif}
+.evo-acc{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}.evo-acc li{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);flex-wrap:wrap}
+.evo-txt{flex:1 1 300px}.evo-acc b{white-space:nowrap;color:#1F6E4E}.evo-tipo{font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:999px}.evo-tipo.evidencia{background:#E4F0E8;color:#16392C}.evo-tipo.factor{background:#F3EAD3;color:#6B4600}
 .solo-movil{display:none}
 .nav-movil{display:none}
 @media (max-width:760px){
@@ -2469,6 +2473,7 @@ main .hero .ht-u{color:#CFE3D7!important}
    <section id="v-cap" hidden></section>
    <section id="v-rvm" hidden></section>
    <section id="v-usu" hidden></section>
+   <section id="v-evo" hidden></section>
    <section id="v-cds" hidden></section>
    <section id="v-ins" hidden></section>
    <section id="v-ben" hidden></section>
@@ -7600,7 +7605,7 @@ function tarjetaPresentaciones(){
    que lo impiden y, por conservadurismo, el valor declarable es el límite
    superior del intervalo.                                                     */
 var INC_DEF={
- ad:{primario:5,estimado:20},
+ ad:{primario:5,documento:10,estimado:20},
  ef:{nacional:10,regional:25,defecto:50,suelo:70},
  empMasa:{medida:5,confirmar:20}, empF:{cotejado:15,aproximado:30,supuesto:100},
  dist:{documentada:3,aproximada:15}, fleteF:25, prod:2
@@ -7609,16 +7614,30 @@ function incCfg(){ var P=S.prod||{}, c=P.incCfg||{}; return {
  obj:isFinite(numOpc(P.incObj))?numOpc(P.incObj):5, conf:95,
  ad:nv(c.ad)||INC_DEF.ad.primario, efN:nv(c.efN)||INC_DEF.ef.nacional, efR:nv(c.efR)||INC_DEF.ef.regional,
  efD:nv(c.efD)||INC_DEF.ef.defecto, efS:nv(c.efS)||INC_DEF.ef.suelo, prod:nv(c.prod)||INC_DEF.prod,
+ adDoc:nv(c.adDoc)||INC_DEF.ad.documento, adEst:nv(c.adEst)||INC_DEF.ad.estimado,
  fleteF:nv(c.fleteF)||INC_DEF.fleteF }; }
 /* Combustibles fósiles: el factor de CO₂ por defecto del IPCC es estrecho (alrededor de ±7 %, volumen 2, cuadro 1.4) */
 function esFosil(id,et){ return /diesel|diésel|gasolina|glp|gas licuado|kerosen|bunker|montacargas|respaldo/i.test(String(id||'')+' '+String(et||'')) && !/leña|lena|biomasa/i.test(String(et||'')); }
 function esSuelo(id){ return /^fert_|abono|compost|estiercol|gallinaza|n2o|bocashi|urea|lombri/.test(String(id||'')); }
+/* La evidencia mueve la incertidumbre del dato de actividad (05/12/2026): la parte de la cantidad cubierta por facturas
+   registradas lleva el 5 %; el resto, el 10 % si la fuente tiene otro documento de respaldo y el 20 % si no tiene ninguno. */
+function incUadDe(cobF,conDoc,K){ cobF=Math.max(0,Math.min(1,cobF||0)); return K.ad*cobF+(conDoc?K.adDoc:K.adEst)*(1-cobF); }
+function incEvidencia(){ return memo('incev',function(){
+ var K=incCfg(), fac={}, cant={}, doc={}, out={};
+ registros().forEach(function(r){ if(!r||r.estado==='anulado'||r.estado==='pendiente')return; fac[r.linea]=(fac[r.linea]||0)+(nv(r.cantidadLinea)||0); });
+ var mete=function(l,cat,fid){ var q=cantidad(l,cat,fid); if(q>0)cant[l.id]=(cant[l.id]||0)+q; if(nEvidenciaLinea(l,cat,fid)>0)doc[l.id]=true; };
+ S.fincas.forEach(function(f){ lineasDe('finca').forEach(function(l){ mete(l,'finca',f.id); }); });
+ lineasDe('org').forEach(function(l){ mete(l,'org',null); });
+ Object.keys(cant).forEach(function(id){ var cob=cant[id]>0?Math.min(1,(fac[id]||0)/cant[id]):0; out[id]={cob:cob,doc:!!doc[id],uad:incUadDe(cob,!!doc[id],K)}; });
+ return out;
+}); }
 /* Componentes de un caso (presentación × destino) con su valor en kg CO₂e por kg de café y su incertidumbre */
 function componentesCaso(x,C,K){
  var out=[], kgTot=C.kgTot, fA=C.asig/100*1000/kgTot;
  (C.lim.partes||[]).forEach(function(p){
   var uef=esSuelo(p.id)?K.efS:(esFosil(p.id,p.et)?Math.min(K.efD,7):(p.niv==='nacional'?K.efN:(p.niv==='regional'?K.efR:K.efD)));
-  out.push({t:'Tramo común · '+p.et,v:p.t*fA,uad:K.ad,uef:uef,grupo:'comun'});
+  var EV=incEvidencia()[p.id]||{cob:0,doc:false,uad:K.adEst};
+  out.push({t:'Tramo común · '+p.et,v:p.t*fA,uad:EV.uad,uef:uef,grupo:'comun',id:p.id,cob:EV.cob,doc:EV.doc,niv:p.niv});
  });
  var kgU=x.kgU;
  (x.pres.mat||[]).forEach(function(m){
@@ -7829,7 +7848,7 @@ function repCFPPresentaciones(){
 }
 
 /* ====== navegación ====== */
-var VISTAS=['usu','rvm','calc','dsh','flu','exc','sig','ici','fot','ing','per','hcp','inf','portada','cap','cds','pre','asi','aju','map','rep','apr','org','pry','pai','bib','cfg','tal','fincas','pod','ins','ben','cal','ods','car','con','evi','arc','dia','res','mit','ver','aui','iai','vqr'];
+var VISTAS=['evo','usu','rvm','calc','dsh','flu','exc','sig','ici','fot','ing','per','hcp','inf','portada','cap','cds','pre','asi','aju','map','rep','apr','org','pry','pai','bib','cfg','tal','fincas','pod','ins','ben','cal','ods','car','con','evi','arc','dia','res','mit','ver','aui','iai','vqr'];
 var VISTA_HIST=[];
 function ir(v,atras){
  /* Un enlace a un módulo que ya no existe lleva a la portada en lugar de dejar la pantalla en blanco */
@@ -28796,7 +28815,7 @@ function incParrafo(R){
  if(!R)return 'La incertidumbre no se pudo estimar: faltan la producción o las presentaciones del estudio.';
  return 'La incertidumbre se estimó por los dos enfoques de las Directrices del IPCC de 2006 (volumen 1, capítulo 3): propagación de errores y simulación de Monte Carlo con '+fmt(R.N,0)+' corridas y semilla fija ('+R.semilla+'), de modo que el resultado es reproducible. Se informa el mayor de los dos. '+
   'Con un nivel de confianza del '+R.conf+' %, la incertidumbre del resultado va de ±'+fmt(R.uMin,1)+' % a ±'+fmt(R.uMax,1)+' % según la presentación y el destino, frente a un objetivo de precisión de ±'+fmt(R.obj,0)+' %. '+
-  (function(){ var K=incCfg(); return 'Cada renglón lleva la incertidumbre de su dato de actividad ('+fmt(K.ad,0)+' % con factura o registro) y la de su factor de emisión ('+fmt(K.efN,0)+' % factor nacional, '+fmt(K.efR,0)+' % regional, '+fmt(K.efD,0)+' % valor por defecto del IPCC, '+fmt(Math.min(K.efD,7),0)+' % CO₂ de combustibles fósiles, '+fmt(K.efS,0)+' % compostaje y nitrógeno en el suelo, '+fmt(K.fleteF,0)+' % flete marítimo), combinadas como raíz cuadrada de la suma de sus cuadrados; en la propagación, la incertidumbre total es la raíz de la suma de los cuadrados de cada renglón por su incertidumbre, dividida entre el total, más el '+fmt(K.prod,0)+' % de la producción del denominador. En Monte Carlo, el intervalo se lee entre los percentiles '+fmt(2.5,1)+' y '+fmt(97.5,1)+' de las corridas. '; })()+
+  (function(){ var K=incCfg(); return 'Cada renglón lleva la incertidumbre de su dato de actividad según su respaldo ('+fmt(K.ad,0)+' % en la parte de la cantidad cubierta por facturas registradas; en el resto, '+fmt(K.adDoc,0)+' % si la fuente tiene otro documento de respaldo y '+fmt(K.adEst,0)+' % si no tiene ninguno) y la de su factor de emisión ('+fmt(K.efN,0)+' % factor nacional, '+fmt(K.efR,0)+' % regional, '+fmt(K.efD,0)+' % valor por defecto del IPCC, '+fmt(Math.min(K.efD,7),0)+' % CO₂ de combustibles fósiles, '+fmt(K.efS,0)+' % compostaje y nitrógeno en el suelo, '+fmt(K.fleteF,0)+' % flete marítimo), combinadas como raíz cuadrada de la suma de sus cuadrados; en la propagación, la incertidumbre total es la raíz de la suma de los cuadrados de cada renglón por su incertidumbre, dividida entre el total, más el '+fmt(K.prod,0)+' % de la producción del denominador. En Monte Carlo, el intervalo se lee entre los percentiles '+fmt(2.5,1)+' y '+fmt(97.5,1)+' de las corridas. '; })()+
   'El grado de confianza del resultado es '+R.grado.toLowerCase()+'. '+R.gradoTxt+
   (R.top.length?(' Lo que más aporta a la incertidumbre es: '+R.top.slice(0,3).map(function(c){return String(c.t).replace(/^Tramo común · /,'').toLowerCase()+' ('+fmt(c.peso,0)+' % de la varianza)';}).join('; ')+'.'):'');
 }
@@ -28807,7 +28826,7 @@ var ODS_CAB=['Objetivo','Meta','Descripción de la meta','Indicador del estudio'
 function odsParrafo(S7){ var n=odshResumen(S7), L=ODSH.filter(function(f){return odshEstado(f,S7).est==='aplica';});
  return 'El estudio se vincula con '+n+' de '+ODSH.length+' metas de los Objetivos de Desarrollo Sostenible'+(L.length?(': '+L.map(function(f){return 'meta '+f.meta+' (ODS '+f.ods+')';}).join(', ')):'')+'. Una meta se vincula solo cuando su indicador tiene dato del período; las demás se declaran sin dato o como no aplicables, con su justificación. La vinculación es informativa: no cambia la huella ni constituye una declaración de impacto.'; }
 
-function pintar(){ migrarLitros(); try{ periodoVigilar(); }catch(e){} pintarBase.apply(this,arguments); try{ ponSubpestanas(); }catch(e){} try{ limpiarRemo(document.getElementById('v-'+vista)); }catch(e){} }
+function pintar(){ migrarLitros(); try{ periodoVigilar(); }catch(e){} pintarBase.apply(this,arguments); try{ if(vista==='portada'||vista==='dsh'||vista==='calc')setTimeout(function(){ evoFoto(false); },400); }catch(e){} try{ ponSubpestanas(); }catch(e){} try{ limpiarRemo(document.getElementById('v-'+vista)); }catch(e){} }
 function ponSubpestanas(){
  var cv=document.getElementById('v-'+vista); if(!cv||vista==='portada')return;
  var html=subPestanas()+leyendaMedicion(); if(!html)return;
@@ -29323,7 +29342,7 @@ var NAV_GRUPOS=[
   ['ben','Fuentes de emisión',['ben','fincas','ins']],
   ['arc','Archivo de evidencias',['arc','fot','flu']]]],
  ['Resultados',[
-  ['dsh','Dashboard',['dsh']],
+  ['dsh','Dashboard',['dsh','evo']],
   ['calc','Calculadora',['calc']],
   ['sig','Intensidad y significancia',['sig']],
   ['ici','Informe interno de control',['ici']],
@@ -29331,12 +29350,13 @@ var NAV_GRUPOS=[
   ['ver','Verificación externa',['ver','con']]]]
 ];
 var NAV_MAS=[['usu','Usuarios y mi cuenta'],['ods','Vinculación con los ODS'],['rep','Otros reportes'],['aju','Ajustes']];
-var SUBPEST_NOM={rvm:'Revisión del mes',exc:'Exclusiones y criterio de corte',hcp:'Estudio',per:'Perfil de la organización',cfg:'Configuración del cálculo',cap:'Subir facturas',cds:'Conciliar sustentos',
+var SUBPEST_NOM={dsh:'Dashboard',evo:'Evolución del estudio',rvm:'Revisión del mes',exc:'Exclusiones y criterio de corte',hcp:'Estudio',per:'Perfil de la organización',cfg:'Configuración del cálculo',cap:'Subir facturas',cds:'Conciliar sustentos',
  arc:'Documentos',fot:'Evidencia fotográfica',flu:'Flujograma de emisiones',ben:'Beneficio y planta',fincas:'Fincas y productores',ins:'Emisiones de la finca',ver:'Verificación',con:'Control de la medición'};
 function navMiembroVisible(id){
  if(id==='fincas'||id==='ins')return moduloVisible(id)&&(S.fincas||[]).length>0;
  if(id==='sig'||id==='ici'||id==='fot'||id==='dsh'||id==='flu'||id==='exc')return true;
  if(id==='rvm')return moduloVisible('cap');
+ if(id==='evo')return true;
  return moduloVisible(id);
 }
 function navItemDe(v){
@@ -30428,6 +30448,82 @@ document.addEventListener('click',function(ev){ var t=ev.target; if(!t||!t.close
 });
 (function(){ var _p=pintarNavNuevo; pintarNavNuevo=function(){ var r=_p.apply(this,arguments); try{ pintarNavMovil(); }catch(e){} return r; }; })();
 
+/* EVOLUCION */
+/* ====================================================================
+   Evolución del estudio (05/12/2026): una foto por día de la huella, su incertidumbre al 95 %, el grado de
+   confianza y el respaldo (porción de la huella con facturas y con factor nacional). La foto del día se
+   actualiza mientras se trabaja; así se ve cómo se mueve el resultado con cada factura, factor o documento.
+   ==================================================================== */
+var EVO_T=0;
+function evoMedir(){
+ var R=null, HP=null; try{ R=incResumen(); }catch(e){} try{ HP=huellaProducto(); }catch(e){}
+ var c0=R&&R.casos[0], comp=c0?c0.I.comp.filter(function(c){ return c.grupo==='comun'; }):[];
+ var sv=comp.reduce(function(a,c){ return a+c.v; },0);
+ var cob=sv>0?comp.reduce(function(a,c){ return a+c.v*(c.cob||0); },0)/sv*100:0;
+ var nac=sv>0?comp.reduce(function(a,c){ return a+(c.niv==='nacional'?c.v:0); },0)/sv*100:0;
+ var nF=registros().filter(function(r){ return r&&r.estado!=='anulado'; }).length, nD=0; try{ nD=adjuntosTodos().length; }catch(e){}
+ return {f:hoyLocal(),h:new Date().toTimeString().slice(0,5),kgkg:c0?Math.round(c0.I.tot*1e4)/1e4:null,porU:HP&&HP.porU>0?Math.round(HP.porU*100)/100:null,unidad:HP?HP.unidad:'',
+  u:R?Math.round(R.uMax*10)/10:null,grado:R?R.grado:'',cob:Math.round(cob*10)/10,nac:Math.round(nac*10)/10,nF:nF,nD:nD,t:Math.round((resumenGlobal().emisiones||0)*1000)/1000};
+}
+function evoFoto(forzar){
+ if(!PRY||!puedeEditar())return; var ahora=Date.now(); if(!forzar&&ahora-EVO_T<120000)return; EVO_T=ahora;
+ var m; try{ m=evoMedir(); }catch(e){ return; }
+ if(m.kgkg==null&&!m.nF)return;
+ S.prod=S.prod||{}; var L=S.prod.evo=(S.prod.evo instanceof Array)?S.prod.evo:[];
+ var u=L[L.length-1], clave=function(x){ return [x.kgkg,x.u,x.cob,x.nac,x.nF,x.nD,x.t].join('|'); };
+ if(u&&u.f===m.f){ if(clave(u)===clave(m))return; L[L.length-1]=m; } else L.push(m);
+ if(L.length>400)L.splice(0,L.length-400);
+ marcar('gestion/declaraciones'); guardarLocal();
+}
+/* Qué baja más la incertidumbre: se prueba cada mejora posible sobre la propagación de errores del primer caso */
+function evoAcciones(){
+ var R=null; try{ R=incResumen(); }catch(e){} if(!R)return [];
+ var K=incCfg(), I=R.casos[0].I, comp=I.comp, tot=I.tot;
+ var uDe=function(L){ var s2=L.reduce(function(a,c){ return a+Math.pow(c.u/100*c.v,2); },0); return Math.sqrt(Math.pow(Math.sqrt(s2)/tot*100,2)+K.prod*K.prod); };
+ var base=uDe(comp), A=[];
+ comp.forEach(function(c,k){ if(c.grupo!=='comun')return;
+  var prueba=function(uad,uef,txt,tipo){ var L=comp.map(function(x,j){ if(j!==k)return x; var n=Object.assign({},x); n.uad=uad; n.uef=uef; n.u=Math.sqrt(uad*uad+uef*uef); return n; }); var nu=uDe(L); if(base-nu>0.05)A.push({txt:txt,tipo:tipo,de:base,a:nu,baja:base-nu,peso:c.v/tot*100}); };
+  var nom=String(c.t).replace(/^Tramo común · /,'');
+  if(c.uad>K.ad+0.01)prueba(K.ad,c.uef,'Completar las facturas de «'+nom+'» (hoy '+fmt((c.cob||0)*100,0)+' % de su cantidad con factura'+(c.doc?', con otro respaldo':', sin otro respaldo')+')','evidencia');
+  if(c.uef>=K.efR&&!esSuelo(c.id)&&!esFosil(c.id,nom))prueba(c.uad,K.efN,'Sustituir el factor '+(c.niv==='regional'?'regional':'por defecto')+' de «'+nom+'» por un factor nacional documentado','factor');
+ });
+ return A.sort(function(a,b){ return b.baja-a.baja; }).slice(0,8);
+}
+function evoGrafico(L,campo,titulo,sufijo,color){
+ var P=L.filter(function(x){ return x[campo]!=null&&isFinite(x[campo]); }); if(P.length<1)return '<p class="pista">Todavía no hay fotos con este dato.</p>';
+ var W=640,H=180,ml=52,mr=14,mt=16,mb=28, vs=P.map(function(x){ return x[campo]; }), mn=Math.min.apply(null,vs), mx=Math.max.apply(null,vs); if(mx===mn){ mx+=Math.abs(mx)*0.05||1; mn-=Math.abs(mn)*0.05||1; }
+ var X=function(i){ return ml+(P.length===1?(W-ml-mr)/2:i*(W-ml-mr)/(P.length-1)); }, Y=function(v){ return mt+(mx-v)/(mx-mn)*(H-mt-mb); };
+ var o='<svg viewBox="0 0 '+W+' '+H+'" class="evo-svg" role="img" aria-label="'+esc(titulo)+'">';
+ [0,0.5,1].forEach(function(f){ var v=mn+(mx-mn)*f, y=Y(v); o+='<line x1="'+ml+'" x2="'+(W-mr)+'" y1="'+y+'" y2="'+y+'" class="evo-rej"/><text x="'+(ml-6)+'" y="'+(y+4)+'" text-anchor="end" class="evo-et">'+esc(fmt(v,campo==='u'?1:3))+'</text>'; });
+ var d=P.map(function(x,i){ return (i?'L':'M')+X(i).toFixed(1)+' '+Y(x[campo]).toFixed(1); }).join(' ');
+ o+='<path d="'+d+'" fill="none" stroke="'+color+'" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>';
+ P.forEach(function(x,i){ o+='<circle cx="'+X(i).toFixed(1)+'" cy="'+Y(x[campo]).toFixed(1)+'" r="3.5" fill="'+color+'"><title>'+esc(fechaDMA(x.f)+': '+fmt(x[campo],campo==='u'?1:4)+sufijo)+'</title></circle>'; });
+ var paso=Math.max(1,Math.ceil(P.length/6)); P.forEach(function(x,i){ if(i%paso===0||i===P.length-1)o+='<text x="'+X(i).toFixed(1)+'" y="'+(H-8)+'" text-anchor="middle" class="evo-et">'+esc(fechaDMA(x.f).slice(0,5))+'</text>'; });
+ return o+'</svg>';
+}
+function vistaEvolucion(){
+ if(!PRY)return vistaPrimerPaso();
+ evoFoto(true);
+ var L=((S.prod||{}).evo||[]).slice(), m=evoMedir(), A=evoAcciones(), K=incCfg();
+ var h='<div class="modcab" style="--mod:var(--m6)"><span><span class="mod-cod">RESULTADOS</span><h1>Evolución del estudio</h1></span><button type="button" class="mini volver" data-vista="portada">Panel</button></div>'+
+  '<p class="vista-sub">Cómo se mueven la huella y su incertidumbre al 95 % a medida que se cargan facturas, se mejoran los factores y se suben documentos de respaldo. Cada día queda una foto; la de hoy se actualiza mientras se trabaja.</p>';
+ h+='<dl class="cifras">'+tarjetaCifra('Incertidumbre al 95 %',m.u!=null?('±'+fmt(m.u,1)+' %'):'—',m.grado?('grado '+m.grado.toLowerCase()+' · objetivo ±'+fmt(K.obj,0)+' %'):'falta la producción del estudio')+
+  tarjetaCifra('Huella',m.kgkg!=null?fmt(m.kgkg,4):'—','kg CO₂e por kg de café oro')+
+  tarjetaCifra('Huella con factura',fmt(m.cob,1)+' %','de las emisiones, por cantidad facturada')+
+  tarjetaCifra('Con factor nacional',fmt(m.nac,1)+' %','de las emisiones')+'</dl>';
+ h+='<div class="evo-dos"><section class="tarjeta"><h3>Incertidumbre al 95 %, ±%</h3><div class="cuerpo">'+evoGrafico(L,'u','Incertidumbre por fecha',' %','#A33A2A')+'</div></section>'+
+  '<section class="tarjeta"><h3>Huella, kg CO₂e por kg de café oro</h3><div class="cuerpo">'+evoGrafico(L,'kgkg','Huella por fecha',' kg CO₂e/kg','#1F6E4E')+'</div></section></div>';
+ h+='<section class="tarjeta"><h3>Qué baja más la incertidumbre</h3><div class="cuerpo">'+(A.length?('<p>Cada acción se prueba sobre el cálculo actual con la propagación de errores, que hoy da ±'+fmt(A[0].de,1)+' %. El valor declarado'+(m.u!=null?(', ±'+fmt(m.u,1)+' %,'):'')+' es el mayor entre la propagación y la simulación de Monte Carlo, por eso puede diferir un poco.</p><ol class="evo-acc">'+
+  A.map(function(a){ return '<li><span class="evo-tipo '+a.tipo+'">'+(a.tipo==='evidencia'?'Evidencia':'Factor')+'</span><span class="evo-txt">'+esc(a.txt)+'</span><b>±'+fmt(a.de,1)+' % → ±'+fmt(a.a,1)+' %</b></li>'; }).join('')+'</ol>'):'<p>No hay mejoras pendientes en el respaldo ni en los factores: la incertidumbre restante viene de los factores con rango propio (combustibles, suelo) y de la producción.</p>')+'</div></section>';
+ h+='<section class="tarjeta"><h3>Fotos por día</h3><div class="cuerpo"><div class="tabla-caja"><table><thead><tr><th>Fecha</th><th class="n">Huella, kg/kg</th><th class="n">Incertidumbre</th><th>Grado</th><th class="n">Con factura</th><th class="n">Factor nacional</th><th class="n">Facturas</th><th class="n">Documentos</th><th>Qué cambió</th></tr></thead><tbody>'+
+  L.slice().reverse().map(function(x,i,arr){ var a=arr[i+1], ch=[];
+   if(a){ if(x.nF!==a.nF)ch.push((x.nF>a.nF?'+':'')+(x.nF-a.nF)+' facturas'); if(x.nD!==a.nD)ch.push((x.nD>a.nD?'+':'')+(x.nD-a.nD)+' documentos'); if(x.nac!==a.nac)ch.push('factor nacional '+fmt(a.nac,1)+' → '+fmt(x.nac,1)+' %'); if(x.u!=null&&a.u!=null&&x.u!==a.u)ch.push('incertidumbre '+(x.u<a.u?'baja':'sube')+' '+fmt(Math.abs(x.u-a.u),1)+' puntos'); }
+   else ch.push('primera foto');
+   return '<tr><td>'+esc(fechaDMA(x.f))+'</td><td class="n">'+(x.kgkg!=null?fmt(x.kgkg,4):'—')+'</td><td class="n">'+(x.u!=null?'±'+fmt(x.u,1)+' %':'—')+'</td><td>'+esc(x.grado||'')+'</td><td class="n">'+fmt(x.cob,1)+' %</td><td class="n">'+fmt(x.nac,1)+' %</td><td class="n">'+fmt(x.nF,0)+'</td><td class="n">'+fmt(x.nD,0)+'</td><td>'+esc(ch.join('; '))+'</td></tr>'; }).join('')+
+  '</tbody></table></div><p class="pista">Regla del dato de actividad: '+fmt(K.ad,0)+' % en la parte con factura registrada; '+fmt(K.adDoc,0)+' % con otro documento de respaldo; '+fmt(K.adEst,0)+' % sin respaldo. Factores: '+fmt(K.efN,0)+' % nacional, '+fmt(K.efR,0)+' % regional, '+fmt(K.efD,0)+' % por defecto del IPCC.</p></div></section>';
+ return h;
+}
+
 /* USUARIOS */
 /* ====================================================================
    Usuarios propios de ARRAIGO (05/12/2026): independientes de Origen. JJ Global administra todas las cuentas;
@@ -30981,6 +31077,7 @@ function pintarBase(){
  else if(vista==='cap')$('v-cap').innerHTML=vistaCaptura();
  else if(vista==='rvm')$('v-rvm').innerHTML=vistaRevisionMes();
  else if(vista==='usu')$('v-usu').innerHTML=vistaUsuarios();
+ else if(vista==='evo')$('v-evo').innerHTML=vistaEvolucion();
  else if(vista==='cds')$('v-cds').innerHTML=vistaCentroDatos();
  else if(vista==='ins')$('v-ins').innerHTML=vistaLineas('finca');
  else if(vista==='ben')$('v-ben').innerHTML=vistaLineas('org');
@@ -33245,6 +33342,7 @@ window.__nucleo=(function(){ var O={
  emisionesEnLimite:function(n,o){return emisionesEnLimite(n,o);},
  gasesTotales:function(){ var G=gasesCalcTabla(cxFuentes().filas.filter(function(x){ return x.tLim>0; })); return {T:G.T,tipicas:G.tipicas,filas:cxFuentes().filas.filter(function(x){return x.tLim>0;}).map(function(x){ var g=gasesDe(x.l,x.tLim); return [x.l.id,Math.round(x.tLim*1000)/1000,g&&g.exacto,g&&Math.round(g.co2),g&&+g.ch4.toFixed(3),g&&+g.n2o.toFixed(4)]; })}; }, vistaCalc:function(){ return vistaCalculadora(); }, amFactor:function(d){ return amFactor(d); }, pcg:function(g){ return pcgDe(serieDeclarada(),g); }, firmaReg:function(r){ return firmaReg(r); }, capDeltaDe:function(lista,env){ CAP_ENV=env||{}; return capDelta(lista).lista.map(function(r){ return r.id; }); }, facBase:function(p,id){ return (FACPAIS_BASE[p]||{})[id]||null; }, lineaF:function(id){ var x=LINEAS_TODAS().filter(function(y){return y.l.id===id;})[0]; return x?x.l.f:null; }, verLibre:function(){ return verLibre(); }, lectorPdf:function(){ return lecPdfLib().then(function(L){ return !!(L&&L.getDocument); }); }, pasosImg:function(){ return Object.keys(PASOSIMG).length; }, gasesDeId:function(id,t){ var x=LINEAS_TODAS().filter(function(y){return y.l.id===id;})[0]; return x?gasesDe(x.l,t):null; }, facDelAnio:function(p){return facDelAnio(p);}, facRetirado:function(a,b,c){return facRetirado(a,b,c);}, fusionarFac:function(a,b){fusionarFac(a,b);return a;}, origenFactorId:function(id){return origenFactor(lineaDeId(id));}, anioEstudio:function(){return anioEstudio();},
  cargarEjemploDemo:function(){return cargarEjemplo();},
+ incUadPrueba:function(cob,doc){ return incUadDe(cob,doc,incCfg()); },
  usuPrueba:function(c){ CENTRAL=c; USU={d:null,cargando:false,err:'',yo:null}; try{ cerrarPortal(); }catch(e){} if(!PRY)PRY='prueba-interfaz'; ir('usu'); },
  interfazPrueba:function(regs,prod,quien){ if(regs)S.registros=regs; if(prod)S.prod=Object.assign(S.prod||{},prod); if(!PRY)PRY='prueba-interfaz'; if(quien)SES=Object.assign({},SES||{},{usuario:quien}); tocaEstado(); try{ cerrarPortal(); }catch(e){} return {rep:Object.keys(rvRepetidas()),dudas:registros().map(function(r){return [r.id,rvDudaRapida(r)];}),meses:rvMesesEstudio(),clas:function(m){ var C=rvClasificar(m); return {du:C.du.map(function(x){return x.r.id;}),li:C.li.map(function(x){return x.id;}),prop:C.prop.map(function(x){return x.id;})}; },buscar:function(q){ BUS.idx=null; return busBuscar(q).map(function(x){ return x.g+':'+(x.r?x.r.id:(x.l?x.l.id:(x.id||(x.d&&x.d.nombre)||''))); }); },avance:function(){ return rvAvanceHTML(); },revision:function(){ return vistaRevisionMes(); },movil:function(){ return movilInicioHTML(); }}; },
  estiloMembrete:function(){return estiloMembrete();},
