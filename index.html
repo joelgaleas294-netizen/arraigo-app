@@ -2416,6 +2416,26 @@ main table.tg tr[style*="acento-suave"]>td,main table.tg tr.tg-total>td,main tab
  .fla-ini{display:inline-block;background:#15513a;color:#fff;border-radius:999px;padding:1px 9px;font-size:12px;margin-left:6px}
  .fla-doc{margin-top:22px;border-top:1px solid var(--borde,#dcd8cc);padding-top:12px}.fla-doc summary{cursor:pointer}
  .aviso-respaldo{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#FBEDEA;border:1px solid #C9573F;color:#8E2E1D;border-radius:12px;padding:10px 14px;margin:0 0 12px}
+
+/* ====== Pestañas del módulo y atajos de sección (06/12/2026) ======
+   Las pestañas cambian de pantalla: barra de pestañas con fondo, icono y la activa llena.
+   Los atajos solo bajan a una sección de la misma pantalla: enlaces pequeños con flecha. */
+main nav.subpest{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;gap:4px!important;margin:6px 0 18px!important;padding:5px!important;
+ background:#e4eee7!important;border:1px solid #c9dccf!important;border-radius:14px!important;overflow-x:auto;scrollbar-width:none;width:max-content;max-width:100%}
+main nav.subpest::-webkit-scrollbar{display:none}
+main nav.subpest button{display:inline-flex!important;flex-direction:row!important;align-items:center!important;width:auto!important;gap:8px!important;flex:none!important;
+ padding:9px 16px!important;border-radius:10px!important;border:0!important;background:transparent!important;color:#2b4a3b!important;
+ font-size:15px!important;font-weight:600!important;letter-spacing:0!important;text-transform:none!important;min-height:0!important;
+ box-shadow:none!important;white-space:nowrap;cursor:pointer;transition:background .15s,color .15s}
+main nav.subpest button svg{width:18px;height:18px;flex:none;opacity:.85}
+main nav.subpest button:hover{background:rgba(255,255,255,.75)!important;color:#15513a!important}
+main nav.subpest button[aria-current="page"]{background:#15513a!important;color:#fff!important;box-shadow:0 2px 6px rgba(21,81,58,.28)!important}
+#apartados.apartados{gap:6px!important;padding:6px 40px!important;background:#fbfaf6!important}
+#apartados .ap-et{display:inline-flex;align-items:center;gap:5px;font-size:11px!important;letter-spacing:.08em!important;color:#8a7a52!important}
+#apartados .ap-b{border:1px solid #e3ddcb!important;border-radius:999px!important;padding:3px 11px!important;background:#fff!important;
+ font-size:13px!important;color:#5f6b66!important;font-weight:500!important;min-height:0!important;box-shadow:none!important;text-transform:none!important;letter-spacing:0!important}
+#apartados .ap-b:hover{border-color:#c9993d!important;color:#6b4a0c!important;background:#fff8e6!important}
+@media (max-width:760px){main nav.subpest{width:auto}main nav.subpest button{padding:8px 12px!important;font-size:14px!important}#apartados.apartados{padding:6px 12px!important}}
 </style>
 </head>
 <body>
@@ -29686,7 +29706,8 @@ function subPestanas(){
  var it=navItemDe(vista); if(!it)return '';
  var ms=it[2].filter(navMiembroVisible); if(ms.length<2)return '';
  return '<nav class="subpest no-imprimir" aria-label="Pestañas de '+esc(it[1])+'">'+ms.map(function(id){
-  return '<button type="button" data-vista="'+id+'"'+(vista===id?' aria-current="page"':'')+'>'+esc(SUBPEST_NOM[id]||id)+'</button>'; }).join('')+'</nav>';
+  var ic=(typeof ICO[id]==='string'&&/^<(path|rect|circle|polyline|line)/.test(ICO[id]))?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICO[id]+'</svg>':'';
+  return '<button type="button" data-vista="'+id+'"'+(vista===id?' aria-current="page"':'')+'>'+ic+'<span>'+esc(SUBPEST_NOM[id]||id)+'</span></button>'; }).join('')+'</nav>';
 }
 function leyendaMedicion(){
  if(S.perfil&&S.perfil.verificado)return '';
@@ -31477,7 +31498,7 @@ function barraApartados(){
  tit=tit.filter(function(x){ return !x.closest('.no-imprimir'); });
  if(tit.length<3){ b.hidden=true; b.innerHTML=''; return; }
  if(tit.length>14)tit=tit.slice(0,14);
- var h='<span class="ap-et">En esta pantalla</span>';
+ var h='<span class="ap-et"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>Ir a la sección</span>';
  tit.forEach(function(x,i){
   var id='ap-'+vista+'-'+i; x.id=id;
   h+='<button type="button" class="ap-b" data-apartado="'+id+'">'+esc(recorte(x.textContent.trim(),34))+'</button>';
