@@ -2379,6 +2379,8 @@ main table.tg tr[style*="acento-suave"]>td,main table.tg tr.tg-total>td,main tab
  .mv-revisar,.mv-huella{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;font:inherit;border-radius:18px;padding:14px 16px;cursor:pointer;width:100%}
  .mv-revisar{background:#FFF8E6;border:1px solid #E8D29A;color:#6B4600}.mv-revisar b{font-size:15px}.mv-revisar small{font-size:13px;color:#5D5340}
  .mv-huella{background:var(--surface);border:1px solid var(--line);color:var(--ink)}.mv-huella>small{font-size:13px;font-weight:800}.mv-huella b{font-size:24px;font-weight:800}.mv-huella b small{font-size:13px;font-weight:600;color:var(--ink-2)}
+ .mv-orig{display:flex;align-items:center;gap:10px;justify-content:space-between;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:12px 14px}
+ .mv-orig span{display:flex;flex-direction:column;gap:3px}.mv-orig b{font-size:14px}.mv-orig small{font-size:12.5px;color:var(--ink-2)}
  .nav-movil{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:70;background:var(--surface);border-top:1px solid var(--line);padding:6px 4px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -4px 14px rgba(0,0,0,.08)}
  .nav-movil button{display:flex;flex-direction:column;align-items:center;gap:3px;font:inherit;font-size:12px;font-weight:600;color:var(--ink-2);background:transparent;border:0;min-height:48px;cursor:pointer;border-radius:10px}
  .nav-movil button[aria-current="page"]{color:#16392C;font-weight:800;background:color-mix(in srgb,var(--acento) 12%,transparent)}
@@ -5979,6 +5981,14 @@ async function srvBajar(clave){
    Se omite lo que ya está en el índice del servidor; cada vuelta sube hasta 40 para no frenar el equipo. */
 function pagDeRegistro(r){ var p=nv(r.pagina); if(p>0)return Math.round(p); var m=String(r.archivo||'').match(/p[aá]gina\s+(\d+)/i); return m?parseInt(m[1],10):0; }
 var ORIG_SIN={}; /* archivos que no están en este equipo: no se vuelven a buscar en la sesión */
+var ORIG_LOCAL={n:null,falta:null,t:0};
+async function origContar(){
+ try{ var claves=await idbOp('readonly',function(st){ return st.getAllKeys(); }); var K={}; (claves||[]).forEach(function(k){ K[String(k)]=1; });
+  var idx=await srvIndice(), ya={}; idx.forEach(function(y){ ya[String(y.adjuntoId).split('#')[0]]=1; });
+  var n=0, falta=0, vis={}; registros().forEach(function(r){ if(!r||!r.adjuntoId||r.estado==='anulado'||vis[r.adjuntoId])return; vis[r.adjuntoId]=1; if(K[r.adjuntoId]){ n++; if(!ya[r.adjuntoId])falta++; } });
+  ORIG_LOCAL={n:n,falta:falta,t:Date.now()}; }catch(e){ ORIG_LOCAL={n:0,falta:0,t:Date.now(),err:e.message}; }
+ return ORIG_LOCAL;
+}
 /* Los originales se suben solos: a los 8 segundos de abrir y luego cada 90 segundos mientras ARRAIGO está a la vista,
    aunque no haya nada nuevo que sincronizar (antes solo se subían después de guardar un cambio). */
 setTimeout(function(){ try{ if(centralArchivos())subirPendientes(true); }catch(e){} },8000);
@@ -30476,13 +30486,16 @@ function movilInicioHTML(){
  var hoyN=registros().filter(function(r){ return r&&r.estado!=='anulado'&&String(r.cuando||'').slice(0,10)===hoy; }).length;
  var pv=registros().filter(function(r){ return r&&r.estado!=='anulado'&&r.porVerificar; }).length;
  var rep=Object.keys(REP).length, R=resumenGlobal(), ss=db?capSinSubir():0;
- var est=SYNC.error?('No se pudo subir: '+SYNC.error.motivo):(ss?(ss+' de '+(SYNC.conteo!=null?SYNC.conteo:cl.vigentes)+' facturas sin subir'):('Al día · '+fmt(SYNC.conteo!=null?SYNC.conteo:cl.vigentes,0)+' facturas'+(db?' en el servidor':'')));
+ var est=SYNC.error?('No se pudo subir: '+SYNC.error.motivo):(ss?(ss+' de '+(SYNC.conteo>0?SYNC.conteo:cl.vigentes)+' facturas sin subir'):('Al día · '+fmt(SYNC.conteo>0?SYNC.conteo:cl.vigentes,0)+' facturas'+(db?' en el servidor':'')));
  var h='<div class="mv-inicio solo-movil"><span class="mv-estado'+(SYNC.error?' mal':(ss?' pend':''))+'"><i></i>'+esc(est)+'</span>';
  if(puedeSubirFacturas())h+='<label class="mv-subir"><input type="file" accept="image/*,application/pdf" capture="environment" data-subir-factura="1" hidden>'+
   '<span class="mv-cam" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.6-2.2A1.5 1.5 0 0 1 9.8 5h4.4a1.5 1.5 0 0 1 1.2.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg></span>'+
   '<span class="mv-sub-txt"><b>Subir factura</b><small>Cada foto espera su OK</small></span></label>';
  h+='<div class="mv-tres"><span><b>'+hoyN+'</b><small>subidas hoy</small></span><span><b class="ambar">'+pv+'</b><small>por verificar</small></span><span><b class="rojo">'+rep+'</b><small>repetidas</small></span></div>';
  if(puedeEditar()&&(pv||rep))h+='<button type="button" class="mv-revisar" data-vista="rvm"><b>Le toca revisar</b><small>Facturas dudosas y por verificar, con su foto. Toque para verlas.</small></button>';
+ if(centralArchivos()){ if(Date.now()-ORIG_LOCAL.t>60000)origContar().then(function(){ if(vista==='portada')pintar(); });
+  h+='<div class="mv-orig"><span><b>Fotos de facturas en este equipo: '+(ORIG_LOCAL.n==null?'contando…':fmt(ORIG_LOCAL.n,0))+'</b><small>'+(ORIG_LOCAL.n==null?'':(ORIG_LOCAL.falta?(fmt(ORIG_LOCAL.falta,0)+' todavía no están en el servidor: se suben solas mientras ARRAIGO esté abierto'):'Todas están también en el servidor'))+'</small></span>'+
+   (ORIG_LOCAL.falta?'<button type="button" class="mini primario" data-accion="subir-evidencia">Subir ahora</button>':'')+'</div>'; }
  h+='<button type="button" class="mv-huella" data-vista="calc"><small>Huella hasta hoy</small><b>'+fmt(R.emisiones,2)+' <small>t CO₂e</small></b></button></div>';
  return h;
 }
@@ -33118,7 +33131,7 @@ if(a==='pry-crear'){
    anotar('dato','Ecuación alométrica retirada',(vieja&&vieja.idint)||'','');
    ecuaciones().splice(kb,1); sel.ecu=null; marcar('org/perfil'); pintar();});
   return;}
- if(a==='subir-evidencia'){subirPendientes(false); return;}
+ if(a==='subir-evidencia'){ Promise.resolve(subirPendientes(false)).then(function(){ ORIG_LOCAL.t=0; return origContar(); }).then(function(){ pintar(); }); return;}
  if(a==='imprimir'){
   var tp=(sel.repTipo||'ciclo');
   prepararSalida(tp==='hoja'?'hoja':tp);
