@@ -24133,6 +24133,11 @@ var SINON_REN=[
  {re:/quimico del beneficio|soda|hipoclorito/,org:'quimicos'},
  {re:/residuo entregado|tren de aseo|recoleccion de basura/,org:'residuos_terceros'},
  {re:/montacargas/,org:'montacargas'},
+ {re:/big ?bag|saco de una tonelada|super ?saco/,org:'big_bag'},
+ {re:/bolsa de contenedor|forro de contenedor|liner|bulk ?bag|granel/,org:'bulk_liner'},
+ {re:/(maritimo|\bbarco\b|contenedor|naviera|flete).*(europa|alemania|hamburgo|bremen|amberes|belgica|rotterdam|holanda|paises bajos|italia|espana|barcelona|francia|reino unido|suecia|noruega|finlandia)|(europa|alemania|hamburgo|bremen|amberes|belgica|rotterdam|holanda|paises bajos|italia|espana|barcelona|francia|reino unido|suecia|noruega|finlandia).*(maritimo|\bbarco\b|contenedor|naviera|flete)/,org:'mar_teu_eu'},
+ {re:/(maritimo|\bbarco\b|contenedor|naviera|flete).*(asia|japon|corea|busan|yokohama|china|taiwan|australia)|(asia|japon|corea|busan|yokohama|china|taiwan|australia).*(maritimo|\bbarco\b|contenedor|naviera|flete)/,org:'mar_teu_as'},
+ {re:/(maritimo|\bbarco\b|contenedor|naviera|flete).*(estados unidos|eeuu|usa|norteamerica|nueva orleans|houston|miami|everglades|savannah|nueva york|oakland|los angeles|canada)|(estados unidos|eeuu|usa|norteamerica|nueva orleans|houston|miami|everglades|savannah|nueva york|oakland|los angeles|canada).*(maritimo|\bbarco\b|contenedor|naviera|flete)/,org:'mar_teu_na'},
  {re:/maritimo|\bbarco\b|contenedor/,org:'tm_maritimo'},
  {re:/\baereo\b|avion|carga aerea/,org:'tm_aereo'},
 ];
