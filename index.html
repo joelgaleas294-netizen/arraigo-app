@@ -26729,9 +26729,30 @@ var ODSH=[
  {id:'o8_4',ods:8,meta:'8.4',tit:'Mejorar la eficiencia de los recursos en el consumo y la producción y desvincular el crecimiento económico de la degradación ambiental',ind:'Intensidad de emisiones del sistema por tonelada de café oro',auto:'intensidad'},
  {id:'o2_4',ods:2,meta:'2.4',tit:'Asegurar la sostenibilidad de los sistemas de producción de alimentos y aplicar prácticas agrícolas resilientes',ind:'Emisiones de la etapa agrícola por kilogramo de café oro',auto:'agricola'},
  {id:'o12_5',ods:12,meta:'12.5',tit:'Reducir considerablemente la generación de desechos mediante prevención, reducción, reciclado y reutilización',ind:'Pulpa y otros subproductos del beneficiado con cantidad registrada',auto:'residuos'},
- {id:'o6_3',ods:6,meta:'6.3',tit:'Mejorar la calidad del agua reduciendo la contaminación y el vertimiento de aguas residuales sin tratar',ind:'Aguas mieles con cantidad y tratamiento registrados',auto:'aguas'}
+ {id:'o6_3',ods:6,meta:'6.3',tit:'Mejorar la calidad del agua reduciendo la contaminación y el vertimiento de aguas residuales sin tratar',ind:'Aguas mieles con cantidad y tratamiento registrados',auto:'aguas'},
+ {id:'o15_2',ods:15,meta:'15.2',tit:'Promover la gestión sostenible de todos los tipos de bosques, detener la deforestación y recuperar los bosques degradados',ind:'Fincas del estudio sin deforestación ni cambio de uso del suelo después del 31 de diciembre de 2020 (verificación EUDR)',auto:''},
+ {id:'o13_3',ods:13,meta:'13.3',tit:'Mejorar la educación, la sensibilización y la capacidad humana e institucional respecto de la mitigación del cambio climático',ind:'Personas capacitadas en el registro de datos de actividad y en la huella de carbono durante el período',auto:''}
 ];
-var ODSH_COL={2:'#DDA63A',6:'#26BDE2',7:'#FCC30B',8:'#A21942',12:'#BF8B2E',13:'#3F7E44'};
+var ODSH_COL={2:'#DDA63A',6:'#26BDE2',7:'#FCC30B',8:'#A21942',12:'#BF8B2E',13:'#3F7E44',15:'#56C02B'};
+var ODSH_NOM={2:'Hambre cero',6:'Agua limpia y saneamiento',7:'Energía asequible y no contaminante',8:'Trabajo decente y crecimiento económico',12:'Producción y consumo responsables',13:'Acción por el clima',15:'Vida de ecosistemas terrestres'};
+/* Figura del informe: los objetivos con metas vinculadas, en su color, con el número del objetivo, la meta y el valor del período */
+function figODS(S7){
+ var L=ODSH.map(function(f){ return {f:f,e:odshEstado(f,S7)}; }).filter(function(x){ return x.e.est==='aplica'; });
+ if(!L.length)return null;
+ var W=720, ch=70, gap=10, H=12+L.length*(ch+gap);
+ var cortar=function(t,n){ t=String(t||''); return t.length>n?(t.slice(0,n-1)+'…'):t; };
+ var o='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" font-family="'+FIG_F+'"><rect width="'+W+'" height="'+H+'" fill="#ffffff"/>';
+ L.forEach(function(x,k){ var X=8, Y=6+k*(ch+gap), cw=W-16, col=ODSH_COL[x.f.ods]||'#3F7E44';
+  o+='<rect x="'+X+'" y="'+Y+'" width="'+cw+'" height="'+ch+'" rx="9" fill="#ffffff" stroke="#dfe6e1"/>'+
+   '<rect x="'+X+'" y="'+Y+'" width="70" height="'+ch+'" rx="9" fill="'+col+'"/><rect x="'+(X+60)+'" y="'+Y+'" width="10" height="'+ch+'" fill="'+col+'"/>'+
+   '<text x="'+(X+35)+'" y="'+(Y+36)+'" text-anchor="middle" font-size="27" font-weight="700" fill="#ffffff">'+x.f.ods+'</text>'+
+   '<text x="'+(X+35)+'" y="'+(Y+55)+'" text-anchor="middle" font-size="10.5" fill="#ffffff">meta '+esc(x.f.meta)+'</text>'+
+   '<text x="'+(X+84)+'" y="'+(Y+21)+'" font-size="12.5" font-weight="700" fill="#1b2620">'+esc(ODSH_NOM[x.f.ods]||('ODS '+x.f.ods))+'<tspan font-weight="400" fill="#5e6d66"> · '+esc(cortar(x.f.ind,58))+'</tspan></text>'+
+   '<text x="'+(X+84)+'" y="'+(Y+41)+'" font-size="12" font-weight="700" fill="#1b2620">'+esc(cortar(x.e.val,98))+'</text>'+
+   '<text x="'+(X+84)+'" y="'+(Y+59)+'" font-size="10" fill="#8a958f">'+esc(cortar('Fuente: '+x.e.fuente,110))+'</text>';
+ });
+ return {svg:o+'</svg>',titulo:'Objetivos de Desarrollo Sostenible con metas vinculadas al estudio y su valor en el período',nota:'Colores de referencia de los Objetivos de Desarrollo Sostenible. Solo se muestran las metas con dato del período.'};
+}
 function odshFilasCat(re){ var E=calcEstructura(), L=[]; Object.keys(E).forEach(function(a){ Object.keys(E[a].cats).forEach(function(k){ var C=E[a].cats[k]; C.filas.forEach(function(f){ if(f.q>0&&re(C,f))L.push(f); }); }); }); return L; }
 function odshAuto(clave,S7){
  var kg=0; try{ kg=presentacionesCalc().kgTot||0; }catch(e){}
@@ -26747,7 +26768,7 @@ function odshAuto(clave,S7){
   return fx(l/tkg,1)+' litros por tonelada de café oro ('+fx(l,0)+' litros en el período)'; }
  if(clave==='intensidad'){ var D2=grafDatos(); if(!(D2.tot>0)||!(tkg>0))return ''; return fx(D2.tot/tkg,3)+' t CO₂e por tonelada de café oro (sistema completo, antes de la asignación)'; }
  if(clave==='agricola'){ var D3=null; try{ D3=calcDatos(); }catch(e){} var et=D3&&D3.etapas.filter(function(x){return x.t==='Producción agrícola en las fincas';})[0]; if(!et||!(et.kg>0))return '';
-  return fx(et.kg,4)+' kg CO₂e por kg de café oro ('+fx(et.pct,1)+' % de la huella)'; }
+  return fx(et.kg,4)+' kg CO₂e por kg de café oro'+(et.pct>0?(' ('+fx(et.pct,1)+' % de la huella)'):''); }
  if(clave==='residuos'||clave==='aguas'){ var L=odshFilasCat(function(C,f){ var t=(f.l.et||'').toLowerCase(); return C.nom.indexOf('Residuos')===0&&(clave==='aguas'?/agua/.test(t):!/agua/.test(t)); });
   return L.map(function(f){return f.l.et+': '+fx(f.q,2)+' '+f.l.un;}).join('; '); }
  return '';
@@ -26922,15 +26943,20 @@ function infSecciones(){
  var concl=D.etapas.length?('La etapa de '+D.etapas.slice().sort(function(a,b){return b.tco2-a.tco2;})[0].t.toLowerCase()+' concentra la mayor parte de las emisiones. '):'';
  sec('con','7.2','Conclusiones y limitaciones','7.3 m)',ok(pv('limitaciones')),[
   {p:pv('inf_conclusiones',concl+'Las acciones de reducción con mayor efecto son las que actúan sobre los procesos de mayor aporte señalados en el apartado 3.3.')},
+  (function(){ var n=0; try{ n=odshResumen(S7); }catch(e){} return n?{p:'En el marco de la Agenda 2030, los resultados del estudio se vinculan con '+n+' de '+ODSH.length+' metas de los Objetivos de Desarrollo Sostenible, cada una con su indicador del período; el detalle está en el apartado 10 y en el anexo C.'}:null; })(),
   {p:'Limitaciones: '+minus(pv('limitaciones',hcpBase('limitaciones')))}
- ],pv('limitaciones')?[]:['limitaciones']);
+ ].filter(Boolean),pv('limitaciones')?[]:['limitaciones']);
  sec('jui','7.3','Juicios de valor','7.3 n)','cumple',[{p:'Las decisiones de valor del estudio son la elección del límite del sistema, la regla de asignación y la serie de potenciales de calentamiento. Cada una se justifica en el apartado correspondiente. No se aplicó compensación de emisiones.'}]);
  sec('seg','8','Seguimiento del desempeño','7.3 t)','cumple',[{p:pv('seguimiento',hcpBase('seguimiento'))}]);
  sec('rev','9','Revisión crítica y verificación','8 y 7.4',ok(pv('rev_tipo')),[
   {p:pv('rev_tipo',HCP_OPC.rev[2])===HCP_OPC.rev[2]?('El estudio se somete a verificación por tercera parte independiente'+(pv('rev_organismo')?(' a cargo de '+pv('rev_organismo')):'')+'. Hasta que concluya, el resultado es la medición propia de la organización.'):(pv('rev_tipo')+'. El resultado es la medición propia de la organización.')},
   {p:'El estudio se elaboró siguiendo los requisitos de ISO 14067:2018 aplicables a una huella de carbono '+(parcial?'parcial ':'')+'de producto. El anexo A presenta, requisito por requisito, el apartado del informe que lo atiende.'}
  ]);
- sec('ods','10','Vinculación con los Objetivos de Desarrollo Sostenible','complementario',odshResumen(S7)>0?'cumple':'falta',[{p:odsParrafo(S7)},{tabla:{c:ODS_CAB,f:odsFilasInforme(S7)}}],odshResumen(S7)>0?[]:['indicadores de los ODS']);
+ sec('ods','10','Vinculación con los Objetivos de Desarrollo Sostenible','complementario',odshResumen(S7)>0?'cumple':'falta',[{p:odsParrafo(S7)},
+  {p:'La vinculación sigue un criterio de evidencia: cada meta se relaciona con un indicador del propio estudio. Los indicadores de huella, intensidad, electricidad, combustibles, etapa agrícola, residuos y aguas mieles se calculan en ARRAIGO con las facturas y registros confirmados del período; los de bosques y capacitación los aporta la organización con su fuente documental. Una meta sin dato del período no se declara como contribución.'},
+  (function(){ var F=null; try{ F=figODS(S7); }catch(e){} return F?{fig:F}:null; })(),
+  {tabla:{c:ODS_CAB,f:odsFilasInforme(S7)}},
+  {nota:'La vinculación con los ODS es información complementaria: no forma parte de los requisitos de ISO 14067:2018, no compensa emisiones y no constituye una declaración de neutralidad de carbono.'}].filter(Boolean),odshResumen(S7)>0?[]:['indicadores de los ODS']);
  /* figuras desde la Calculadora */
  var porId={}; S7.forEach(function(x){porId[x.id]=x;});
  var fE=null, fC=null, fM=null; try{ fE=figEtapas(); }catch(e){} try{ fC=figCategorias(); }catch(e){} try{ fM=figMeses(); }catch(e){}
