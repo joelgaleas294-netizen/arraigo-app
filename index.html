@@ -2783,6 +2783,9 @@ function abrirProyecto(id,silencio){
  var fichasPend={};
  Object.keys(pendientes||{}).forEach(function(k){ if(k.indexOf('__pry__/')===0)fichasPend[k]=true; });
  pendientes=fichasPend; rechazos={};
+ /* Copia grande del equipo (más de 5 MB): se lee de inmediato, sin esperar al servidor, para que el archivo y las
+    facturas no se vean vacíos los primeros segundos después de actualizar (06/12/2026) */
+ try{ if(localStorage.getItem(claveLS(id)+'-idb')==='1')leerLocalGrande().then(function(){ if(PRY===id)pintar(); }); }catch(e){}
  if(db)cargarDeLaBase().then(function(){pintar(); subirLocalACentral();});
  if(!silencio)msg('Proyecto abierto: '+((f&&(f.empresa||f.codigo))||''));
  return hab;
@@ -6918,6 +6921,7 @@ async function leerLocalGrande(){
   if(!tieneLS&&!(S.registros||[]).length){ S=Object.assign(S,E); completarEstado(E); }
   var ya={}; (S.registros||[]).forEach(function(r){ if(r)ya[r.id]=1; });
   (E.registros||[]).forEach(function(r){ if(r&&r.pry===PRY&&!ya[r.id]){ (S.registros=S.registros||[]).push(r); ya[r.id]=1; } });
+  if(E.archivo)unirArchivo(E.archivo);
  }catch(e){}
 }
 function unirArchivo(R){
