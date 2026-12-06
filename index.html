@@ -2479,7 +2479,11 @@ main nav.subpest button[aria-current="page"]{background:#15513a!important;color:
 .adj-acc button:hover{background:#15513a!important;color:#fff!important}
 .adj-acc-i{margin-top:4px}
 .drv-dcw{display:flex;flex-direction:column;gap:6px;min-width:0}
-.drv-dc-acc{padding:0 4px}
+.drv-dc-acc{padding:0 4px;display:flex;flex-wrap:wrap;gap:6px}
+.drv-mover{position:relative;display:inline-flex!important;align-items:center;font-size:12.5px!important;padding:3px 10px!important;min-height:28px;border-radius:8px;border:1px solid #15513a;color:#15513a;font-weight:700;background:#fff;cursor:pointer;text-transform:none!important;letter-spacing:0!important;margin:0!important}
+.drv-mover select{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%!important;min-height:0!important;padding:0!important}
+.adj-acc button.drv-elim{border-color:#9b3a2a!important;color:#9b3a2a!important}
+.adj-acc button.drv-elim:hover{background:#9b3a2a!important;color:#fff!important}
 #v-arc button.drv-dc{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:4px!important;text-align:left!important;padding:12px!important;border-radius:12px!important;border:1px solid var(--line)!important;background:#fff!important;min-height:0!important;box-shadow:none!important;color:inherit!important;width:100%}
 #v-arc button.drv-dc:hover,#v-arc button.drv-dc.act{border-color:#1C6B43!important;box-shadow:0 0 0 2px rgba(28,107,67,.18)!important}
 .drv-dc-t{font-size:11px;font-weight:800;letter-spacing:.06em;border-radius:6px;padding:3px 7px;color:#fff;background:#6b7a72}
@@ -14753,8 +14757,42 @@ function drvCarpetaCard(id,nombre,meta,tags,activo){
 }
 function drvDocCard(d){
  var r=drvRespaldo(d), t=drvTipo(d), ab=sel.arcAbierto===d.id, a0=(d.adjuntos||[])[0];
- return '<div class="drv-dcw">'+drvDocBoton(d,r,t,ab)+(a0?adjAccionesHTML('arcdoc:'+d.id,a0,'drv-dc-acc'):'')+'</div>';
+ return '<div class="drv-dcw">'+drvDocBoton(d,r,t,ab)+drvAccionesDoc(d)+'</div>';
 }
+async function arcEliminar(id){
+ var dq=arcDe(id); if(!dq)return;
+ var ok=await pedir({titulo:'Eliminar el documento',peligro:true,
+  texto:['Se eliminará <b>'+esc(dq.nombre||'el documento sin nombre')+'</b> de la carpeta '+esc(dq.carpeta||'')+', con '+plural((dq.adjuntos||[]).length,'archivo adjunto','archivos adjuntos')+'.',
+   'La copia del servidor se conserva como respaldo en la plataforma Origen, pero el documento deja de aparecer en el expediente del estudio y no vuelve al actualizar.'],
+  cancelar:'Cancelar',ok:'Eliminar'});
+ if(!ok)return;
+ (dq.adjuntos||[]).forEach(function(x){ try{ archivoBorrar(x.id); }catch(e){} });
+ S.archivo.docs=arcDocs().filter(function(x){return x.id!==id;});
+ S.archivo.borrados=(S.archivo.borrados||[]).concat([id]).slice(-500);
+ if(sel.arcAbierto===id)sel.arcAbierto=null;
+ anotar('dato','Archivo · documento eliminado',dq.nombre||'sin nombre','','carpeta '+(dq.carpeta||''));
+ marcar('gestion/archivo'); guardarLocal(); pintar();
+ msg('Documento eliminado del archivo');
+}
+function arcMover(id,carp){
+ var d=arcDe(id); if(!d||!carpetaArc(carp)||d.carpeta===carp)return;
+ var antes=d.carpeta; d.carpeta=carp;
+ anotar('dato','Archivo · documento movido de carpeta',antes,carp,d.nombre||'');
+ marcar('gestion/archivo'); guardarLocal(); pintar();
+ msg('Movido a '+carp+' · '+((carpetaArc(carp)||['',''])[1]));
+}
+function drvAccionesDoc(d){
+ var a0=(d.adjuntos||[])[0], ed=puedeEditar();
+ var h='<div class="drv-dc-acc">'+(a0?adjAccionesHTML('arcdoc:'+d.id,a0,''):'');
+ if(ed){
+  h+='<span class="adj-acc drv-gest"><button type="button" class="mini" data-accion="arc-editar" data-id="'+esc(d.id)+'" title="Editar los datos del documento">Editar</button>'+
+   '<label class="drv-mover" title="Mover a otra carpeta"><span>Mover</span><select data-arc-mover="'+esc(d.id)+'" aria-label="Mover a otra carpeta"><option value="">Mover a…</option>'+
+   CARPETAS_ARC.filter(function(c){ return c[0]!==d.carpeta; }).map(function(c){ return '<option value="'+esc(c[0])+'">'+esc(c[0]+' '+c[1])+'</option>'; }).join('')+'</select></label>'+
+   '<button type="button" class="mini drv-elim" data-accion="arc-eliminar" data-id="'+esc(d.id)+'" title="Eliminar del archivo">Eliminar</button></span>';
+ }
+ return h+'</div>';
+}
+document.addEventListener('change',function(ev){ var t=ev.target; if(t&&t.dataset&&t.dataset.arcMover){ var v=t.value; if(!v)return; if(!puedeEditar()){ msg('Su cuenta no puede mover documentos'); return; } arcMover(t.dataset.arcMover,v); } });
 function drvDocBoton(d,r,t,ab){
  return '<button type="button" class="drv-dc'+(ab?' act':'')+'" data-sx="arc-abrir" data-id="'+esc(d.id)+'"><span class="drv-dc-t drv-t-'+t+'">'+esc(t)+'</span>'+
   '<span class="drv-dc-n">'+esc(d.nombre||'Documento sin nombre')+'</span><span class="drv-dc-m">'+esc([d.emisor,d.fecha||d.periodo].filter(Boolean).join(' · ')||'sin datos')+'</span>'+
@@ -33006,17 +33044,8 @@ document.addEventListener('click',function(ev){
   var dl=arcDe(b.dataset.id);
   if(dl){ delete dl.lectura; marcar('gestion/archivo'); guardarLocal(); pintar(); msg('Lectura descartada'); }
   return;}
- if(a==='arc-quitar'){ if(!puedeEditar())return;
-  var dq=arcDe(b.dataset.id);
-  if(dq){
-   (dq.adjuntos||[]).forEach(function(x){ try{ archivoBorrar(x.id); }catch(e){} });
-   S.archivo.docs=arcDocs().filter(function(x){return x.id!==b.dataset.id;});
-   S.archivo.borrados=(S.archivo.borrados||[]).concat([b.dataset.id]).slice(-500);
-   anotar('dato','Archivo · documento retirado',dq.nombre||'sin nombre','');
-   marcar('gestion/archivo'); guardarLocal(); pintar();
-   msg('Documento retirado del archivo');
-  }
-  return;}
+ if(a==='arc-quitar'||a==='arc-eliminar'){ if(!puedeEditar())return; arcEliminar(b.dataset.id); return;}
+ if(a==='arc-editar'){ sel.arcAbierto=b.dataset.id; pintar(); setTimeout(function(){ var e=document.querySelector('.drv-ficha,[data-arc-ficha]')||document.getElementById('arc-ficha'); if(e)e.scrollIntoView({behavior:'smooth',block:'start'}); },120); return;}
  if(a==='arc-quitar-adj'){ if(!puedeEditar())return;
   quitarAdjunto('arcdoc:'+b.dataset.id, b.dataset.adj);
   return;}
