@@ -2550,11 +2550,16 @@ async function orgsDeLaBase(){
  if(!db)return;
  try{
   var c=await db.collection('organizaciones').get();
+  var enSrv={};
   if(c&&c.docs)c.docs.forEach(function(d){
    var o=d.data&&d.data.organizacion; if(!o||!o.id)return;
+   enSrv[o.id]=1;
    var ex=orgDe(o.id);
    if(!ex)ORGS.push(o); else Object.assign(ex,o);
   });
+  /* Con la base central, el servidor manda: una organización que JJ Global eliminó allá se quita también de este
+     equipo (si no, el equipo la volvía a subir). Las nuevas se suben en el momento de crearlas (guardarOrgs). */
+  if(db.central&&c&&c.docs&&c.docs.length&&subidoCentral().orgs)ORGS=ORGS.filter(function(o){ return enSrv[o.id]; });
   try{localStorage.setItem(LSO,JSON.stringify(ORGS));}catch(e){}
  }catch(e){}
 }
