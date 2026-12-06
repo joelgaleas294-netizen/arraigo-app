@@ -2486,6 +2486,25 @@ main nav.subpest button[aria-current="page"]{background:#15513a!important;color:
 .drv-vacio{display:flex;flex-direction:column;align-items:center;gap:6px;padding:28px 12px;color:var(--ink-3);text-align:center}
 .drv-vacio svg{width:56px;height:56px;opacity:.7}
 @media (max-width:760px){.drv-grid-c,.drv-grid-d{grid-template-columns:1fr}.drv-menu{left:0;right:auto}}
+
+/* ====== Cargar documento con lectura asistida ====== */
+.btn-documento{display:inline-flex;align-items:center;gap:8px;cursor:pointer;border:1.5px solid #15513a;color:#15513a;background:#fff;border-radius:10px;padding:9px 14px;font-weight:700;font-size:14px;white-space:nowrap}
+.btn-documento:hover{background:#eef5f0}
+@media (max-width:760px){.btn-documento span{display:none}.btn-documento{padding:8px 10px}}
+#v-arc label.drv-cargar{display:inline-flex!important;align-items:center;gap:8px;cursor:pointer;background:#c99a2e;color:#fff;border-radius:10px;padding:8px 16px;font-weight:700;font-size:14px;text-transform:none!important;letter-spacing:0!important;margin:0!important;width:auto!important}
+#v-arc label.drv-cargar:hover{background:#b3871f}
+.aic{border:2px solid #c99a2e!important;background:#fffdf6!important;padding:14px 18px;margin-bottom:14px}
+.aic-cab h3{margin:0 0 2px}
+.aic-it{border-top:1px solid #efe6cc;padding:12px 0}
+.aic-it:first-of-type{border-top:0}
+.aic-mot{margin:4px 0 8px}
+.aic-lee{display:flex;align-items:center;gap:8px;color:var(--ink-3)}
+.aic-gira{width:16px;height:16px;border-radius:50%;border:2px solid #e3d6ad;border-top-color:#c99a2e;animation:aicg 1s linear infinite}
+@keyframes aicg{to{transform:rotate(360deg)}}
+.aic-fu{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:8px 0}
+#v-arc .aic-fu label{display:inline-flex!important;flex-direction:row!important;gap:6px;align-items:center;text-transform:none!important;letter-spacing:0!important;font-size:14px!important;font-weight:400!important;margin:0!important}
+#v-arc .aic-fu input{width:16px!important;height:16px!important;min-height:0!important}
+.aic-datos{margin:6px 0}
 </style>
 </head>
 <body>
@@ -2527,6 +2546,7 @@ main nav.subpest button[aria-current="page"]{background:#15513a!important;color:
    <button type="button" class="btn-buscar" data-bus-abrir="1" title="Buscar facturas, originales, cálculo, factores y documentos (Ctrl K)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>Buscar</span><kbd>Ctrl K</kbd></button>
    <span class="sel-anio" id="sel-anio" hidden></span>
    <label class="btn-factura" id="btn-factura" hidden title="Abre la cámara: tome la foto de la factura y ARRAIGO la lee y la ubica en su fuente y su mes"><input type="file" accept="image/*,application/pdf" capture="environment" data-subir-factura="1" hidden><svg class="ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.6-2.2A1.5 1.5 0 0 1 9.8 5h4.4a1.5 1.5 0 0 1 1.2.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.6"/></svg><span class="bf-txt">Subir factura</span></label>
+   <label class="btn-documento" id="btn-documento" hidden title="Suba cualquier documento de respaldo: la lectura propone la carpeta y sus datos, y usted da el OK"><input type="file" multiple accept="image/*,application/pdf,.xlsx,.xls,.csv,.doc,.docx" data-aic-archivos="1" hidden><svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 18v-6M9.5 14.5 12 12l2.5 2.5"/></svg><span>Cargar documento</span></label>
    <button type="button" class="chip-verificar" id="chip-verificar" data-chip-verificar="1" hidden></button>
    <span class="barra-sep"></span>
    <button type="button" class="mini btn-refrescar" data-accion="refrescar" title="Vuelve a leer la base y repinta la pantalla"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4.5V11h-6.5"/></svg><span>Refrescar</span></button>
@@ -14521,6 +14541,112 @@ function arcTablaFacturas(L){
  if(L.length>400)h+='<p class="pista">Se muestran las primeras 400.</p>';
  return h;
 }
+/* ====== Cargar documento con lectura asistida (06/12/2026) ======
+   Igual que en Origen: se sube el documento, la IA lo lee y propone a qué carpeta del archivo va, qué es, quién lo
+   emite, su fecha y a qué fuentes de emisión sostiene. Nada se guarda hasta que la persona revisa y da su OK.
+   Una factura se manda a «Subir factura», que tiene su propio flujo de captura. */
+var AIC={cola:[],seq:0};
+function aicPrompt(nombreArchivo){
+ var L=sxLineas(), fu=Object.keys(L).map(function(id){ var x=L[id]; return id+' = '+x.l.et+(x.l.un?' ('+x.l.un+')':''); }).slice(0,120);
+ return 'Lea el documento adjunto. Es un documento de respaldo del estudio de huella de carbono de producto (ISO 14067) de una organización de café, que se archiva en un expediente con estas carpetas:\n'+
+  CARPETAS_ARC.map(function(c){ return c[0]+' '+c[1]+(c[3]?' — '+c[3]:''); }).join('\n')+
+  '\n\nY estas son las fuentes de emisión del estudio (identificador = nombre):\n'+fu.join('\n')+
+  '\n\nEl archivo se llama «'+String(nombreArchivo||'')+'».\n\nDevuelva SOLO un objeto JSON con esta forma exacta:\n'+
+  '{"carpeta":"","motivo":"","esFactura":false,"nombre":"","tipo":"","emisor":"","fecha":"","periodo":"","referencia":"","fuentes":[],"datos":[{"concepto":"","valor":"","unidad":""}],"confianza":"","observacion":""}\n\n'+
+  'carpeta: el código de la carpeta que mejor le corresponde (por ejemplo 02.1 o 03).\nmotivo: una frase que explique por qué va en esa carpeta.\n'+
+  'esFactura: true solo si es una factura o recibo de compra de un proveedor (combustible, electricidad, gas, sacos…).\n'+
+  'nombre: qué es el documento, en pocas palabras (por ejemplo «Análisis de laboratorio del compost»).\ntipo: la clase de documento (informe de ensayo, registro, contrato, factura, certificado…).\n'+
+  'emisor: quién lo emite.\nfecha: la fecha del documento en formato aaaa-mm-dd; vacía si no se lee.\nperiodo: el período que cubre, tal como aparece.\nreferencia: número de informe, solicitud, factura o folio.\n'+
+  'fuentes: los identificadores de las fuentes de emisión a las que este documento sirve de respaldo, solo de la lista anterior.\n'+
+  'datos: los valores numéricos útiles para el inventario, copiados exactamente como están impresos, sin convertir unidades.\n'+
+  'confianza: "alta", "media" o "baja".\nobservacion: una línea con lo que convenga advertir (por ejemplo rótulos dudosos).\n\n'+
+  'REGLAS. No invente datos. Lo que no se lea con certeza queda vacío.';
+}
+function aicPorNombre(n){
+ var t=capNormTx(n), R=[[/factura|recibo|fact\b/,'02.2.1'],[/fhia|laborator|analisis|ensayo|compost|abono/,'02.1'],[/energia|enee|kwh|electric/,'02.2.2'],[/glp|gas/,'02.2.3'],
+  [/agua|miel|pulpa|residu/,'02.2.5'],[/saco|yute|empaque|bolsa/,'02.3'],[/flete|bl\b|embarque|transporte|guia/,'02.4'],[/factor|ipcc|lluvia|clima/,'03'],[/informe|reporte/,'05'],[/verific|auditor/,'06'],[/perfil|organigrama|politica|contrato/,'00']];
+ for(var i=0;i<R.length;i++)if(R[i][0].test(t))return R[i][1]; return '00'; }
+async function aicImagenes(f){
+ var t=f.type||'', n=String(f.name||'').toLowerCase();
+ if(/^image\//.test(t)){ try{ var c=await comprimir(f,1800,0.82); return [c&&c.blob?c.blob:f]; }catch(e){ return [f]; } }
+ if(/pdf/.test(t)||/\.pdf$/.test(n))return await lecPdfAImagenes(f,3);
+ return [];
+}
+async function aicLeer(q){
+ q.estado='leyendo'; pintar();
+ try{
+  var lector=capLector(), imgs=await aicImagenes(q.file), r=null;
+  if(!lector||!imgs.length){ q.sug={carpeta:aicPorNombre(q.file.name),motivo:lector?'El archivo no es una imagen ni un PDF: la carpeta se propone por su nombre.':'La lectura no está disponible en este equipo: la carpeta se propone por el nombre del archivo.',nombre:String(q.file.name||'').replace(/\.[A-Za-z0-9]{1,5}$/,''),fuentes:[],datos:[]}; q.estado='listo'; pintar(); return; }
+  if(lector==='claude')r=await LEC.fn.json(aicPrompt(q.file.name),{images:imgs,modelTier:'default',cache:false});
+  else {
+   var urls=[]; for(var i=0;i<imgs.length;i++)urls.push(await capDataURL(imgs[i]));
+   var resp, o; for(var k=0;k<4;k++){ resp=await fetch(ARR_BASE+'/api/leer-factura',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({imagenes:urls,texto:'',instruccion:aicPrompt(q.file.name),calidad:'alta'})}); o=await resp.json().catch(function(){ return null; }); if(resp.status!==429)break; await capEspera(12000*(k+1)); }
+   if(!resp.ok||!o||!o.ok)throw new Error((o&&o.text)||('el servicio respondió '+resp.status));
+   r=o.datos;
+  }
+  r=r||{}; var L=sxLineas();
+  q.sug={ia:true,carpeta:carpetaArc(String(r.carpeta||''))?String(r.carpeta):aicPorNombre(q.file.name),motivo:String(r.motivo||''),esFactura:!!r.esFactura,
+   nombre:String(r.nombre||'').slice(0,160)||String(q.file.name||'').replace(/\.[A-Za-z0-9]{1,5}$/,''),tipo:String(r.tipo||''),emisor:String(r.emisor||''),
+   fecha:/^\d{4}-\d{2}-\d{2}$/.test(String(r.fecha||''))?String(r.fecha):'',periodo:String(r.periodo||''),referencia:String(r.referencia||''),
+   fuentes:(r.fuentes instanceof Array?r.fuentes:[]).map(String).filter(function(id){ return !!L[id]; }).slice(0,8),
+   datos:(r.datos instanceof Array?r.datos:[]).slice(0,12).map(function(x){ x=x||{}; return {concepto:String(x.concepto||''),valor:String(x.valor||''),unidad:String(x.unidad||'')}; }),
+   confianza:String(r.confianza||''),observacion:String(r.observacion||'')};
+  q.estado='listo';
+ }catch(e){ q.estado='listo'; q.err=(e&&e.message)||'no se pudo leer'; q.sug={carpeta:aicPorNombre(q.file.name),motivo:'No se pudo leer el documento ('+q.err+'): la carpeta se propone por el nombre del archivo.',nombre:String(q.file.name||'').replace(/\.[A-Za-z0-9]{1,5}$/,''),fuentes:[],datos:[]}; }
+ pintar();
+}
+async function aicAgregar(files){
+ if(!puedeEditar()){ msg('Su cuenta no puede agregar documentos'); return; }
+ try{ capComprobarApi(); }catch(e){}
+ for(var i=0;i<files.length;i++){ var q={id:'aic'+(++AIC.seq),file:files[i],estado:'espera',sug:null}; AIC.cola.push(q); }
+ vista!=='arc'?ir('arc'):pintar();
+ setTimeout(function(){ var p=document.getElementById('aic-panel'); if(p)p.scrollIntoView({behavior:'smooth',block:'start'}); },200);
+ for(var j=0;j<AIC.cola.length;j++){ if(AIC.cola[j].estado==='espera')await aicLeer(AIC.cola[j]); }
+}
+function aicValor(qid,campo){ var el=document.querySelector('[data-aic-c="'+qid+'"][data-campo="'+campo+'"]'); return el?el.value:''; }
+async function aicConfirmar(qid){
+ var q=AIC.cola.filter(function(x){ return x.id===qid; })[0]; if(!q||!q.sug)return;
+ var carp=aicValor(qid,'carpeta')||q.sug.carpeta;
+ var d=arcNuevo(carp);
+ d.nombre=aicValor(qid,'nombre')||q.sug.nombre; d.tipo=aicValor(qid,'tipo')||q.sug.tipo||''; d.emisor=aicValor(qid,'emisor')||''; d.fecha=aicValor(qid,'fecha')||hoy();
+ d.periodo=aicValor(qid,'periodo')||''; d.referencia=aicValor(qid,'referencia')||'';
+ d.lineas=[].slice.call(document.querySelectorAll('[data-aic-f="'+qid+'"]:checked')).map(function(x){ return x.value; });
+ var datos=(q.sug.datos||[]).filter(function(x){ return x.concepto||x.valor; }).map(function(x){ return x.concepto+': '+x.valor+(x.unidad?' '+x.unidad:''); });
+ d.nota=[q.sug.ia&&q.sug.motivo?('Clasificación propuesta por la lectura asistida: '+q.sug.motivo):'',datos.length?('Datos leídos: '+datos.join('; ')):'',q.sug.observacion||''].filter(Boolean).join(' ');
+ d.clasificacion={cuando:new Date().toISOString(),por:quienEdita(),confirmado:true,carpetaPropuesta:q.sug.carpeta,confianza:q.sug.confianza||''};
+ arcDocs().push(d);
+ try{ await adjuntarArchivo('arcdoc:'+d.id,'documento',q.file); }catch(e){ msg('No se pudo guardar el archivo: '+((e&&e.message)||'error')); return; }
+ anotar('dato','Archivo · documento cargado con lectura asistida y confirmado',d.nombre,'carpeta '+d.carpeta+(d.carpeta!==q.sug.carpeta?(' (la lectura propuso '+q.sug.carpeta+')'):''),'');
+ AIC.cola=AIC.cola.filter(function(x){ return x.id!==qid; });
+ marcar('gestion/archivo'); guardarLocal(); sel.arcCarpeta=d.carpeta; sel.arcMes=null; sel.arcAbierto=d.id; pintar();
+ msg('Guardado en '+d.carpeta+' · '+((carpetaArc(d.carpeta)||['',''])[1]));
+}
+function aicPanel(){
+ if(!AIC.cola.length)return '';
+ var L=sxLineas(), h='<section class="tarjeta aic" id="aic-panel"><div class="aic-cab"><h3>Documentos por confirmar</h3><span class="pista">La lectura propone dónde va cada documento. Revise, corrija si hace falta y dé su OK: nada se guarda antes.</span></div>';
+ AIC.cola.forEach(function(q){
+  h+='<div class="aic-it"><div class="aic-arch"><b>'+esc(q.file.name)+'</b> <small>'+fmt((q.file.size||0)/1024,0)+' KB</small></div>';
+  if(q.estado!=='listo'){ h+='<p class="aic-lee"><span class="aic-gira"></span>'+(q.estado==='leyendo'?'Leyendo el documento…':'En espera de lectura…')+'</p></div>'; return; }
+  var s=q.sug||{};
+  if(s.esFactura)h+='<p class="aviso">Parece una <b>factura de compra</b>. Para que su cantidad entre al cálculo, súbala por «Subir factura»; aquí quedaría solo como documento. <button type="button" class="mini" data-vista="cap">Ir a Subir factura</button></p>';
+  h+='<p class="aic-mot"><b>Propuesta:</b> carpeta <b>'+esc(s.carpeta)+' '+esc((carpetaArc(s.carpeta)||['',''])[1])+'</b>'+(s.motivo?' · '+esc(s.motivo):'')+(s.confianza?' <small>(confianza '+esc(s.confianza)+')</small>':'')+'</p>';
+  h+='<div class="campos aic-campos"><div class="campo"><label>Carpeta</label><select data-aic-c="'+q.id+'" data-campo="carpeta">'+CARPETAS_ARC.map(function(c){ return '<option value="'+esc(c[0])+'"'+(c[0]===s.carpeta?' selected':'')+'>'+esc(c[0]+' '+c[1])+'</option>'; }).join('')+'</select></div>'+
+   [['nombre','Nombre del documento'],['tipo','Tipo'],['emisor','Emisor'],['fecha','Fecha'],['periodo','Período'],['referencia','Referencia']].map(function(k){
+    return '<div class="campo'+(k[0]==='nombre'?' ancho':'')+'"><label>'+k[1]+'</label><input type="'+(k[0]==='fecha'?'date':'text')+'" data-aic-c="'+q.id+'" data-campo="'+k[0]+'" value="'+esc(s[k[0]]||'')+'"></div>'; }).join('')+'</div>';
+  var cand=(s.fuentes||[]).slice();
+  if(cand.length)h+='<div class="aic-fu"><b>Sostiene estas fuentes de emisión:</b>'+cand.map(function(id){ return '<label><input type="checkbox" data-aic-f="'+q.id+'" value="'+esc(id)+'" checked> '+esc(L[id]?L[id].l.et:id)+'</label>'; }).join('')+'</div>';
+  if((s.datos||[]).length)h+='<details class="aic-datos"><summary>Datos que leyó ('+s.datos.length+')</summary><ul>'+s.datos.map(function(x){ return '<li>'+esc(x.concepto)+': <b>'+esc(x.valor)+'</b> '+esc(x.unidad)+'</li>'; }).join('')+'</ul></details>';
+  if(s.observacion)h+='<p class="pista">'+esc(s.observacion)+'</p>';
+  h+='<div class="acciones"><button type="button" class="primario" data-aic-ok="'+q.id+'">OK, guardar en la carpeta</button><button type="button" class="mini" data-aic-no="'+q.id+'">Descartar</button></div></div>';
+ });
+ return h+'</section>';
+}
+document.addEventListener('change',function(ev){ var t=ev.target; if(t&&t.matches&&t.matches('input[data-aic-archivos]')){ var fs=[].slice.call(t.files||[]); t.value=''; if(fs.length)aicAgregar(fs); } });
+document.addEventListener('click',function(ev){
+ var b=ev.target.closest&&ev.target.closest('[data-aic-ok],[data-aic-no]'); if(!b)return;
+ if(b.hasAttribute('data-aic-ok')){ b.disabled=true; b.textContent='Guardando…'; aicConfirmar(b.getAttribute('data-aic-ok')); }
+ else { var id=b.getAttribute('data-aic-no'); AIC.cola=AIC.cola.filter(function(x){ return x.id!==id; }); pintar(); }
+});
 /* ====== Archivo de evidencias como Drive (06/12/2026) ======
    Misma lógica que el Drive de documentos de Origen: ubicación (migas) con «Regresar», herramientas (filtrar,
    cuadrícula o lista, Agregar), carpetas en cuadrícula agrupadas por bloque, carpetas automáticas que llena la
@@ -14553,6 +14679,7 @@ function drvHerr(cs,ed){
  var vista=sel.arcVista||'cuadricula';
  return '<div class="drv-herr"><input type="search" class="drv-filtro" data-arc-buscar="1" value="'+esc(sel.arcBuscar||'')+'" placeholder="Filtrar en esta carpeta">'+
   '<div class="drv-seg" role="group" aria-label="Vista"><button type="button" data-drv-vista="cuadricula" class="'+(vista==='cuadricula'?'act':'')+'" title="Cuadrícula">▦</button><button type="button" data-drv-vista="lista" class="'+(vista==='lista'?'act':'')+'" title="Lista">☰</button></div>'+
+  (ed?'<label class="drv-cargar" title="Suba cualquier documento: la lectura propone la carpeta y sus datos, y usted da el OK"><input type="file" multiple accept="image/*,application/pdf,.xlsx,.xls,.csv,.doc,.docx" data-aic-archivos="1" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>Cargar documento</label>':'')+
   (ed?'<details class="drv-agregar"><summary>Agregar ▾</summary><div class="drv-menu">'+
    '<label class="drv-op"><input type="file" multiple data-arc-archivos="1" hidden>Subir archivos'+(cs&&cs.indexOf('g:')!==0?' a '+esc(cs):'')+'</label>'+
    '<button type="button" class="drv-op" data-accion="arc-nuevo" data-carpeta="'+esc(cs&&cs.indexOf('g:')!==0?cs:'00')+'">Anotar un documento sin archivo</button>'+
@@ -14573,7 +14700,7 @@ function vistaArcDrive(M,F,ed){
  var cs=String(sel.arcCarpeta||''), q=String(sel.arcBuscar||'').trim().toLowerCase();
  var cnt=function(c){ return (M[c]?M[c].docs.length:0)+((F[c]||[]).length); };
  var meta=function(c){ var nd=M[c]?M[c].docs.length:0, nf=(F[c]||[]).length; return nd||nf?[nd?plural(nd,'documento','documentos'):'',nf?plural(nf,'factura','facturas'):''].filter(Boolean).join(' · '):'Vacía'; };
- var h='<section class="tarjeta drv">'+drvMigas(cs)+drvHerr(cs,ed);
+ var h=aicPanel()+'<section class="tarjeta drv">'+drvMigas(cs)+drvHerr(cs,ed);
  if(ed)h+='<p class="drv-pista">Arrastre archivos aquí para subirlos a la carpeta abierta. Cada archivo se guarda en el servidor y queda «Respaldado» cuando el servidor confirma su copia.</p>';
  if(sel.arcDrive)h+='<div class="drv-hoja"><b>Vincular documentos que ya están en Google Drive</b><p class="pista">Pegue un enlace por línea. Para indicar carpeta y nombre: <code>02.2.1; 2025-03_DIESEL_Facturas; enlace</code>.</p><textarea id="arc-drive-txt" rows="4" style="width:100%"></textarea><div class="acciones"><button type="button" class="primario" data-accion="arc-drive-vincular" data-carpeta="'+esc(cs&&cs.indexOf('g:')!==0?cs:'00')+'">Vincular</button><button type="button" class="mini" data-drv-drive="0">Cancelar</button></div></div>';
  var carpetas='', docs=[];
@@ -29873,7 +30000,7 @@ function pryMismaOrg(){
 function pintarSelAnio(){
  var vf=!(pryActual()&&puedeSubirFacturas());
  try{ document.body.classList.toggle('modo-operario',esOperario()); if(esOperario()){ CADENA.activo=true; cadenaPintar(); } }catch(e){}
- try{ pintarChipVerificar(); }catch(e){} try{ if(pryActual()&&CAP.restPry!==PRY)setTimeout(capColaRestaurar,0); }catch(e){} ['btn-factura','btn-factura-flot'].forEach(function(id){ var bf=$(id); if(bf)bf.hidden=vf; });
+ try{ pintarChipVerificar(); }catch(e){} try{ if(pryActual()&&CAP.restPry!==PRY)setTimeout(capColaRestaurar,0); }catch(e){} ['btn-factura','btn-factura-flot'].forEach(function(id){ var bf=$(id); if(bf)bf.hidden=vf; }); try{ var bd=$('btn-documento'); if(bd)bd.hidden=vf||!puedeEditar(); }catch(e){}
  var e=$('sel-anio'); if(!e)return;
  var fp=pryActual(), L=pryMismaOrg();
  if(!fp||!L.length){ e.hidden=true; e.innerHTML=''; return; }
