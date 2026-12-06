@@ -14872,20 +14872,29 @@ function repSustentoFactores(pais){
 }
 function sustentoFactores(){
  var cod=paisProyecto(), filas=[], vis={}, T=[];
- try{ cxFuentes().filas.forEach(function(x){ if(!(x.q>0)||vis[x.l.id])return; vis[x.l.id]=1; filas.push({l:x.l,usado:true}); }); }catch(e){}
- factoresDelPais(cod).forEach(function(r){ if(!vis[r.l.id]){ vis[r.l.id]=1; filas.push({l:r.l,usado:false}); } });
+ try{ cxFuentes().filas.forEach(function(x){ if(!(x.q>0)||vis[x.l.id])return; vis[x.l.id]=1; filas.push({l:x.l,usado:true,t:(x.tLim||0)}); }); }catch(e){}
+ factoresDelPais(cod).forEach(function(r){ if(!vis[r.l.id]){ vis[r.l.id]=1; filas.push({l:r.l,usado:false,t:0}); } });
+ /* también los valores del catálogo que tienen su procedimiento del programa (empaque, por ejemplo) */
+ LINEAS_TODAS().forEach(function(x){ if(!vis[x.l.id]&&codigoProc(x.l.or)){ vis[x.l.id]=1; filas.push({l:x.l,usado:false,t:0}); } });
  filas.forEach(function(x){
-  var o=origenFactor(x.l,cod), pf=facPaisDe(x.l.id,cod)||{}; if(o.de==='catalogo')return;
-  T.push({l:x.l,usado:x.usado,f:numOpc(o.f),un:esDirecta(x.l)?'t CO₂e':'kg CO₂e por '+String(x.l.unTec||'unidad').replace(/^litros$/,'litro'),niv:nivelNom(o.nivel),fuente:(o.fuente||'sin fuente declarada')+(o.anio?(', dato '+o.anio):''),proc:codigoProc((pf.nota||'')+' '+(pf.doc||'')+' '+(x.l.or||''))});
+  var o=origenFactor(x.l,cod), pf=facPaisDe(x.l.id,cod)||{};
+  var prc=codigoProc((pf.nota||'')+' '+(pf.doc||'')+' '+(x.l.or||''));
+  if(o.de==='catalogo'&&!prc)return;
+  T.push({l:x.l,usado:x.usado,t:x.t||0,f:numOpc(o.f),un:esDirecta(x.l)?'t CO₂e':'kg CO₂e por '+String(x.l.unTec||'unidad').replace(/^litros$/,'litro'),niv:nivelNom(o.nivel),
+   fuente:(o.de==='catalogo'?String(o.fuente||'').split(':')[0]:(o.fuente||'sin fuente declarada'))+(o.anio?(', dato '+o.anio):''),proc:prc});
  });
  if(T.some(function(x){ return x.usado; }))T=T.filter(function(x){ return x.usado; });
+ /* de mayor a menor peso en el resultado: primero lo que más significa */
+ T.sort(function(a,b){ return (b.t-a.t)||(a.proc<b.proc?-1:a.proc>b.proc?1:0); });
  var D=arcDocs().filter(function(d){ return d.carpeta==='03'||d.carpeta==='09'; });
  return {T:T,D:D};
 }
 function infSustentoBloques(){
  var X=sustentoFactores(), B=[];
- B.push({p:'Cada factor nacional se cita con la publicación oficial de la que sale, la tabla y la página, y con el procedimiento del programa que explica cómo se obtuvo. Las publicaciones, con los datos resaltados, se conservan en la carpeta 03 del expediente del estudio, y los procedimientos, en la carpeta 09.'});
- if(X.T.length)B.push({tabla:{c:['Fuente de emisión','Factor','Nivel','Publicación oficial','Procedimiento'],f:X.T.map(function(x){ return [x.l.et,fx(x.f,4)+' '+x.un,x.niv,x.fuente,x.proc||'—']; })}});
+ B.push({p:'Cada factor se cita con la publicación de la que sale, la tabla y la página, y con el procedimiento del programa que explica cómo se obtuvo: JJG-ARR-PRO-001 para la electricidad de la red, JJG-ARR-PRO-002 para los combustibles y JJG-ARR-PRO-003 para el material de empaque. Las publicaciones, con los datos resaltados, se conservan en la carpeta 03 del expediente del estudio, y los procedimientos, en la carpeta 09.'});
+ var totT=X.T.reduce(function(a,x){ return a+x.t; },0);
+ if(X.T.length)B.push({tabla:{c:['Fuente de emisión','Factor','Nivel','Publicación de origen','Procedimiento','Peso en el resultado'],f:X.T.map(function(x){ return [x.l.et,fx(x.f,4)+' '+x.un,x.niv,x.fuente,x.proc||'—',totT>0&&x.usado?(fx(x.t/totT*100,1)+' %'):'—']; })}});
+ if(totT>0)B.push({p:'La tabla va de mayor a menor peso en el resultado. Los factores que más significan reciben el respaldo más fuerte: valor nacional con su publicación oficial y procedimiento propio.'});
  if(X.D.length)B.push({tabla:{c:['Carpeta','Documento de sustento','Emisor','Fecha'],f:X.D.map(function(d){ return [d.carpeta+' · '+((carpetaArc(d.carpeta)||['',''])[1]),d.nombre||'sin nombre',d.emisor||'—',d.fecha||d.periodo||'—']; })}});
  else B.push({p:'[Pendiente: cargar en el expediente las publicaciones oficiales de los factores (carpeta 03) y los procedimientos del programa (carpeta 09).]'});
  return B;
