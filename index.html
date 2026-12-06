@@ -14240,11 +14240,12 @@ var CARPETAS_ARC=[
  ['06','Verificación externa','Auditor y verificador','Auditorías internas, certificaciones y solicitud al verificador'],
  ['07','Mejora continua y plan de reducción','Interno','Plan de monitoreo, política y reportes de descarbonización'],
  ['08','Fuera del alcance de la huella','Varios','EUDR, censo de árboles y remociones: referencia, no se suman a la huella'],
+ ['09','Documentos de soporte del programa','Programa ARRAIGO de JJ Global','Protocolo, procedimientos operativos (POE), instructivos, formatos y documentos administrativos que sustentan el uso del programa y sus cálculos'],
  ['99','Para retirar','Varios','Duplicados, vacíos y archivos de terceros pendientes de eliminar']
 ];
 /* Carpetas de la versión anterior (catorce) a la estructura del estudio */
 var ARC_MIGRA={'01':'00','02':'00','03':'06','04':'02.2.1','05':'02.1','06':'02.2.5','07':'02.4','08':'01','09':'08','10':'03','11':'00','12':'05','13':'06','14':'00'};
-var ARC_GRUPOS=[['00','Gobierno'],['01','Definición'],['02','Inventario por etapa'],['03','Factores'],['04','Cálculo'],['05','Informe'],['06','Verificación'],['07','Mejora continua'],['08','Fuera del alcance'],['99','Para retirar']];
+var ARC_GRUPOS=[['00','Gobierno'],['01','Definición'],['02','Inventario por etapa'],['03','Factores'],['04','Cálculo'],['05','Informe'],['06','Verificación'],['07','Mejora continua'],['08','Fuera del alcance'],['09','Soporte del programa'],['99','Para retirar']];
 /* A qué carpeta del archivo va una factura registrada en la captura */
 function arcCarpetaDeLinea(l,cat){
  if(cat==='finca')return '02.1';
@@ -14682,7 +14683,7 @@ function aicPrompt(nombreArchivo){
 }
 function aicPorNombre(n){
  var t=capNormTx(n), R=[[/factura|recibo|fact\b/,'02.2.1'],[/fhia|laborator|analisis|ensayo|compost|abono|\bsol\.?\s*\d{4,}/,'02.1'],[/energia|enee|kwh|electric/,'02.2.2'],[/glp|gas/,'02.2.3'],
-  [/agua|miel|pulpa|residu/,'02.2.5'],[/saco|yute|empaque|bolsa/,'02.3'],[/flete|bl\b|embarque|transporte|guia/,'02.4'],[/factor|ipcc|lluvia|clima/,'03'],[/informe|reporte/,'05'],[/verific|auditor/,'06'],[/perfil|organigrama|politica|contrato/,'00']];
+  [/agua|miel|pulpa|residu/,'02.2.5'],[/saco|yute|empaque|bolsa/,'02.3'],[/flete|bl\b|embarque|transporte|guia/,'02.4'],[/\bpoe\b|procedimiento|protocolo|prot-?01|instructivo|jjg-arr|manual del programa/,'09'],[/factor|ipcc|lluvia|clima|ieasen/,'03'],[/informe|reporte/,'05'],[/verific|auditor/,'06'],[/perfil|organigrama|politica|contrato/,'00']];
  for(var i=0;i<R.length;i++)if(R[i][0].test(t))return R[i][1]; return '00'; }
 async function aicImagenes(f){
  var t=f.type||'', n=String(f.name||'').toLowerCase();
