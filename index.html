@@ -6021,6 +6021,7 @@ async function subirOriginalesCentral(silencio){
    var meta={pry:PRY,mes:mes,fuente:r.lineaNom||r.linea||'fuente',numero:r.numero||'',nombre:nombre,sello:(porPagina?('p'+pag+'-'):'')+(r.hash||''),adjuntoId:clave};
    var resp=await fetch(ARR_BASE+'/api/archivo?op=subir',{method:'POST',credentials:'same-origin',headers:{'content-type':cuerpo.type||'application/octet-stream','x-arraigo-meta':encodeURIComponent(JSON.stringify(meta))},body:cuerpo});
    var d=await resp.json().catch(function(){ return {}; }); hechos++;
+   if(d.code==='sin_factura'){ ORIG_SIN[r.adjuntoId]=1; continue; } /* su factura ya no existe en el estudio (p. ej. tras un reinicio): no se reintenta */
    if(!resp.ok||!d.ok){ fallo++; ultimo=d.error||('error '+resp.status); continue; }
    /* El servidor vuelve a leer lo que guardó y entrega su huella: si no coincide con lo enviado, no cuenta como respaldada */
    var miSha=await shaHex(cuerpo);
