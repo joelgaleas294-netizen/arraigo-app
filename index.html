@@ -5994,6 +5994,7 @@ async function origContar(){
  try{ var claves=await idbOp('readonly',function(st){ return st.getAllKeys(); }); var K={}; (claves||[]).forEach(function(k){ K[String(k)]=1; });
   var idx=await srvIndice(), ya={}; idx.forEach(function(y){ ya[String(y.adjuntoId).split('#')[0]]=1; });
   var n=0, falta=0, vis={}; registros().forEach(function(r){ if(!r||!r.adjuntoId||r.estado==='anulado'||vis[r.adjuntoId])return; vis[r.adjuntoId]=1; if(K[r.adjuntoId]){ n++; if(!ya[r.adjuntoId])falta++; } });
+  adjuntosTodos().forEach(function(x){ var id=x&&x.a&&x.a.id; if(!id||vis[id]||!K[id])return; vis[id]=1; n++; if(!ya[id]&&!x.a.claveSrv)falta++; });
   ORIG_LOCAL={n:n,falta:falta,t:Date.now()}; }catch(e){ ORIG_LOCAL={n:0,falta:0,t:Date.now(),err:e.message}; }
  return ORIG_LOCAL;
 }
@@ -6037,6 +6038,28 @@ async function subirOriginalesCentral(silencio){
   }catch(e){ fallo++; ultimo=e.message||'sin conexión'; }
  }
  Object.keys(docs).forEach(function(k){ try{ docs[k].destroy(); }catch(e){} });
+ /* Documentos del estudio que no son facturas (archivo de evidencias, soportes de fuentes, informes de laboratorio):
+    también van al almacén del servidor, en arraigo-archivos/<estudio>/documentos/<carpeta>/ (06/12/2026) */
+ var deFactura={}; L.forEach(function(r){ deFactura[r.adjuntoId]=1; });
+ var D=adjuntosTodos().filter(function(x){ return x&&x.a&&x.a.id&&!deFactura[x.a.id]&&!ya[x.a.id]&&!x.a.claveSrv&&!ORIG_SIN[x.a.id]; });
+ for(var j=0;j<D.length&&hechos<40;j++){ var x=D[j];
+  try{
+   var rg=await archivoLeer(x.a.id), bb=rg&&rg.blob; if(!bb){ ORIG_SIN[x.a.id]=1; continue; }
+   if(bb.size>3800000&&/^image\//.test(bb.type||'')){ try{ var cz2=await comprimir(bb,2400,0.85); if(cz2&&cz2.blob&&cz2.blob.size<3800000)bb=cz2.blob; }catch(e){} }
+   if(bb.size>3800000){ fallo++; ultimo='el documento «'+(x.a.nombre||'')+'» pasa de 4 MB'; ORIG_SIN[x.a.id]=1; continue; }
+   var cn=contenedor(x.ref), ob=(cn&&cn.obj)||{}, sh=await shaHex(bb);
+   var carp=ob.carpeta?(String(ob.carpeta)+' '+((carpetaArc(ob.carpeta)||[])[1]||'')):(x.donde||'Documentos');
+   var mt={pry:PRY,mes:'documentos',fuente:carp,numero:String(ob.nombre||ob.referencia||x.a.nombre||'documento').slice(0,80),nombre:x.a.nombre||'documento',sello:sh,adjuntoId:x.a.id};
+   var rs=await fetch(ARR_BASE+'/api/archivo?op=subir',{method:'POST',credentials:'same-origin',headers:{'content-type':bb.type||'application/octet-stream','x-arraigo-meta':encodeURIComponent(JSON.stringify(mt))},body:bb});
+   var dd=await rs.json().catch(function(){ return {}; }); hechos++;
+   if(dd.code==='sin_factura'){ continue; } /* aún no llega al servidor el documento que lo anota: se reintenta en la próxima vuelta */
+   if(!rs.ok||!dd.ok){ fallo++; ultimo=dd.error||('error '+rs.status); continue; }
+   if(dd.sha256&&sh&&dd.sha256!==sh){ fallo++; ultimo='el servidor recibió un archivo distinto'; continue; }
+   var mm=cn&&(cn.obj.adjuntos||[]).find(function(q){ return q.id===x.a.id; });
+   if(mm){ mm.claveSrv=dd.clave; mm.assetId='srv:'+dd.clave; mm.respaldo={en:new Date().toISOString(),sha256:dd.sha256||sh}; marcar(cn.ruta); }
+   ya[x.a.id]=1; ok++; SRV_IDX.t=0;
+  }catch(e){ fallo++; ultimo=e.message||'sin conexión'; }
+ }
  if(ok||fallo){ guardarLocal(); pintarSync(); ORIG_LOCAL.t=0; origContar().then(function(){ if(vista==='portada')pintar(); try{ pintarAvisoRespaldo(); }catch(e){} }); }
  if(fallo)alertarJJ('Originales de facturas que no se pueden guardar',fallo+' archivos rechazados ('+ultimo+') en el equipo de '+quienEdita()+'.');
  if(fallo&&!silencio)msg('No se pudieron guardar '+fallo+' originales en el servidor ('+ultimo+'). Siguen en este equipo y se reintenta solo.');
