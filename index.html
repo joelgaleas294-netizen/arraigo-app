@@ -5965,20 +5965,38 @@ async function srvBajar(clave){
  var r=await fetch(ARR_BASE+'/api/archivo',{method:'POST',headers:{'content-type':'application/json'},credentials:'same-origin',body:JSON.stringify({op:'bajar',clave:clave})});
  if(!r.ok)throw new Error('No se pudo bajar el original'); return await r.blob();
 }
+/* Originales al servidor, factura por factura (05/12/2026). Una foto se sube tal cual; un PDF de muchas páginas
+   (los compendios mensuales pasan de 4 MB) se sube página por página como imagen, una por factura, con su número.
+   Se omite lo que ya está en el índice del servidor; cada vuelta sube hasta 40 para no frenar el equipo. */
+function pagDeRegistro(r){ var p=nv(r.pagina); if(p>0)return Math.round(p); var m=String(r.archivo||'').match(/p[aá]gina\s+(\d+)/i); return m?parseInt(m[1],10):0; }
+var ORIG_SIN={}; /* archivos que no están en este equipo: no se vuelven a buscar en la sesión */
 async function subirOriginalesCentral(silencio){
- var regs={}; registros().forEach(function(r){ if(r&&r.adjuntoId&&r.estado!=='anulado'&&!regs[r.adjuntoId])regs[r.adjuntoId]=r; });
- var pend=adjuntosTodos().filter(function(x){ return !x.a.assetId&&regs[x.a.id]; }), ok=0, fallo=0, ultimo='';
- for(var i=0;i<pend.length;i++){ var x=pend[i], r=regs[x.a.id];
-  try{ var reg=await archivoLeer(x.a.id); if(!reg||!reg.blob){ continue; }
+ var idx=await srvIndice(), ya={}; idx.forEach(function(y){ ya[y.adjuntoId]=1; });
+ var ok=0, fallo=0, ultimo='', hechos=0, docs={}, blobs={};
+ var porAdj={}; adjuntosTodos().forEach(function(x){ porAdj[x.a.id]=x; });
+ var L=registros().filter(function(r){ return r&&r.adjuntoId&&r.estado!=='anulado'; });
+ for(var i=0;i<L.length&&hechos<40;i++){ var r=L[i];
+  try{
+   var pg0=pagDeRegistro(r); if(ya[r.adjuntoId]||(pg0&&ya[r.adjuntoId+'#p'+pg0])||ORIG_SIN[r.adjuntoId])continue;
+   if(!(r.adjuntoId in blobs)){ var reg=await archivoLeer(r.adjuntoId); blobs[r.adjuntoId]=reg&&reg.blob?reg.blob:null; if(!blobs[r.adjuntoId])ORIG_SIN[r.adjuntoId]=1; }
+   var b=blobs[r.adjuntoId]; if(!b)continue;
+   var esPdf=/pdf/.test(b.type||'')||/\.pdf$/i.test(String((porAdj[r.adjuntoId]&&porAdj[r.adjuntoId].a.nombre)||'')), pag=pagDeRegistro(r);
+   var porPagina=esPdf&&pag>0&&(b.size>3800000||L.some(function(o){ return o!==r&&o.adjuntoId===r.adjuntoId; }));
+   var clave=porPagina?(r.adjuntoId+'#p'+pag):r.adjuntoId; if(ya[clave])continue;
+   var cuerpo=b, nombre=String((porAdj[r.adjuntoId]&&porAdj[r.adjuntoId].a.nombre)||r.archivo||'factura').replace(/\s*·.*$/,'');
+   if(porPagina){ if(!docs[r.adjuntoId])docs[r.adjuntoId]=await (await lecPdfLib()).getDocument({data:new Uint8Array(await b.arrayBuffer())}).promise;
+    var pg=await capPaginaPdf(docs[r.adjuntoId],pag); cuerpo=pg.img; nombre=nombre.replace(/\.pdf$/i,'')+'-p'+pag+'.jpg'; }
+   else if(b.size>3800000){ fallo++; ultimo='el archivo pasa de 4 MB'; ya[clave]=1; continue; }
    var mes=/^\d{4}-\d{2}/.test(r.fecha||'')?r.fecha.slice(0,7):'sin-fecha';
-   var meta={pry:PRY,mes:mes,fuente:r.lineaNom||r.linea||'fuente',numero:r.numero||'',nombre:x.a.nombre||'factura',sello:x.a.sello||r.hash||'',adjuntoId:x.a.id};
-   var resp=await fetch(ARR_BASE+'/api/archivo?op=subir',{method:'POST',credentials:'same-origin',headers:{'content-type':reg.blob.type||x.a.mime||'application/octet-stream','x-arraigo-meta':encodeURIComponent(JSON.stringify(meta))},body:reg.blob});
-   var d=await resp.json().catch(function(){ return {}; });
+   var meta={pry:PRY,mes:mes,fuente:r.lineaNom||r.linea||'fuente',numero:r.numero||'',nombre:nombre,sello:(porPagina?('p'+pag+'-'):'')+(r.hash||''),adjuntoId:clave};
+   var resp=await fetch(ARR_BASE+'/api/archivo?op=subir',{method:'POST',credentials:'same-origin',headers:{'content-type':cuerpo.type||'application/octet-stream','x-arraigo-meta':encodeURIComponent(JSON.stringify(meta))},body:cuerpo});
+   var d=await resp.json().catch(function(){ return {}; }); hechos++;
    if(!resp.ok||!d.ok){ fallo++; ultimo=d.error||('error '+resp.status); continue; }
-   var c=contenedor(x.ref), m=c&&(c.obj.adjuntos||[]).find(function(q){ return q.id===x.a.id; });
-   if(m){ m.assetId='srv:'+d.clave; m.claveSrv=d.clave; marcar(c.ruta); } ok++;
+   ya[clave]=1; ok++; SRV_IDX.t=0;
+   if(!porPagina&&porAdj[r.adjuntoId]){ var x=porAdj[r.adjuntoId], c=contenedor(x.ref), m=c&&(c.obj.adjuntos||[]).find(function(q){ return q.id===x.a.id; }); if(m&&!m.assetId){ m.assetId='srv:'+d.clave; m.claveSrv=d.clave; marcar(c.ruta); } }
   }catch(e){ fallo++; ultimo=e.message||'sin conexión'; }
  }
+ Object.keys(docs).forEach(function(k){ try{ docs[k].destroy(); }catch(e){} });
  if(ok||fallo){ guardarLocal(); pintarSync(); }
  if(fallo)alertarJJ('Originales de facturas que no se pueden guardar',fallo+' archivos rechazados ('+ultimo+') en el equipo de '+quienEdita()+'.');
  if(fallo&&!silencio)msg('No se pudieron guardar '+fallo+' originales en el servidor ('+ultimo+'). Siguen en este equipo y se reintenta solo.');
@@ -30092,6 +30110,27 @@ function vtAbrir(){
  e.hidden=false; document.body.classList.add('con-vt'); vtPintar();
 }
 function vtMeta(id){ if(!id)return null; var x=adjuntosTodos().filter(function(y){ return y.a.id===id; })[0]; return x?x.a:null; }
+/* Foto original de un registro: primero la copia de este equipo; si no está, el original guardado en el servidor
+   (índice de originales por estudio), buscado por su archivo, su sello o su número de factura. */
+var SRV_IDX={pry:'',t:0,L:null};
+async function srvIndice(){
+ if(!(db&&db.central&&PRY))return [];
+ if(SRV_IDX.L&&SRV_IDX.pry===PRY&&Date.now()-SRV_IDX.t<300000)return SRV_IDX.L;
+ try{ var r=await fetch(ARR_BASE+'/api/archivo',{method:'POST',headers:{'content-type':'application/json'},credentials:'same-origin',body:JSON.stringify({op:'lista',pry:PRY})});
+  var d=await r.json(); SRV_IDX={pry:PRY,t:Date.now(),L:(d&&d.archivos)||[]}; }catch(e){ return SRV_IDX.L||[]; }
+ return SRV_IDX.L;
+}
+async function fotoDeRegistro(r){
+ if(!r)return null;
+ var meta=vtMeta(r.adjuntoId), b=null;
+ if(meta){ try{ b=await cdsBlob(meta); }catch(e){} if(b)return {blob:b,meta:meta}; }
+ if(r.adjuntoId){ try{ var loc=await archivoLeer(r.adjuntoId); if(loc&&loc.blob)return {blob:loc.blob,meta:meta||{mime:loc.blob.type,nombre:r.archivo||'factura'}}; }catch(e){} }
+ var L=await srvIndice(), num=String(r.numero||'').replace(/[^0-9a-z]/gi,'').toLowerCase();
+ var pg=pagDeRegistro(r), x=L.filter(function(y){ return r.adjuntoId&&(y.adjuntoId===r.adjuntoId+'#p'+pg); })[0]||L.filter(function(y){ return r.adjuntoId&&y.adjuntoId===r.adjuntoId; })[0]||L.filter(function(y){ return r.hash&&y.sello&&String(r.hash).indexOf(String(y.sello).slice(0,16))===0; })[0]||
+  (num?L.filter(function(y){ return String(y.numero||'').replace(/[^0-9a-z]/gi,'').toLowerCase()===num; })[0]:null);
+ if(x){ try{ b=await srvBajar(x.clave); }catch(e){} if(b)return {blob:b,meta:{mime:x.mime,nombre:x.nombre,sello:x.sello},srv:x.clave}; }
+ return meta?{blob:null,meta:meta}:null;
+}
 async function vtPintar(){
  var e=$('vt'); if(!e||e.hidden)return;
  if(VT.url){ try{ URL.revokeObjectURL(VT.url); }catch(x){} VT.url=''; }
@@ -30111,10 +30150,8 @@ async function vtPintar(){
   '<div class="vt-motivos" hidden><b>¿Qué tiene mal? La factura se anula (queda con su motivo) y se vuelve a subir.</b>'+
    ['Datos mal leídos','No es de la empresa','Factura repetida','Foto ilegible'].map(function(m){ return '<button type="button" data-vt="anular" data-m="'+esc(m)+'">'+esc(m)+'</button>'; }).join('')+
    '<button type="button" data-vt="no-anular">Cancelar</button></div></div>';
- var f=e.querySelector('.vt-foto'), meta=vtMeta(r.adjuntoId);
- if(!meta){ f.innerHTML='<span class="vt-msj">Esta factura no tiene foto guardada</span>'; return; }
- var b=await cdsBlob(meta); if(VT.L[VT.i]!==G||e.hidden)return;
- if(!b){ f.innerHTML='<span class="vt-msj">La foto todavía no llega a este equipo: se está subiendo desde el teléfono del operario</span>'; return; }
+ var f=e.querySelector('.vt-foto'), FO=await fotoDeRegistro(r), meta=FO&&FO.meta, b=FO&&FO.blob; if(VT.L[VT.i]!==G||e.hidden)return;
+ if(!b){ f.innerHTML='<span class="vt-msj">'+(meta?'La foto todavía no llega a este equipo ni al servidor: sigue en el teléfono donde se tomó y se sube cuando ese teléfono abra ARRAIGO con internet.':'No se encontró la foto de esta factura ni en este equipo ni en el servidor. Si se tomó en otro teléfono, ábralo con internet para que se suba; si no, vuelva a subir la factura.')+'</span>'; return; }
  if(String(b.type||meta.mime||'').indexOf('pdf')>=0){ VT.url=URL.createObjectURL(b); f.innerHTML='<a class="vt-msj" href="'+VT.url+'" target="_blank" rel="noopener">Abrir el PDF'+(r.pagina?(' (página '+r.pagina+')'):'')+'</a>'; return; }
  if(r.giro){ try{ b=await capGirarBlob(b,r.giro); }catch(x){} }
  VT.url=URL.createObjectURL(b); f.innerHTML='<img src="'+VT.url+'" alt="Foto de la factura">';
@@ -30401,8 +30438,8 @@ async function busAccion(b){
  if(a==='mes'){ busCerrar(); RVM.mes=b.dataset.mes; ir('rvm'); return; }
  if(a==='foto'&&r){ busCerrar(); vtAbrirLista([[r]]); return; }
  if(a==='anular'&&r){ busCerrar(); RVM.mes=mesDeRegistro(r); ir('rvm'); setTimeout(function(){ var x=document.querySelector('[data-rvm="anular"][data-id="'+r.id+'"]'); if(x)x.click(); },150); return; }
- if(a==='bajar'&&r){ var meta=vtMeta(r.adjuntoId); if(!meta){ msg('Esta factura no tiene archivo'); return; } msg('Descargando el original…');
-  var bl=await cdsBlob(meta); if(!bl){ msg('El original todavía no llega a este equipo'); return; }
+ if(a==='bajar'&&r){ msg('Buscando el original…'); var FO=await fotoDeRegistro(r), bl=FO&&FO.blob;
+  if(!bl){ msg('No se encontró el original de esta factura ni en este equipo ni en el servidor'); return; }
   var ext=/pdf/.test(bl.type)?'pdf':(/png/.test(bl.type)?'png':(/webp/.test(bl.type)?'webp':'jpg')), u=URL.createObjectURL(bl), l=document.createElement('a');
   l.href=u; l.download=nomSeg(mesDeRegistro(r)+' '+combNombre(r)+' '+(r.numero||'sn'))+'.'+ext; document.body.appendChild(l); l.click(); l.remove(); setTimeout(function(){ URL.revokeObjectURL(u); },4000); return; }
 }
