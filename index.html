@@ -2657,6 +2657,7 @@ var S={
  cultivo:{ciclo:'',recepa:'',justif:'',estratos:[],salidas:[]}, cohortes:[],
   comp:{}, verif:{}, unidades:[], unidadesOp:[], apart:[], pron:{}, publicaciones:[], aui:{},
 };
+var CARGANDO_BASE=false;
 var db=null, pendientes={}, vista='inicio', sel={finca:null,parcela:null,ppm:null,doc:null,bibPais:null,bibSolo:false,arbol:null,repTipo:'ciclo',repId:'',dia:null,lote:null,ecu:null,estrato:'sombra',rec:null,coh:null,vcu:null,pest:{}}, LS='arraigo-libreta-v1';
 /* ====== proyectos: una empresa, un proyecto ====== */
 var PRY_FIJO=(window.ARRAIGO_PROYECTO_FIJO||'');   /* copia dedicada a un cliente: se escribe aquí su código */
@@ -2786,7 +2787,7 @@ function abrirProyecto(id,silencio){
  /* Copia grande del equipo (más de 5 MB): se lee de inmediato, sin esperar al servidor, para que el archivo y las
     facturas no se vean vacíos los primeros segundos después de actualizar (06/12/2026) */
  try{ if(localStorage.getItem(claveLS(id)+'-idb')==='1')leerLocalGrande().then(function(){ if(PRY===id)pintar(); }); }catch(e){}
- if(db)cargarDeLaBase().then(function(){pintar(); subirLocalACentral();});
+ if(db){ CARGANDO_BASE=true; cargarDeLaBase().then(function(){ CARGANDO_BASE=false; pintar(); subirLocalACentral();},function(){ CARGANDO_BASE=false; pintar(); }); }
  if(!silencio)msg('Proyecto abierto: '+((f&&(f.empresa||f.codigo))||''));
  return hab;
 }
@@ -14809,6 +14810,7 @@ function vistaArcDrive(M,F,ed){
  var cnt=function(c){ return (M[c]?M[c].docs.length:0)+((F[c]||[]).length); };
  var meta=function(c){ var nd=M[c]?M[c].docs.length:0, nf=(F[c]||[]).length; return nd||nf?[nd?plural(nd,'documento','documentos'):'',nf?plural(nf,'factura','facturas'):''].filter(Boolean).join(' · '):'Vacía'; };
  var h=aicPanel()+'<section class="tarjeta drv">'+drvMigas(cs)+drvHerr(cs,ed);
+ if(CARGANDO_BASE)h+='<p class="aviso drv-cargando"><span class="aic-gira"></span> Trayendo los documentos del servidor… En unos segundos aparecen aquí; no vuelva a cargarlos.</p>';
  if(ed)h+='<p class="drv-pista">Arrastre archivos aquí para subirlos a la carpeta abierta. Cada archivo se guarda en el servidor y queda «Respaldado» cuando el servidor confirma su copia.</p>';
  if(sel.arcDrive)h+='<div class="drv-hoja"><b>Vincular documentos que ya están en Google Drive</b><p class="pista">Pegue un enlace por línea. Para indicar carpeta y nombre: <code>02.2.1; 2025-03_DIESEL_Facturas; enlace</code>.</p><textarea id="arc-drive-txt" rows="4" style="width:100%"></textarea><div class="acciones"><button type="button" class="primario" data-accion="arc-drive-vincular" data-carpeta="'+esc(cs&&cs.indexOf('g:')!==0?cs:'00')+'">Vincular</button><button type="button" class="mini" data-drv-drive="0">Cancelar</button></div></div>';
  var carpetas='', docs=[];
@@ -31034,7 +31036,7 @@ function busIndice(){
  });
  LINEAS_TODAS().forEach(function(x,i){ var l=x.l; if(I.some(function(y){ return y.g==='Factores'&&y.l.id===l.id; }))return;
   I.push({g:'Factores',l:l,k:rvNorm([l.id,l.et,l.unTec,l.un,l.or,'factor'].join(' '))}); });
- arcDocs().forEach(function(d){ I.push({g:'Documentos',d:d,k:rvNorm([d.nombre,d.carpeta,d.emisor,d.fecha,d.estado].join(' '))}); });
+ arcDocs().forEach(function(d){ I.push({g:'Documentos',d:d,k:rvNorm([d.nombre,d.carpeta,((carpetaArc(d.carpeta)||[])[1]||''),d.emisor,d.tipo,d.fecha,d.periodo,d.referencia,d.nota,d.estado].concat((d.adjuntos||[]).map(function(a){ return a.nombre; })).join(' '))}); });
  var P=[['portada','Panel'],['rvm','Revisión del mes'],['cap','Subir facturas'],['calc','Calculadora']];
  NAV_GRUPOS.forEach(function(g){ g[1].forEach(function(it){ it[2].forEach(function(id){ if(navMiembroVisible(id))P.push([id,SUBPEST_NOM[id]||it[1]]); }); }); });
  NAV_MAS.forEach(function(x){ P.push([x[0],x[1]]); });
