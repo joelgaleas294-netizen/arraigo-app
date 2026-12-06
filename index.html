@@ -14559,11 +14559,12 @@ function aicPrompt(nombreArchivo){
   'emisor: quién lo emite.\nfecha: la fecha del documento en formato aaaa-mm-dd; vacía si no se lee.\nperiodo: el período que cubre, tal como aparece.\nreferencia: número de informe, solicitud, factura o folio.\n'+
   'fuentes: los identificadores de las fuentes de emisión a las que este documento sirve de respaldo, solo de la lista anterior.\n'+
   'datos: los valores numéricos útiles para el inventario, copiados exactamente como están impresos, sin convertir unidades.\n'+
+  'Si es un análisis de laboratorio (compost, abono orgánico, aguas mieles, pulpa, suelo o agua), en datos ponga cada resultado de cada muestra: en concepto el parámetro y la muestra (por ejemplo «Nitrógeno total · muestra 1»), en valor la cifra y en unidad la unidad o la base en que se expresa (por ejemplo «% base húmeda»). Incluya humedad, nitrógeno, carbono, materia orgánica, relación C/N, pH, DQO, DBO, sólidos y caudal cuando aparezcan.\n'+
   'confianza: "alta", "media" o "baja".\nobservacion: una línea con lo que convenga advertir (por ejemplo rótulos dudosos).\n\n'+
   'REGLAS. No invente datos. Lo que no se lea con certeza queda vacío.';
 }
 function aicPorNombre(n){
- var t=capNormTx(n), R=[[/factura|recibo|fact\b/,'02.2.1'],[/fhia|laborator|analisis|ensayo|compost|abono/,'02.1'],[/energia|enee|kwh|electric/,'02.2.2'],[/glp|gas/,'02.2.3'],
+ var t=capNormTx(n), R=[[/factura|recibo|fact\b/,'02.2.1'],[/fhia|laborator|analisis|ensayo|compost|abono|\bsol\.?\s*\d{4,}/,'02.1'],[/energia|enee|kwh|electric/,'02.2.2'],[/glp|gas/,'02.2.3'],
   [/agua|miel|pulpa|residu/,'02.2.5'],[/saco|yute|empaque|bolsa/,'02.3'],[/flete|bl\b|embarque|transporte|guia/,'02.4'],[/factor|ipcc|lluvia|clima/,'03'],[/informe|reporte/,'05'],[/verific|auditor/,'06'],[/perfil|organigrama|politica|contrato/,'00']];
  for(var i=0;i<R.length;i++)if(R[i][0].test(t))return R[i][1]; return '00'; }
 async function aicImagenes(f){
@@ -14575,8 +14576,9 @@ async function aicImagenes(f){
 async function aicLeer(q){
  q.estado='leyendo'; pintar();
  try{
+  if(!lecDisponible()&&CAP.api!==true){ try{ await capComprobarApi(); }catch(e){} }
   var lector=capLector(), imgs=await aicImagenes(q.file), r=null;
-  if(!lector||!imgs.length){ q.sug={carpeta:aicPorNombre(q.file.name),motivo:lector?'El archivo no es una imagen ni un PDF: la carpeta se propone por su nombre.':'La lectura no está disponible en este equipo: la carpeta se propone por el nombre del archivo.',nombre:String(q.file.name||'').replace(/\.[A-Za-z0-9]{1,5}$/,''),fuentes:[],datos:[]}; q.estado='listo'; pintar(); return; }
+  if(!lector||!imgs.length){ q.sug={carpeta:aicPorNombre(q.file.name),motivo:lector?'El archivo no es una imagen ni un PDF: la carpeta se propone por su nombre.':'No se pudo conectar con el servicio de lectura (revise la conexión y pulse «Leer de nuevo»): la carpeta se propone por el nombre del archivo.',nombre:String(q.file.name||'').replace(/\.[A-Za-z0-9]{1,5}$/,''),fuentes:[],datos:[]}; q.estado='listo'; pintar(); return; }
   if(lector==='claude')r=await LEC.fn.json(aicPrompt(q.file.name),{images:imgs,modelTier:'default',cache:false});
   else {
    var urls=[]; for(var i=0;i<imgs.length;i++)urls.push(await capDataURL(imgs[i]));
@@ -14635,15 +14637,16 @@ function aicPanel(){
     return '<div class="campo'+(k[0]==='nombre'?' ancho':'')+'"><label>'+k[1]+'</label><input type="'+(k[0]==='fecha'?'date':'text')+'" data-aic-c="'+q.id+'" data-campo="'+k[0]+'" value="'+esc(s[k[0]]||'')+'"></div>'; }).join('')+'</div>';
   var cand=(s.fuentes||[]).slice();
   if(cand.length)h+='<div class="aic-fu"><b>Sostiene estas fuentes de emisión:</b>'+cand.map(function(id){ return '<label><input type="checkbox" data-aic-f="'+q.id+'" value="'+esc(id)+'" checked> '+esc(L[id]?L[id].l.et:id)+'</label>'; }).join('')+'</div>';
-  if((s.datos||[]).length)h+='<details class="aic-datos"><summary>Datos que leyó ('+s.datos.length+')</summary><ul>'+s.datos.map(function(x){ return '<li>'+esc(x.concepto)+': <b>'+esc(x.valor)+'</b> '+esc(x.unidad)+'</li>'; }).join('')+'</ul></details>';
+  if((s.datos||[]).length)h+='<details class="aic-datos" open><summary>Datos que leyó ('+s.datos.length+')</summary><ul>'+s.datos.map(function(x){ return '<li>'+esc(x.concepto)+': <b>'+esc(x.valor)+'</b> '+esc(x.unidad)+'</li>'; }).join('')+'</ul></details>';
   if(s.observacion)h+='<p class="pista">'+esc(s.observacion)+'</p>';
-  h+='<div class="acciones"><button type="button" class="primario" data-aic-ok="'+q.id+'">OK, guardar en la carpeta</button><button type="button" class="mini" data-aic-no="'+q.id+'">Descartar</button></div></div>';
+  h+='<div class="acciones"><button type="button" class="primario" data-aic-ok="'+q.id+'">OK, guardar en la carpeta</button>'+(q.sug&&!q.sug.ia?'<button type="button" class="mini" data-aic-re="'+q.id+'">Leer de nuevo</button>':'')+'<button type="button" class="mini" data-aic-no="'+q.id+'">Descartar</button></div></div>';
  });
  return h+'</section>';
 }
 document.addEventListener('change',function(ev){ var t=ev.target; if(t&&t.matches&&t.matches('input[data-aic-archivos]')){ var fs=[].slice.call(t.files||[]); t.value=''; if(fs.length)aicAgregar(fs); } });
 document.addEventListener('click',function(ev){
- var b=ev.target.closest&&ev.target.closest('[data-aic-ok],[data-aic-no]'); if(!b)return;
+ var b=ev.target.closest&&ev.target.closest('[data-aic-ok],[data-aic-no],[data-aic-re]'); if(!b)return;
+ if(b.hasAttribute('data-aic-re')){ var qr=AIC.cola.filter(function(x){return x.id===b.getAttribute('data-aic-re');})[0]; if(qr){ CAP_PROM=null; if(CAP.api===false)CAP.api=null; aicLeer(qr); } return; }
  if(b.hasAttribute('data-aic-ok')){ b.disabled=true; b.textContent='Guardando…'; aicConfirmar(b.getAttribute('data-aic-ok')); }
  else { var id=b.getAttribute('data-aic-no'); AIC.cola=AIC.cola.filter(function(x){ return x.id!==id; }); pintar(); }
 });
@@ -24784,13 +24787,17 @@ function capLector(){
  if(CAP.api===true)return 'api';
  return '';
 }
+var CAP_PROM=null;
 function capComprobarApi(){
- if(CAP.api!==null)return;
- CAP.api=false;
+ if(CAP.api===true)return Promise.resolve(true);
+ if(CAP_PROM)return CAP_PROM;
+ if(CAP.api===null)CAP.api=false;
  try{
-  fetch(ARR_BASE+'/api/leer-factura',{cache:'no-store'}).then(function(r){return r.ok?r.json():null;})
-   .then(function(o){ CAP.api=!!(o&&o.disponible); if(vista==='cap'||vista==='per')pintar(); }).catch(function(){});
- }catch(e){}
+  CAP_PROM=fetch(ARR_BASE+'/api/leer-factura',{cache:'no-store'}).then(function(r){return r.ok?r.json():null;})
+   .then(function(o){ CAP.api=!!(o&&o.disponible); CAP_PROM=CAP.api?CAP_PROM:null; if(vista==='cap'||vista==='per')pintar(); return CAP.api; })
+   .catch(function(){ CAP_PROM=null; return false; });
+ }catch(e){ CAP_PROM=null; return Promise.resolve(false); }
+ return CAP_PROM;
 }
 function capPrompt(){
  var lo=capLineas('org').map(function(l){return 'org:'+l.id+' = '+l.et+' (se anota en '+l.un+')';});
