@@ -11745,9 +11745,14 @@ function xlsxLibro(hojas,op){
     :('<c r="'+ref+'" t="inlineStr" s="'+(v.s!=null?v.s:s)+'"><is><t xml:space="preserve">'+xmlEsc(v.v==null?'':v.v)+'</t></is></c>');
   return '<c r="'+ref+'" t="inlineStr" s="'+s+'"><is><t xml:space="preserve">'+xmlEsc(v)+'</t></is></c>';
  }
+ /* Una hoja con «tabla» lleva el formato de tabla de Excel sobre sus filas de datos (sin la fila de total):
+    encabezado, filas en bandas y filtro. Los nombres de columna de una tabla no se pueden repetir. */
+ function tablaDe(h){ return h.tabla&&h.tabla.filas>0&&h.filas.length>h.tabla.filas; }
+ hojas.forEach(function(h){ if(!tablaDe(h))return; var vis={};
+  h.filas[0]=h.filas[0].map(function(c,k){ var t=String(c&&c.b!=null?c.b:(c&&c.v!=null?c.v:(c==null?'':c))).trim()||('Columna '+(k+1)); var b=t, n=2; while(vis[t.toLowerCase()]){ t=b+' ('+n+')'; n++; } vis[t.toLowerCase()]=1; return {b:t}; }); });
  var A=[];
  A.push({nombre:'[Content_Types].xml',texto:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/><Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/>'+
-  hojas.map(function(h,i){return '<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'+((h.imagenes&&h.imagenes.length)?'<Override PartName="/xl/drawings/drawing'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>':'');}).join('')+'<Default Extension="png" ContentType="image/png"/></Types>'});
+  hojas.map(function(h,i){return '<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'+(tablaDe(h)?'<Override PartName="/xl/tables/table'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.table+xml"/>':'')+((h.imagenes&&h.imagenes.length)?'<Override PartName="/xl/drawings/drawing'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>':'');}).join('')+'<Default Extension="png" ContentType="image/png"/></Types>'});
  A.push({nombre:'_rels/.rels',texto:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/extended-properties" Target="docProps/app.xml"/></Relationships>'});
  A.push({nombre:'docProps/core.xml',texto:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>Hoja de cálculo del Programa ARRAIGO</dc:title><dc:creator>Programa ARRAIGO · JJ Global</dc:creator><cp:lastModifiedBy>Programa ARRAIGO</cp:lastModifiedBy><dcterms:created xsi:type="dcterms:W3CDTF">'+new Date().toISOString().slice(0,19)+'Z</dcterms:created></cp:coreProperties>'});
  A.push({nombre:'docProps/app.xml',texto:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"><Application>Programa ARRAIGO</Application></Properties>'});
@@ -11763,20 +11768,20 @@ function xlsxLibro(hojas,op){
   '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'+
   '<numFmts count="5">'+
    '<numFmt numFmtId="164" formatCode="#,##0.0000"/>'+
-   '<numFmt numFmtId="165" formatCode="#,##0.000"/>'+
-   '<numFmt numFmtId="166" formatCode="#,##0.00"/>'+
-   '<numFmt numFmtId="167" formatCode="0.000000;[Red]-0.000000"/>'+
+   '<numFmt numFmtId="165" formatCode="#,##0.0000"/>'+
+   '<numFmt numFmtId="166" formatCode="#,##0.0000"/>'+
+   '<numFmt numFmtId="167" formatCode="#,##0.0000;[Red]-#,##0.0000"/>'+
    '<numFmt numFmtId="168" formatCode="#,##0"/>'+
   '</numFmts>'+
   '<fonts count="8">'+
-   '<font><sz val="10"/><name val="Times New Roman"/></font>'+
-   '<font><b/><sz val="10"/><name val="Times New Roman"/></font>'+
-   '<font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Times New Roman"/></font>'+
+   '<font><sz val="12"/><name val="Times New Roman"/></font>'+
+   '<font><b/><sz val="12"/><name val="Times New Roman"/></font>'+
+   '<font><b/><sz val="12"/><color rgb="FFFFFFFF"/><name val="Times New Roman"/></font>'+
    '<font><b/><sz val="12"/><color rgb="FF27664A"/><name val="Times New Roman"/></font>'+
    '<font><b/><sz val="12"/><name val="Times New Roman"/></font>'+
-   '<font><sz val="10"/><name val="Times New Roman"/></font>'+
-   '<font><b/><sz val="10"/><name val="Times New Roman"/></font>'+
-   '<font><sz val="10"/><name val="Times New Roman"/></font>'+
+   '<font><sz val="12"/><name val="Times New Roman"/></font>'+
+   '<font><b/><sz val="12"/><name val="Times New Roman"/></font>'+
+   '<font><sz val="12"/><name val="Times New Roman"/></font>'+
   '</fonts>'+
   '<fills count="4">'+
    '<fill><patternFill patternType="none"/></fill>'+
@@ -11836,7 +11841,7 @@ function xlsxLibro(hojas,op){
   var nf=h.filas.length;
   var cols=(h.anchos||[]).map(function(w,j){return '<col min="'+(j+1)+'" max="'+(j+1)+'" width="'+w+'" customWidth="1"/>';}).join('');
   var filas=h.filas.map(function(f,r){
-   var alto=(h.altos&&h.altos[r])?(' ht="'+h.altos[r]+'" customHeight="1"'):((r===0&&!h.sinCabecera)?' ht="30" customHeight="1"':'');
+   var alto=(h.altos&&h.altos[r])?(' ht="'+h.altos[r]+'" customHeight="1"'):((r===0&&!h.sinCabecera)?' ht="48" customHeight="1"':'');
    var cel=''; 
    for(var c=0;c<nc;c++)cel+=celda(f[c],r,c,(r===0&&!h.sinCabecera)?1:(est[c]||4));
    return '<row r="'+(r+1)+'"'+alto+'>'+cel+'</row>';
@@ -11848,22 +11853,27 @@ function xlsxLibro(hojas,op){
   var hx=function(t){ return xmlEsc(String(t||'').replace(/&/g,'&&')); };
   var prot=PR?('<sheetProtection algorithmName="SHA-512" hashValue="'+PR.hash+'" saltValue="'+PR.salt+'" spinCount="'+PR.spin+'" sheet="1" objects="1" scenarios="1" autoFilter="0" sort="0"/>'):'';
   var merges=(h.unir&&h.unir.length)?('<mergeCells count="'+h.unir.length+'">'+h.unir.map(function(m){ return '<mergeCell ref="'+m+'"/>'; }).join('')+'</mergeCells>'):'';
-  var hf=op.encabezado?('<headerFooter><oddHeader>&amp;L&amp;"Times New Roman"&amp;9'+hx(op.encabezado.izq)+'&amp;C&amp;"Times New Roman"&amp;9&amp;A&amp;R&amp;"Times New Roman"&amp;9'+hx(op.encabezado.der)+', página &amp;P de &amp;N</oddHeader>'+
-   '<oddFooter>&amp;C&amp;"Times New Roman"&amp;9'+hx(op.encabezado.pie)+'</oddFooter></headerFooter>'):'';
+  var hf=op.encabezado?('<headerFooter><oddHeader>&amp;L&amp;"Times New Roman"&amp;12'+hx(op.encabezado.izq)+'&amp;C&amp;"Times New Roman"&amp;12&amp;A&amp;R&amp;"Times New Roman"&amp;12'+hx(op.encabezado.der)+', página &amp;P de &amp;N</oddHeader>'+
+   '<oddFooter>&amp;C&amp;"Times New Roman"&amp;12'+hx(op.encabezado.pie)+'</oddFooter></headerFooter>'):'';
   var dib=(h.imagenes&&h.imagenes.length)?'<drawing r:id="rIdD1"/>':'';
+  var tb=tablaDe(h), refT=tb?('A1:'+colLetra(nc-1)+(h.tabla.filas+1)):'';
+  if(tb)A.push({nombre:'xl/tables/table'+(i+1)+'.xml',texto:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" id="'+(i+1)+'" name="Tabla'+(i+1)+'" displayName="Tabla'+(i+1)+'" ref="'+refT+'" totalsRowShown="0"><autoFilter ref="'+refT+'"/>'+
+   '<tableColumns count="'+nc+'">'+h.filas[0].concat(new Array(Math.max(0,nc-h.filas[0].length)).fill(null)).slice(0,nc).map(function(c,k){ return '<tableColumn id="'+(k+1)+'" name="'+xmlEsc(c&&c.b!=null?c.b:('Columna '+(k+1)))+'"/>'; }).join('')+'</tableColumns>'+
+   '<tableStyleInfo name="TableStyleMedium7" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>'});
   var dim='A1:'+colLetra(nc-1)+nf;
   A.push({nombre:'xl/worksheets/sheet'+(i+1)+'.xml',texto:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
    '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'+
    '<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>'+
    '<dimension ref="'+dim+'"/>'+
    '<sheetViews><sheetView showGridLines="0"'+(i===0?' tabSelected="1"':'')+' workbookViewId="0">'+pane+'</sheetView></sheetViews>'+
-   '<sheetFormatPr defaultRowHeight="15"/>'+
+   '<sheetFormatPr defaultRowHeight="18"/>'+
    (cols?'<cols>'+cols+'</cols>':'')+
    '<sheetData>'+filas+'</sheetData>'+prot+
-   (h.filtro?('<autoFilter ref="A1:'+colLetra(nc-1)+nf+'"/>'):'')+merges+
+   ((h.filtro&&!tb)?('<autoFilter ref="A1:'+colLetra(nc-1)+nf+'"/>'):'')+merges+
    '<pageMargins left="0.4" right="0.4" top="'+(hf?'0.75':'0.5')+'" bottom="0.5" header="0.3" footer="0.3"/>'+
-   '<pageSetup paperSize="1" orientation="'+(h.vertical?'portrait':'landscape')+'" fitToWidth="'+(h.paginasAncho||1)+'" fitToHeight="0"/>'+hf+dib+
+   '<pageSetup paperSize="1" orientation="'+(h.vertical?'portrait':'landscape')+'" fitToWidth="'+(h.paginasAncho||1)+'" fitToHeight="0"/>'+hf+dib+(tb?'<tableParts count="1"><tablePart r:id="rIdT1"/></tableParts>':'')+
    '</worksheet>'});
+  if(tb&&!dib)A.push({nombre:'xl/worksheets/_rels/sheet'+(i+1)+'.xml.rels',texto:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdT1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/table" Target="../tables/table'+(i+1)+'.xml"/></Relationships>'});
   if(dib){
    var anc=h.imagenes.map(function(im,k){ var n=i*10+k+1;
     A.push({nombre:'xl/media/img'+n+'.png',datos:im.datos});
@@ -11873,7 +11883,7 @@ function xlsxLibro(hojas,op){
    A.push({nombre:'xl/drawings/drawing'+(i+1)+'.xml',texto:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'+anc+'</xdr:wsDr>'});
    A.push({nombre:'xl/drawings/_rels/drawing'+(i+1)+'.xml.rels',texto:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+
     h.imagenes.map(function(im,k){ return '<Relationship Id="rIdI'+(k+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/img'+(i*10+k+1)+'.png"/>'; }).join('')+'</Relationships>'});
-   A.push({nombre:'xl/worksheets/_rels/sheet'+(i+1)+'.xml.rels',texto:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdD1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing" Target="../drawings/drawing'+(i+1)+'.xml"/></Relationships>'});
+   A.push({nombre:'xl/worksheets/_rels/sheet'+(i+1)+'.xml.rels',texto:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdD1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing" Target="../drawings/drawing'+(i+1)+'.xml"/>'+(tb?'<Relationship Id="rIdT1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/table" Target="../tables/table'+(i+1)+'.xml"/>':'')+'</Relationships>'});
   }
  });
  return zipAlmacen(A);
@@ -27881,37 +27891,58 @@ async function calcExcel(){
  else res.push(['Falta la producción del período: sin ella no hay huella por unidad.']);
  var et=[[{b:'Etapa'},{b:'Fuente'},{b:'Dato de actividad'},{b:'Factor'},{b:'kg CO₂e por kg de café oro'},{b:'kg CO₂e por '+(D.pr?D.pr.nom:'unidad')}]];
  D.etapas.forEach(function(e){ e.filas.forEach(function(f){ et.push([e.t,f.et,f.dato,f.fac,f.kgkg,f.kgU]); }); et.push([{v:'Subtotal '+e.t.toLowerCase(),s:7},'','','',{v:e.kg,s:7},{v:e.kgU,s:7}]); });
+ /* Factores por gas: cada factor de la fuente se arma con fórmula desde la masa de cada gas por unidad y su
+    potencial de calentamiento (hoja «Factores»); los datos de actividad toman esos factores con fórmula. */
+ var sDx=serieDeclarada(), FAx=factoresAplicados(), fx=[[{b:'Fuente'},{b:'Unidad técnica'},{b:'kg de CO₂ por unidad'},{b:'kg de CH₄ por unidad'},{b:'CH₄ fósil o biogénico'},{b:'kg de N₂O por unidad'},{b:'Otros GEI, kg CO₂e por unidad'},{b:'PCG del CO₂'},{b:'PCG del CH₄'},{b:'PCG del N₂O'},{b:'Factor de la fuente, kg CO₂e por unidad'},{b:'Reparto entre gases'},{b:'Nivel'},{b:'Fuente bibliográfica'},{b:'Año'}]], fxMap={};
+ function filaFactor(l,fac,dir){
+  var k=l.id+'|'+(Math.round(fac*1e9)/1e9)+'|'+(dir?1:0); if(fxMap[k])return fxMap[k];
+  var R=fx.length+1, kgU=dir?fac*1000:fac, G=dir?null:gasesDe(l,kgU/1000), meta=FAx.filter(function(x){ return x.et===l.et; })[0]||{};
+  var co2=G?G.co2:0, ch4=G?G.ch4:0, n2o=G?G.n2o:0, pM=pcgDe(sDx,G&&G.fos?'ch4f':'ch4'), pN=pcgDe(sDx,'n2o');
+  var otros=Math.max(0,kgU-(co2+ch4*pM+n2o*pN)); if(Math.abs(otros)<1e-9)otros=0;
+  fx.push([l.et,l.unTec||l.un||'',co2,ch4,ch4?(G.fos?'fósil':'biogénico'):'',n2o,otros,pcgDe(sDx,'co2'),pM,pN,
+   {f:'C'+R+'*H'+R+'+D'+R+'*I'+R+'+F'+R+'*J'+R+'+G'+R,v:kgU,s:3},
+   dir?'Dato directo en t CO₂e, sin reparto por gas':(G&&G.exacto?'Composición del factor por gas':'Reparto típico del proceso (no medido)'),meta.niv||'',meta.fue||'',String(meta.anio||'')]);
+  fxMap[k]=R; return R;
+ }
  /* datos de actividad con fórmulas */
- var cab=[{b:'Ámbito'},{b:'Finca'},{b:'Categoría'},{b:'Fuente'},{b:'Unidad'}].concat(MS.map(function(k){return {b:mesNom(k)};})).concat([{b:'Sin factura con fecha'},{b:'Total'},{b:'Conversión a la unidad del factor'},{b:'Factor'},{b:'Unidad del factor'},{b:'Ajuste'},{b:'t CO₂e'},{b:'t CO₂e de fabricación'},{b:'Archivos de respaldo'}]);
+ var cab=[{b:'Ámbito'},{b:'Finca'},{b:'Categoría'},{b:'Fuente'},{b:'Unidad'}].concat(MS.map(function(k){return {b:mesNom(k)};})).concat([{b:'Sin factura con fecha'},{b:'Total del período'},
+  {b:'Conversión a la unidad del factor'},{b:'Cantidad en la unidad del factor'},{b:'Factor CO₂, kg por unidad'},{b:'Factor CH₄, kg por unidad'},{b:'Factor N₂O, kg por unidad'},{b:'Otros GEI, kg CO₂e por unidad'},{b:'Factor de la fuente, kg CO₂e por unidad'},{b:'Unidad del factor'},{b:'Ajuste conservador'},
+  {b:'t CO₂e del CO₂'},{b:'t CO₂e del CH₄'},{b:'t CO₂e del N₂O'},{b:'t CO₂e de otros GEI'},{b:'t CO₂e de la fuente'},{b:'t CO₂e de fabricación'},{b:'Archivos de respaldo'}]);
  var da=[cab], c0=5, cTot=c0+MS.length+1;
  function fila(amb,fz,l,cat,fid){
   var q=cantidad(l,cat,fid); if(!(q>0))return;
   var M={}; registros().forEach(function(r){ if(r.estado==='anulado'||r.estado==='pendiente'||r.linea!==l.id||r.cat!==cat||String(r.fid||'')!==String(fid||''))return; var k=mesDeRegistro(r); M[k]=(M[k]||0)+(nv(r.cantidadLinea)||0); });
   var sm=0; MS.forEach(function(k){ sm+=M[k]||0; });
   var R=da.length+1, cc=CL_GRUPOS.da.c.filter(function(x){return x[0]===clCarpetaDeLinea(l);})[0]||['','Otros'];
-  var conv=conver(l,cat,fid), fac=factor(l,cat,fid), aj=ajusteCons(l)*ajusteDato(l,cat,fid), dir=esDirecta(l);
-  var colL=function(c){return colLetra(c);};
+  var conv=conver(l,cat,fid), fac=factor(l,cat,fid), aj=ajusteCons(l)*ajusteDato(l,cat,fid), dir=esDirecta(l), FR=filaFactor(l,fac,dir);
+  var L=function(c){ return colLetra(c)+R; }, Fx=function(col){ return "'Factores'!"+col+FR; };
   var row=[amb,fz||'',cc[1],l.et,l.un].concat(MS.map(function(k){return M[k]?Math.round(M[k]*1e6)/1e6:'';})).concat([Math.round(Math.max(0,q-sm)*1e6)/1e6]);
-  var sumR=colL(c0)+R+':'+colL(c0+MS.length)+R;
-  row.push({f:'SUM('+sumR+')',v:q,s:3});
-  row.push(conv,fac,(dir?'t CO₂e por ':'kg CO₂e por ')+l.unTec,Math.round(aj*1e6)/1e6);
-  var tF=colL(cTot)+R+'*'+colL(cTot+1)+R+'*'+colL(cTot+2)+R+(dir?'':'/1000')+'*'+colL(cTot+4)+R;
-  row.push({f:tF,v:tco2Linea(l,cat,fid),s:3});
+  row.push({f:'SUM('+colLetra(c0)+R+':'+colLetra(c0+MS.length)+R+')',v:q,s:3});
+  row.push(conv);
+  row.push({f:L(cTot)+'*'+L(cTot+1),v:q*conv,s:2});
+  row.push({f:Fx('C'),s:2},{f:Fx('D'),s:2},{f:Fx('F'),s:2},{f:Fx('G'),s:2},{f:Fx('K'),v:dir?fac*1000:fac,s:3});
+  row.push('kg CO₂e por '+(dir?'t CO₂e':l.unTec));
+  row.push(Math.round(aj*1e6)/1e6);
+  var Q=L(cTot+2), A=L(cTot+9);
+  row.push({f:Q+'*'+L(cTot+3)+'*'+Fx('H')+'/1000*'+A,s:2},{f:Q+'*'+L(cTot+4)+'*'+Fx('I')+'/1000*'+A,s:2},{f:Q+'*'+L(cTot+5)+'*'+Fx('J')+'/1000*'+A,s:2},{f:Q+'*'+L(cTot+6)+'/1000*'+A,s:2});
+  row.push({f:'SUM('+L(cTot+10)+':'+L(cTot+13)+')',v:tco2Linea(l,cat,fid),s:3});
   row.push(tco2Linea2(l,cat,fid)||'');
   row.push(nEvidenciaLinea(l,cat,fid));
   da.push(row);
  }
  S.fincas.forEach(function(f){ lineasDe('finca').forEach(function(l){ fila('Finca',f.codigo||f.productor||'',l,'finca',f.id); }); });
  lineasDe('org').forEach(function(l){ fila(EX[l.id]?'Exportación':'Beneficio y planta','',l,'org',null); });
- if(da.length>1){ var n=da.length, tot=['Total','','','','']; for(var c=c0;c<=cTot+7;c++)tot.push(''); tot[cTot+5]={f:'SUM('+colLetra(cTot+5)+'2:'+colLetra(cTot+5)+n+')',s:7}; tot[cTot+6]={f:'SUM('+colLetra(cTot+6)+'2:'+colLetra(cTot+6)+n+')',s:7}; da.push(tot); }
+ var nDa=da.length-1;
+ if(da.length>1){ var n=da.length, tot=[{v:'Total del período',s:12},'','','','']; for(var c=c0;c<=cTot+16;c++)tot.push('');
+  for(var cc2=cTot+10;cc2<=cTot+15;cc2++)tot[cc2]={f:'SUM('+colLetra(cc2)+'2:'+colLetra(cc2)+n+')',s:7};
+  da.push(tot); }
  /* facturas y registros */
  var rg=[[{b:'Fecha'},{b:'Número'},{b:'Proveedor'},{b:'Ámbito'},{b:'Finca'},{b:'Fuente'},{b:'Descripción en la factura'},{b:'Cantidad'},{b:'Unidad de la factura'},{b:'Conversión'},{b:'Cantidad en la unidad de la fuente'},{b:'Unidad de la fuente'},{b:'Archivo'},{b:'Página'},{b:'Sello SHA-256'},{b:'Lectura'},{b:'Registrado por'},{b:'Registrado el'},{b:'Mes de referencia'},{b:'Regla aplicada'},{b:'Mes del archivo'},{b:'Mes del período'},{b:'Mes de la fecha'},{b:'Estado'},{b:'Deducciones y notas'}]];
  registros().filter(function(r){return r.estado!=='anulado';}).sort(function(a,b){return String(a.fecha).localeCompare(String(b.fecha));}).forEach(function(r,i){
   var fz=r.fid?(S.fincas.filter(function(f){return f.id===r.fid;})[0]||{}):{}, R=i+2;
   rg.push([].concat(r.fecha,r.numero||'',r.proveedor||'',r.cat==='finca'?'Finca':'Organización',fz.codigo||'',r.lineaNom,r.desc||'',r.cantidad,(CAP_UNI[r.unidad]||[0,0,r.unidad])[2],r.conversion,{f:'H'+R+'*J'+R,v:r.cantidadLinea,s:3},r.unidadLinea,r.archivo||'',r.pagina||'',r.hash||'sin archivo',r.origen==='ia'?'asistida y confirmada':'manual',r.por||'',String(r.cuando||'').slice(0,10),(function(){ var Y=mesYRegla(r), M=mesesDeRegistro(r); return [Y.mes,REGLA_MES_TXT[Y.regla]||'',M.archivo,M.periodo,M.fecha]; })(),r.estado==='pendiente'?'pendiente de cantidad':(r.estado||''),[r.deduccion,r.fechaNota,r.estado==='pendiente'?r.nota:''].filter(Boolean).join('; ')));
  });
- var fac=[[{b:'Fuente'},{b:'Factor'},{b:'Unidad'},{b:'Nivel'},{b:'Fuente bibliográfica'},{b:'Año'},{b:'t CO₂e'}]];
- factoresAplicados().forEach(function(x){ fac.push([x.et,nv(x.f),x.uf,x.niv||'',x.fue||'',String(x.anio||''),x.t]); });
+
  var P=S.prod||{};
  var bas=[[{b:'Concepto'},{b:'Valor'}],['Organización',perV('razon')||S.perfil.organizacion||''],['Producto',pv('producto','Café verde (oro) exportado')],['Período',(P.per_inicio&&P.per_fin)?(P.per_inicio+' a '+P.per_fin):('ciclo '+(S.perfil.ciclo||''))],
   ['Límite del sistema','De la finca al puerto de destino'],['Unidades declaradas',presLista().map(function(x){return 'kg CO₂e por '+x.nom.toLowerCase();}).join('; ')],
@@ -27919,7 +27950,7 @@ async function calcExcel(){
   ['Regla de asignación',(P.asignacion||'Por masa')+', '+D.C.asig+' % al café oro'],['Potenciales de calentamiento',serieDeclarada()+' a 100 años'],
   ['Regla de cálculo','t CO₂e = Total × Conversión × Factor ÷ 1000 × Ajuste (el divisor es 1 cuando el factor está en t CO₂e). La huella por kg = emisiones dentro del límite × asignación ÷ kg de café oro; por unidad = huella por kg × kg de la presentación, más empaque y flete marítimo.'],
   ['Condición del resultado','Medición propia de la organización hasta la verificación independiente.'],['Generado',new Date().toISOString().replace('T',' ').slice(0,16)+' · Programa ARRAIGO, JJ Global']];
- var est=[4,4,4,4,4].concat(MS.map(function(){return 6;})).concat([6,3,8,2,4,8,3,2,9]);
+ var est=[4,4,4,4,4].concat(MS.map(function(){return 2;})).concat([2,3,2,2,2,2,2,2,3,4,2,2,2,2,2,3,2,9]);
  var PRX=await protParaExportar(), cod=['ARR','CALC',((pryActual()&&pryActual().codigo)||'PRY').replace(/[^A-Za-z0-9-]/g,''),hoy().replace(/-/g,'')].join('-');
  var tituloX='Calculadora de huella de carbono, libro para el auditor';
  var port=portadaExcel(tituloX,cod,[['Organización',perV('razon')||S.perfil.organizacion||''],['Proyecto y ciclo',((pryActual()&&pryActual().codigo)||'')+', ciclo '+(S.perfil.ciclo||'')],['Producto',pv('producto','Café verde (oro) exportado')],
@@ -27930,15 +27961,16 @@ async function calcExcel(){
  cxFuentes().filas.filter(function(x){ return x.tLim>0; }).forEach(function(x){ var G=gasesDe(x.l,x.tLim); if(!G)return; var R=gs.length+1, r6=function(v){ return Math.round((v||0)*1e6)/1e6; };
   gs.push([x.l.et,(G.exacto?'Composición del factor: ':'Reparto típico, no medido: ')+String(G.razon||''),r6(G.co2),r6(G.ch4),G.ch4?(G.fos?'fósil':'biogénico'):'',r6(G.n2o),r6(G.hfc),pcgDe(sDg,'co2'),pcgDe(sDg,G.fos?'ch4f':'ch4'),pcgDe(sDg,'n2o'),pcgRefrig()||0,
    {f:'C'+R+'*H'+R+'/1000',v:G.eCo2,s:3},{f:'D'+R+'*I'+R+'/1000',v:G.eCh4,s:3},{f:'F'+R+'*J'+R+'/1000',v:G.eN2o,s:3},{f:'G'+R+'*K'+R+'/1000',v:G.eHfc,s:3},{f:'SUM(L'+R+':O'+R+')',v:G.total,s:3}]); });
+ var nGs=gs.length-1;
  if(gs.length>1){ var ng=gs.length; gs.push(['Total dentro del límite','',{f:'SUM(C2:C'+ng+')',s:7},{f:'SUM(D2:D'+ng+')',s:7},'',{f:'SUM(F2:F'+ng+')',s:7},{f:'SUM(G2:G'+ng+')',s:7},'','','','',{f:'SUM(L2:L'+ng+')',s:7},{f:'SUM(M2:M'+ng+')',s:7},{f:'SUM(N2:N'+ng+')',s:7},{f:'SUM(O2:O'+ng+')',s:7},{f:'SUM(P2:P'+ng+')',s:7}]);
   gs.push(['Serie de potenciales: '+sDg+' a cien años (ISO 14067, 6.4.9). El CO₂ biogénico se informa aparte y no suma a la huella.']); }
  var bytes=xlsxLibro([port,
   {nombre:'Resultado',filas:res,congelar:{x:0,y:1},anchos:[30,18,18,18,22,16,18,18],estilos:[4,4,6,2,2,2,2,6]},
   {nombre:'Camino del cálculo',filas:et,filtro:true,congelar:{x:0,y:1},anchos:[30,46,30,22,18,18],estilos:[4,4,4,4,8,2]},
-  {nombre:'Por gas',filas:gs,filtro:true,congelar:{x:1,y:1},anchos:[40,60,14,14,12,14,12,9,9,9,9,14,14,14,14,14],estilos:[4,4,2,2,4,2,2,2,2,2,2,3,3,3,3,3]},
-  {nombre:'Datos de actividad',filas:da,filtro:true,congelar:{x:4,y:1},anchos:[16,12,22,44,20].concat(MS.map(function(){return 11;})).concat([14,14,14,12,22,10,13,13,12]),estilos:est},
-  {nombre:'Facturas y registros',filas:rg,filtro:true,paginasAncho:3,repetirFila1:true,congelar:{x:0,y:1},anchos:[11,16,24,13,10,36,32,11,14,11,14,18,30,8,66,18,18,12,12,26,12,12,12,18,50],estilos:[4,4,4,4,4,4,4,6,4,8,3,4,4,9,4,4,4,4,4,4,4,4,4,4,4]},
-  {nombre:'Factores',filas:fac,filtro:true,congelar:{x:1,y:1},anchos:[44,12,26,10,60,8,12],estilos:[4,2,4,4,4,4,3]},
+  {nombre:'Por gas',filas:gs,filtro:true,tabla:{filas:nGs},congelar:{x:1,y:1},anchos:[44,60,16,16,14,16,14,12,12,12,12,16,16,16,16,18],estilos:[4,4,2,2,4,2,2,2,2,2,2,2,2,2,2,3]},
+  {nombre:'Datos de actividad',filas:da,filtro:true,tabla:{filas:nDa},congelar:{x:4,y:1},anchos:[18,12,22,46,22].concat(MS.map(function(){return 14;})).concat([16,18,16,18,16,16,16,16,18,26,14,16,16,16,16,18,16,14]),estilos:est},
+  {nombre:'Facturas y registros',filas:rg,filtro:true,tabla:{filas:rg.length-1},paginasAncho:3,repetirFila1:true,congelar:{x:0,y:1},anchos:[11,16,24,13,10,36,32,11,14,11,14,18,30,8,66,18,18,12,12,26,12,12,12,18,50],estilos:[4,4,4,4,4,4,4,6,4,8,3,4,4,9,4,4,4,4,4,4,4,4,4,4,4]},
+  {nombre:'Factores',filas:fx,filtro:true,tabla:{filas:fx.length-1},congelar:{x:1,y:1},anchos:[46,18,16,16,14,16,18,12,12,12,20,34,14,60,10],estilos:[4,4,2,2,4,2,2,2,2,2,3,4,4,4,4]},
   {nombre:'Bases del cálculo',filas:bas,congelar:{x:0,y:1},anchos:[36,110],estilos:[4,4]}],
   {proteccion:PRX,encabezado:{izq:'JJ Global, Programa ARRAIGO',centro:tituloX,der:cod+', versión 01',pie:'JJ Global, '+contactoJJ()+'. Documento controlado del Sistema de Gestión de Calidad.'}});
  var ok=await bajar('ARRAIGO-calculadora-'+cdsNomSeguro(perV('razon')||S.perfil.organizacion||'organizacion')+'-'+hoy()+'.xlsx',bytes);
