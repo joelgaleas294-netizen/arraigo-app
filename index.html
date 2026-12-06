@@ -6916,6 +6916,26 @@ async function leerLocalGrande(){
   (E.registros||[]).forEach(function(r){ if(r&&r.pry===PRY&&!ya[r.id]){ (S.registros=S.registros||[]).push(r); ya[r.id]=1; } });
  }catch(e){}
 }
+function unirArchivo(R){
+ if(!R||typeof R!=='object')return;
+ S.archivo=S.archivo||{docs:[]}; var L=S.archivo; L.docs=L.docs||[];
+ var bor={}; (L.borrados||[]).concat(R.borrados||[]).forEach(function(id){ bor[id]=1; });
+ L.borrados=Object.keys(bor);
+ var loc={}; L.docs.forEach(function(d){ if(d&&d.id)loc[d.id]=d; });
+ var cambio=false;
+ (R.docs||[]).forEach(function(d){
+  if(!d||!d.id||bor[d.id])return;
+  var l=loc[d.id];
+  if(!l){ L.docs.push(d); loc[d.id]=d; cambio=true; return; }
+  /* el mismo documento: se conservan los adjuntos de ambos lados y la clave del servidor de cada uno */
+  var ad={}; (l.adjuntos||[]).forEach(function(a){ ad[a.id]=a; });
+  (d.adjuntos||[]).forEach(function(a){ var x=ad[a.id]; if(!x){ (l.adjuntos=l.adjuntos||[]).push(a); cambio=true; } else if(a.claveSrv&&!x.claveSrv){ x.claveSrv=a.claveSrv; x.assetId=a.assetId; x.respaldo=a.respaldo; } });
+  ['nombre','tipo','emisor','fecha','periodo','referencia','nota','carpeta'].forEach(function(k){ if(!l[k]&&d[k])l[k]=d[k]; });
+ });
+ L.docs=L.docs.filter(function(d){ return !bor[d.id]; });
+ Object.keys(R).forEach(function(k){ if(k!=='docs'&&k!=='borrados'&&L[k]==null)L[k]=R[k]; });
+ if(cambio||L.docs.length>(R.docs||[]).length)try{ marcar('gestion/archivo'); }catch(e){}
+}
 function completarEstado(o){
  S.insumos=S.insumos||{}; S.beneficio=S.beneficio||{}; S.ods=S.ods||{};
  S.bitacora=S.bitacora||[]; S.nc=S.nc||[]; S.prod=S.prod||{}; S.cred=S.cred||{};
@@ -7215,6 +7235,10 @@ async function cargarDeLaBase(){
     if(GES[ig][0]==='gestion/muestreo'&&dg&&dg.exists&&dg.data&&dg.data.proy)S.proy=dg.data.proy;
    }catch(e){}
   }
+  /* Archivo de evidencias (06/12/2026): antes no se traía del servidor y un documento cargado podía perderse al
+     actualizar o al abrir en otro equipo. Se une lo del servidor con lo del equipo, documento por documento; lo
+     retirado a propósito en este equipo no vuelve. */
+  try{ var ga=await db.doc(dbr('gestion/archivo')).get(); if(ga&&ga.exists&&ga.data&&ga.data.archivo)unirArchivo(ga.data.archivo); }catch(e){}
   sembrarFactores(); _facDe=null; // proyecto sin factores propios: se siembra con los comunes de antes
   if(!S.fincas.length||S.demo)await migrarBaseAntigua();
   try{ capAplicarEntrantes(); }catch(e){}
@@ -26142,6 +26166,9 @@ function verAviso(){
 document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='hidden'&&VER.nueva)setTimeout(verAplicarSiSePuede,20000); });
 async function actualizarApp(silencio){
  try{ guardarLocal(); }catch(e){}
+ /* antes de recargar: la copia grande del equipo se termina de escribir y lo pendiente sube al servidor */
+ try{ if(PRY&&localStorage.getItem(claveLS(PRY)+'-idb')==='1')await archivoGuardar({id:'estado-'+PRY,t:Date.now(),texto:JSON.stringify(S)}); }catch(e){}
+ try{ if(db&&Object.keys(pendientes||{}).length)await Promise.race([sincronizar(true),new Promise(function(r){ setTimeout(r,8000); })]); }catch(e){}
  if(!silencio)msg('Actualizando ARRAIGO…');
  try{ if(window.caches){ var ks=await caches.keys(); await Promise.all(ks.map(function(k){return caches.delete(k);})); } }catch(e){}
  try{ if(navigator.serviceWorker){ var rs=await navigator.serviceWorker.getRegistrations(); await Promise.all(rs.map(function(r){return r.update().catch(function(){});})); } }catch(e){}
@@ -32984,6 +33011,7 @@ document.addEventListener('click',function(ev){
   if(dq){
    (dq.adjuntos||[]).forEach(function(x){ try{ archivoBorrar(x.id); }catch(e){} });
    S.archivo.docs=arcDocs().filter(function(x){return x.id!==b.dataset.id;});
+   S.archivo.borrados=(S.archivo.borrados||[]).concat([b.dataset.id]).slice(-500);
    anotar('dato','Archivo · documento retirado',dq.nombre||'sin nombre','');
    marcar('gestion/archivo'); guardarLocal(); pintar();
    msg('Documento retirado del archivo');
@@ -34019,7 +34047,7 @@ window.__nucleo=(function(){ var O={
  lec:function(){return LEC;},
  lecPrompt:function(d){return lecPrompt(d);},
  lecAplicar:function(i,c){return lecAplicar(i,c);},
- arcDocs:function(){return arcDocs();}, arcPrueba:function(nom,f){ S.archivo=S.archivo||{}; S.archivo.docs=S.archivo.docs||[]; var d=arcNuevo('02.1'); d.nombre=nom; S.archivo.docs.push(d); sel.arcCarpeta='02.1'; sel.arcAbierto=d.id; return adjuntarArchivo('arcdoc:'+d.id,'documento',f).then(function(){ return d.id; }); }, esPrograma:function(n){ return esPrograma(n); },
+ arcDocs:function(){return arcDocs();}, arcPrueba:function(nom,f){ S.archivo=S.archivo||{}; S.archivo.docs=S.archivo.docs||[]; var d=arcNuevo('02.1'); d.nombre=nom; S.archivo.docs.push(d); sel.arcCarpeta='02.1'; sel.arcAbierto=d.id; return adjuntarArchivo('arcdoc:'+d.id,'documento',f).then(function(){ return d.id; }); }, esPrograma:function(n){ return esPrograma(n); }, unirArchivo:function(R){ unirArchivo(R); return S.archivo; },
  arcImportarIndice:function(L){return arcImportarIndice(L);},
  marcar:function(r){return marcar(r);}, anotar:function(a,b,c,d,e){return anotar(a,b,c,d,e);}, guardarLocal:function(){return guardarLocal();},
  numTxt:function(v,d){return numTxt(v,d);}, capAnular:function(id,m){return capAnular(id,m);},
