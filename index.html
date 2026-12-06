@@ -2380,6 +2380,9 @@ main table.tg tr[style*="acento-suave"]>td,main table.tg tr.tg-total>td,main tab
  .mv-revisar{background:#FFF8E6;border:1px solid #E8D29A;color:#6B4600}.mv-revisar b{font-size:15px}.mv-revisar small{font-size:13px;color:#5D5340}
  .mv-huella{background:var(--surface);border:1px solid var(--line);color:var(--ink)}.mv-huella>small{font-size:13px;font-weight:800}.mv-huella b{font-size:24px;font-weight:800}.mv-huella b small{font-size:13px;font-weight:600;color:var(--ink-2)}
  .mv-orig{display:flex;align-items:center;gap:10px;justify-content:space-between;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:12px 14px}
+ .mv-orig-rojo{background:#FBEDEA;border-color:#C9573F}.mv-orig-rojo b{color:#8E2E1D}
+ @media (max-width:760px){.aviso-respaldo.solo-escritorio{display:none!important}}
+ .aviso-respaldo{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#FBEDEA;border:1px solid #C9573F;color:#8E2E1D;border-radius:12px;padding:10px 14px;margin:0 0 12px}
  .mv-orig span{display:flex;flex-direction:column;gap:3px}.mv-orig b{font-size:14px}.mv-orig small{font-size:12.5px;color:var(--ink-2)}
  .nav-movil{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:70;background:var(--surface);border-top:1px solid var(--line);padding:6px 4px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -4px 14px rgba(0,0,0,.08)}
  .nav-movil button{display:flex;flex-direction:column;align-items:center;gap:3px;font:inherit;font-size:12px;font-weight:600;color:var(--ink-2);background:transparent;border:0;min-height:48px;cursor:pointer;border-radius:10px}
@@ -5993,6 +5996,7 @@ async function origContar(){
    aunque no haya nada nuevo que sincronizar (antes solo se subían después de guardar un cambio). */
 setTimeout(function(){ try{ if(centralArchivos())subirPendientes(true); }catch(e){} },8000);
 setInterval(function(){ try{ if(centralArchivos()&&document.visibilityState==='visible')subirPendientes(true); }catch(e){} },90000);
+async function shaHex(b){ try{ var h=await crypto.subtle.digest('SHA-256',await b.arrayBuffer()); return Array.prototype.map.call(new Uint8Array(h),function(x){ return ('0'+x.toString(16)).slice(-2); }).join('').toUpperCase(); }catch(e){ return ''; } }
 async function subirOriginalesCentral(silencio){
  var idx=await srvIndice(), ya={}; idx.forEach(function(y){ ya[y.adjuntoId]=1; });
  var ok=0, fallo=0, ultimo='', hechos=0, docs={}, blobs={};
@@ -6018,12 +6022,16 @@ async function subirOriginalesCentral(silencio){
    var resp=await fetch(ARR_BASE+'/api/archivo?op=subir',{method:'POST',credentials:'same-origin',headers:{'content-type':cuerpo.type||'application/octet-stream','x-arraigo-meta':encodeURIComponent(JSON.stringify(meta))},body:cuerpo});
    var d=await resp.json().catch(function(){ return {}; }); hechos++;
    if(!resp.ok||!d.ok){ fallo++; ultimo=d.error||('error '+resp.status); continue; }
+   /* El servidor vuelve a leer lo que guardó y entrega su huella: si no coincide con lo enviado, no cuenta como respaldada */
+   var miSha=await shaHex(cuerpo);
+   if(d.sha256&&miSha&&d.sha256!==miSha){ fallo++; ultimo='el servidor recibió un archivo distinto'; continue; }
+   r.respaldo={clave:d.clave,en:new Date().toISOString(),sha256:d.sha256||miSha||''}; marcar('captura/registros');
    ya[clave]=1; ok++; SRV_IDX.t=0;
    if(!porPagina&&porAdj[r.adjuntoId]){ var x=porAdj[r.adjuntoId], c=contenedor(x.ref), m=c&&(c.obj.adjuntos||[]).find(function(q){ return q.id===x.a.id; }); if(m&&!m.assetId){ m.assetId='srv:'+d.clave; m.claveSrv=d.clave; marcar(c.ruta); } }
   }catch(e){ fallo++; ultimo=e.message||'sin conexión'; }
  }
  Object.keys(docs).forEach(function(k){ try{ docs[k].destroy(); }catch(e){} });
- if(ok||fallo){ guardarLocal(); pintarSync(); }
+ if(ok||fallo){ guardarLocal(); pintarSync(); ORIG_LOCAL.t=0; origContar().then(function(){ if(vista==='portada')pintar(); try{ pintarAvisoRespaldo(); }catch(e){} }); }
  if(fallo)alertarJJ('Originales de facturas que no se pueden guardar',fallo+' archivos rechazados ('+ultimo+') en el equipo de '+quienEdita()+'.');
  if(fallo&&!silencio)msg('No se pudieron guardar '+fallo+' originales en el servidor ('+ultimo+'). Siguen en este equipo y se reintenta solo.');
  else if(ok&&!silencio)msg(ok+' originales guardados en el servidor');
@@ -6843,7 +6851,7 @@ function docDe(ruta){
  if(ruta==='gestion/factores')return S.factores?{factores:S.factores}:null;
  if(ruta==='ods/declaracion')return {ods:S.ods};
  if(ruta==='beneficio/actual')return {beneficio:S.beneficio};
- if(ruta==='captura/registros'){ (S.registros||[]).forEach(function(r){ if(r&&!r.pry)r.pry=PRY; }); return {registros:S.registros||[],capBase:S.capBase||{},_m:Date.now()}; }
+ if(ruta==='captura/registros'){ (S.registros||[]).forEach(function(r){ if(r&&!r.pry)r.pry=PRY; }); return {registros:S.registros||[],capBase:S.capBase||{},_m:Date.now(),reinicioVisto:S.reinicioVisto||''}; }
  return null;
 }
 /* Una sola subida a la vez: la automática (por cambio, por tiempo o al salir) no se encima con otra en curso */
@@ -6883,7 +6891,8 @@ async function sincronizarAhora(silencio){
   var envio=null;
   if(r==='captura/registros'&&db.central){ envio=capDelta(cuerpo.registros); cuerpo.registros=envio.lista; cuerpo.borrados=(S.capBorrados||[]).slice(); }
   try{ var resp=await db.doc(dbr(r)).set(cuerpo); delete pendientes[r]; delete rechazos[r];
-   if(envio){ envio.confirmar(); S.capBorrados=(S.capBorrados||[]).filter(function(x){ return cuerpo.borrados.indexOf(x)<0; }); if(resp&&resp.conteo)SYNC.conteo=resp.conteo; SYNC.subidas=(SYNC.subidas||0)+envio.lista.length; }
+   if(envio){ envio.confirmar(); S.capBorrados=(S.capBorrados||[]).filter(function(x){ return cuerpo.borrados.indexOf(x)<0; }); if(resp&&resp.conteo)SYNC.conteo=resp.conteo; SYNC.subidas=(SYNC.subidas||0)+envio.lista.length;
+    if(resp&&resp.reinicio&&resp.reinicio!==S.reinicioVisto)setTimeout(function(){ cargarDeLaBase().then(function(){ pintar(); }); },300); }
    if(SYNC.error&&SYNC.error.ruta===r)SYNC.error=null; }
   catch(e){
    if(e&&e.code==='invalid_argument'){ negados++; rechazos[r]=true; delete pendientes[r]; }
@@ -6891,7 +6900,7 @@ async function sincronizarAhora(silencio){
   }
  }
  pintarSync();
- if(centralArchivos()&&!fallo)setTimeout(function(){ subirPendientes(true); },800);
+ if(centralArchivos())setTimeout(function(){ subirPendientes(true); },800); /* la foto sube aunque falle otro documento */
  if(SYNC.error&&!SYNC.error.sinRed&&SYNC.error.ruta==='captura/registros'&&Date.now()-(SYNC.avisado||0)>60000){ SYNC.avisado=Date.now(); alertarJJ('Facturas que no se pueden guardar en el servidor','Motivo: '+SYNC.error.motivo+'. Quedan '+capSinSubir()+' facturas solo en el equipo de '+quienEdita()+'.'); msg('Las facturas no se pudieron guardar en el servidor ('+SYNC.error.motivo+'). Siguen en este equipo y se reintenta solo.'); }
  if(rutas.length)guardarSnapshotAui();
  if(negados&&!silencio)msg('Su acceso no permite cambiar la configuración ni el beneficio');
@@ -6983,6 +6992,14 @@ async function cargarDeLaBase(){
    /* Nada se mezcla entre proyectos: de lo guardado en este equipo solo quedan los renglones de este proyecto.
       Si el proyecto todavía no tiene su documento, adopta el registro compartido anterior solo si era suyo. */
    S.registros=(S.registros||[]).filter(function(r){ return r&&r.pry===PRY; });
+   /* Carga de facturas reiniciada en el servidor (05/12/2026): lo que este equipo guardaba de antes se descarta,
+      sin volver a subirlo; queda solo lo que el servidor tiene desde el reinicio. */
+   var rein=crg&&crg.exists&&crg.data&&crg.data.reinicio;
+   if(rein&&rein.en&&S.reinicioVisto!==rein.en){ var antes_=(S.registros||[]).length;
+    S.registros=[]; S.capBase={}; S.capBorrados=[]; CAP_ENV={}; delete pendientes['captura/registros'];
+    try{ capQuitarDeCola(capCola().slice()); localStorage.removeItem(capColaClave()); }catch(e3){}
+    S.reinicioVisto=rein.en; ORIG_SIN={}; SRV_IDX.t=0; ORIG_LOCAL.t=0;
+    if(antes_)setTimeout(function(){ msg('La carga de facturas de este estudio se reinició el '+String(rein.en).slice(0,10)+': este equipo empieza de cero, como el servidor.'); },600); }
    if(!(crg&&crg.exists)){ var leg=await db.doc('captura/registros').get();
     if(leg&&leg.exists&&leg.data&&leg.data.proyecto_id===PRY){ crg=leg; marcar('captura/registros'); }
     else { S.capBase={}; } }
@@ -8077,6 +8094,11 @@ function etiquetaModulo(id,ok){
  return ok?'con datos':'vacío';
 }
 function saludoHora(){ var h=new Date().getHours(); return h<12?'Buenos días':(h<19?'Buenas tardes':'Buenas noches'); }
+/* Aviso rojo en la computadora (en el teléfono lo lleva la tarjeta de fotos): fotos que este equipo todavía no respalda en el servidor */
+function avisoRespaldoHTML(){ if(centralArchivos()&&Date.now()-ORIG_LOCAL.t>60000&&!ORIG_LOCAL.cont){ ORIG_LOCAL.cont=1; origContar().then(function(){ ORIG_LOCAL.cont=0; if(vista==='portada')pintar(); }); }
+ if(!centralArchivos()||!ORIG_LOCAL.falta)return '';
+ return '<div class="aviso-respaldo solo-escritorio" role="alert"><span><b>'+fmt(ORIG_LOCAL.falta,0)+' fotos de facturas sin respaldar en el servidor.</b> No cierre ARRAIGO ni borre los datos del navegador hasta que este aviso desaparezca.</span><button type="button" class="mini primario" data-accion="subir-evidencia">Subir ahora</button></div>'; }
+function pintarAvisoRespaldo(){ if(vista==='portada')pintar(); }
 function vistaPortada(){
  if(!PRY)return vistaPrimerPaso();
  var R=resumenGlobal(), SU=sustento(), fpo=pryActual();
@@ -8087,7 +8109,7 @@ function vistaPortada(){
  var ncA=ncAbiertas(), ncV=ncVencidas();
 
  /* ---- encabezado: quién, qué ciclo, y las tres cifras que se venden ---- */
- var h=movilInicioHTML()+'<div class="hero hero-compacto">'+
+ var h=avisoRespaldoHTML()+movilInicioHTML()+'<div class="hero hero-compacto">'+
   '<div class="hero-luz" aria-hidden="true"></div><img class="hero-sello" alt="" aria-hidden="true" src="'+INSIGNIA_ARRAIGO+'">'+
   '<div class="hero-izq">'+
    '<span class="hero-saludo">'+esc(saludoHora())+(SES&&SES.usuario?', '+esc(String(SES.usuario).split(' ')[0]):'')+' · JJ Global te da la bienvenida</span>'+
@@ -29465,7 +29487,9 @@ function pintarNavNuevo(){
 function anioPry(p){ var m=/(\d{4})/.exec(String((p&&p.ciclo)||'')); return m?m[1]:''; }
 function pryMismaOrg(){
  var fp=pryActual(); if(!fp)return [];
- return proyectosVisibles().filter(function(p){ return fp.orgId?(p.orgId===fp.orgId):(p.empresa===fp.empresa); })
+ var ne=function(t){ return String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,''); };
+ /* La misma empresa puede tener estudios bajo dos organizaciones (p. ej. CFC2026 y PRY-001 de Cafés Finos Corquín): se listan todos */
+ return proyectosVisibles().filter(function(p){ return (fp.orgId&&p.orgId===fp.orgId)||(fp.empresa&&ne(p.empresa)===ne(fp.empresa)); })
   .sort(function(a,b){ return (anioPry(b)+b.codigo).localeCompare(anioPry(a)+a.codigo); });
 }
 function pintarSelAnio(){
@@ -30497,7 +30521,7 @@ function movilInicioHTML(){
  h+='<div class="mv-tres"><span><b>'+hoyN+'</b><small>subidas hoy</small></span><span><b class="ambar">'+pv+'</b><small>por verificar</small></span><span><b class="rojo">'+rep+'</b><small>repetidas</small></span></div>';
  if(puedeEditar()&&(pv||rep))h+='<button type="button" class="mv-revisar" data-vista="rvm"><b>Le toca revisar</b><small>Facturas dudosas y por verificar, con su foto. Toque para verlas.</small></button>';
  if(centralArchivos()){ if(Date.now()-ORIG_LOCAL.t>60000)origContar().then(function(){ if(vista==='portada')pintar(); });
-  h+='<div class="mv-orig"><span><b>Fotos de facturas en este equipo: '+(ORIG_LOCAL.n==null?'contando…':fmt(ORIG_LOCAL.n,0))+'</b><small>'+(ORIG_LOCAL.n==null?'':(ORIG_LOCAL.falta?(fmt(ORIG_LOCAL.falta,0)+' todavía no están en el servidor: se suben solas mientras ARRAIGO esté abierto'):(ORIG_LOCAL.n?'Todas están también en el servidor':'Este equipo no guarda fotos de facturas')))+'</small></span>'+
+  h+='<div class="mv-orig'+(ORIG_LOCAL.falta?' mv-orig-rojo':'')+'"><span><b>'+(ORIG_LOCAL.falta?(fmt(ORIG_LOCAL.falta,0)+' fotos sin respaldar · no cierre ARRAIGO</b><small>Fotos en este equipo: '+fmt(ORIG_LOCAL.n,0)+'. Se envían solas; toque «Subir ahora» y espere a que este aviso desaparezca.</small></span>'):('Fotos de facturas en este equipo: '+(ORIG_LOCAL.n==null?'contando…':fmt(ORIG_LOCAL.n,0))+'</b><small>'+(ORIG_LOCAL.n==null?'':(ORIG_LOCAL.falta?(fmt(ORIG_LOCAL.falta,0)+' todavía no están en el servidor: se suben solas mientras ARRAIGO esté abierto'):(ORIG_LOCAL.n?'Todas están respaldadas en el servidor':'Este equipo no guarda fotos de facturas')))+'</small></span>'))+
    (ORIG_LOCAL.falta?'<button type="button" class="mini primario" data-accion="subir-evidencia">Subir ahora</button>':'')+'</div>'; }
  h+='<button type="button" class="mv-huella" data-vista="calc"><small>Huella hasta hoy</small><b>'+fmt(R.emisiones,2)+' <small>t CO₂e</small></b></button></div>';
  return h;
