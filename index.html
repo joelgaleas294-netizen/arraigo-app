@@ -2783,11 +2783,12 @@ function abrirProyecto(id,silencio){
     fichas pendientes sobreviven al cambio de proyecto.                    */
  var fichasPend={};
  Object.keys(pendientes||{}).forEach(function(k){ if(k.indexOf('__pry__/')===0)fichasPend[k]=true; });
+ leerPend(id).forEach(function(r){ fichasPend[r]=true; });
  pendientes=fichasPend; rechazos={};
  /* Copia grande del equipo (más de 5 MB): se lee de inmediato, sin esperar al servidor, para que el archivo y las
     facturas no se vean vacíos los primeros segundos después de actualizar (06/12/2026) */
  try{ if(localStorage.getItem(claveLS(id)+'-idb')==='1')leerLocalGrande().then(function(){ if(PRY===id)pintar(); }); }catch(e){}
- if(db){ CARGANDO_BASE=true; cargarDeLaBase().then(function(){ CARGANDO_BASE=false; pintar(); subirLocalACentral();},function(){ CARGANDO_BASE=false; pintar(); }); }
+ if(db)cargarDeLaBase().then(function(){ pintar(); subirLocalACentral(); },function(){ pintar(); });
  if(!silencio)msg('Proyecto abierto: '+((f&&(f.empresa||f.codigo))||''));
  return hab;
 }
@@ -3229,7 +3230,23 @@ function usarCapBase(n){try{return (window.claude&&window.claude.use)?window.cla
    y, al volver la conexión, se conecta y sube lo pendiente.                   */
 var CENTRAL=null; /* {empresas:[{id,nombre,siglas}], superadmin, empresaId} */
 function errDb(code,t){ var e=new Error(t||code); e.code=code; return e; }
+/* Lectura en paquete (06/12/2026): al abrir un estudio, todo lo que se va a leer se pide al servidor en una sola
+   llamada y se sirve desde aquí; antes eran unas 35 llamadas seguidas (más de 10 s) con la pantalla vacía. */
+var PAQ=null;
+function paqClave(c){ return c.op==='list'?('L|'+c.col+'|'+(c.where?(c.where.campo+'='+c.where.valor):'')):('G|'+c.ruta); }
+var GES_RUTAS=['gestion/nivel3','gestion/cultivo','gestion/cohortes','gestion/control','gestion/instrumentos','gestion/medidores','gestion/calidad','gestion/transporte','gestion/recalculo','gestion/muestreo','gestion/cargas','gestion/factores','gestion/ici'];
+async function precargarPaquete(){
+ PAQ=null; if(!db||!db.central||!PRY)return false;
+ var rutas=['org/perfil','beneficio/actual','captura/registros','gestion/declaraciones','gestion/archivo','bitacora/registro','nc/registro','ods/declaracion'].concat(GES_RUTAS).map(dbr);
+ var ped=rutas.map(function(r){ return {op:'get',ruta:r}; })
+  .concat(['fincas','parcelas','podas','insumos'].map(function(c){ return {op:'list',col:c,where:{campo:'proyecto_id',valor:PRY}}; }))
+  .concat([{op:'list',col:'proyectos'},{op:'list',col:'fincas'}]);
+ try{ var d=await llamarDb({op:'varios',pedidos:ped}); var m={};
+  (d.respuestas||[]).forEach(function(x,i){ if(x&&x.ok)m[paqClave(ped[i])]=x; });
+  PAQ={pry:PRY,m:m,t:Date.now()}; return true; }catch(e){ PAQ=null; return false; }
+}
 async function llamarDb(cuerpo){
+ if(PAQ&&PAQ.pry===PRY&&Date.now()-PAQ.t<60000&&cuerpo&&(cuerpo.op==='get'||cuerpo.op==='list')){ var kq=paqClave(cuerpo); if(PAQ.m[kq]){ var xq=PAQ.m[kq]; delete PAQ.m[kq]; return xq; } }
  var r;
  try{ r=await fetch(ARR_BASE+'/api/db',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(cuerpo),credentials:'same-origin',cache:'no-store'}); }
  catch(e){ throw errDb('unavailable','Sin conexión con la base central'); }
@@ -6943,7 +6960,8 @@ function unirArchivo(R){
  });
  L.docs=L.docs.filter(function(d){ return !bor[d.id]; });
  Object.keys(R).forEach(function(k){ if(k!=='docs'&&k!=='borrados'&&L[k]==null)L[k]=R[k]; });
- if(cambio||L.docs.length>(R.docs||[]).length)try{ marcar('gestion/archivo'); }catch(e){}
+ var enR={}; (R.docs||[]).forEach(function(d){ if(d&&d.id)enR[d.id]=1; });
+ if(L.docs.some(function(d){ return !enR[d.id]; }))try{ marcar('gestion/archivo'); }catch(e){}
 }
 function completarEstado(o){
  S.insumos=S.insumos||{}; S.beneficio=S.beneficio||{}; S.ods=S.ods||{};
@@ -7009,7 +7027,7 @@ function pintarSesion(){
   (SES.tipo==='proyecto'&&f?('<span class="ses-quien" style="font-size:10.5px">'+esc(f.codigo)+'</span>'):'')+
   '<button type="button" class="mini" data-accion="acc-salir">Cerrar sesión</button>';
 }
-function pintarSync(){ tocaEstado();
+function pintarSync(){ tocaEstado(); guardarPend();
  pintarSesion();
  var n=Object.keys(pendientes).length, p=$('punto'), t=$('sync-txt'), c=$('chip-modo');
  var p2=$('punto-cmp'), c2=$('chip-modo-cmp');
@@ -7037,6 +7055,25 @@ function pintarSync(){ tocaEstado();
  if(t)t.title=cl.porMes?Object.keys(cl.porMes).sort().map(function(m){ return m+': '+cl.porMes[m]; }).join(' · '):'';
  if(p2)p2.className=p.className;
 }
+function aplicarDoc(ruta,d){
+ if(!d)return;
+ var porId=function(lista,obj){ if(!obj||!obj.id)return lista; var i=lista.findIndex(function(x){ return x&&x.id===obj.id; }); if(i>=0)lista[i]=obj; else lista.push(obj); return lista; };
+ if(ruta==='org/perfil'){ S.perfil=Object.assign(S.perfil||{},d.perfil||{}); return; }
+ if(ruta.indexOf('fincas/')===0){ S.fincas=porId(S.fincas||[],d.finca); return; }
+ if(ruta.indexOf('parcelas/')===0){ S.parcelas=porId(S.parcelas||[],d.parcela); return; }
+ if(ruta.indexOf('podas/')===0){ S.podas=porId(S.podas||[],d.poda); return; }
+ if(ruta.indexOf('insumos/')===0){ S.insumos=S.insumos||{}; if(d.fincaId)S.insumos[d.fincaId]=d.insumo||{}; return; }
+ if(ruta==='bitacora/registro'){ S.bitacora=unirBitacora(S.bitacora,d.bitacora); return; }
+ if(ruta==='gestion/muestreo'){ S.muestreo=d.muestreo; S.proy=d.proy||S.proy; return; }
+ if(ruta==='ods/declaracion'||ruta==='beneficio/actual'||ruta==='nc/registro'||ruta==='gestion/declaraciones'||ruta.indexOf('gestion/')===0){
+  Object.keys(d).forEach(function(k){ if(k==='n3')S.n3=d[k]; else S[k]=d[k]; }); return; }
+}
+function unirBitacora(a,b){ var vis={}, out=[]; (a||[]).concat(b||[]).forEach(function(e){ if(!e)return; var k=(e.t||'')+'|'+(e.u||'')+'|'+(e.que||'')+'|'+(e.a||''); if(vis[k])return; vis[k]=1; out.push(e); });
+ out.sort(function(x,y){ return String(x.t||'').localeCompare(String(y.t||'')); }); return out.slice(-BIT_MAX); }
+/* Los cambios sin subir se recuerdan aunque se cierre o se actualice la aplicación */
+var PEND_LEIDO={};
+function guardarPend(){ if(!PRY||!PEND_LEIDO[PRY])return; try{ var k=Object.keys(pendientes||{}).filter(function(r){ return r.indexOf('__pry__/')!==0; }); if(k.length)localStorage.setItem('arraigo-pend-'+PRY,JSON.stringify(k)); else localStorage.removeItem('arraigo-pend-'+PRY); }catch(e){} }
+function leerPend(id){ PEND_LEIDO[id]=true; try{ return JSON.parse(localStorage.getItem('arraigo-pend-'+id)||'[]')||[]; }catch(e){ return []; } }
 function docDe(ruta){
  if(ruta.indexOf('__pry__/')===0){var pp=fichaPry(ruta.slice(8));return pp?{proyecto:pp}:null;}
  if(ruta==='org/perfil')return {perfil:S.perfil};
@@ -7182,7 +7219,19 @@ async function migrarBaseAntigua(){
 }
 async function cargarDeLaBase(){
  if(!db)return false;
+ CARGANDO_BASE=true; try{ if(vista==='arc')pintar(); }catch(e){}
+ try{ return await cargarDeLaBaseAhora(); }
+ finally{ CARGANDO_BASE=false; }
+}
+async function cargarDeLaBaseAhora(){
+ var idb=false; try{ idb=localStorage.getItem(claveLS(PRY)+'-idb')==='1'; }catch(e){}
  await leerLocalGrande();
+ if(idb)try{ pintar(); }catch(e){}
+ leerPend(PRY).forEach(function(r){ pendientes[r]=true; });
+ /* Lo cambiado en este equipo que todavía no subió no lo pisa la copia del servidor: se aparta antes de leer y se
+    vuelve a poner después, y luego sube (06/12/2026) */
+ var PROT={}; Object.keys(pendientes||{}).forEach(function(r){ if(r.indexOf('__pry__/')===0||r==='captura/registros'||r==='gestion/archivo')return; try{ var dd=docDe(r); if(dd)PROT[r]=JSON.parse(JSON.stringify(dd)); }catch(e){} });
+ await precargarPaquete();
  try{
   await cargarProyectosDeLaBase();
   var per=await db.doc(dbr('org/perfil')).get();
@@ -7225,7 +7274,7 @@ async function cargarDeLaBase(){
   var od=await db.doc(dbr('ods/declaracion')).get();
   if(od&&od.exists&&od.data&&od.data.ods)S.ods=od.data.ods;
   var bi=await db.doc(dbr('bitacora/registro')).get();
-  if(bi&&bi.exists&&bi.data&&bi.data.bitacora)S.bitacora=bi.data.bitacora;
+  if(bi&&bi.exists&&bi.data&&bi.data.bitacora){ var nLoc=(S.bitacora||[]).length; S.bitacora=unirBitacora(S.bitacora,bi.data.bitacora); if(S.bitacora.length>bi.data.bitacora.length&&nLoc)pendientes['bitacora/registro']=true; }
   var ncv=await db.doc(dbr('nc/registro')).get();
   if(ncv&&ncv.exists&&ncv.data&&ncv.data.nc)S.nc=ncv.data.nc;
   var gv=await db.doc(dbr('gestion/declaraciones')).get();
@@ -7248,6 +7297,9 @@ async function cargarDeLaBase(){
      actualizar o al abrir en otro equipo. Se une lo del servidor con lo del equipo, documento por documento; lo
      retirado a propósito en este equipo no vuelve. */
   try{ var ga=await db.doc(dbr('gestion/archivo')).get(); if(ga&&ga.exists&&ga.data&&ga.data.archivo)unirArchivo(ga.data.archivo); }catch(e){}
+  Object.keys(PROT).forEach(function(r){ try{ aplicarDoc(r,PROT[r]); pendientes[r]=true; }catch(e){} });
+  if(Object.keys(PROT).length)subirPronto();
+  PAQ=null;
   sembrarFactores(); _facDe=null; // proyecto sin factores propios: se siembra con los comunes de antes
   if(!S.fincas.length||S.demo)await migrarBaseAntigua();
   try{ capAplicarEntrantes(); }catch(e){}
