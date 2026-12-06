@@ -3,7 +3,7 @@
    dentro de Origen (/arraigo-app/): la base sale del alcance con que se registró el trabajador.
    Las fotos y los datos capturados viven en el equipo y se sincronizan al volver la conexión;
    las funciones del servidor (/api) nunca se guardan en caché. */
-const CACHE = 'arraigo-v41';
+const CACHE = 'arraigo-v42';
 const BASE = new URL(self.registration.scope).pathname; // '/' o '/arraigo-app/'
 const INDEX = BASE, CARBON = BASE + 'carbon.html';
 const PRECARGA = [INDEX, CARBON, BASE + 'carbon.webmanifest', BASE + 'manifest.webmanifest',

@@ -14799,10 +14799,12 @@ function drvAccionesDoc(d){
 document.addEventListener('change',function(ev){ var t=ev.target; if(t&&t.dataset&&t.dataset.arcMover){ var v=t.value; if(!v)return; if(!puedeEditar()){ msg('Su cuenta no puede mover documentos'); return; } arcMover(t.dataset.arcMover,v); } });
 function drvDocBoton(d,r,t,ab){
  return '<button type="button" class="drv-dc'+(ab?' act':'')+'" data-sx="arc-abrir" data-id="'+esc(d.id)+'"><span class="drv-dc-t drv-t-'+t+'">'+esc(t)+'</span>'+
-  '<span class="drv-dc-n">'+esc(d.nombre||'Documento sin nombre')+'</span><span class="drv-dc-m">'+esc([d.emisor,d.fecha||d.periodo].filter(Boolean).join(' · ')||'sin datos')+'</span>'+
+  '<span class="drv-dc-n">'+esc(d.nombre||'Documento sin nombre')+'</span><span class="drv-dc-m">'+esc(['Carpeta '+(d.carpeta||'00'),d.emisor,d.fecha||d.periodo].filter(Boolean).join(' · '))+'</span>'+
   '<span class="drv-est drv-est-'+r[0]+'">'+esc(r[1])+'</span></button>';
 }
+var RAIZ_RECIENTES=false;
 function vistaArcDrive(M,F,ed){
+ RAIZ_RECIENTES=false;
  var cs=String(sel.arcCarpeta||''), q=String(sel.arcBuscar||'').trim().toLowerCase();
  var cnt=function(c){ return (M[c]?M[c].docs.length:0)+((F[c]||[]).length); };
  var meta=function(c){ var nd=M[c]?M[c].docs.length:0, nf=(F[c]||[]).length; return nd||nf?[nd?plural(nd,'documento','documentos'):'',nf?plural(nf,'factura','facturas'):''].filter(Boolean).join(' · '):'Vacía'; };
@@ -14817,6 +14819,9 @@ function vistaArcDrive(M,F,ed){
    carpetas+=drvCarpetaCard(dest,g[0]+' '+g[1],(n?plural(n,'archivo','archivos'):'Vacía')+(hij.length>1?' · '+llenas+' de '+hij.length+' carpetas':''),
     (!n&&!opc?'<span class="drv-tag drv-tag-f">Falta cargar</span>':'')+(hij.some(function(c){ return (F[c[0]]||[]).length; })?'<span class="drv-tag">Automática</span>':''));
   });
+  /* En la raíz también se ven los documentos: los últimos cargados (o todos los que coinciden con el filtro), para no
+     tener que adivinar en qué carpeta quedaron (06/12/2026) */
+  docs=arcDocs().slice(); if(!q)docs=docs.slice(-8).reverse(); RAIZ_RECIENTES=!q;
  } else if(cs.indexOf('g:')===0){
   drvHijas(cs.slice(2)).forEach(function(c){ carpetas+=drvCarpetaCard(c[0],c[0]+' '+c[1],meta(c[0]),(!cnt(c[0])&&c[0]!=='08'&&c[0]!=='99'?'<span class="drv-tag drv-tag-f">Falta cargar</span>':'')+((F[c[0]]||[]).length?'<span class="drv-tag">Automática</span>':'')); });
   docs=arcDocs().filter(function(d){ return String(d.carpeta)===cs.slice(2); });
@@ -14835,7 +14840,7 @@ function vistaArcDrive(M,F,ed){
   h+='<div class="drv-sub"><b>Facturas de '+esc(mesLargo(sel.arcMes))+'</b> · las coloca la plataforma al registrarlas en la captura</div>'+arcTablaFacturas(fm);
  }
  if(docs.length){
-  h+='<div class="drv-sub"><b>'+plural(docs.length,'documento','documentos')+'</b></div>';
+  h+='<div class="drv-sub"><b>'+(!cs&&RAIZ_RECIENTES?'Documentos cargados recientemente':plural(docs.length,'documento','documentos'))+'</b>'+(!cs?' · cada uno indica su carpeta':'')+'</div>';
   if((sel.arcVista||'cuadricula')==='lista')h+='<div class="cx-tabla"><table class="tabla sx-tab sx-arc"><thead><tr><th>Documento</th><th>Carpeta</th><th>Fecha</th><th>Sostiene</th><th>Estado</th><th>Copia</th></tr></thead><tbody>'+docs.map(arcFilaDoc).join('')+'</tbody></table></div>';
   else { h+='<div class="drv-grid-d">'+docs.map(drvDocCard).join('')+'</div>';
    var ab=docs.filter(function(d){ return d.id===sel.arcAbierto; })[0]; if(ab)h+='<div class="drv-ficha">'+fichaArcVinculos(ab)+fichaArcDoc(ab)+'</div>'; }
