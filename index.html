@@ -6009,6 +6009,9 @@ async function subirOriginalesCentral(silencio){
    var cuerpo=b, nombre=String((porAdj[r.adjuntoId]&&porAdj[r.adjuntoId].a.nombre)||r.archivo||'factura').replace(/\s*·.*$/,'');
    if(porPagina){ if(!docs[r.adjuntoId])docs[r.adjuntoId]=await (await lecPdfLib()).getDocument({data:new Uint8Array(await b.arrayBuffer())}).promise;
     var pg=await capPaginaPdf(docs[r.adjuntoId],pag); cuerpo=pg.img; nombre=nombre.replace(/\.pdf$/i,'')+'-p'+pag+'.jpg'; }
+   else if(b.size>3800000&&/^image\//.test(b.type||'')){ /* foto de cámara muy pesada: se reduce a 2 400 px antes de subirla; el sello conserva el del original */
+    try{ var cz=await comprimir(b,2400,0.85); if(cz&&cz.blob&&cz.blob.size<3800000){ cuerpo=cz.blob; nombre=nombre.replace(/\.(jpe?g|png|heic|webp)$/i,'')+'-reducida.jpg'; } else { fallo++; ultimo='la foto pasa de 4 MB'; ya[clave]=1; continue; } }
+    catch(e){ fallo++; ultimo='no se pudo reducir la foto'; ya[clave]=1; continue; } }
    else if(b.size>3800000){ fallo++; ultimo='el archivo pasa de 4 MB'; ya[clave]=1; continue; }
    var mes=/^\d{4}-\d{2}/.test(r.fecha||'')?r.fecha.slice(0,7):'sin-fecha';
    var meta={pry:PRY,mes:mes,fuente:r.lineaNom||r.linea||'fuente',numero:r.numero||'',nombre:nombre,sello:(porPagina?('p'+pag+'-'):'')+(r.hash||''),adjuntoId:clave};
@@ -30494,7 +30497,7 @@ function movilInicioHTML(){
  h+='<div class="mv-tres"><span><b>'+hoyN+'</b><small>subidas hoy</small></span><span><b class="ambar">'+pv+'</b><small>por verificar</small></span><span><b class="rojo">'+rep+'</b><small>repetidas</small></span></div>';
  if(puedeEditar()&&(pv||rep))h+='<button type="button" class="mv-revisar" data-vista="rvm"><b>Le toca revisar</b><small>Facturas dudosas y por verificar, con su foto. Toque para verlas.</small></button>';
  if(centralArchivos()){ if(Date.now()-ORIG_LOCAL.t>60000)origContar().then(function(){ if(vista==='portada')pintar(); });
-  h+='<div class="mv-orig"><span><b>Fotos de facturas en este equipo: '+(ORIG_LOCAL.n==null?'contando…':fmt(ORIG_LOCAL.n,0))+'</b><small>'+(ORIG_LOCAL.n==null?'':(ORIG_LOCAL.falta?(fmt(ORIG_LOCAL.falta,0)+' todavía no están en el servidor: se suben solas mientras ARRAIGO esté abierto'):'Todas están también en el servidor'))+'</small></span>'+
+  h+='<div class="mv-orig"><span><b>Fotos de facturas en este equipo: '+(ORIG_LOCAL.n==null?'contando…':fmt(ORIG_LOCAL.n,0))+'</b><small>'+(ORIG_LOCAL.n==null?'':(ORIG_LOCAL.falta?(fmt(ORIG_LOCAL.falta,0)+' todavía no están en el servidor: se suben solas mientras ARRAIGO esté abierto'):(ORIG_LOCAL.n?'Todas están también en el servidor':'Este equipo no guarda fotos de facturas')))+'</small></span>'+
    (ORIG_LOCAL.falta?'<button type="button" class="mini primario" data-accion="subir-evidencia">Subir ahora</button>':'')+'</div>'; }
  h+='<button type="button" class="mv-huella" data-vista="calc"><small>Huella hasta hoy</small><b>'+fmt(R.emisiones,2)+' <small>t CO₂e</small></b></button></div>';
  return h;
