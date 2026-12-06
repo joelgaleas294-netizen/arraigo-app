@@ -5970,6 +5970,10 @@ async function srvBajar(clave){
    Se omite lo que ya está en el índice del servidor; cada vuelta sube hasta 40 para no frenar el equipo. */
 function pagDeRegistro(r){ var p=nv(r.pagina); if(p>0)return Math.round(p); var m=String(r.archivo||'').match(/p[aá]gina\s+(\d+)/i); return m?parseInt(m[1],10):0; }
 var ORIG_SIN={}; /* archivos que no están en este equipo: no se vuelven a buscar en la sesión */
+/* Los originales se suben solos: a los 8 segundos de abrir y luego cada 90 segundos mientras ARRAIGO está a la vista,
+   aunque no haya nada nuevo que sincronizar (antes solo se subían después de guardar un cambio). */
+setTimeout(function(){ try{ if(centralArchivos())subirPendientes(true); }catch(e){} },8000);
+setInterval(function(){ try{ if(centralArchivos()&&document.visibilityState==='visible')subirPendientes(true); }catch(e){} },90000);
 async function subirOriginalesCentral(silencio){
  var idx=await srvIndice(), ya={}; idx.forEach(function(y){ ya[y.adjuntoId]=1; });
  var ok=0, fallo=0, ultimo='', hechos=0, docs={}, blobs={};
@@ -17312,7 +17316,10 @@ function vistaEvidencia(){
   tarjetaCifra('En el equipo',String(pend),'sin subir a la base')+
   tarjetaCifra('Peso total',bytes?kb(bytes):'0 KB','de almacenamiento')+
  '</dl>';
- if(!assets){
+ if(centralArchivos()){
+  h+='<div class="aviso"><b>Los originales se guardan en el servidor de ARRAIGO.</b> Este equipo sube solo, en segundo plano, las fotos y páginas de PDF que tiene guardadas. Si quiere apurarlo, toque el botón.</div>'+
+   '<div class="acciones" style="margin:0 0 16px"><button type="button" class="primario" data-accion="subir-evidencia">Subir ahora los originales de este equipo</button></div>';
+ } else if(!assets){
   h+='<div class="aviso"><b>Este acceso no permite subir archivos a la base.</b> Las fotografías quedan guardadas en este equipo y se pueden ver y usar normalmente, pero no viajan a la base común. Para que lo hagan, quien tenga acceso de edición debe abrir la aplicación en este mismo equipo y usar el botón de subir, o bien pedir que a este usuario se le comparta como «puede editar».</div>';
  } else if(pend){
   h+='<div class="aviso"><b>Hay '+pend+' archivos sin subir.</b> Están guardados en este equipo. Súbalos para que queden en la base común y no dependan de este dispositivo.</div>'+
