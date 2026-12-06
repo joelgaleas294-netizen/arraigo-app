@@ -6134,8 +6134,26 @@ var assets=null, subiendo=false;
 var urlsSrv={};
 function centralArchivos(){ return !assets&&db&&db.central&&!!PRY; }
 async function srvBajar(clave){
- var r=await fetch(ARR_BASE+'/api/archivo',{method:'POST',headers:{'content-type':'application/json'},credentials:'same-origin',body:JSON.stringify({op:'bajar',clave:clave})});
- if(!r.ok)throw new Error('No se pudo bajar el original'); return await r.blob();
+ var pide=function(k){ return fetch(ARR_BASE+'/api/archivo',{method:'POST',headers:{'content-type':'application/json'},credentials:'same-origin',body:JSON.stringify({op:'bajar',clave:clave,parte:k})}); };
+ var r=await pide(null);
+ if(!r.ok)throw new Error('No se pudo bajar el original');
+ var n=parseInt(r.headers.get('x-partes')||'0',10);
+ if(!(n>0))return await r.blob();
+ /* documento grande: llega en partes de 3,5 MB y se une aquí */
+ var trozos=[await r.arrayBuffer()], tipo=r.headers.get('x-tipo')||'application/octet-stream';
+ for(var k=1;k<n;k++){ var rk=await pide(k); if(!rk.ok)throw new Error('No se pudo bajar la parte '+(k+1)+' de '+n); trozos.push(await rk.arrayBuffer()); }
+ return new Blob(trozos,{type:tipo});
+}
+/* Documento grande al servidor en partes de 3,5 MB (06/12/2026); el servidor las une y confirma la huella del total */
+async function srvSubirPartes(bb,mt){
+ var TAM=3500000, n=Math.ceil(bb.size/TAM), sub=(String(mt.adjuntoId||'doc').toLowerCase().replace(/[^a-z0-9-]/g,'')+'-'+Date.now().toString(36)).slice(0,80), d={};
+ for(var i=0;i<n;i++){
+  var parte=bb.slice(i*TAM,(i+1)*TAM), m2=Object.assign({},mt,{subida:sub,i:i,n:n});
+  var rs=await fetch(ARR_BASE+'/api/archivo?op=parte',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/octet-stream','x-arraigo-meta':encodeURIComponent(JSON.stringify(m2))},body:parte});
+  d=await rs.json().catch(function(){ return {}; });
+  if(!rs.ok||!d.ok)return {rs:rs,d:d};
+ }
+ return {rs:{ok:true,status:200},d:d};
 }
 /* Originales al servidor, factura por factura (05/12/2026). Una foto se sube tal cual; un PDF de muchas páginas
    (los compendios mensuales pasan de 4 MB) se sube página por página como imagen, una por factura, con su número.
@@ -6199,12 +6217,15 @@ async function subirOriginalesCentral(silencio){
   try{
    var rg=await archivoLeer(x.a.id), bb=rg&&rg.blob; if(!bb){ ORIG_SIN[x.a.id]=1; continue; }
    if(bb.size>3800000&&/^image\//.test(bb.type||'')){ try{ var cz2=await comprimir(bb,2400,0.85); if(cz2&&cz2.blob&&cz2.blob.size<3800000)bb=cz2.blob; }catch(e){} }
-   if(bb.size>3800000){ fallo++; ultimo='el documento «'+(x.a.nombre||'')+'» pasa de 4 MB'; ORIG_SIN[x.a.id]=1; continue; }
+   if(bb.size>60000000){ fallo++; ultimo='el documento «'+(x.a.nombre||'')+'» pasa de 60 MB'; ORIG_SIN[x.a.id]=1; continue; }
    var cn=contenedor(x.ref), ob=(cn&&cn.obj)||{}, sh=await shaHex(bb);
    var carp=ob.carpeta?(String(ob.carpeta)+' '+((carpetaArc(ob.carpeta)||[])[1]||'')):(x.donde||'Documentos');
    var mt={pry:PRY,mes:'documentos',fuente:carp,numero:String(ob.nombre||ob.referencia||x.a.nombre||'documento').slice(0,80),nombre:x.a.nombre||'documento',sello:sh,adjuntoId:x.a.id};
-   var rs=await fetch(ARR_BASE+'/api/archivo?op=subir',{method:'POST',credentials:'same-origin',headers:{'content-type':bb.type||'application/octet-stream','x-arraigo-meta':encodeURIComponent(JSON.stringify(mt))},body:bb});
-   var dd=await rs.json().catch(function(){ return {}; }); hechos++;
+   var rs, dd;
+   if(bb.size>3800000){ var PR=await srvSubirPartes(bb,mt); rs=PR.rs; dd=PR.d; }
+   else { rs=await fetch(ARR_BASE+'/api/archivo?op=subir',{method:'POST',credentials:'same-origin',headers:{'content-type':bb.type||'application/octet-stream','x-arraigo-meta':encodeURIComponent(JSON.stringify(mt))},body:bb});
+    dd=await rs.json().catch(function(){ return {}; }); }
+   hechos++;
    if(dd.code==='sin_factura'){ continue; } /* aún no llega al servidor el documento que lo anota: se reintenta en la próxima vuelta */
    if(!rs.ok||!dd.ok){ fallo++; ultimo=dd.error||('error '+rs.status); continue; }
    if(dd.sha256&&sh&&dd.sha256!==sh){ fallo++; ultimo='el servidor recibió un archivo distinto'; continue; }
@@ -8367,7 +8388,7 @@ function saludoHora(){ var h=new Date().getHours(); return h<12?'Buenos días':(
 /* Aviso rojo en la computadora (en el teléfono lo lleva la tarjeta de fotos): fotos que este equipo todavía no respalda en el servidor */
 function avisoRespaldoHTML(){ if(centralArchivos()&&Date.now()-ORIG_LOCAL.t>60000&&!ORIG_LOCAL.cont){ ORIG_LOCAL.cont=1; origContar().then(function(){ ORIG_LOCAL.cont=0; if(vista==='portada')pintar(); }); }
  if(!centralArchivos()||!ORIG_LOCAL.falta)return '';
- return '<div class="aviso-respaldo solo-escritorio" role="alert"><span><b>'+fmt(ORIG_LOCAL.falta,0)+' fotos de facturas sin respaldar en el servidor.</b> No cierre ARRAIGO ni borre los datos del navegador hasta que este aviso desaparezca.</span><button type="button" class="mini primario" data-accion="subir-evidencia">Subir ahora</button></div>'; }
+ return '<div class="aviso-respaldo solo-escritorio" role="alert"><span><b>'+(ORIG_LOCAL.falta===1?'1 archivo (factura o documento) sin respaldar en el servidor.':(fmt(ORIG_LOCAL.falta,0)+' archivos (facturas o documentos) sin respaldar en el servidor.'))+'</b> No cierre ARRAIGO ni borre los datos del navegador hasta que este aviso desaparezca.</span><button type="button" class="mini primario" data-accion="subir-evidencia">Subir ahora</button></div>'; }
 function pintarAvisoRespaldo(){ if(vista==='portada')pintar(); }
 function vistaPortada(){
  if(!PRY)return vistaPrimerPaso();
@@ -31248,7 +31269,7 @@ function movilInicioHTML(){
  h+='<div class="mv-tres"><span><b>'+hoyN+'</b><small>subidas hoy</small></span><span><b class="ambar">'+pv+'</b><small>por verificar</small></span><span><b class="rojo">'+rep+'</b><small>repetidas</small></span></div>';
  if(puedeEditar()&&(pv||rep))h+='<button type="button" class="mv-revisar" data-vista="rvm"><b>Le toca revisar</b><small>Facturas dudosas y por verificar, con su foto. Toque para verlas.</small></button>';
  if(centralArchivos()){ if(Date.now()-ORIG_LOCAL.t>60000)origContar().then(function(){ if(vista==='portada')pintar(); });
-  h+='<div class="mv-orig'+(ORIG_LOCAL.falta?' mv-orig-rojo':'')+'"><span><b>'+(ORIG_LOCAL.falta?(fmt(ORIG_LOCAL.falta,0)+' fotos sin respaldar · no cierre ARRAIGO</b><small>Fotos en este equipo: '+fmt(ORIG_LOCAL.n,0)+'. Se envían solas; toque «Subir ahora» y espere a que este aviso desaparezca.</small></span>'):('Fotos de facturas en este equipo: '+(ORIG_LOCAL.n==null?'contando…':fmt(ORIG_LOCAL.n,0))+'</b><small>'+(ORIG_LOCAL.n==null?'':(ORIG_LOCAL.falta?(fmt(ORIG_LOCAL.falta,0)+' todavía no están en el servidor: se suben solas mientras ARRAIGO esté abierto'):(ORIG_LOCAL.n?'Todas están respaldadas en el servidor':'Este equipo no guarda fotos de facturas')))+'</small></span>'))+
+  h+='<div class="mv-orig'+(ORIG_LOCAL.falta?' mv-orig-rojo':'')+'"><span><b>'+(ORIG_LOCAL.falta?(fmt(ORIG_LOCAL.falta,0)+' archivos sin respaldar · no cierre ARRAIGO</b><small>Fotos en este equipo: '+fmt(ORIG_LOCAL.n,0)+'. Se envían solas; toque «Subir ahora» y espere a que este aviso desaparezca.</small></span>'):('Fotos de facturas en este equipo: '+(ORIG_LOCAL.n==null?'contando…':fmt(ORIG_LOCAL.n,0))+'</b><small>'+(ORIG_LOCAL.n==null?'':(ORIG_LOCAL.falta?(fmt(ORIG_LOCAL.falta,0)+' todavía no están en el servidor: se suben solas mientras ARRAIGO esté abierto'):(ORIG_LOCAL.n?'Todas están respaldadas en el servidor':'Este equipo no guarda fotos de facturas')))+'</small></span>'))+
    (ORIG_LOCAL.falta?'<button type="button" class="mini primario" data-accion="subir-evidencia">Subir ahora</button>':'')+'</div>'; }
  h+='<button type="button" class="mv-huella" data-vista="calc"><small>Huella hasta hoy</small><b>'+fmt(R.emisiones,2)+' <small>t CO₂e</small></b></button></div>';
  return h;
