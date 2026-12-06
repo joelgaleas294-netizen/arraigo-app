@@ -2474,6 +2474,12 @@ main nav.subpest button[aria-current="page"]{background:#15513a!important;color:
 
 .drv-sub{margin:6px 0 8px;font-size:14px;color:var(--ink-2)}
 .drv-grid-d{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.adj-acc{display:inline-flex;gap:6px;flex-wrap:wrap;align-items:center}
+.adj-acc button{font-size:12.5px!important;padding:3px 10px!important;min-height:28px!important;border-radius:8px!important;background:#fff!important;border:1px solid #15513a!important;color:#15513a!important;font-weight:700!important;cursor:pointer}
+.adj-acc button:hover{background:#15513a!important;color:#fff!important}
+.adj-acc-i{margin-top:4px}
+.drv-dcw{display:flex;flex-direction:column;gap:6px;min-width:0}
+.drv-dc-acc{padding:0 4px}
 #v-arc button.drv-dc{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:4px!important;text-align:left!important;padding:12px!important;border-radius:12px!important;border:1px solid var(--line)!important;background:#fff!important;min-height:0!important;box-shadow:none!important;color:inherit!important;width:100%}
 #v-arc button.drv-dc:hover,#v-arc button.drv-dc.act{border-color:#1C6B43!important;box-shadow:0 0 0 2px rgba(28,107,67,.18)!important}
 .drv-dc-t{font-size:11px;font-weight:800;letter-spacing:.06em;border-radius:6px;padding:3px 7px;color:#fff;background:#6b7a72}
@@ -2546,7 +2552,7 @@ main nav.subpest button[aria-current="page"]{background:#15513a!important;color:
    <button type="button" class="btn-buscar" data-bus-abrir="1" title="Buscar facturas, originales, cálculo, factores y documentos (Ctrl K)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>Buscar</span><kbd>Ctrl K</kbd></button>
    <span class="sel-anio" id="sel-anio" hidden></span>
    <label class="btn-factura" id="btn-factura" hidden title="Abre la cámara: tome la foto de la factura y ARRAIGO la lee y la ubica en su fuente y su mes"><input type="file" accept="image/*,application/pdf" capture="environment" data-subir-factura="1" hidden><svg class="ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.6-2.2A1.5 1.5 0 0 1 9.8 5h4.4a1.5 1.5 0 0 1 1.2.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.6"/></svg><span class="bf-txt">Subir factura</span></label>
-   <label class="btn-documento" id="btn-documento" hidden title="Suba cualquier documento de respaldo: la lectura propone la carpeta y sus datos, y usted da el OK"><input type="file" multiple accept="image/*,application/pdf,.xlsx,.xls,.csv,.doc,.docx" data-aic-archivos="1" hidden><svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 18v-6M9.5 14.5 12 12l2.5 2.5"/></svg><span>Cargar documento</span></label>
+   <label class="btn-documento" id="btn-documento" hidden title="Suba cualquier documento de respaldo: la lectura propone la carpeta y sus datos, y usted da el OK"><input type="file" multiple data-aic-archivos="1" hidden><svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 18v-6M9.5 14.5 12 12l2.5 2.5"/></svg><span>Cargar documento</span></label>
    <button type="button" class="chip-verificar" id="chip-verificar" data-chip-verificar="1" hidden></button>
    <span class="barra-sep"></span>
    <button type="button" class="mini btn-refrescar" data-accion="refrescar" title="Vuelve a leer la base y repinta la pantalla"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4.5V11h-6.5"/></svg><span>Refrescar</span></button>
@@ -6068,6 +6074,7 @@ function adjuntosParaRespaldo(){
 }
 async function adjuntarArchivo(ref,tipo,file){
  var c=contenedor(ref); if(!c){msg('No se encontró dónde guardar');return;}
+ if(esPrograma(file&&file.name)){ msg('Por seguridad no se admiten programas ni instaladores (.exe, .bat, .js, .apk y similares). Suba el documento en PDF, Office, imagen, mapa o datos.'); return; }
  if(file.size>MAX_ARCHIVO){msg('El archivo pesa más de 200 MB');return;}
  msg('Procesando…');
  var r;
@@ -6210,6 +6217,31 @@ async function subirPendientes(silencio){
  if(!silencio)msg(fallo?('Subieron '+ok+', fallaron '+fallo):('Subieron '+ok+' archivos'));
  pintar();
 }
+/* Ver y descargar cualquier adjunto (06/12/2026): del equipo si está, si no del almacén del servidor */
+var EXT_PROGRAMA=/\.(exe|msi|msp|msix|appx|bat|cmd|com|scr|pif|cpl|dll|sys|drv|ocx|ps1|psm1|vbs|vbe|js|jse|mjs|wsf|wsh|hta|lnk|url|reg|inf|scf|jar|class|apk|aab|ipa|app|dmg|pkg|deb|rpm|sh|bash|zsh|run|bin|elf|iso|img|vhd|vhdx|msc|gadget|application|chm|xll|xlam|ppam|sldm|docb)\s*$/i;
+function esPrograma(n){ return EXT_PROGRAMA.test(String(n||'')); }
+function adjVisible(m){ var t=String(m&&m.mime||''), n=String(m&&m.nombre||''); return /^image\/(jpeg|png|webp|gif)|^application\/pdf|^text\/plain/.test(t)||/\.(jpe?g|png|webp|gif|pdf|txt)$/i.test(n); }
+function adjAccionesHTML(ref,m,cls){
+ return '<span class="adj-acc '+(cls||'')+'">'+(adjVisible(m)?'<button type="button" class="mini" data-adj-ver="'+esc(m.id)+'" data-ref="'+esc(ref)+'">Ver</button>':'')+
+  '<button type="button" class="mini" data-adj-bajar="'+esc(m.id)+'" data-ref="'+esc(ref)+'">Descargar</button></span>';
+}
+async function adjAbrir(ref,id,bajar){
+ var m=adjuntosDe(ref).find(function(x){ return x.id===id; }); if(!m){ msg('No se encontró el archivo'); return; }
+ var w=(!bajar)?window.open('','_blank'):null;
+ msg('Abriendo '+(m.nombre||'el archivo')+'…');
+ var u='';
+ try{ var reg=await archivoLeer(m.id); if(reg&&reg.blob)u=URL.createObjectURL(reg.blob); }catch(e){}
+ if(!u&&m.claveSrv){ try{ var b=await srvBajar(m.claveSrv); u=URL.createObjectURL(b); }catch(e){} }
+ if(!u){ try{ u=await fuenteAdjunto(m); }catch(e){} }
+ if(!u){ if(w)w.close(); msg('El archivo no está en este equipo ni en el servidor todavía'); return; }
+ if(bajar){ var a=document.createElement('a'); a.href=u; a.download=m.nombre||'documento'; document.body.appendChild(a); a.click(); a.remove(); msg('Descargando '+(m.nombre||'el archivo')); return; }
+ if(w)w.location.href=u; else window.open(u,'_blank');
+}
+document.addEventListener('click',function(ev){
+ var b=ev.target.closest&&ev.target.closest('[data-adj-ver],[data-adj-bajar]'); if(!b)return;
+ ev.preventDefault(); ev.stopPropagation();
+ adjAbrir(b.dataset.ref,b.getAttribute('data-adj-ver')||b.getAttribute('data-adj-bajar'),b.hasAttribute('data-adj-bajar'));
+},true);
 function fuenteAdjunto(meta){
  if(meta.assetId&&String(meta.assetId).indexOf('srv:')===0){ if(urlsSrv[meta.id])return Promise.resolve(urlsSrv[meta.id]);
   return archivoLeer(meta.id).then(function(reg){ if(reg&&reg.blob)return reg.blob; return srvBajar(meta.assetId.slice(4)); }).then(function(b){ var u=URL.createObjectURL(b); urlsSrv[meta.id]=u; return u; }).catch(function(){ return ''; }); }
@@ -6243,7 +6275,7 @@ function adjuntosHTML(ref,titulo,tipos,nota){
    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5h3.2L9 6h6l1.8 2.5H20v10H4Z"/><circle cx="12" cy="13" r="3.2"/></svg>'+
    esc(t[1])+'</label>';
  });
- h+='<label class="adj-boton secundario"><input type="file" multiple accept="image/*,application/pdf,.doc,.docx,.xls,.xlsx" data-adj="'+esc(ref)+'" data-tipo="documento" hidden>'+
+ h+='<label class="adj-boton secundario"><input type="file" multiple data-adj="'+esc(ref)+'" data-tipo="documento" hidden>'+
   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 3.5H7a1.5 1.5 0 0 0-1.5 1.5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8.5Z"/><path d="M13.5 3.5v5h5"/></svg>Adjuntar archivo</label>';
  h+='</div>';
  if(lista.length){
@@ -6253,7 +6285,7 @@ function adjuntosHTML(ref,titulo,tipos,nota){
     '<span class="adj-pie"><span class="adj-tipo">'+esc(m.tipo)+'</span>'+
     '<span class="adj-dato">'+esc((m.fecha||'').slice(0,10))+' · '+kb(m.bytes)+'</span>'+
     '<span class="adj-dato">'+(m.lat!=null?('georreferenciada ±'+m.acc+' m'):'sin coordenada')+'</span>'+
-    '<span class="adj-dato '+(m.assetId?'ok':'')+'">'+(m.assetId?'en la base':'en el equipo')+'</span></span>'+
+    '<span class="adj-dato '+(m.assetId?'ok':'')+'">'+(m.assetId?'en la base':'en el equipo')+'</span>'+adjAccionesHTML(ref,m,'adj-acc-i')+'</span>'+
     '<button type="button" class="adj-quitar" data-quitar="'+esc(m.id)+'" data-ref="'+esc(ref)+'" aria-label="Quitar">×</button></div>';
   });
   h+='</div>';
@@ -14253,7 +14285,7 @@ function fichaArcDoc(d){
   h+='<ul class="lista">';
   adj.forEach(function(a){
    h+='<li>'+esc(a.nombre||'archivo')+' · '+esc(pesoArc(a.bytes))+
-    ' · '+esc(String(a.fecha||'').slice(0,10))+
+    ' · '+esc(String(a.fecha||'').slice(0,10))+' '+adjAccionesHTML('arcdoc:'+d.id,a,'adj-acc-l')+
     (puedeEditar()?' <button type="button" class="mini" data-accion="arc-quitar-adj" data-id="'+esc(d.id)+'" data-adj="'+esc(a.id)+'">quitar</button>':'')+
     '</li>';
   });
@@ -14265,7 +14297,7 @@ function fichaArcDoc(d){
  h+='<div class="campo"><label>Enlace en Google Drive</label><input type="text" data-arc-drive="'+esc(d.id)+'" value="'+esc(driveUrl(d))+'" placeholder="pegue el enlace del archivo en Drive"'+(puedeEditar()?'':' disabled')+'></div>';
  if(puedeEditar()){
   h+='<div class="acciones">'+
-   '<label class="adj-boton"><input type="file" multiple accept="image/*,application/pdf,.doc,.docx,.xls,.xlsx,.csv,.txt" data-adj="arcdoc:'+esc(d.id)+'" data-tipo="documento" hidden>Adjuntar archivo</label>'+
+   '<label class="adj-boton"><input type="file" multiple data-adj="arcdoc:'+esc(d.id)+'" data-tipo="documento" hidden>Adjuntar archivo</label>'+
    (adj.length&&lecDisponible()
      ? ' <button type="button" class="primario" data-accion="arc-leer" data-id="'+esc(d.id)+'"'+(LEC.trabajando[d.id]?' disabled':'')+'>'+(LEC.trabajando[d.id]?'Leyendo…':(d.lectura?'Leer de nuevo':'Leer el documento'))+'</button>'
      : '')+
@@ -14577,12 +14609,13 @@ async function aicLeer(q){
  q.estado='leyendo'; pintar();
  try{
   if(!lecDisponible()&&CAP.api!==true){ try{ await capComprobarApi(); }catch(e){} }
-  var lector=capLector(), imgs=await aicImagenes(q.file), r=null;
-  if(!lector||!imgs.length){ q.sug={carpeta:aicPorNombre(q.file.name),motivo:lector?'El archivo no es una imagen ni un PDF: la carpeta se propone por su nombre.':'No se pudo conectar con el servicio de lectura (revise la conexión y pulse «Leer de nuevo»): la carpeta se propone por el nombre del archivo.',nombre:String(q.file.name||'').replace(/\.[A-Za-z0-9]{1,5}$/,''),fuentes:[],datos:[]}; q.estado='listo'; pintar(); return; }
-  if(lector==='claude')r=await LEC.fn.json(aicPrompt(q.file.name),{images:imgs,modelTier:'default',cache:false});
+  var lector=capLector(), imgs=await aicImagenes(q.file), r=null, txt='';
+  if(lector&&!imgs.length&&/\.(csv|tsv|txt|md|json|geojson|wkt|kml|gpx|xml)$/i.test(String(q.file.name||''))&&q.file.size<400000){ try{ txt=(await q.file.text()).slice(0,60000); }catch(e){} }
+  if(!lector||(!imgs.length&&!txt)){ q.sug={carpeta:aicPorNombre(q.file.name),motivo:lector?'El archivo no es una imagen ni un PDF: la carpeta se propone por su nombre.':'No se pudo conectar con el servicio de lectura (revise la conexión y pulse «Leer de nuevo»): la carpeta se propone por el nombre del archivo.',nombre:String(q.file.name||'').replace(/\.[A-Za-z0-9]{1,5}$/,''),fuentes:[],datos:[]}; q.estado='listo'; pintar(); return; }
+  if(lector==='claude')r=await LEC.fn.json(aicPrompt(q.file.name)+(txt?'\n\nCONTENIDO DEL ARCHIVO (texto):\n'+txt:''),{images:imgs,modelTier:'default',cache:false});
   else {
    var urls=[]; for(var i=0;i<imgs.length;i++)urls.push(await capDataURL(imgs[i]));
-   var resp, o; for(var k=0;k<4;k++){ resp=await fetch(ARR_BASE+'/api/leer-factura',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({imagenes:urls,texto:'',instruccion:aicPrompt(q.file.name),calidad:'alta'})}); o=await resp.json().catch(function(){ return null; }); if(resp.status!==429)break; await capEspera(12000*(k+1)); }
+   var resp, o; for(var k=0;k<4;k++){ resp=await fetch(ARR_BASE+'/api/leer-factura',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({imagenes:urls,texto:txt,instruccion:aicPrompt(q.file.name),calidad:'alta'})}); o=await resp.json().catch(function(){ return null; }); if(resp.status!==429)break; await capEspera(12000*(k+1)); }
    if(!resp.ok||!o||!o.ok)throw new Error((o&&o.text)||('el servicio respondió '+resp.status));
    r=o.datos;
   }
@@ -14599,6 +14632,7 @@ async function aicLeer(q){
 }
 async function aicAgregar(files){
  if(!puedeEditar()){ msg('Su cuenta no puede agregar documentos'); return; }
+ var prog=[].filter.call(files,function(f){ return esPrograma(f.name); }); if(prog.length){ msg('Se omitieron '+prog.length+' programas o instaladores: por seguridad no se admiten.'); files=[].filter.call(files,function(f){ return !esPrograma(f.name); }); if(!files.length)return; }
  try{ capComprobarApi(); }catch(e){}
  for(var i=0;i<files.length;i++){ var q={id:'aic'+(++AIC.seq),file:files[i],estado:'espera',sug:null}; AIC.cola.push(q); }
  vista!=='arc'?ir('arc'):pintar();
@@ -14682,7 +14716,7 @@ function drvHerr(cs,ed){
  var vista=sel.arcVista||'cuadricula';
  return '<div class="drv-herr"><input type="search" class="drv-filtro" data-arc-buscar="1" value="'+esc(sel.arcBuscar||'')+'" placeholder="Filtrar en esta carpeta">'+
   '<div class="drv-seg" role="group" aria-label="Vista"><button type="button" data-drv-vista="cuadricula" class="'+(vista==='cuadricula'?'act':'')+'" title="Cuadrícula">▦</button><button type="button" data-drv-vista="lista" class="'+(vista==='lista'?'act':'')+'" title="Lista">☰</button></div>'+
-  (ed?'<label class="drv-cargar" title="Suba cualquier documento: la lectura propone la carpeta y sus datos, y usted da el OK"><input type="file" multiple accept="image/*,application/pdf,.xlsx,.xls,.csv,.doc,.docx" data-aic-archivos="1" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>Cargar documento</label>':'')+
+  (ed?'<label class="drv-cargar" title="Suba cualquier documento: la lectura propone la carpeta y sus datos, y usted da el OK"><input type="file" multiple data-aic-archivos="1" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>Cargar documento</label>':'')+
   (ed?'<details class="drv-agregar"><summary>Agregar ▾</summary><div class="drv-menu">'+
    '<label class="drv-op"><input type="file" multiple data-arc-archivos="1" hidden>Subir archivos'+(cs&&cs.indexOf('g:')!==0?' a '+esc(cs):'')+'</label>'+
    '<button type="button" class="drv-op" data-accion="arc-nuevo" data-carpeta="'+esc(cs&&cs.indexOf('g:')!==0?cs:'00')+'">Anotar un documento sin archivo</button>'+
@@ -14694,7 +14728,10 @@ function drvCarpetaCard(id,nombre,meta,tags,activo){
  return '<button type="button" class="drv-fc'+(activo?' act':'')+'" data-drv="'+esc(id)+'"><span class="drv-fc-ico">'+ICO_CARPETA+'</span><span class="drv-fc-tx"><span class="drv-fc-n" title="'+esc(nombre)+'">'+esc(nombre)+'</span><span class="drv-fc-m">'+meta+'</span>'+(tags?'<span>'+tags+'</span>':'')+'</span></button>';
 }
 function drvDocCard(d){
- var r=drvRespaldo(d), t=drvTipo(d), ab=sel.arcAbierto===d.id;
+ var r=drvRespaldo(d), t=drvTipo(d), ab=sel.arcAbierto===d.id, a0=(d.adjuntos||[])[0];
+ return '<div class="drv-dcw">'+drvDocBoton(d,r,t,ab)+(a0?adjAccionesHTML('arcdoc:'+d.id,a0,'drv-dc-acc'):'')+'</div>';
+}
+function drvDocBoton(d,r,t,ab){
  return '<button type="button" class="drv-dc'+(ab?' act':'')+'" data-sx="arc-abrir" data-id="'+esc(d.id)+'"><span class="drv-dc-t drv-t-'+t+'">'+esc(t)+'</span>'+
   '<span class="drv-dc-n">'+esc(d.nombre||'Documento sin nombre')+'</span><span class="drv-dc-m">'+esc([d.emisor,d.fecha||d.periodo].filter(Boolean).join(' · ')||'sin datos')+'</span>'+
   '<span class="drv-est drv-est-'+r[0]+'">'+esc(r[1])+'</span></button>';
@@ -33982,7 +34019,7 @@ window.__nucleo=(function(){ var O={
  lec:function(){return LEC;},
  lecPrompt:function(d){return lecPrompt(d);},
  lecAplicar:function(i,c){return lecAplicar(i,c);},
- arcDocs:function(){return arcDocs();},
+ arcDocs:function(){return arcDocs();}, arcPrueba:function(nom,f){ S.archivo=S.archivo||{}; S.archivo.docs=S.archivo.docs||[]; var d=arcNuevo('02.1'); d.nombre=nom; S.archivo.docs.push(d); sel.arcCarpeta='02.1'; sel.arcAbierto=d.id; return adjuntarArchivo('arcdoc:'+d.id,'documento',f).then(function(){ return d.id; }); }, esPrograma:function(n){ return esPrograma(n); },
  arcImportarIndice:function(L){return arcImportarIndice(L);},
  marcar:function(r){return marcar(r);}, anotar:function(a,b,c,d,e){return anotar(a,b,c,d,e);}, guardarLocal:function(){return guardarLocal();},
  numTxt:function(v,d){return numTxt(v,d);}, capAnular:function(id,m){return capAnular(id,m);},
