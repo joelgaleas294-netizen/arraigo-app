@@ -27905,10 +27905,11 @@ async function calcExcel(){
   fxMap[k]=R; return R;
  }
  /* datos de actividad con fórmulas */
- var cab=[{b:'Ámbito'},{b:'Finca'},{b:'Categoría'},{b:'Fuente'},{b:'Unidad'}].concat(MS.map(function(k){return {b:mesNom(k)};})).concat([{b:'Sin factura con fecha'},{b:'Total del período'},
+ var cab=[{b:'Ámbito'},{b:'Finca'},{b:'Categoría'},{b:'Fuente'},{b:'Unidad'}].concat([{b:'Total del período'},
   {b:'Conversión a la unidad del factor'},{b:'Cantidad en la unidad del factor'},{b:'Factor CO₂, kg por unidad'},{b:'Factor CH₄, kg por unidad'},{b:'Factor N₂O, kg por unidad'},{b:'Otros GEI, kg CO₂e por unidad'},{b:'Factor de la fuente, kg CO₂e por unidad'},{b:'Unidad del factor'},{b:'Ajuste conservador'},
-  {b:'t CO₂e del CO₂'},{b:'t CO₂e del CH₄'},{b:'t CO₂e del N₂O'},{b:'t CO₂e de otros GEI'},{b:'t CO₂e de la fuente'},{b:'t CO₂e de fabricación'},{b:'Archivos de respaldo'}]);
- var da=[cab], c0=5, cTot=c0+MS.length+1;
+  {b:'t CO₂e del CO₂'},{b:'t CO₂e del CH₄'},{b:'t CO₂e del N₂O'},{b:'t CO₂e de otros GEI'},{b:'t CO₂e de la fuente'},{b:'t CO₂e de fabricación'},{b:'Archivos de respaldo'}]).concat(MS.map(function(k){return {b:mesNom(k)};})).concat([{b:'Sin factura con fecha'}]);
+ /* El desglose por gas va primero, junto a la fuente; el detalle por mes queda a la derecha y suma el total */
+ var da=[cab], cTot=5, c0=cTot+17;
  function fila(amb,fz,l,cat,fid){
   var q=cantidad(l,cat,fid); if(!(q>0))return;
   var M={}; registros().forEach(function(r){ if(r.estado==='anulado'||r.estado==='pendiente'||r.linea!==l.id||r.cat!==cat||String(r.fid||'')!==String(fid||''))return; var k=mesDeRegistro(r); M[k]=(M[k]||0)+(nv(r.cantidadLinea)||0); });
@@ -27916,7 +27917,7 @@ async function calcExcel(){
   var R=da.length+1, cc=CL_GRUPOS.da.c.filter(function(x){return x[0]===clCarpetaDeLinea(l);})[0]||['','Otros'];
   var conv=conver(l,cat,fid), fac=factor(l,cat,fid), aj=ajusteCons(l)*ajusteDato(l,cat,fid), dir=esDirecta(l), FR=filaFactor(l,fac,dir);
   var L=function(c){ return colLetra(c)+R; }, Fx=function(col){ return "'Factores'!"+col+FR; };
-  var row=[amb,fz||'',cc[1],l.et,l.un].concat(MS.map(function(k){return M[k]?Math.round(M[k]*1e6)/1e6:'';})).concat([Math.round(Math.max(0,q-sm)*1e6)/1e6]);
+  var row=[amb,fz||'',cc[1],l.et,l.un];
   row.push({f:'SUM('+colLetra(c0)+R+':'+colLetra(c0+MS.length)+R+')',v:q,s:3});
   row.push(conv);
   row.push({f:L(cTot)+'*'+L(cTot+1),v:q*conv,s:2});
@@ -27928,12 +27929,13 @@ async function calcExcel(){
   row.push({f:'SUM('+L(cTot+10)+':'+L(cTot+13)+')',v:tco2Linea(l,cat,fid),s:3});
   row.push(tco2Linea2(l,cat,fid)||'');
   row.push(nEvidenciaLinea(l,cat,fid));
+  row=row.concat(MS.map(function(k){return M[k]?Math.round(M[k]*1e6)/1e6:'';})).concat([Math.round(Math.max(0,q-sm)*1e6)/1e6]);
   da.push(row);
  }
  S.fincas.forEach(function(f){ lineasDe('finca').forEach(function(l){ fila('Finca',f.codigo||f.productor||'',l,'finca',f.id); }); });
  lineasDe('org').forEach(function(l){ fila(EX[l.id]?'Exportación':'Beneficio y planta','',l,'org',null); });
  var nDa=da.length-1;
- if(da.length>1){ var n=da.length, tot=[{v:'Total del período',s:12},'','','','']; for(var c=c0;c<=cTot+16;c++)tot.push('');
+ if(da.length>1){ var n=da.length, tot=[{v:'Total del período',s:12},'','','','']; for(var c=cTot;c<=c0+MS.length;c++)tot.push('');
   for(var cc2=cTot+10;cc2<=cTot+15;cc2++)tot[cc2]={f:'SUM('+colLetra(cc2)+'2:'+colLetra(cc2)+n+')',s:7};
   da.push(tot); }
  /* facturas y registros */
@@ -27950,7 +27952,7 @@ async function calcExcel(){
   ['Regla de asignación',(P.asignacion||'Por masa')+', '+D.C.asig+' % al café oro'],['Potenciales de calentamiento',serieDeclarada()+' a 100 años'],
   ['Regla de cálculo','t CO₂e = Total × Conversión × Factor ÷ 1000 × Ajuste (el divisor es 1 cuando el factor está en t CO₂e). La huella por kg = emisiones dentro del límite × asignación ÷ kg de café oro; por unidad = huella por kg × kg de la presentación, más empaque y flete marítimo.'],
   ['Condición del resultado','Medición propia de la organización hasta la verificación independiente.'],['Generado',new Date().toISOString().replace('T',' ').slice(0,16)+' · Programa ARRAIGO, JJ Global']];
- var est=[4,4,4,4,4].concat(MS.map(function(){return 2;})).concat([2,3,2,2,2,2,2,2,3,4,2,2,2,2,2,3,2,9]);
+ var est=[4,4,4,4,4].concat([3,2,2,2,2,2,2,3,4,2,2,2,2,2,3,2,9]).concat(MS.map(function(){return 2;})).concat([2]);
  var PRX=await protParaExportar(), cod=['ARR','CALC',((pryActual()&&pryActual().codigo)||'PRY').replace(/[^A-Za-z0-9-]/g,''),hoy().replace(/-/g,'')].join('-');
  var tituloX='Calculadora de huella de carbono, libro para el auditor';
  var port=portadaExcel(tituloX,cod,[['Organización',perV('razon')||S.perfil.organizacion||''],['Proyecto y ciclo',((pryActual()&&pryActual().codigo)||'')+', ciclo '+(S.perfil.ciclo||'')],['Producto',pv('producto','Café verde (oro) exportado')],
@@ -27968,7 +27970,7 @@ async function calcExcel(){
   {nombre:'Resultado',filas:res,congelar:{x:0,y:1},anchos:[30,18,18,18,22,16,18,18],estilos:[4,4,6,2,2,2,2,6]},
   {nombre:'Camino del cálculo',filas:et,filtro:true,congelar:{x:0,y:1},anchos:[30,46,30,22,18,18],estilos:[4,4,4,4,8,2]},
   {nombre:'Por gas',filas:gs,filtro:true,tabla:{filas:nGs},congelar:{x:1,y:1},anchos:[44,60,16,16,14,16,14,12,12,12,12,16,16,16,16,18],estilos:[4,4,2,2,4,2,2,2,2,2,2,2,2,2,2,3]},
-  {nombre:'Datos de actividad',filas:da,filtro:true,tabla:{filas:nDa},congelar:{x:4,y:1},anchos:[18,12,22,46,22].concat(MS.map(function(){return 14;})).concat([16,18,16,18,16,16,16,16,18,26,14,16,16,16,16,18,16,14]),estilos:est},
+  {nombre:'Datos de actividad',filas:da,filtro:true,tabla:{filas:nDa},congelar:{x:4,y:1},anchos:[18,12,22,46,22].concat([18,16,18,16,16,16,16,18,26,14,16,16,16,16,18,16,14]).concat(MS.map(function(){return 14;})).concat([16]),estilos:est},
   {nombre:'Facturas y registros',filas:rg,filtro:true,tabla:{filas:rg.length-1},paginasAncho:3,repetirFila1:true,congelar:{x:0,y:1},anchos:[11,16,24,13,10,36,32,11,14,11,14,18,30,8,66,18,18,12,12,26,12,12,12,18,50],estilos:[4,4,4,4,4,4,4,6,4,8,3,4,4,9,4,4,4,4,4,4,4,4,4,4,4]},
   {nombre:'Factores',filas:fx,filtro:true,tabla:{filas:fx.length-1},congelar:{x:1,y:1},anchos:[46,18,16,16,14,16,18,12,12,12,20,34,14,60,10],estilos:[4,4,2,2,4,2,2,2,2,2,3,4,4,4,4]},
   {nombre:'Bases del cálculo',filas:bas,congelar:{x:0,y:1},anchos:[36,110],estilos:[4,4]}],
