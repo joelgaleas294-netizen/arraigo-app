@@ -2396,10 +2396,10 @@ main table.tg tr[style*="acento-suave"]>td,main table.tg tr.tg-total>td,main tab
  .fla-alc{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin:8px 0 14px}
  .fla-alc fieldset{border:1px solid var(--borde,#dcd8cc);border-radius:10px;padding:8px 12px;margin:0}
  .fla-alc legend{font-weight:700;padding:0 4px;color:#15513a}
- #v-flu .fla-alc label{display:flex!important;flex-direction:row!important;gap:10px;align-items:flex-start;padding:5px 0;margin:0!important;cursor:pointer;text-transform:none!important;letter-spacing:0!important;font-size:15px!important;font-weight:400!important;color:inherit!important;line-height:1.35}
- #v-flu .fla-alc input[type=checkbox]{width:18px!important;height:18px!important;min-height:0!important;min-width:0!important;flex:none;margin:1px 0 0!important;padding:0!important;accent-color:#15513a}
- #v-flu .fla-alc small{color:#9a978e}
- #v-flu .fla-alc label.fla-fuera{color:#9a978e!important;cursor:default}
+ #v-fla .fla-alc label{display:flex!important;flex-direction:row!important;gap:10px;align-items:flex-start;padding:5px 0;margin:0!important;cursor:pointer;text-transform:none!important;letter-spacing:0!important;font-size:15px!important;font-weight:400!important;color:inherit!important;line-height:1.35}
+ #v-fla .fla-alc input[type=checkbox]{width:18px!important;height:18px!important;min-height:0!important;min-width:0!important;flex:none;margin:1px 0 0!important;padding:0!important;accent-color:#15513a}
+ #v-fla .fla-alc small{color:#9a978e}
+ #v-fla .fla-alc label.fla-fuera{color:#9a978e!important;cursor:default}
  .fla-ley{display:flex;flex-wrap:wrap;gap:6px 16px;margin:6px 0 8px;font-size:13px;align-items:center}
  .fla-ley i{display:inline-block;width:18px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
  .fla-n{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#15513a;color:#fff;font-size:12px;margin-right:6px}
@@ -2407,11 +2407,11 @@ main table.tg tr[style*="acento-suave"]>td,main table.tg tr.tg-total>td,main tab
  .fla-svg g[data-fla-u]:hover rect,.fla-svg g[data-fla-u]:focus rect{stroke-width:2.4}
  .fla-det{border:1.5px solid #15513a;border-radius:12px;padding:12px 16px;margin:12px 0;background:#fbfdfb}
  .fla-det h3{margin:0 0 4px}
- #v-flu .fla-ruta{list-style:none!important;padding:0!important;margin:8px 0;display:grid;gap:8px}
- #v-flu .fla-ruta li{list-style:none!important;margin:0!important;padding:0!important}
+ #v-fla .fla-ruta{list-style:none!important;padding:0!important;margin:8px 0;display:grid;gap:8px}
+ #v-fla .fla-ruta li{list-style:none!important;margin:0!important;padding:0!important}
  .fla-ruta li{counter-increment:fla}
- #v-flu .fla-paso{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:3px;width:100%!important;text-align:left!important;border:1px solid var(--borde,#dcd8cc)!important;border-radius:10px!important;padding:10px 12px!important;background:#fff!important;color:#1d2420!important;cursor:pointer;font-size:15px!important;font-weight:400!important;text-transform:none!important;letter-spacing:0!important;min-height:0!important;box-shadow:none!important}
- #v-flu .fla-paso b{font-size:16px}
+ #v-fla .fla-paso{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:3px;width:100%!important;text-align:left!important;border:1px solid var(--borde,#dcd8cc)!important;border-radius:10px!important;padding:10px 12px!important;background:#fff!important;color:#1d2420!important;cursor:pointer;font-size:15px!important;font-weight:400!important;text-transform:none!important;letter-spacing:0!important;min-height:0!important;box-shadow:none!important}
+ #v-fla .fla-paso b{font-size:16px}
  .fla-paso:hover{border-color:#15513a}.fla-paso small{color:#5f6b66}
  .fla-ini{display:inline-block;background:#15513a;color:#fff;border-radius:999px;padding:1px 9px;font-size:12px;margin-left:6px}
  .fla-doc{margin-top:22px;border-top:1px solid var(--borde,#dcd8cc);padding-top:12px}.fla-doc summary{cursor:pointer}
@@ -2490,6 +2490,7 @@ main table.tg tr[style*="acento-suave"]>td,main table.tg tr.tg-total>td,main tab
    <section id="v-calc" hidden></section>
    <section id="v-dsh" hidden></section>
    <section id="v-flu" hidden></section>
+   <section id="v-fla" hidden></section>
    <section id="v-exc" hidden></section>
    <section id="v-sig" hidden></section>
    <section id="v-ici" hidden></section>
@@ -6226,6 +6227,7 @@ function odsDeclarables(){
 
 /* ====== módulos ====== */
 var ICO={
+ fla:'<rect x="8" y="3" width="8" height="5" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/><rect x="14" y="16" width="7" height="5" rx="1.5"/><path d="M12 8v4M6.5 16v-4h11v4"/>',
  calc:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8"/><path d="M8 11h.01M12 11h.01M16 11h.01M8 14.5h.01M12 14.5h.01M16 14.5h.01M8 18h.01M12 18h4"/>',
  ing:'<path d="M12 3v12"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>',
  per:'<path d="M4 20V6l8-3 8 3v14"/><path d="M9 20v-5h6v5"/><path d="M8 9h2M14 9h2M8 12h2M14 12h2"/>',
@@ -6331,8 +6333,10 @@ var MODULOS=[
   des:'Fotografías y verificación de cada área del alcance de la medición, con fecha, autor y coordenada.'},
  {id:'exc',scol:'s2',codigo:'MOD-EXC',nom:'Exclusiones y criterio de corte',col:'m2',etapa:'preparar',paso:3.5,
   des:'Cada flujo que normalmente existe en la operación, con su estado (incluido, excluido, no ocurre o fuera del límite), su razón y su peso frente al criterio de corte.'},
- {id:'flu',scol:'s5',codigo:'MOD-FLU',nom:'Flujograma de emisiones',col:'m5',etapa:'cerrar',paso:15.1,
+ {id:'fla',scol:'s5',codigo:'MOD-FLA',nom:'Flujograma de emisiones',col:'m5',etapa:'definir',paso:2.5,
   des:'La cadena de la organización (fincas, acopio, beneficio húmedo y seco, aguas mieles, abonos orgánicos, almacén, flota, oficinas y exportación): se marcan las unidades que aplican y el flujograma muestra dónde nace cada emisión, qué dato pide, qué documento lo sustenta y por dónde empezar a verificar.'},
+ {id:'flu',scol:'s5',codigo:'MOD-FLU',nom:'Diagrama del proceso',col:'m5',etapa:'cerrar',paso:15.1,
+  des:'El diagrama de flujo del proceso de la organización, según su documento oficial, con cada fuente de emisión ubicada en su etapa, rotulada con su lugar y ordenada por peso.'},
  {id:'dsh',scol:'s1',codigo:'MOD-DSH',nom:'Dashboard',col:'m1',etapa:'cerrar',paso:15.2,
   des:'Las cifras del estudio y sus gráficos en una sola pantalla: emisiones, huella por unidad, categorías, etapas, gases, fuentes principales, meses y estado para declarar.'},
  {id:'sig',scol:'s6',codigo:'MOD-SIG',nom:'Intensidad y significancia',col:'m6',etapa:'cerrar',paso:15.5,
@@ -7960,7 +7964,7 @@ function repCFPPresentaciones(){
 }
 
 /* ====== navegación ====== */
-var VISTAS=['evo','usu','rvm','calc','dsh','flu','exc','sig','ici','fot','ing','per','hcp','inf','portada','cap','cds','pre','asi','aju','map','rep','apr','org','pry','pai','bib','cfg','tal','fincas','pod','ins','ben','cal','ods','car','con','evi','arc','dia','res','mit','ver','aui','iai','vqr'];
+var VISTAS=['evo','fla','usu','rvm','calc','dsh','flu','exc','sig','ici','fot','ing','per','hcp','inf','portada','cap','cds','pre','asi','aju','map','rep','apr','org','pry','pai','bib','cfg','tal','fincas','pod','ins','ben','cal','ods','car','con','evi','arc','dia','res','mit','ver','aui','iai','vqr'];
 var VISTA_HIST=[];
 function ir(v,atras){
  /* Un enlace a un módulo que ya no existe lleva a la portada en lugar de dejar la pantalla en blanco */
@@ -28878,15 +28882,16 @@ function flaSeccion(){
  h+='<h2 class="calc-h2">3. Por dónde empezar la verificación</h2>'+flaRuta(D);
  return h;
 }
-/* El diagrama del documento de proceso de CAFICO se conserva como segundo bloque, solo para esa organización */
-function fluEsCafico(){ var t=String(perV('razon')||(S.perfil&&S.perfil.organizacion)||(pryActual()&&pryActual().empresa)||'').toLowerCase(); return /corquin|cafico/.test(t); }
+/* Pestaña propia «Flujograma de emisiones» (fla); el diagrama del documento de proceso queda en «Diagrama del proceso» (flu) */
+function vistaFlujoAlcance(){
+ var h=cabModulo('fla','');
+ if(!PRY)return h+'<p class="calc-vacio">Abra un proyecto.</p>';
+ return h+'<div class="fla">'+flaSeccion()+'</div>';
+}
 function vistaFlujoEmisiones(){
  var h=cabModulo('flu','');
  if(!PRY)return h+'<p class="calc-vacio">Abra un proyecto.</p>';
- h+='<div class="fla">'+flaSeccion()+'</div>';
- if(!fluEsCafico())return h;
- h+='<details class="fla-doc"><summary><b>Diagrama del proceso según el documento '+esc(FLU_DOC.codigo)+'</b> <small>(puntos de emisión rotulados sobre el diagrama oficial de la organización)</small></summary>';
- return h+vistaFlujoDoc()+'</details>';
+ return h+vistaFlujoDoc();
 }
 function vistaFlujoDoc(){
  var h='';
@@ -29649,6 +29654,7 @@ ICO.sig='<path d="M4 20h16"/><path d="M7 16v-4"/><path d="M12 16V8"/><path d="M1
 var NAV_GRUPOS=[
  ['Definir el estudio',[
   ['hcp','Estudio ISO 14067',['hcp','per','cfg','exc']],
+  ['fla','Flujograma de emisiones',['fla']],
   ['pai','Factores de emisión',['pai']]]],
  ['Capturar datos',[
   ['cap','Facturas y registros',['cap','rvm','cds']],
@@ -29664,10 +29670,10 @@ var NAV_GRUPOS=[
 ];
 var NAV_MAS=[['usu','Usuarios y mi cuenta'],['ods','Vinculación con los ODS'],['rep','Otros reportes'],['aju','Ajustes']];
 var SUBPEST_NOM={dsh:'Dashboard',evo:'Evolución del estudio',rvm:'Revisión del mes',exc:'Exclusiones y criterio de corte',hcp:'Estudio',per:'Perfil de la organización',cfg:'Configuración del cálculo',cap:'Subir facturas',cds:'Conciliar sustentos',
- arc:'Documentos',fot:'Evidencia fotográfica',flu:'Flujograma de emisiones',ben:'Beneficio y planta',fincas:'Fincas y productores',ins:'Emisiones de la finca',ver:'Verificación',con:'Control de la medición'};
+ arc:'Documentos',fot:'Evidencia fotográfica',flu:'Diagrama del proceso',fla:'Flujograma de emisiones',ben:'Beneficio y planta',fincas:'Fincas y productores',ins:'Emisiones de la finca',ver:'Verificación',con:'Control de la medición'};
 function navMiembroVisible(id){
  if(id==='fincas'||id==='ins')return moduloVisible(id)&&(S.fincas||[]).length>0;
- if(id==='sig'||id==='ici'||id==='fot'||id==='dsh'||id==='flu'||id==='exc')return true;
+ if(id==='sig'||id==='ici'||id==='fot'||id==='dsh'||id==='flu'||id==='fla'||id==='exc')return true;
  if(id==='rvm')return moduloVisible('cap');
  if(id==='evo')return true;
  return moduloVisible(id);
@@ -31423,6 +31429,7 @@ function pintarBase(){
  else if(vista==='calc')$('v-calc').innerHTML=vistaCalculadora();
  else if(vista==='dsh')$('v-dsh').innerHTML=vistaDashboard();
  else if(vista==='flu')$('v-flu').innerHTML=vistaFlujoEmisiones();
+ else if(vista==='fla')$('v-fla').innerHTML=vistaFlujoAlcance();
  else if(vista==='exc')$('v-exc').innerHTML=vistaExclusiones();
  else if(vista==='sig')$('v-sig').innerHTML=vistaSignificancia();
  else if(vista==='ici')$('v-ici').innerHTML=vistaInformeInterno();
