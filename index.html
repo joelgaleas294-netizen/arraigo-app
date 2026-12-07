@@ -30380,7 +30380,12 @@ async function cadenaAsignar(Q){
  if(!capProblemas(Q).length){
   var h=Q.hash, pg=Q.pagina||0, antes=CADENA.otroAnio||0;
   if(await capConfirmar(Q,true)){
-   registros().forEach(function(r){ if(r.hash===h&&(r.pagina||0)===pg&&r.estado==='vigente'&&r.porVerificar===undefined){ r.porVerificar=true; } });
+   /* El OK que se da a cada foto al tomarla es la verificación (07/12/2026, decisión del responsable de CAFICO): la factura
+      queda verificada por quien la tomó. Solo queda por verificar la que trae una alerta de la lectura. */
+   var quienV=quienEdita(), ahoraV=new Date().toISOString();
+   registros().forEach(function(r){ if(r.hash===h&&(r.pagina||0)===pg&&r.estado==='vigente'&&r.porVerificar===undefined){
+    var alertas=[]; try{ alertas=capAlertas(r)||[]; }catch(e){}
+    if(alertas.length)r.porVerificar=true; else { r.porVerificar=false; r.verificadoPor=quienV; r.verificadoEn=ahoraV; r.verificadoAl='foto'; } } });
    marcar('captura/registros'); if((CADENA.otroAnio||0)===antes){ CADENA.reg++; envioSet(Q.envio,{estado:'asignada'}); } else envioSet(Q.envio,{estado:'otroAnio'}); return;
   }
  }
