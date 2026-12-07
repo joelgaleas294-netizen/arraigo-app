@@ -6171,6 +6171,7 @@ async function srvSubirPartes(bb,mt){
    Se omite lo que ya está en el índice del servidor; cada vuelta sube hasta 40 para no frenar el equipo. */
 function pagDeRegistro(r){ var p=nv(r.pagina); if(p>0)return Math.round(p); var m=String(r.archivo||'').match(/p[aá]gina\s+(\d+)/i); return m?parseInt(m[1],10):0; }
 var ORIG_SIN={}; /* archivos que no están en este equipo: no se vuelven a buscar en la sesión */
+var ORIG_ESPERA={}; /* fotos cuya factura aún no llegaba al servidor: se reintentan al subir la factura o al minuto */
 var ORIG_LOCAL={n:null,falta:null,t:0};
 async function origContar(){
  try{ var claves=await idbOp('readonly',function(st){ return st.getAllKeys(); }); var K={}; (claves||[]).forEach(function(k){ K[String(k)]=1; });
@@ -6193,6 +6194,7 @@ async function subirOriginalesCentral(silencio){
  for(var i=0;i<L.length&&hechos<40;i++){ var r=L[i];
   try{
    var pg0=pagDeRegistro(r); if(ya[r.adjuntoId]||(pg0&&ya[r.adjuntoId+'#p'+pg0])||ORIG_SIN[r.adjuntoId])continue;
+   if(ORIG_ESPERA[r.adjuntoId]&&Date.now()-ORIG_ESPERA[r.adjuntoId]<60000)continue;
    if(!(r.adjuntoId in blobs)){ var reg=await archivoLeer(r.adjuntoId); blobs[r.adjuntoId]=reg&&reg.blob?reg.blob:null; if(!blobs[r.adjuntoId])ORIG_SIN[r.adjuntoId]=1; }
    var b=blobs[r.adjuntoId]; if(!b)continue;
    var esPdf=/pdf/.test(b.type||'')||/\.pdf$/i.test(String((porAdj[r.adjuntoId]&&porAdj[r.adjuntoId].a.nombre)||'')), pag=pagDeRegistro(r);
@@ -6209,7 +6211,10 @@ async function subirOriginalesCentral(silencio){
    var meta={pry:PRY,mes:mes,fuente:r.lineaNom||r.linea||'fuente',numero:r.numero||'',nombre:nombre,sello:(porPagina?('p'+pag+'-'):'')+(r.hash||''),adjuntoId:clave};
    var resp=await fetch(ARR_BASE+'/api/archivo?op=subir',{method:'POST',credentials:'same-origin',headers:{'content-type':cuerpo.type||'application/octet-stream','x-arraigo-meta':encodeURIComponent(JSON.stringify(meta))},body:cuerpo});
    var d=await resp.json().catch(function(){ return {}; }); hechos++;
-   if(d.code==='sin_factura'){ ORIG_SIN[r.adjuntoId]=1; continue; } /* su factura ya no existe en el estudio (p. ej. tras un reinicio): no se reintenta */
+   /* La foto llegó antes que su factura (07/12/2026): en la cámara la foto sale al instante y la factura se guarda segundos
+      después; antes la foto quedaba marcada para no reintentarse nunca en la sesión. Ahora espera y se reintenta cuando la
+      factura ya está en el servidor. Solo si la factura de verdad ya no está en este equipo deja de intentarse. */
+   if(d.code==='sin_factura'){ if(registros().some(function(q){ return q&&q.adjuntoId===r.adjuntoId&&q.estado!=='anulado'; }))ORIG_ESPERA[r.adjuntoId]=Date.now(); else ORIG_SIN[r.adjuntoId]=1; continue; }
    if(!resp.ok||!d.ok){ fallo++; ultimo=d.error||('error '+resp.status); continue; }
    /* El servidor vuelve a leer lo que guardó y entrega su huella: si no coincide con lo enviado, no cuenta como respaldada */
    var miSha=await shaHex(cuerpo);
@@ -7177,7 +7182,7 @@ async function sincronizarAhora(silencio){
   var envio=null;
   if(r==='captura/registros'&&db.central){ envio=capDelta(cuerpo.registros); cuerpo.registros=envio.lista; cuerpo.borrados=(S.capBorrados||[]).slice(); }
   try{ var resp=await db.doc(dbr(r)).set(cuerpo); delete pendientes[r]; delete rechazos[r];
-   if(envio){ envio.confirmar(); S.capBorrados=(S.capBorrados||[]).filter(function(x){ return cuerpo.borrados.indexOf(x)<0; }); if(resp&&resp.conteo)SYNC.conteo=resp.conteo; SYNC.subidas=(SYNC.subidas||0)+envio.lista.length;
+   if(envio){ envio.confirmar(); ORIG_ESPERA={}; S.capBorrados=(S.capBorrados||[]).filter(function(x){ return cuerpo.borrados.indexOf(x)<0; }); if(resp&&resp.conteo)SYNC.conteo=resp.conteo; SYNC.subidas=(SYNC.subidas||0)+envio.lista.length;
     if(resp&&resp.reinicio&&resp.reinicio!==S.reinicioVisto)setTimeout(function(){ cargarDeLaBase().then(function(){ pintar(); }); },300); }
    if(SYNC.error&&SYNC.error.ruta===r)SYNC.error=null; }
   catch(e){
@@ -31016,7 +31021,7 @@ async function visorFoto(id){
  document.body.appendChild(e); document.body.classList.add('visor-abierto');
  var f=null; try{ f=await fotoDeRegistro(r); }catch(x){}
  var L=e.querySelector('.vf-lienzo'); if(!L||!document.body.contains(e))return;
- if(!f||!f.blob){ L.innerHTML='<p class="vacio">La foto todavía no está en este equipo ni en el servidor. Si la factura se tomó en otro teléfono, aparece en cuanto ese equipo la suba.</p>'; return; }
+ if(!f||!f.blob){ L.innerHTML='<p class="vacio">La foto todavía no llega al servidor. Está en el teléfono de quien la tomó'+(r.por?(' ('+esc(r.por)+')'):'')+' y se sube sola mientras ARRAIGO esté abierto ahí; vuelva a abrirla en unos minutos.</p>'; return; }
  VISOR.url=URL.createObjectURL(f.blob); VISOR.nombre=(f.meta&&f.meta.nombre)||r.archivo||'factura';
  var tipo=String(f.blob.type||(f.meta&&f.meta.mime)||'');
  if(/pdf/i.test(tipo)||/\.pdf$/i.test(VISOR.nombre)){ var pg=pagDeRegistro(r); L.innerHTML='<iframe class="vf-pdf" title="Factura en PDF" src="'+VISOR.url+(pg?('#page='+pg):'')+'"></iframe>'; }
