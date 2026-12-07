@@ -2179,6 +2179,17 @@ button.enlace{background:none;border:0;padding:0;font:inherit;color:inherit;text
 .ici-indice{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:2px 14px;margin:0 0 14px;font-size:13px}.ici-indice a{color:inherit;text-decoration:none;padding:3px 0;border-bottom:1px dotted #ccc}.ici-indice a.ok{color:#3b6d11}
 .ici-sec textarea{width:100%;font:15px/1.55 "Times New Roman",Times,serif;text-align:justify;padding:8px}.ici-h4{margin:12px 0 4px}
 .ici-est{font-size:15px;padding:2px 10px;border-radius:6px}.ici-BORRADOR{background:#eeeee8}.ici-EN_REVISION{background:#faeeda;color:#633806}.ici-APROBADO{background:#eaf3de;color:#27500a}
+.vf{position:fixed;inset:0;z-index:9000;background:rgba(10,20,15,.82);display:flex;flex-direction:column;padding:12px}
+.vf-cab{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;background:var(--surface);color:var(--ink);padding:8px 12px;border-radius:10px 10px 0 0}
+.vf-bot{display:flex;flex-wrap:wrap;gap:6px}
+.vf-cuerpo{flex:1;min-height:0;display:flex;gap:12px;background:var(--surface);border-radius:0 0 10px 10px;padding:10px;overflow:hidden}
+.vf-lienzo{flex:1;min-width:0;overflow:auto;display:flex;align-items:center;justify-content:center;background:var(--surface-3);border-radius:8px}
+.vf-img{max-width:100%;max-height:100%;transform-origin:center center;transition:transform .15s}
+.vf-pdf{width:100%;height:100%;border:0;background:#fff}
+.vf-datos{width:280px;flex:none;overflow:auto;margin:0;font-size:14px}
+.vf-datos dt{font-weight:600;color:var(--ink-2);margin-top:8px}.vf-datos dd{margin:2px 0 0}
+body.visor-abierto{overflow:hidden}
+@media (max-width:760px){.vf{padding:0}.vf-cab{border-radius:0}.vf-cuerpo{flex-direction:column;border-radius:0}.vf-datos{width:auto;max-height:32vh}}
 </style>
 <style id="cx-estilos">
 .arc-arbol{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}.arc-grupo{border:1px solid var(--borde,#d9d4c7);border-radius:10px;padding:8px}.arc-gt{font-weight:700;font-size:.85rem;margin-bottom:6px}.arc-c{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;background:transparent;border:0;border-radius:6px;padding:5px 6px;font-size:.85rem;cursor:pointer}.arc-c:hover{background:rgba(0,0,0,.05)}.arc-c.activo{background:var(--m8,#e6efe9);font-weight:700}.arc-c b{font-variant-numeric:tabular-nums;opacity:.75}
@@ -25892,7 +25903,7 @@ function vistaCaptura(){
    (ed?'<div class="acciones"><button type="button" class="primario" data-vt-abrir="1">▶ Verificar una por una, con la foto</button><button type="button" data-ia-ver-todas="1">✓ Marcar todas como correctas</button></div>':'')+
    '<div class="tabla-caja"><table class="hoja"><thead><tr><th>Fecha</th><th>Factura</th><th>Fuente</th><th>Cantidad</th><th></th></tr></thead><tbody>'+
    PV.slice().reverse().map(function(x){ return '<tr><td>'+esc(x.fecha||'')+'</td><td>'+esc(x.numero||'s/n')+'<div class="muted">'+esc(x.proveedor||'')+'</div></td><td>'+esc(x.lineaNom||'')+alertaChip(x)+
-    '</td><td class="n">'+fmt(nv(x.cantidad),2)+' '+esc(x.unidad||'')+'</td><td>'+(ed?('<button type="button" class="mini" data-ia-ver="'+esc(x.id)+'">✓ Correcta</button> <button type="button" class="mini" data-cap="anular" data-id="'+esc(x.id)+'">Anular</button>'):'')+'</td></tr>'; }).join('')+
+    '</td><td class="n">'+fmt(nv(x.cantidad),2)+' '+esc(x.unidad||'')+'</td><td>'+(x.adjuntoId||x.hash?'<button type="button" class="mini" data-foto-ver="'+esc(x.id)+'">Ver foto</button> ':'')+(ed?('<button type="button" class="mini" data-ia-ver="'+esc(x.id)+'">✓ Correcta</button> <button type="button" class="mini" data-cap="anular" data-id="'+esc(x.id)+'">Anular</button>'):'')+'</td></tr>'; }).join('')+
    '</tbody></table></div></div></div>';
  }
  try{ h+=capCalendarioHTML(); }catch(e){}
@@ -26044,7 +26055,7 @@ function vistaCaptura(){
     '<td class="n">'+(x.estado==='pendiente'?'<span class="falta">pendiente de cantidad</span>':(fmt(nv(x.cantidad),2)+' '+esc(x.unidad)))+'</td><td class="n">'+fmt(x.cantidadLinea,2)+'<div class="muted">'+esc(x.unidadLinea)+'</div></td>'+
     '<td>'+esc(x.por)+'<div class="muted">'+esc(String(x.cuando).slice(0,10))+' · '+(x.origen==='ia'?'lectura asistida':'manual')+'</div></td>'+
     '<td>'+(x.hash?'<code title="'+esc(x.metHash+' '+x.hash)+'">'+esc(x.hash.slice(0,10))+'</code>':'<span class="falta">sin respaldo</span>')+'</td>'+
-    '<td>'+(x.estado==='anulado'?('<span class="etq">anulado</span><div class="muted">'+esc(x.motivoAnula||'')+'</div>'):(ed?'<button type="button" class="mini" data-cap="anular" data-id="'+esc(x.id)+'">Anular</button>'+(x.adjuntoId?' <button type="button" class="mini peligro" data-cl="eliminar" data-id="'+esc(x.adjuntoId)+'">Eliminar documento</button>':''):''))+'</td></tr>';
+    '<td>'+(x.adjuntoId||x.hash?'<button type="button" class="mini" data-foto-ver="'+esc(x.id)+'">Ver foto</button> ':'')+(x.estado==='anulado'?('<span class="etq">anulado</span><div class="muted">'+esc(x.motivoAnula||'')+'</div>'):(ed?'<button type="button" class="mini" data-cap="anular" data-id="'+esc(x.id)+'">Anular</button>'+(x.adjuntoId?' <button type="button" class="mini peligro" data-cl="eliminar" data-id="'+esc(x.adjuntoId)+'">Eliminar documento</button>':''):''))+'</td></tr>';
   }).join(''):'<tr><td colspan="9"><div class="vacio">Todavía no hay facturas registradas.</div></td></tr>')+
   '</tbody></table></div>'+(R.length>60?'<p class="small muted">Se muestran los 60 más recientes; el CSV trae los '+R.length+'.</p>':'')+'</div></div>';
  return h;
@@ -30980,6 +30991,47 @@ async function fotoDeRegistro(r){
  if(x){ try{ b=await srvBajar(x.clave); }catch(e){} if(b)return {blob:b,meta:{mime:x.mime,nombre:x.nombre,sello:x.sello},srv:x.clave}; }
  return meta?{blob:null,meta:meta}:null;
 }
+/* Visor de la foto de una factura (07/12/2026): se muestra dentro de ARRAIGO, junto a lo que la IA leyó, para
+   enseñarla en pantalla o compararla con el papel; se acerca, se gira y se descarga sin salir de la aplicación. */
+var VISOR={url:'',zoom:1,giro:0};
+function visorCerrar(){ var e=$('visor-foto'); if(e){ e.remove(); } if(VISOR.url){ try{ URL.revokeObjectURL(VISOR.url); }catch(x){} } VISOR={url:'',zoom:1,giro:0}; document.body.classList.remove('visor-abierto'); }
+function visorAplicar(){ var i=document.querySelector('#visor-foto .vf-img'); if(i)i.style.transform='rotate('+VISOR.giro+'deg) scale('+VISOR.zoom+')'; }
+async function visorFoto(id){
+ var r=registros().filter(function(x){ return x&&x.id===id; })[0]; if(!r){ msg('No se encontró la factura'); return; }
+ visorCerrar();
+ var e=document.createElement('div'); e.id='visor-foto'; e.className='vf'; e.setAttribute('role','dialog'); e.setAttribute('aria-label','Foto de la factura');
+ var dato=function(t,v){ return v||v===0?('<div><dt>'+esc(t)+'</dt><dd>'+esc(v)+'</dd></div>'):''; };
+ e.innerHTML='<div class="vf-cab"><b>Factura '+esc(r.numero||'s/n')+'</b><span class="vf-bot">'+
+  '<button type="button" class="mini" data-vf="menos" aria-label="Alejar">−</button><button type="button" class="mini" data-vf="mas" aria-label="Acercar">+</button>'+
+  '<button type="button" class="mini" data-vf="girar">Girar</button><button type="button" class="mini" data-vf="bajar">Descargar</button>'+
+  '<button type="button" class="mini" data-vf="cerrar" aria-label="Cerrar">✕ Cerrar</button></span></div>'+
+  '<div class="vf-cuerpo"><div class="vf-lienzo"><p class="pista">Cargando la foto…</p></div>'+
+  '<dl class="vf-datos">'+dato('Fecha',r.fecha)+dato('Proveedor',r.proveedor)+dato('Fuente',r.lineaNom)+
+  dato('Cantidad leída',r.estado==='pendiente'?'pendiente':(fmt(nv(r.cantidad),2)+' '+(r.unidad||'')))+dato('Al inventario',fmt(nv(r.cantidadLinea),2)+' '+(r.unidadLinea||''))+
+  dato('Importe',r.importe!=null&&r.importe!==''?('L '+fmt(nv(r.importe),2)):'')+dato('Vehículo',r.vehiculo)+dato('Cargó',(r.por||'')+' · '+String(r.cuando||'').slice(0,10))+
+  (r.nota?('<div class="vf-nota"><dt>Nota de la lectura</dt><dd>'+esc(r.nota)+'</dd></div>'):'')+'</dl></div>';
+ document.body.appendChild(e); document.body.classList.add('visor-abierto');
+ var f=null; try{ f=await fotoDeRegistro(r); }catch(x){}
+ var L=e.querySelector('.vf-lienzo'); if(!L||!document.body.contains(e))return;
+ if(!f||!f.blob){ L.innerHTML='<p class="vacio">La foto todavía no está en este equipo ni en el servidor. Si la factura se tomó en otro teléfono, aparece en cuanto ese equipo la suba.</p>'; return; }
+ VISOR.url=URL.createObjectURL(f.blob); VISOR.nombre=(f.meta&&f.meta.nombre)||r.archivo||'factura';
+ var tipo=String(f.blob.type||(f.meta&&f.meta.mime)||'');
+ if(/pdf/i.test(tipo)||/\.pdf$/i.test(VISOR.nombre)){ var pg=pagDeRegistro(r); L.innerHTML='<iframe class="vf-pdf" title="Factura en PDF" src="'+VISOR.url+(pg?('#page='+pg):'')+'"></iframe>'; }
+ else L.innerHTML='<img class="vf-img" alt="Foto de la factura '+esc(r.numero||'')+'" src="'+VISOR.url+'">';
+}
+document.addEventListener('click',function(ev){
+ var b=ev.target.closest&&ev.target.closest('[data-foto-ver]');
+ if(b){ ev.preventDefault(); ev.stopPropagation(); visorFoto(b.getAttribute('data-foto-ver')); return; }
+ var v=ev.target.closest&&ev.target.closest('[data-vf]'); if(v){ var a=v.getAttribute('data-vf');
+  if(a==='cerrar')visorCerrar();
+  else if(a==='mas'){ VISOR.zoom=Math.min(5,VISOR.zoom*1.25); visorAplicar(); }
+  else if(a==='menos'){ VISOR.zoom=Math.max(0.5,VISOR.zoom/1.25); visorAplicar(); }
+  else if(a==='girar'){ VISOR.giro=(VISOR.giro+90)%360; visorAplicar(); }
+  else if(a==='bajar'&&VISOR.url){ var d=document.createElement('a'); d.href=VISOR.url; d.download=VISOR.nombre||'factura'; document.body.appendChild(d); d.click(); d.remove(); }
+  return; }
+ if(ev.target&&ev.target.id==='visor-foto')visorCerrar();
+},true);
+document.addEventListener('keydown',function(ev){ if(ev.key==='Escape'&&$('visor-foto'))visorCerrar(); });
 async function vtPintar(){
  var e=$('vt'); if(!e||e.hidden)return;
  if(VT.url){ try{ URL.revokeObjectURL(VT.url); }catch(x){} VT.url=''; }
