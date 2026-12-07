@@ -7152,6 +7152,9 @@ function alertarJJ(titulo,texto){
 }
 async function sincronizarAhora(silencio){
  if(!db){ if(!silencio)msg('Sin base de datos: lo capturado queda en este equipo'); return; }
+ /* Facturas que el servidor no ha confirmado vuelven a enviarse siempre (07/12/2026): antes, un rechazo quitaba la
+    marca de pendiente y las facturas se quedaban en el teléfono aunque el permiso ya estuviera corregido */
+ try{ if(PRY&&db.central&&capSinSubir()>0)pendientes['captura/registros']=true; }catch(e){}
  var rutas=Object.keys(pendientes), fallo=0, negados=0;
  for(var i=0;i<rutas.length;i++){
   var r=rutas[i], cuerpo=docDe(r);
