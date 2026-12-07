@@ -7167,7 +7167,10 @@ async function sincronizarAhora(silencio){
     if(resp&&resp.reinicio&&resp.reinicio!==S.reinicioVisto)setTimeout(function(){ cargarDeLaBase().then(function(){ pintar(); }); },300); }
    if(SYNC.error&&SYNC.error.ruta===r)SYNC.error=null; }
   catch(e){
-   if(e&&e.code==='invalid_argument'){ negados++; rechazos[r]=true; delete pendientes[r]; }
+   if(e&&e.code==='invalid_argument'){ negados++; rechazos[r]=true; delete pendientes[r];
+    /* Facturas rechazadas por permiso (07/12/2026): se avisa a JJ Global con el estudio, para no quedar en silencio */
+    if(r==='captura/registros'){ SYNC.error={ruta:r,motivo:'el servidor no acepta este estudio ('+((pryActual()||{}).codigo||PRY)+')',cuando:new Date().toISOString(),n:envio?envio.lista.length:0};
+     alertarJJ('Facturas rechazadas por el servidor','Estudio abierto en el equipo: '+((pryActual()||{}).codigo||'')+' ('+PRY+'). '+capSinSubir()+' facturas solo en el equipo de '+quienEdita()+'.'); } }
    else { fallo++; SYNC.error={ruta:r,motivo:(e&&e.message)||'sin respuesta',sinRed:!!(e&&/conexi/i.test(e.message||'')),cuando:new Date().toISOString(),n:envio?envio.lista.length:0}; }
   }
  }
@@ -7189,10 +7192,52 @@ async function resolverModo(){
  }
  modoResuelto=true;
 }
+/* Estudios que existen en el servidor (07/12/2026). Un equipo puede guardar la ficha de un estudio que JJ Global ya
+   eliminó (un duplicado): si se trabaja en él, el servidor rechaza cada factura y cada foto («sin permiso»), y lo cargado
+   se queda solo en el teléfono. Con esta lista se elige siempre el estudio vivo y se rescatan las facturas del otro. */
+var SRV_PRY=null;
+function pryEnServidor(id){ return !SRV_PRY||!!SRV_PRY[id]; }
+async function estadoLocalDe(id){
+ var E=null;
+ try{ var t=localStorage.getItem(claveLS(id)); if(t)E=JSON.parse(t); }catch(e){}
+ try{ if(localStorage.getItem(claveLS(id)+'-idb')==='1'){ var o=await idbOp('readonly',function(st){ return st.get('estado-'+id); });
+  if(o&&o.texto){ var G=JSON.parse(o.texto); if(G&&(!E||(G.registros||[]).length>(E.registros||[]).length))E=G; } } }catch(e){}
+ return E;
+}
+/* Las facturas (y la ficha de su foto) cargadas en este equipo en un estudio que ya no existe pasan al estudio vivo de
+   la misma empresa y año. Solo se mueven facturas que el estudio vivo no tiene; la foto viaja después con su factura. */
+async function rescatarFacturas(deId,aId){
+ var hecho=''; try{ hecho=localStorage.getItem(claveLS(deId)+'-rescatado')||''; }catch(e){}
+ var E=await estadoLocalDe(deId); if(!E)return 0;
+ var R=(E.registros||[]).filter(function(r){ return r&&r.id&&(!r.pry||r.pry===deId); });
+ if(!R.length)return 0;
+ var ids={}; R.forEach(function(r){ if(r.adjuntoId)ids[r.adjuntoId]=1; });
+ var adjs=[], mirar=function(cat,fid,st){ var ev=(st&&st.evi)||{}; Object.keys(ev).forEach(function(lid){ ((ev[lid]||{}).adjuntos||[]).forEach(function(x){ if(x&&ids[x.id])adjs.push({ref:'linea:'+cat+':'+(fid||'')+':'+lid,a:x}); }); }); };
+ mirar('org','',E.beneficio); Object.keys(E.insumos||{}).forEach(function(f){ mirar('finca',f,E.insumos[f]); });
+ if(PRY!==aId)abrirProyecto(aId,true);
+ try{ await cargarDeLaBase(); }catch(e){}
+ if(PRY!==aId)return 0;
+ var ya={}; registros().forEach(function(r){ if(r)ya[r.id]=1; });
+ var n=0; R.forEach(function(r){ if(ya[r.id])return; var c=Object.assign({},r); c.pry=aId; registros().push(c); ya[r.id]=1; n++; });
+ adjs.forEach(function(x){ var c=null; try{ c=contenedor(x.ref); }catch(e){} if(!c)return; c.obj.adjuntos=c.obj.adjuntos||[];
+  if(c.obj.adjuntos.some(function(q){ return q&&q.id===x.a.id; }))return;
+  var m=Object.assign({},x.a); delete m.claveSrv; delete m.respaldo; m.assetId=null; c.obj.adjuntos.push(m); marcar(c.ruta); });
+ if(n){
+  try{ capRecalcularTodo(); }catch(e){}
+  marcar('captura/registros');
+  var fd=fichaPry(deId);
+  anotar('dato','Facturas rescatadas de un estudio que ya no existe en el servidor','',String(n),n+' facturas cargadas en este equipo en '+((fd&&fd.codigo)||deId)+(hecho?' (otra vez)':'')+' pasaron a este estudio, con sus fotos.');
+  guardarLocal(); try{ await sincronizar(true); }catch(e){}
+  msg(n===1?'1 factura de este equipo pasó al estudio del año y se está subiendo':(n+' facturas de este equipo pasaron al estudio del año y se están subiendo'));
+ }
+ try{ localStorage.setItem(claveLS(deId)+'-rescatado',aId); }catch(e){}
+ return n;
+}
 async function cargarProyectosDeLaBase(){
  if(!db)return;
  try{
   var ps=await db.collection('proyectos').get();
+  if(ps&&ps.docs&&db.central){ SRV_PRY={}; ps.docs.forEach(function(d){ var p=d.data&&d.data.proyecto; if(p&&p.id)SRV_PRY[p.id]=1; }); }
   if(ps&&ps.docs)ps.docs.forEach(function(d){
    var p=d.data&&d.data.proyecto; if(!p||!p.id)return;
    var ex=fichaPry(p.id);
@@ -30237,7 +30282,7 @@ function pryMismaOrg(){
  var fp=pryActual(); if(!fp)return [];
  var ne=function(t){ return String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,''); };
  /* La misma empresa puede tener estudios bajo dos organizaciones (p. ej. CFC2026 y PRY-001 de Cafés Finos Corquín): se listan todos */
- return proyectosVisibles().filter(function(p){ return (fp.orgId&&p.orgId===fp.orgId)||(fp.empresa&&ne(p.empresa)===ne(fp.empresa)); })
+ return proyectosVisibles().filter(function(p){ return (p.id===PRY||pryEnServidor(p.id))&&((fp.orgId&&p.orgId===fp.orgId)||(fp.empresa&&ne(p.empresa)===ne(fp.empresa))); })
   .sort(function(a,b){ return (anioPry(b)+b.codigo).localeCompare(anioPry(a)+a.codigo); });
 }
 function pintarSelAnio(){
@@ -34139,8 +34184,14 @@ function conectarBase(x){
      /* En un equipo nuevo (p. ej. la aplicación recién instalada en el teléfono) no hay proyecto abierto: se abre el
         estudio del año en curso, y si se entró por «Subir factura», la cámara queda lista. El operario siempre trabaja en el del año. */
      var y=String(new Date().getFullYear()), V=proyectosVisibles().filter(function(p){ return p.estado!=='archivado'; });
-     if(esOperario()||(!pryActual()&&V.length)){
-      var L=V.filter(function(p){ return anioPry(p)===y; }), f=L[0]||V[0];
+     /* Solo estudios que existen en el servidor; si el abierto ya no existe, sus facturas pasan al estudio vivo */
+     var Vs=V.filter(function(p){ return pryEnServidor(p.id); }); if(Vs.length)V=Vs;
+     var viejo=(PRY&&SRV_PRY&&!SRV_PRY[PRY]&&fichaPry(PRY))?fichaPry(PRY):null;
+     if(esOperario()||(!pryActual()&&V.length)||viejo){
+      var y2=viejo?(anioPry(viejo)||y):y;
+      var L=V.filter(function(p){ return anioPry(p)===y2; }); if(!L.length)L=V.filter(function(p){ return anioPry(p)===y; });
+      var f=L[0]||V[0];
+      if(viejo&&f&&f.id!==viejo.id){ var de=viejo.id; return rescatarFacturas(de,f.id).catch(function(){ return 0; }).then(function(){ if(PRY!==f.id)abrirProyecto(f.id,true); pintar(); pintarNav(); cadenaPintar(); }); }
       if(f&&f.id!==PRY){ abrirProyecto(f.id,true); if(!esOperario()){ pintar(); } }
       pintarNav(); cadenaPintar();
      }
