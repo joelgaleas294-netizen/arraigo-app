@@ -7535,9 +7535,10 @@ async function borrarProyecto(id){
    necesita cuando otra persona capturó desde otro equipo: no recarga la
    página, de modo que no cierra la sesión ni pierde lo que se estaba viendo. */
 var REFRESCANDO=false;
-async function refrescar(){
+var REFRESCO_T=0;
+async function refrescar(silencio){
  if(REFRESCANDO)return;
- REFRESCANDO=true;
+ REFRESCANDO=true; REFRESCO_T=Date.now();
  var bt=document.querySelector('.btn-refrescar'); if(bt)bt.classList.add('girando');
  try{
   if(Object.keys(pendientes||{}).length)await sincronizar(true);
@@ -7548,12 +7549,28 @@ async function refrescar(){
    AUI_SNAPS=null; AUI_ULTIMA='';
   }
   limpiarMemo(); tocaEstado(); pintar(); pintarNav();
-  msg(db?'Pantalla actualizada con lo último de la base':'Pantalla actualizada. Sin base de datos: se muestra lo de este equipo');
+  if(!silencio)msg(db?'Pantalla actualizada con lo último de la base':'Pantalla actualizada. Sin base de datos: se muestra lo de este equipo');
  } finally {
   REFRESCANDO=false;
   var bt2=document.querySelector('.btn-refrescar'); if(bt2)bt2.classList.remove('girando');
  }
 }
+
+/* Avance en vivo (08/12/2026): las facturas que otras personas cargan desde sus teléfonos aparecen solas. Con la
+   pantalla a la vista y sin nada a medio hacer, ARRAIGO vuelve a leer la base cada 2 minutos y al regresar a la
+   aplicación; así el contador de facturas y las toneladas avanzan sin tocar nada. */
+function refrescoLibre(){
+ try{
+  if(!db||!PRY||REFRESCANDO||document.visibilityState!=='visible')return false;
+  if(CAM&&CAM.st)return false; if(CADENA&&CADENA.leyendo>0)return false;
+  if(Object.keys(pendientes||{}).length)return false;
+  if(document.querySelector('.modal-fondo:not([hidden]),.pedir-fondo,dialog[open],#camara:not([hidden]),#visor-foto,.vt-fondo'))return false;
+  var a=document.activeElement; if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return false;
+  return true;
+ }catch(e){ return false; }
+}
+setInterval(function(){ if(Date.now()-REFRESCO_T>110000&&refrescoLibre())refrescar(true); },120000);
+document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible'&&Date.now()-REFRESCO_T>60000)setTimeout(function(){ if(refrescoLibre())refrescar(true); },1500); });
 
 /* ====== vaciar: por módulo y por proyecto ================================
    Eliminar un proyecto ya existía y se lleva todo, incluida la ficha. Esto es
@@ -31390,6 +31407,8 @@ function movilInicioHTML(){
  h+='<button type="button" class="mv-huella" data-vista="calc"><small>Huella hasta hoy</small><b>'+fmt(R.emisiones,2)+' <small>t CO₂e</small></b></button></div>';
  /* Actualizar desde el teléfono (08/12/2026): en la computadora el botón está en la barra lateral; en el teléfono quedaba
     escondido al fondo del Menú. Se muestra en Inicio, resaltado cuando ya hay una versión nueva lista. */
+ var hace=REFRESCO_T?Math.max(0,Math.round((Date.now()-REFRESCO_T)/60000)):null;
+ h+='<button type="button" class="mv-actualizar" data-accion="refrescar">↻ Ver lo último'+(hace==null?'':(' · '+(hace<1?'actualizado ahora':('actualizado hace '+hace+' min'))))+'</button>';
  var nueva=!!(typeof VER!=='undefined'&&VER&&VER.nueva);
  h+='<button type="button" class="mv-actualizar'+(nueva?' hay':'')+'" data-ver="act">⟳ '+(nueva?'<b>Versión nueva lista</b> · toque para actualizar':'Actualizar ARRAIGO')+'</button>';
  return h;
