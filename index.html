@@ -2190,6 +2190,8 @@ button.enlace{background:none;border:0;padding:0;font:inherit;color:inherit;text
 .vf-datos dt{font-weight:600;color:var(--ink-2);margin-top:8px}.vf-datos dd{margin:2px 0 0}
 body.visor-abierto{overflow:hidden}
 @media (max-width:760px){.vf{padding:0}.vf-cab{border-radius:0}.vf-cuerpo{flex-direction:column;border-radius:0}.vf-datos{width:auto;max-height:32vh}}
+.mv-actualizar{display:block;width:100%;margin:12px 0 4px;padding:12px 14px;border-radius:14px;border:1px solid var(--line,#cfd6cf);background:transparent;color:var(--ink-2,#4a5a50);font:inherit;font-size:15px;text-align:center;cursor:pointer}
+.mv-actualizar.hay{background:#c99a3e;border-color:#c99a3e;color:#fff}
 </style>
 <style id="cx-estilos">
 .arc-arbol{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}.arc-grupo{border:1px solid var(--borde,#d9d4c7);border-radius:10px;padding:8px}.arc-gt{font-weight:700;font-size:.85rem;margin-bottom:6px}.arc-c{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;background:transparent;border:0;border-radius:6px;padding:5px 6px;font-size:.85rem;cursor:pointer}.arc-c:hover{background:rgba(0,0,0,.05)}.arc-c.activo{background:var(--m8,#e6efe9);font-weight:700}.arc-c b{font-variant-numeric:tabular-nums;opacity:.75}
@@ -26395,6 +26397,7 @@ function verAplicarSiSePuede(){
 }
 function verAviso(){
  var b=$('btn-actualizar'), t=$('act-txt'); if(b)b.classList.add('hay'); if(t)t.textContent='Versión nueva lista';
+ try{ if(vista==='portada')pintar(); }catch(e){}
  if(VER_ESPERA)return;
  /* se revisa cada minuto; se aplica apenas haya un momento libre en segundo plano */
  VER_ESPERA=setInterval(function(){ if(document.visibilityState==='hidden')verAplicarSiSePuede(); },60000);
@@ -31385,6 +31388,10 @@ function movilInicioHTML(){
   h+='<div class="mv-orig'+(ORIG_LOCAL.falta?' mv-orig-rojo':'')+'"><span><b>'+(ORIG_LOCAL.falta?(fmt(ORIG_LOCAL.falta,0)+' archivos sin respaldar · no cierre ARRAIGO</b><small>Fotos en este equipo: '+fmt(ORIG_LOCAL.n,0)+'. Se envían solas; toque «Subir ahora» y espere a que este aviso desaparezca.</small></span>'):('Fotos de facturas en este equipo: '+(ORIG_LOCAL.n==null?'contando…':fmt(ORIG_LOCAL.n,0))+'</b><small>'+(ORIG_LOCAL.n==null?'':(ORIG_LOCAL.falta?(fmt(ORIG_LOCAL.falta,0)+' todavía no están en el servidor: se suben solas mientras ARRAIGO esté abierto'):(ORIG_LOCAL.n?'Todas están respaldadas en el servidor':'Este equipo no guarda fotos de facturas')))+'</small></span>'))+
    (ORIG_LOCAL.falta?'<button type="button" class="mini primario" data-accion="subir-evidencia">Subir ahora</button>':'')+'</div>'; }
  h+='<button type="button" class="mv-huella" data-vista="calc"><small>Huella hasta hoy</small><b>'+fmt(R.emisiones,2)+' <small>t CO₂e</small></b></button></div>';
+ /* Actualizar desde el teléfono (08/12/2026): en la computadora el botón está en la barra lateral; en el teléfono quedaba
+    escondido al fondo del Menú. Se muestra en Inicio, resaltado cuando ya hay una versión nueva lista. */
+ var nueva=!!(typeof VER!=='undefined'&&VER&&VER.nueva);
+ h+='<button type="button" class="mv-actualizar'+(nueva?' hay':'')+'" data-ver="act">⟳ '+(nueva?'<b>Versión nueva lista</b> · toque para actualizar':'Actualizar ARRAIGO')+'</button>';
  return h;
 }
 function pintarNavMovil(){
