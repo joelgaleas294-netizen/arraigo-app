@@ -31928,7 +31928,10 @@ function vistaBiomasa(){
   h+='<div class="bio-alc"><span>¿Forma parte del alcance de la organización?</span><button type="button" data-bio="alc" data-v="1" class="'+(fa.bioEnAlcance?'act':'')+'"'+(ed?'':' disabled')+'>Sí</button><button type="button" data-bio="alc" data-v="0" class="'+(!fa.bioEnAlcance?'act':'')+'"'+(ed?'':' disabled')+'>No</button></div>'; }
  var tabs=[['par','Parcelas permanentes'],['rem','Remedición en campo'],['res','Remoción del período'],['car','Primera medición']];
  h+='<div class="bio-tabs" role="tablist">'+tabs.map(function(t){ return '<button type="button" role="tab" data-bio="tab" data-t="'+t[0]+'" aria-selected="'+(BIO.tab===t[0])+'"'+(BIO.tab===t[0]?' class="act"':'')+'>'+t[1]+'</button>'; }).join('')+'</div>';
- if(BIO.tab==='car'||!bioFincas().length)return h+bioCarga(ed);
+ /* Sin primera medición, las pestañas no quedan mudas (09/12/2026): dicen qué falta y llevan a cargarla */
+ if(BIO.tab!=='car'&&!bioFincas().length){ var qn={par:'ver las parcelas permanentes',rem:'remedir en campo',res:'calcular la remoción del período'}[BIO.tab]||'continuar';
+  return h+'<div class="bio-cierre"><p><b>Para '+qn+' falta la primera medición.</b> Este estudio todavía no tiene parcelas. Suba aquí abajo el Excel de DataScope o la plantilla de ARRAIGO; al cargarlo se habilitan las parcelas y la remedición.</p></div>'+bioCarga(ed); }
+ if(BIO.tab==='car')return h+bioCarga(ed);
  if(BIO.tab==='rem')return h+bioRemedicion(ed);
  var R=bioResumen(); try{ bioGuardarResumen(R); }catch(e){}
  if(BIO.tab==='res')return h+bioRemocion(R);
