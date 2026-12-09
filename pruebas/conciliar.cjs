@@ -5,7 +5,7 @@ const reg=(id,linea,c,f)=>({id,cat:'org',linea,lineaNom:linea,cantidad:c,unidad:
 (async()=>{ const b=await chromium.launch(); const p=await (await b.newContext()).newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
  const DB={[`proyectos/${P}`]:{proyecto:{id:P,codigo:'CFC2026',empresa:'Cafes Finos',ciclo:'2026',pais:'HN',orgId:'o',estado:'activo'}},
   [`beneficio/${P}`]:{beneficio:{valores:{elec_org:'1000'}},proyecto_id:P},
-  [`captura/registros__${P}`]:{proyecto_id:P,registros:[reg('r1','diesel_org',100,'2026-01-05'),reg('r2','diesel_org',50,'2026-02-05'),reg('r3','gasolina_org',20,'2026-02-07'),reg('r4','diesel_gen',30,'2026-03-01')],
+  [`captura/registros__${P}`]:{proyecto_id:P,registros:[reg('r1','diesel_org',100,'2026-01-05'),reg('r2','diesel_org',50,'2026-02-05'),reg('r3','gasolina_org',20,'2026-02-07'),reg('r4','diesel_gen',30,'2026-03-01'),reg('r5','lubricantes',12,'2026-03-02')],
    capBase:{'linea:org::diesel_org':{base:10,suma:100,uLitros:true},'linea:org::gasolina_org':{base:5,suma:20,uLitros:true}}}};
  await p.route('**/arraigo-app/**', async r=>{ const path=new URL(r.request().url()).pathname;
   if(path==='/arraigo-app/')return r.fulfill({contentType:'text/html',body:html});
@@ -18,5 +18,5 @@ const reg=(id,linea,c,f)=>({id,cat:'org',linea,lineaNom:linea,cantidad:c,unidad:
  await p.goto('http://localhost/arraigo-app/'); await p.waitForTimeout(9000);
  const v=await p.evaluate(()=>JSON.stringify(window.__nucleo.estado().beneficio.valores));
  const srv=JSON.stringify(((DB[`beneficio/${P}`]||{}).beneficio||{}).valores);
- const ok=srv.includes('"diesel_org":"160"')&&v.includes('"diesel_org":"160"')&&v.includes('"gasolina_org":"25"')&&v.includes('"diesel_gen":"30"')&&v.includes('"elec_org":"1000"');
+ const ok=srv.includes('"diesel_org":"160"')&&v.includes('"diesel_org":"160"')&&v.includes('"gasolina_org":"25"')&&v.includes('"diesel_gen":"30"')&&v.includes('"elec_org":"1000"')&&v.includes('"lubricantes":"12"');
  console.log('equipo',v); console.log('servidor',srv); console.log(ok?'OK: inventario repuesto (diésel 10+150, gasolina 5+20, planta 30, electricidad sin cambio)':'FALLA'); console.log('errores',errs.slice(0,3)); await b.close(); process.exit(ok?0:1); })();
