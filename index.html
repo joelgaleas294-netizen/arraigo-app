@@ -31735,7 +31735,8 @@ function bioLugar(t){ var s=String(t||'').replace(/\s+/g,' ').trim();
    tocar el archivo original, y cada arreglo queda escrito en la revisión de la carga. */
 function bioCoordOk(la,lo){ return la>12&&la<17.5&&lo<-83&&lo>-90; }
 function bioCoordTxt(t){ var s=String(t||'').replace(/\s+/g,'');
- var m=s.match(/(1[2-7])[.,](\d{4,7}?)[,;\/-]*-?0?(8[3-9])[.,](\d{3,7})/); if(!m)return null;
+ /* admite comas o puntos decimales, separadores sueltos (-, _, ., /) y la longitud escrita sin punto (088 85132) */
+ var m=s.match(/(1[2-7])[.,](\d{4,16}?)[.,;\/_-]*0?(8[3-9])[.,]?(\d{3,13})/); if(!m)return null;
  var la=Number(m[1]+'.'+m[2]), lo=-Number(m[3]+'.'+m[4]); return bioCoordOk(la,lo)?[Math.round(la*1e6)/1e6,Math.round(lo*1e6)/1e6]:null; }
 function bioEsDataScope(tsv){ var c=normTxt(String(tsv||'').split(/\r?\n/)[0]); return /datos por cada arbol/.test(c)&&/id de la parcela/.test(c); }
 function bioDesdeDataScope(tsv){
@@ -31761,13 +31762,12 @@ function bioDesdeDataScope(tsv){
  });
  /* códigos de parcela: los que no son del tipo A01 toman el primer número libre de la serie; los repetidos llevan -B */
  var usados={}; P.forEach(function(p){ if(/^A\d+$/.test(p.cod))usados[parseInt(p.cod.slice(1),10)]=1; });
- var vistos={};
+ var vistos={}, sinC=null, aprC=null;
  P.forEach(function(p){
   if(!/^A\d+$/.test(p.cod)){ var nn=1; while(usados[nn])nn++; usados[nn]=1; var nv0=p.cod; p.cod='A'+(nn<10?'0':'')+nn; obs.push(p.cod+': en DataScope el código de la parcela figura como «'+nv0+'»; se le asignó '+p.cod+', el primer número libre de la serie.'); }
   if(vistos[p.cod]){ var vj=p.cod; p.cod=vj+'-B'; obs.push(p.cod+': el código '+vj+' se repite en dos formularios; el segundo quedó como '+p.cod+'. Confirme el código correcto.'); }
   vistos[p.cod]=1;
-  if(!p.lat)obs.push(p.cod+': sin coordenada legible; se tomará en la primera visita de remedición.');
-  else if(/aproximada/.test(p.coordOrigen))obs.push(p.cod+': la coordenada escrita no se pudo leer; se usó la del envío del formulario, como aproximada. Se confirma en la visita de remedición.');
+  if(!p.lat)(sinC=sinC||[]).push(p.cod); else if(/aproximada/.test(p.coordOrigen))(aprC=aprC||[]).push(p.cod);
   if(p.arb.length>=C.id.length&&C.id.length)obs.push(p.cod+': el formulario llegó al máximo de '+C.id.length+' árboles que trae la exportación. Confirme si la parcela tiene más.');
  });
  /* altitud fuera de lugar: más de 500 m de la mediana de las parcelas del mismo lugar; el piso se asigna con la mediana */
@@ -31788,6 +31788,8 @@ function bioDesdeDataScope(tsv){
    sal.push([finca,p.cod,'900',p.fecha,piso,pl,sp,a.dap,a.alt,/muert/i.test(a.fit)?'Muerto':'Vivo','',p.lat||'',p.lng||'',p.alt>0?p.alt:'',p.coordOrigen||''].join('\t'));
   });
  });
+ if(aprC)obs.push('Coordenada escrita incompleta o ilegible en '+aprC.join(', ')+': se usó la ubicación del envío del formulario como punto aproximado. Se confirma con el GPS en la visita de remedición.');
+ if(sinC)obs.push('Sin coordenada en '+sinC.join(', ')+': se toma con el GPS en la visita de remedición.');
  var ks=Object.keys(porConf); if(ks.length)obs.push('Nombres locales asignados por confirmar: '+ks.map(function(k){ return k+' ('+porConf[k]+')'; }).join('; ')+'.');
  var ksn=Object.keys(sinEsp); if(ksn.length)obs.push('Nombres sin especie en el catálogo (se calculan con el grupo y la densidad de la especie no identificada): '+ksn.map(function(k){ return k+' ('+sinEsp[k]+')'; }).join('; ')+'.');
  obs.push('Superficie de cada parcela: 900 m² (30 × 30 m). Es el área efectiva y representa el promedio del área de café bajo sombra del estudio.');
