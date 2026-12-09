@@ -4,7 +4,7 @@ const esp=['Inga punctata','Cordia alliodora','Guama','Laurel','Inga spp.','Agua
 let n=1; for(const [f,ha] of [['El Aruco',12],['Las Mesas',8]]) for(const pa of ['P-01','P-02']) for(let k=0;k<12;k++){ hoja.push([f,pa,900,'12/03/2025','Piso medio',String(n++).padStart(4,'0'),esp[k%esp.length],(10+((k*7)%45)).toFixed(1),(6+k%9),'Vivo',['I0','I2','I3'][k%3],ha].join('\t')); }
 fs.writeFileSync(require('os').tmpdir()+'/primera.tsv',hoja.join('\n'));
 (async()=>{ const b=await chromium.launch(); const ctx=await b.newContext({viewport:{width:390,height:844}}); const p=await ctx.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
- const DB={[`proyectos/${P}`]:{proyecto:{id:P,codigo:'BIO2026',empresa:'Cafes Finos',ciclo:'2026',pais:'HN',orgId:'o',estado:'activo'}}}; const sets=[];
+ const DB={[`proyectos/${P}`]:{proyecto:{id:P,codigo:'BIO2026',empresa:'Cafes Finos',ciclo:'2026',pais:'HN',orgId:'o',estado:'activo',tipo:'biomasa',bioEnAlcance:true}}}; const sets=[];
  await p.route('**/arraigo-app/**', async r=>{ const u=new URL(r.request().url()), path=u.pathname;
   if(path==='/arraigo-app/')return r.fulfill({contentType:'text/html',body:html});
   if(path.endsWith('/api/db')){ const q=JSON.parse(r.request().postData()||'{}'); const get=x=>DB[x]?{ok:true,exists:true,data:DB[x]}:{ok:true,exists:false}; const list=c=>({ok:true,docs:Object.keys(DB).filter(k=>k.startsWith(c+'/')).map(k=>({id:k.split('/')[1],data:DB[k]}))});
@@ -12,11 +12,11 @@ fs.writeFileSync(require('os').tmpdir()+'/primera.tsv',hoja.join('\n'));
    return r.fulfill({contentType:'application/json',body:JSON.stringify(o)}); }
   if(path.includes('/api/'))return r.fulfill({contentType:'application/json',body:'{"ok":true}'});
   return r.fulfill({status:404,body:''}); });
- await p.addInitScript(P=>{ localStorage.setItem('arraigo-proyectos-v1',JSON.stringify({proy:[{id:P,codigo:'BIO2026',empresa:'Cafes Finos',ciclo:'2026',pais:'HN',orgId:'o',estado:'activo'}],actual:P})); },P);
+ await p.addInitScript(P=>{ localStorage.setItem('arraigo-proyectos-v1',JSON.stringify({proy:[{id:P,codigo:'BIO2026',empresa:'Cafes Finos',ciclo:'2026',pais:'HN',orgId:'o',estado:'activo',tipo:'biomasa',bioEnAlcance:true}],actual:P})); },P);
  await p.goto('http://localhost/arraigo-app/'); await p.waitForTimeout(4000);
  await p.evaluate(()=>window.__nucleo.ir('bio')); await p.waitForTimeout(600);
- console.log('activar:', await p.evaluate(()=>!!document.querySelector('[data-bio="activar"]')));
- await p.evaluate(()=>document.querySelector('[data-bio="activar"]').click()); await p.waitForTimeout(500);
+
+
  await p.setInputFiles('#bio-archivo', require('os').tmpdir()+'/primera.tsv'); await p.waitForTimeout(800);
  console.log('vista previa:', await p.evaluate(()=>document.querySelector('.bio-prev')?.innerText.slice(0,200)));
  await p.evaluate(()=>document.querySelector('[data-bio="cargar"]').click()); await p.waitForTimeout(800);

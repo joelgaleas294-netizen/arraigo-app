@@ -2220,6 +2220,7 @@ body.vista-bio .btn-factura-flot{display:none!important}
 .bio-int{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:6px 0 10px}.bio-int button{text-align:left;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--surface,#fff);font:inherit;cursor:pointer;line-height:1.2}
 .bio-int b{display:block;font-family:'IBM Plex Mono',monospace}.bio-int span{display:block;font-size:12px}.bio-int small{display:block;font-size:11px;color:var(--ink-2,#5B6B62)}.bio-int button.on{border-color:var(--acento);box-shadow:inset 0 0 0 2px var(--acento);background:var(--acento-suave,#E3F1E8)}
 .bio-tier{margin-top:10px;font-size:13px;line-height:1.6}.bio-tier span{display:inline-block;border-radius:10px;padding:1px 8px;margin:2px 4px 2px 0;background:#EEF0EE}.bio-tier .t3{background:#DDF1E3}.bio-tier .t2{background:#E2ECF6}.bio-tier .t1{background:#FFF1C8}
+.bio-alc{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px;font-size:14px}.bio-alc button{border:1px solid var(--line,#ccc);background:transparent;border-radius:16px;padding:5px 14px;font:inherit;cursor:pointer;color:inherit}.bio-alc button.act{background:var(--acento,#1f6f4a)!important;border-color:var(--acento,#1f6f4a)!important;color:#fff!important}.bio-lista{display:grid;gap:8px;margin:0 0 12px}.bio-acc{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
 </style>
 <style id="cx-estilos">
 .arc-arbol{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}.arc-grupo{border:1px solid var(--borde,#d9d4c7);border-radius:10px;padding:8px}.arc-gt{font-weight:700;font-size:.85rem;margin-bottom:6px}.arc-c{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;background:transparent;border:0;border-radius:6px;padding:5px 6px;font-size:.85rem;cursor:pointer}.arc-c:hover{background:rgba(0,0,0,.05)}.arc-c.activo{background:var(--m8,#e6efe9);font-weight:700}.arc-c b{font-variant-numeric:tabular-nums;opacity:.75}
@@ -8323,6 +8324,7 @@ function ir(v,atras){
  /* Un enlace a un módulo que ya no existe lleva a la portada en lugar de dejar la pantalla en blanco */
  if(VISTAS.indexOf(v)<0)v='portada';
  if(!atras&&vista&&vista!==v&&VISTAS.indexOf(vista)>=0){ VISTA_HIST.push(vista); if(VISTA_HIST.length>30)VISTA_HIST.shift(); }
+ if(v==='portada'&&esEstudioBio())v='bio';
  vista=v;
  VISTAS.forEach(function(x){ $('v-'+x).hidden=(x!==v); });
  try{ document.body.classList.toggle('vista-bio',v==='bio'); }catch(e){}
@@ -30290,7 +30292,8 @@ var NAV_MAS=[['usu','Usuarios y mi cuenta'],['ods','Vinculación con los ODS'],[
 var SUBPEST_NOM={dsh:'Dashboard',evo:'Evolución del estudio',rvm:'Revisión del mes',exc:'Exclusiones y criterio de corte',hcp:'Estudio',per:'Perfil de la organización',cfg:'Configuración del cálculo',cap:'Subir facturas',cds:'Conciliar sustentos',
  arc:'Documentos',fot:'Evidencia fotográfica',flu:'Diagrama del proceso',fla:'Flujograma de emisiones',ben:'Beneficio y planta',fincas:'Fincas y productores',ins:'Emisiones de la finca',ver:'Verificación',con:'Control de la medición'};
 function navMiembroVisible(id){
- if(id==='bio')return bioActivo()||bioFincas().length>0||puedeEditar();
+ if(esEstudioBio())return id==='bio'||id==='arc'||id==='fot'||id==='flu';
+ if(id==='bio')return bioActivo()||bioFincas().length>0||puedeEditar()||estudiosBioDeEmpresa().length>0;
  if(id==='fincas'||id==='ins')return moduloVisible(id)&&(S.fincas||[]).length>0;
  if(id==='sig'||id==='ici'||id==='fot'||id==='dsh'||id==='flu'||id==='fla'||id==='exc')return true;
  if(id==='rvm')return moduloVisible('cap');
@@ -30359,7 +30362,8 @@ function pryMismaOrg(){
  var fp=pryActual(); if(!fp)return [];
  var ne=function(t){ return String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,''); };
  /* La misma empresa puede tener estudios bajo dos organizaciones (p. ej. CFC2026 y PRY-001 de Cafés Finos Corquín): se listan todos */
- return proyectosVisibles().filter(function(p){ return (p.id===PRY||pryEnServidor(p.id))&&((fp.orgId&&p.orgId===fp.orgId)||(fp.empresa&&ne(p.empresa)===ne(fp.empresa))); })
+ var bioA=esEstudioBio(fp);
+ return proyectosVisibles().filter(function(p){ return (p.tipo==='biomasa')===bioA&&(p.id===PRY||pryEnServidor(p.id))&&((fp.orgId&&p.orgId===fp.orgId)||(fp.empresa&&ne(p.empresa)===ne(fp.empresa))); })
   .sort(function(a,b){ return (anioPry(b)+b.codigo).localeCompare(anioPry(a)+a.codigo); });
 }
 function pintarSelAnio(){
@@ -31453,8 +31457,9 @@ function movilInicioHTML(){
 }
 function pintarNavMovil(){
  var n=$('nav-movil'); if(!n)return;
- var grupo=function(v){ if(v==='portada')return 'ini'; if(v==='cap'||v==='rvm'||v==='cds')return 'fac'; if(['calc','dsh','sig','ici','inf','ver','con'].indexOf(v)>=0)return 'res'; return 'menu'; }, g=grupo(vista);
+ var bioE=esEstudioBio(), grupo=function(v){ if(v==='portada'||(bioE&&v==='bio'))return 'ini'; if(v==='cap'||v==='rvm'||v==='cds')return 'fac'; if(['calc','dsh','sig','ici','inf','ver','con'].indexOf(v)>=0)return 'res'; return 'menu'; }, g=grupo(vista);
  var it=function(k,v,et,svg){ return '<button type="button" '+(k==='menu'?'data-menu-movil="1"':'data-vista="'+v+'"')+(g===k&&!document.body.classList.contains('menu-movil')?' aria-current="page"':'')+'><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+svg+'</svg>'+et+'</button>'; };
+ if(bioE){ n.innerHTML=it('ini','bio','Parcelas','<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>')+it('menu','','Menú','<path d="M4 7h16M4 12h16M4 17h16"/>'); return; }
  n.innerHTML=it('ini','portada','Inicio','<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>')+
   it('fac',puedeEditar()?'rvm':'cap','Facturas','<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>')+
   it('res','calc','Resultados','<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>')+
@@ -31482,7 +31487,34 @@ function bioEcuaciones(){
  if(n){ marcar('org/perfil'); try{ anotar('dato','Ecuaciones alométricas del módulo de biomasa cargadas','',String(n),'Segura, Kanninen y Suárez (2006) para sombra y café; Chave (2014) para lo que no cubren'); }catch(er){} }
  return n;
 }
-function bioActivo(){ return !!(S.perfil&&S.perfil.modBio); }
+function esEstudioBio(f){ f=f||pryActual(); return !!(f&&f.tipo==='biomasa'); }
+function bioActivo(){ return esEstudioBio()||!!(S.perfil&&S.perfil.modBio); }
+function estudiosBioDeEmpresa(){ var fp=pryActual(); if(!fp)return []; var ne=function(t){ return String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,''); };
+ return proyectosVisibles().filter(function(p){ return p.tipo==='biomasa'&&p.id!==fp.id&&((fp.orgId&&p.orgId===fp.orgId)||(fp.empresa&&ne(p.empresa)===ne(fp.empresa))); }); }
+/* Estudio propio de biomasa (08/12/2026): la biomasa se lleva aparte de la huella, en su estudio, y se declara si forma
+   parte del alcance de la organización. Si forma parte, el estudio de huella de la empresa la muestra como información
+   complementaria; en ningún caso se suma ni se resta de la huella de producto. */
+function bioCrearEstudio(enAlc){
+ var fp=pryActual(); if(!fp){ msg('Abra primero el estudio de la empresa'); return; }
+ var anio=String(new Date().getFullYear()), base=String(fp.codigo||'').replace(/\d{4}$/,'').replace(/[^A-Za-z]/g,'').slice(0,4)||'EMP';
+ var cod='BIO'+base.toUpperCase()+anio; if(proyectosVisibles().some(function(p){ return p.codigo===cod; }))cod=cod+'-'+Math.random().toString(36).slice(2,4).toUpperCase();
+ var nue=nuevoProyecto({empresa:fp.empresa,codigo:cod,registro:fp.registro,pais:fp.pais,cultivo:fp.cultivo,ciclo:anio,responsable:fp.responsable,contacto:fp.contacto});
+ nue.orgId=fp.orgId; nue.alcance=fp.alcance; nue.tipo='biomasa'; nue.bioEnAlcance=!!enAlc; nue.bioDe=fp.id; guardarIndice(); marcar('__pry__/'+nue.id);
+ var origen=fp.codigo;
+ abrirProyecto(nue.id,true);
+ S.perfil=S.perfil||{}; S.perfil.organizacion=fp.empresa; S.perfil.ciclo=anio; S.perfil.pais=fp.pais; S.perfil.cultivo=fp.cultivo; S.perfil.alcance=fp.alcance;
+ S.perfil.modBio=true; S.perfil.tipoEstudio='biomasa'; S.demo=false; bioEcuaciones(); marcar('org/perfil');
+ try{ anotar('dato','Estudio de biomasa de sombra creado','',cod,(enAlc?'Forma parte del alcance de la organización':'Fuera del alcance de la organización')+'. Creado desde '+origen+'.'); }catch(e){}
+ guardarLocal(); BIO.tab='car'; ir('bio'); pintarNav(); try{ sincronizar(true); }catch(e){}
+ msg('Estudio '+cod+' creado');
+}
+function bioFijarAlcance(si){ var f=pryActual(); if(!f||!esEstudioBio(f)||!!f.bioEnAlcance===!!si)return; f.bioEnAlcance=!!si; f._m=Date.now(); guardarIndice(); marcar('__pry__/'+f.id);
+ try{ anotar('dato','Biomasa y alcance de la organización',si?'fuera':'dentro',si?'dentro':'fuera'); }catch(e){} guardarLocal(); try{ sincronizar(true); }catch(e){} pintar(); }
+/* Resumen que el estudio de huella de la misma empresa lee sin abrir el de biomasa */
+function bioGuardarResumen(R){ var f=pryActual(); if(!f||!esEstudioBio(f)||!R)return;
+ var U=null; try{ U=bioIncertidumbre(); }catch(e){}
+ var r={parcelas:R.parcelas,remedidas:R.hechas,arboles:R.arboles,existencia1:Math.round((R.existencia1||0)*10)/10,e1ha:Math.round((R.e1ha||0)*10)/10,anualHa:Math.round((R.anualHa||0)*100)/100,remAnual:Math.round((R.remAnual||0)*100)/100,u:U&&U.n?Math.round(U.pTot*10)/10:null};
+ var k=JSON.stringify(r), a=f.bioResumen?JSON.stringify(Object.assign({},f.bioResumen,{fecha:undefined})):''; if(a===k)return; r.fecha=hoy(); f.bioResumen=r; guardarIndice(); marcar('__pry__/'+f.id); }
 function bioFincas(){ return (S.fincas||[]).filter(function(f){ return f.medAnt&&f.medAnt.parcelas&&f.medAnt.parcelas.length; }); }
 function bioParcelasAnt(){ var L=[]; bioFincas().forEach(function(f){ f.medAnt.parcelas.forEach(function(p){ L.push({f:f,p:p}); }); }); return L; }
 function bioActual(f,cod){ return (S.parcelas||[]).filter(function(x){ return x.fincaId===f.id&&String(x.codigo)===String(cod)&&x.bioRemed; })[0]||null; }
@@ -31696,14 +31728,24 @@ function vistaBiomasa(){
  var ed=puedeEditar(), h='<div class="cab-mod"><span class="mod-cod">MOD-BIO · Parcelas permanentes</span><h2>Biomasa de la sombra y del cafetal</h2></div>';
  h+='<div class="bio-aviso">Medición propia de la organización. La existencia y la remoción de la sombra se reportan aparte: no se suman ni se restan de la huella de producto.</div>';
  if(!bioActivo()&&!bioFincas().length){
-  return h+'<div class="tarjeta"><h3>Activar el módulo en este estudio</h3><div class="cuerpo"><p>Lo recomendable es llevar la biomasa en un estudio propio de la empresa (por ejemplo, «BIO2026»), para que nada se mezcle con la huella de producto. Si este es ese estudio, actívelo y cargue la primera medición.</p>'+
-   (ed?'<button type="button" class="primario" data-bio="activar">Activar biomasa de sombra en este estudio</button>':'<p class="pista">Solo quien edita el estudio puede activarlo.</p>')+'</div></div>';
+  var B=estudiosBioDeEmpresa();
+  h+='<div class="tarjeta"><h3>Estudios de biomasa de la empresa</h3><div class="cuerpo">';
+  if(B.length)h+='<div class="bio-lista">'+B.map(function(p){ var r=p.bioResumen||{};
+   return '<button type="button" class="bio-par" data-bio="abrir-est" data-id="'+esc(p.id)+'"><b>'+esc(p.codigo)+'</b><span>'+(p.bioEnAlcance?'Dentro del alcance de la organización':'Fuera del alcance de la organización')+'</span>'+
+    (r.parcelas?'<span>'+r.parcelas+' parcelas · '+fmt(r.e1ha||0,1)+' t CO₂e/ha en pie'+(r.remedidas?' · remoción '+fmt(r.anualHa||0,2)+' t CO₂e/ha/año'+(r.u!=null?' ± '+fmt(r.u,1)+' %':''):'')+'</span>':'<span>Sin primera medición cargada</span>')+'</button>'; }).join('')+'</div>';
+  else h+='<p>La biomasa de la sombra se lleva en un estudio propio, aparte de la huella de producto. Al crearlo se declara si forma parte del alcance de la organización.</p>';
+  if(ed)h+='<div class="bio-acc"><button type="button" class="'+(B.length?'mini':'primario')+'" data-bio="crear" data-alc="1">Crear estudio de biomasa · dentro del alcance</button><button type="button" class="mini" data-bio="crear" data-alc="0">Crear · fuera del alcance</button></div>'+
+   '<p class="pista">Dentro del alcance: la existencia y la remoción de la sombra se informan junto a este estudio como información complementaria de la organización. Fuera del alcance: el estudio de biomasa queda independiente. En ningún caso se suma ni se resta de la huella.</p>';
+  else if(!B.length)h+='<p class="pista">Solo quien edita el estudio puede crearlo.</p>';
+  return h+'</div></div>';
  }
+ if(esEstudioBio()){ var fa=pryActual();
+  h+='<div class="bio-alc"><span>¿Forma parte del alcance de la organización?</span><button type="button" data-bio="alc" data-v="1" class="'+(fa.bioEnAlcance?'act':'')+'"'+(ed?'':' disabled')+'>Sí</button><button type="button" data-bio="alc" data-v="0" class="'+(!fa.bioEnAlcance?'act':'')+'"'+(ed?'':' disabled')+'>No</button></div>'; }
  var tabs=[['par','Parcelas permanentes'],['rem','Remedición en campo'],['res','Remoción del período'],['car','Primera medición']];
  h+='<div class="bio-tabs" role="tablist">'+tabs.map(function(t){ return '<button type="button" role="tab" data-bio="tab" data-t="'+t[0]+'" aria-selected="'+(BIO.tab===t[0])+'"'+(BIO.tab===t[0]?' class="act"':'')+'>'+t[1]+'</button>'; }).join('')+'</div>';
  if(BIO.tab==='car'||!bioFincas().length)return h+bioCarga(ed);
  if(BIO.tab==='rem')return h+bioRemedicion(ed);
- var R=bioResumen();
+ var R=bioResumen(); try{ bioGuardarResumen(R); }catch(e){}
  if(BIO.tab==='res')return h+bioRemocion(R);
  h+='<div class="bio-cifras">'+
   '<div><small>Parcelas permanentes</small><b>'+R.parcelas+'</b><em>'+bioFincas().length+' fincas</em></div>'+
@@ -31793,6 +31835,9 @@ document.addEventListener('click',function(ev){
  var b=ev.target.closest&&ev.target.closest('[data-bio]'); if(!b)return;
  var a=b.getAttribute('data-bio');
  if(a==='activar'){ S.perfil.modBio=true; bioEcuaciones(); marcar('org/perfil'); guardarLocal(); BIO.tab='car'; pintar(); pintarNav(); }
+ else if(a==='crear')bioCrearEstudio(b.getAttribute('data-alc')==='1');
+ else if(a==='abrir-est'){ abrirProyecto(b.getAttribute('data-id')); BIO.tab='par'; ir('bio'); pintarNav(); }
+ else if(a==='alc')bioFijarAlcance(b.getAttribute('data-v')==='1');
  else if(a==='tab'){ BIO.tab=b.getAttribute('data-t'); if(BIO.tab!=='rem')BIO.pid=''; pintar(); }
  else if(a==='plantilla')bioPlantilla();
  else if(a==='cargar')bioAplicarCarga(), BIO.tab='par', pintar(), pintarNav();
@@ -34670,6 +34715,8 @@ function conectarBase(x){
      var y=String(new Date().getFullYear()), V=proyectosVisibles().filter(function(p){ return p.estado!=='archivado'; });
      /* Solo estudios que existen en el servidor; si el abierto ya no existe, sus facturas pasan al estudio vivo */
      var Vs=V.filter(function(p){ return pryEnServidor(p.id); }); if(Vs.length)V=Vs;
+     /* Los estudios de biomasa no reciben facturas ni se abren solos */
+     var Vh=V.filter(function(p){ return p.tipo!=='biomasa'; }); if(Vh.length)V=Vh;
      var viejo=(PRY&&SRV_PRY&&!SRV_PRY[PRY]&&fichaPry(PRY))?fichaPry(PRY):null;
      if(esOperario()||(!pryActual()&&V.length)||viejo){
       var y2=viejo?(anioPry(viejo)||y):y;
@@ -34702,7 +34749,7 @@ window.__central={
  cargarEjemplo:function(){ return cargarOccidente(); }
 };
 window.__nucleo=(function(){ var O={
- ir:function(v){return ir(v);}, cds:function(){return CDS;}, cdsConciliacion:function(){return cdsConciliacion();}, cdsSustentos:function(){return cdsSustentos();}, cdsVerificar:function(){return cdsVerificar();}, cap:function(){return CAP;}, capSubir:function(f){return capSubir(f);}, capConfirmar:function(){return capConfirmar();}, capAnular:function(i,m){return capAnular(i,m);},
+ ir:function(v){return ir(v);}, pryActual:function(){return pryActual();}, fincasN:function(){ return (S.fincas||[]).length+'/bio'+bioFincas().length+'/mod'+!!(S.perfil&&S.perfil.modBio); }, abrirProyecto:function(id){ abrirProyecto(id); pintarNav(); }, cds:function(){return CDS;}, cdsConciliacion:function(){return cdsConciliacion();}, cdsSustentos:function(){return cdsSustentos();}, cdsVerificar:function(){return cdsVerificar();}, cap:function(){return CAP;}, capSubir:function(f){return capSubir(f);}, capConfirmar:function(){return capConfirmar();}, capAnular:function(i,m){return capAnular(i,m);},
  capNormalizar:function(r,c){return capNormalizar(r,c);}, capPasos:function(l,c,f,q){return capPasos(capLinea(c,l),c,f,q);}, capUniLinea:function(c,l){return capUniLinea(capLinea(c,l));},
  presentacionesCalc:function(){return presentacionesCalc();},
  revisionPresentaciones:function(C){return revisionPresentaciones(C);},
