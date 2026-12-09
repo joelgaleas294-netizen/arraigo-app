@@ -31548,6 +31548,17 @@ function bioDesglose(pAnt,q){
    medición del año base y la remedición. Esa variación se lleva por la ecuación de cada árbol (cuánto cambia su CO₂e
    si el DAP o la altura se mueven una desviación estándar de su especie) y se combina con la dispersión entre parcelas
    (error estándar con t de Student al 90 %). El resultado se declara como ± por ciento; no se descuenta. */
+/* Existencia de la primera medición por piso altitudinal: media por hectárea de las parcelas del piso y su intervalo al 90 %
+   (t de Student con n−1 grados de libertad). El área efectiva es la de la parcela, que representa el promedio del área de café
+   bajo sombra del piso. */
+function bioPorPiso(){ var G={}, orden=[];
+ bioParcelasAnt().forEach(function(x){ var k=x.p.estrato||'Sombra'; if(!G[k]){ G[k]=[]; orden.push(k); } G[k].push(calcularParcela(x.p).co2ha||0); });
+ if(orden.length<2)return '';
+ var tot=[], rk=function(k){ var n=normTxt(k); return /baja/.test(n)?0:(/media/.test(n)?1:(/alta/.test(n)?2:3)); }; orden.sort(function(a,b){ return rk(a)-rk(b)||a.localeCompare(b); }); var fil=orden.map(function(k){ tot=tot.concat(G[k]); var E=bioEstadistica(G[k]), u=E.n>1&&E.m>0?tStudent(E.n-1)*E.sd/Math.sqrt(E.n)/E.m*100:null;
+  return '<tr><td>'+esc(k)+'</td><td class="n">'+E.n+'</td><td class="n">'+fmt(E.m,1)+'</td><td class="n">'+(u==null?'—':'± '+fmt(u,1)+' %')+'</td></tr>'; });
+ var T=bioEstadistica(tot), uT=T.n>1&&T.m>0?tStudent(T.n-1)*T.sd/Math.sqrt(T.n)/T.m*100:null;
+ return '<h4 style="margin:14px 0 6px">Existencia de la primera medición por piso</h4><table class="tabla"><thead><tr><th>Piso</th><th class="n">Parcelas</th><th class="n">t CO₂e/ha</th><th class="n">Incertidumbre al 90 %</th></tr></thead><tbody>'+fil.join('')+
+  '<tr><td><b>Total</b></td><td class="n"><b>'+T.n+'</b></td><td class="n"><b>'+fmt(T.m,1)+'</b></td><td class="n"><b>'+(uT==null?'—':'± '+fmt(uT,1)+' %')+'</b></td></tr></tbody></table>'; }
 function bioEstadistica(L){ var n=L.length; if(!n)return {n:0,m:0,sd:0}; var m=L.reduce(function(a,x){ return a+x; },0)/n;
  var sd=n>1?Math.sqrt(L.reduce(function(a,x){ return a+(x-m)*(x-m); },0)/(n-1)):0; return {n:n,m:m,sd:sd}; }
 function bioIncertidumbre(){
@@ -31613,11 +31624,86 @@ var BIO_COLS=[['finca',['finca','codigo finca','código de finca','productor']],
  ['dap',['dap','dap (cm)','diametro','diámetro','dap cm']],['altura',['altura','altura (m)','altura m','h']],['estado',['estado','condicion','condición']],
  ['haFinca',['superficie finca','superficie de la finca (ha)','ha finca','area finca','área de la finca']],
  ['interv',['intervencion','intervención','clase de intervencion','clase de intervención','manejo','poda','clase']]];
+/* Nombres locales de la región (Copán y Ocotepeque), con faltas de escritura comunes en los formularios de campo.
+   Los dio el responsable del estudio o salen del catálogo; los «por confirmar» se declaran en la revisión de la carga. */
+var BIO_NOMBRES=[
+ [/^(gu?a?n[ia]?[jn]i?quil[e]?|ganijiquil|gaunijiquil|gsnijiquil|guamo|guama)$/,'Inga edulis'],[/^nacasp[ie]l?r?o$/,'Inga punctata',1],[/^pepeto$/,'Inga punctata'],
+ [/^pino$/,'Pinus oocarpa'],[/^madr[ie]?a?d[oa]$/,'Gliricidia sepium'],[/^(s|c)edro( real)?$/,'Cedrela odorata'],[/^laurel$/,'Cordia alliodora'],
+ [/^caoba$/,'Swietenia macrophylla',1],[/^(cedro de? la india|nin|nim)$/,'Azadirachta indica',1],[/^matili(s|g)?c?u?ate$/,'Tabebuia rosea'],
+ [/^(grabile[ao]|gravile[ao]|galileo|gaileleo|gailileo)$/,'Grevillea robusta'],[/^nance$/,'Byrsonima crassifolia'],[/^mango$/,'Mangifera indica'],
+ [/^naran[jg]o$/,'Citrus sinensis'],[/^limon( indio)?$/,'Citrus limon'],[/^aguacate$/,'Persea americana'],[/^durazno$/,'Prunus persica'],
+ [/^guanabana$/,'Annona muricata'],[/^zapote$/,'Pouteria sapota'],[/^guayabo?$/,'Psidium guajava'],[/^capulin$/,'Trema micrantha'],[/^ceiba$/,'Ceiba pentandra'],
+ [/^guanacaste$/,'Enterolobium cyclocarpum'],[/^teca$/,'Tectona grandis'],[/^(liquida[mn][bv]ar|lesquin)$/,'Liquidambar styraciflua'],
+ [/^llama del bosque$/,'Spathodea campanulata'],[/^[mj]ano de leon$/,'Oreopanax xalapensis'],[/^mata ?sano$/,'Casimiroa edulis'],
+ [/^gu?c?hipilin$/,'Diphysa robinioides'],[/^hormigo$/,'Platymiscium dimorphandrum'],[/^cipres(es)?$/,'Cupressus lusitanica'],[/^acasia$|^acacia$/,'Acacia mangium',1],
+ [/^cacao$/,'Theobroma cacao'],[/^nogal$/,'Juglans olanchana'],[/^palo de agua$/,'Vochysia guatemalensis',1],[/^granadillo$/,'Dalbergia retusa',1],
+ [/^carreto$/,'Albizia adinocephala',1],[/^roble$/,'Quercus sapotifolia',1],[/^(higo|niguo)$/,'Ficus insipida',1],[/^supte$/,'Persea schiedeana']];
+function bioNombreLocal(t){ var n=normTxt(t).replace(/[^a-z ]/g,'').replace(/\s+/g,' ').trim(); for(var i=0;i<BIO_NOMBRES.length;i++)if(BIO_NOMBRES[i][0].test(n))return BIO_NOMBRES[i]; return null; }
 function bioEspecieDe(t){
  var n=normTxt(t); if(!n)return null; var c=catalogo();
  for(var i=0;i<c.length;i++){ if(normTxt(c[i][1])===n)return c[i]; }
  for(var j=0;j<c.length;j++){ if(normTxt(c[j][0]).split(',').map(function(s){ return s.trim(); }).indexOf(n)>=0||normTxt(c[j][0])===n)return c[j]; }
+ var L=bioNombreLocal(t); if(L){ var sci=normTxt(L[1]); for(var k=0;k<c.length;k++)if(normTxt(c[k][1])===sci)return c[k]; }
  return null;
+}
+/* Pisos altitudinales del diseño de muestreo de ARRAIGO: zona baja hasta 1 100 msnm, media de 1 101 a 1 350 y alta desde 1 351 */
+function bioPisoDe(a){ a=numDe(a); if(!(a>0))return 'Sin altitud'; return a<=1100?'Zona baja (hasta 1 100 msnm)':(a<=1350?'Zona media (1 101 a 1 350 msnm)':'Zona alta (más de 1 350 msnm)'); }
+function bioLugar(t){ var s=String(t||'').replace(/\s+/g,' ').trim();
+ s=s.replace(/\b(el\s+)?(capote|zapote|sapote)\b/ig,'El Sapote').replace(/\b(zampedro|sampedro|san pedro)\b/ig,', San Pedro').replace(/\bcorqu[ií]n?\b/ig,', Corquín').replace(/\bcop[aá]n\b\.?/ig,', Copán').replace(/\bbel[eé]n\b/ig,', Belén').replace(/\bocotepeque\b/ig,', Ocotepeque');
+ s=s.replace(/\s*,\s*(,\s*)*/g,', ').replace(/^[\s,]+|[\s,.]+$/g,'');
+ return s.split(' ').map(function(w,i){ if(i&&/^(de|la|el|las|los|del)$/i.test(w))return w.toLowerCase(); return (w===w.toUpperCase()||w===w.toLowerCase())?w.charAt(0).toUpperCase()+w.slice(1).toLowerCase():w; }).join(' '); }
+/* Módulo de reporte de DataScope (09/12/2026): el formulario «Reporte de Parcelas Permanentes de Monitoreo» se exporta con
+   una fila por parcela y los árboles en columnas repetidas. Aquí se pasa a la plantilla de ARRAIGO, árbol por árbol, sin
+   tocar el archivo original, y cada arreglo queda escrito en la revisión de la carga. */
+function bioEsDataScope(tsv){ var c=normTxt(String(tsv||'').split(/\r?\n/)[0]); return /datos por cada arbol/.test(c)&&/id de la parcela/.test(c); }
+function bioDesdeDataScope(tsv){
+ var F=String(tsv||'').split(/\r?\n/).map(function(l){ return l.split('\t'); }).filter(function(r){ return r.some(function(x){ return String(x).trim(); }); });
+ var H=F[0].map(function(x){ return normTxt(x); }), idx={};
+ H.forEach(function(h,i){ (idx[h]=idx[h]||[]).push(i); });
+ var uno=function(r,h){ var k=idx[normTxt(h)]; return k?String(r[k[0]]==null?'':r[k[0]]).trim():''; };
+ var rep=function(h){ return idx[normTxt(h+' (Datos por Cada Árbol)')]||[]; };
+ var C={id:rep('ID del Árbol'),esp:rep('Especie del Árbol'),dap:rep('DAP'),alt:rep('Altura del Árbol'),fit:rep('Estado Fitosanitario')};
+ var obs=[], P=[];
+ F.slice(1).forEach(function(r,ix){
+  var p={form:uno(r,'Código Formulario')||String(ix+1),cod:uno(r,'Id de la parcela').toUpperCase().replace(/\s+/g,''),prod:uno(r,'Id del productor'),lug:bioLugar(uno(r,'Ubicación de la parcela')),
+   alt:numDe(uno(r,'Altura msnm')),fecha:uno(r,'Fecha de Medición').replace(/-/g,'/'),arb:[]};
+  for(var k=0;k<C.id.length;k++){ var g=function(L){ return L[k]!=null?String(r[L[k]]==null?'':r[L[k]]).trim():''; };
+   var a={pl:g(C.id).toUpperCase(),esp:g(C.esp),dap:g(C.dap),alt:g(C.alt),fit:g(C.fit)};
+   if(a.pl||a.esp||a.dap)p.arb.push(a); }
+  if(p.arb.length)P.push(p);
+ });
+ /* códigos de parcela: los que no son del tipo A01 toman el primer número libre de la serie; los repetidos llevan -B */
+ var usados={}; P.forEach(function(p){ if(/^A\d+$/.test(p.cod))usados[parseInt(p.cod.slice(1),10)]=1; });
+ var vistos={};
+ P.forEach(function(p){
+  if(!/^A\d+$/.test(p.cod)){ var nn=1; while(usados[nn])nn++; usados[nn]=1; var nv0=p.cod; p.cod='A'+(nn<10?'0':'')+nn; obs.push(p.cod+': en DataScope el código de la parcela figura como «'+nv0+'»; se le asignó '+p.cod+', el primer número libre de la serie.'); }
+  if(vistos[p.cod]){ var vj=p.cod; p.cod=vj+'-B'; obs.push(p.cod+': el código '+vj+' se repite en dos formularios; el segundo quedó como '+p.cod+'. Confirme el código correcto.'); }
+  vistos[p.cod]=1;
+  if(p.arb.length>=C.id.length&&C.id.length)obs.push(p.cod+': el formulario llegó al máximo de '+C.id.length+' árboles que trae la exportación. Confirme si la parcela tiene más.');
+ });
+ /* altitud fuera de lugar: más de 500 m de la mediana de las parcelas del mismo lugar; el piso se asigna con la mediana */
+ var lugarDe=function(p){ return normTxt(p.lug).split(',')[0].replace(/^el |^la |^los |^las /,'').trim(); };
+ P.forEach(function(p){ var V=P.filter(function(q){ return q!==p&&lugarDe(q)===lugarDe(p)&&q.alt>0; }).map(function(q){ return q.alt; }).sort(function(a,b){ return a-b; });
+  p.altPiso=p.alt; if(V.length>=2&&p.alt>0){ var med=V[Math.floor(V.length/2)]; if(Math.abs(p.alt-med)>500){ p.altPiso=med; obs.push(p.cod+': altitud registrada de '+fmt(p.alt,0)+' msnm; las demás parcelas de '+p.lug.split(',')[0]+' están cerca de '+fmt(med,0)+' msnm. El piso se asignó con '+fmt(med,0)+' msnm; corrija el dato en campo.'); } } });
+ var sal=[['Finca','Parcela','Superficie (m2)','Fecha','Estrato','Placa','Especie','DAP (cm)','Altura (m)','Estado','Intervención'].join('\t')], sinEsp={}, porConf={};
+ P.forEach(function(p){
+  var prod=/^[\dA]\d*$/i.test(p.prod)?'':p.prod.replace(/\s+/g,' ').toLowerCase().replace(/(^|\s)\S/g,function(m){ return m.toUpperCase(); });
+  var finca=(prod?prod+' · ':'')+p.lug, piso=bioPisoDe(p.altPiso), pls={};
+  p.arb.forEach(function(a){
+   var pl=a.pl||'S/N'; if(pls[pl]){ obs.push(p.cod+' · '+pl+': identificador repetido en la parcela; se renombró a '+pl+'-B.'); pl=pl+'-B'; } pls[pl]=1;
+   var e=bioEspecieDe(a.esp), L=bioNombreLocal(a.esp), sp=e?e[1]:'';
+   if(!e){ sp=a.esp; sinEsp[a.esp||'(vacía)']=(sinEsp[a.esp||'(vacía)']||0)+1; if(/^A\d+$/i.test(a.esp)||!a.esp)obs.push(p.cod+' · '+pl+': '+(a.esp?'en la columna de especie se anotó «'+a.esp+'»':'sin especie')+'; queda como especie no identificada.'); if(/^A\d+$/i.test(a.esp)||!a.esp)sp='Indeterminada'; }
+   else if(L&&L[2])porConf[a.esp+' → '+e[1]]=(porConf[a.esp+' → '+e[1]]||0)+1;
+   if(!(numDe(a.dap)>0))obs.push(p.cod+' · '+pl+': sin DAP; no entra al cálculo hasta completarlo.');
+   else if(numDe(a.dap)>=60)obs.push(p.cod+' · '+pl+': DAP de '+a.dap+' cm con altura de '+(a.alt||'—')+' m; confirmar en la segunda medición.');
+   sal.push([finca,p.cod,'900',p.fecha,piso,pl,sp,a.dap,a.alt,/muert/i.test(a.fit)?'Muerto':'Vivo',''].join('\t'));
+  });
+ });
+ var ks=Object.keys(porConf); if(ks.length)obs.push('Nombres locales asignados por confirmar: '+ks.map(function(k){ return k+' ('+porConf[k]+')'; }).join('; ')+'.');
+ var ksn=Object.keys(sinEsp); if(ksn.length)obs.push('Nombres sin especie en el catálogo (se calculan con el grupo y la densidad de la especie no identificada): '+ksn.map(function(k){ return k+' ('+sinEsp[k]+')'; }).join('; ')+'.');
+ obs.push('Superficie de cada parcela: 900 m² (30 × 30 m). Es el área efectiva y representa el promedio del área de café bajo sombra del estudio.');
+ obs.push('La intervención de la sombra no viene en el formulario: los árboles quedan en I0 y se califican en la remedición.');
+ return {tsv:sal.join('\n'),obs:obs,parcelas:P.length};
 }
 function bioFechaTxt(v){
  var s=String(v==null?'':v).trim(); if(!s)return '';
@@ -31659,6 +31745,7 @@ function bioAnalizar(tsv,nombre){
 }
 function bioAplicarCarga(){
  var C=BIO.carga; if(!C||!C.parcelas)return;
+ if(C.dataScope)try{ anotar('dato','Primera medición cargada desde el reporte de DataScope','',C.nombre,C.parcelas.length+' parcelas y '+C.arboles+' árboles. Arreglos de la conversión: '+C.dataScope.join(' | ')); }catch(e){}
  var porF={};
  C.parcelas.forEach(function(q){ (porF[q.finca]=porF[q.finca]||[]).push(q); });
  Object.keys(porF).forEach(function(fn){
@@ -31759,7 +31846,7 @@ function vistaBiomasa(){
   bioParcelasAnt().map(function(x){ var r=calcularParcela(x.p), q=bioActual(x.f,x.p.codigo), E=bioEstado(q);
    return '<tr><td>'+esc(x.p.codigo)+'</td><td>'+esc(x.f.nombre||x.f.codigo)+'</td><td>'+esc(x.p.estrato||'Sombra')+'</td><td class="n">'+(x.p.individuos||[]).length+'</td><td class="n">'+fmt(r.co2ha,1)+'</td><td>'+esc(x.p.fecha||'')+'</td>'+
     '<td><span class="bio-e '+E.k+'">'+esc(E.txt)+'</span></td><td>'+(ed&&E.k!=='ok'?'<button type="button" class="mini" data-bio="medir" data-f="'+esc(x.f.id)+'" data-c="'+esc(x.p.codigo)+'">'+(E.k==='cur'?'Continuar':'Remedir')+'</button>':(E.k==='ok'&&ed?'<button type="button" class="mini" data-bio="medir" data-f="'+esc(x.f.id)+'" data-c="'+esc(x.p.codigo)+'">Ver</button>':''))+'</td></tr>'; }).join('')+
-  '</tbody></table>'+bioTierTxt(R)+'<p class="pista">Cada árbol se compara con su misma placa de la medición anterior. La remedición de control del 10 % de las parcelas la hace otra persona, en «Control de la medición».</p></div></div>';
+  '</tbody></table>'+bioPorPiso()+bioTierTxt(R)+'<p class="pista">Cada árbol se compara con su misma placa de la medición anterior. La remedición de control del 10 % de las parcelas la hace otra persona, en «Control de la medición».</p></div></div>';
  return h;
 }
 function bioTierTxt(R){
@@ -31787,8 +31874,11 @@ function bioRemocion(R){
 function bioCarga(ed){
  var h='<div class="tarjeta"><h3>Primera medición</h3><div class="cuerpo">';
  if(bioFincas().length)h+='<p>Ya hay '+bioParcelasAnt().length+' parcelas cargadas como primera medición. Cargar otra hoja reemplaza la primera medición de las fincas que aparezcan en ella.</p>';
- h+='<p>Suba la primera medición árbol por árbol, en Excel o en CSV, con estas columnas: <b>Finca, Parcela, Superficie (m2), Fecha, Estrato, Placa, Especie, DAP (cm), Altura (m), Estado, Intervención</b> (clase I0 a I5 según la tabla del protocolo) y, si la tiene, <b>Superficie de la finca (ha)</b>. La especie puede ir con su nombre común o científico.</p>';
+ h+='<p>Suba la primera medición árbol por árbol, en Excel o en CSV, con estas columnas: <b>Finca, Parcela, Superficie (m2), Fecha, Estrato, Placa, Especie, DAP (cm), Altura (m), Estado, Intervención</b> (clase I0 a I5 según la tabla del protocolo) y, si la tiene, <b>Superficie de la finca (ha)</b>. La especie puede ir con su nombre común o científico.</p>'+
+  '<p><b>Reporte de DataScope:</b> suba directamente el Excel que exporta DataScope del formulario «Reporte de Parcelas Permanentes de Monitoreo». ARRAIGO lo convierte árbol por árbol, asigna el piso altitudinal y el nombre científico, y muestra cada arreglo antes de cargarlo.</p>';
  if(ed)h+='<div class="bio-acc"><label class="boton primario">Elegir la hoja de la primera medición<input type="file" id="bio-archivo" accept=".xlsx,.csv,.tsv,.txt" hidden></label> <button type="button" class="mini" data-bio="plantilla">Descargar la plantilla</button></div>';
+ var CDS=BIO.carga&&BIO.carga.dataScope;
+ if(CDS)h+='<div class="bio-aviso"><b>Reporte de DataScope convertido.</b> Revise los arreglos antes de cargar; el archivo original no se modifica.<details open><summary>'+CDS.length+' puntos de revisión</summary><ul>'+CDS.map(function(o){ return '<li>'+esc(o)+'</li>'; }).join('')+'</ul></details><button type="button" class="mini" data-bio="bajar-ds">Descargar la hoja convertida</button></div>';
  var C=BIO.carga;
  if(C&&C.error)h+='<p class="bio-alerta">'+esc(C.error)+'</p>';
  else if(C){
@@ -31843,6 +31933,8 @@ document.addEventListener('click',function(ev){
  else if(a==='alc')bioFijarAlcance(b.getAttribute('data-v')==='1');
  else if(a==='tab'){ BIO.tab=b.getAttribute('data-t'); if(BIO.tab!=='rem')BIO.pid=''; pintar(); }
  else if(a==='plantilla')bioPlantilla();
+ else if(a==='bajar-ds'&&BIO.carga&&BIO.carga.tsvDS){ var bl=new Blob(['\ufeff'+BIO.carga.tsvDS+'\n\nRevisión de la conversión\n'+(BIO.carga.dataScope||[]).join('\n')],{type:'text/tab-separated-values'}), ae=document.createElement('a');
+  ae.href=URL.createObjectURL(bl); ae.download='ARRAIGO-primera-medicion-desde-DataScope.tsv'; document.body.appendChild(ae); ae.click(); ae.remove(); }
  else if(a==='cargar')bioAplicarCarga(), BIO.tab='par', pintar(), pintarNav();
  else if(a==='descartar'){ BIO.carga=null; pintar(); }
  else if(a==='medir'){ var q=bioIniciar(b.getAttribute('data-f'),b.getAttribute('data-c')); if(q){ BIO.pid=q.id; BIO.tab='rem'; BIO.aviso=''; var L=q.individuos; BIO.i=0; for(var k=0;k<L.length;k++){ if(!L[k].bioHecho){ BIO.i=k; break; } } pintar(); window.scrollTo(0,0); } }
@@ -31859,7 +31951,8 @@ document.addEventListener('click',function(ev){
 document.addEventListener('change',function(ev){
  var t=ev.target; if(!t||t.id!=='bio-archivo'||!t.files||!t.files[0])return;
  var fl=t.files[0], nom=fl.name;
- var fin=function(tsv){ BIO.carga=bioAnalizar(tsv,nom); if(BIO.carga.error)BIO.carga={error:BIO.carga.error}; pintar(); };
+ var fin=function(tsv){ var DS=null; if(bioEsDataScope(tsv)){ try{ DS=bioDesdeDataScope(tsv); tsv=DS.tsv; }catch(e){ BIO.carga={error:'No se pudo leer el reporte de DataScope: '+e.message}; pintar(); return; } }
+  BIO.carga=bioAnalizar(tsv,nom); if(BIO.carga.error)BIO.carga={error:BIO.carga.error}; else if(DS){ BIO.carga.dataScope=DS.obs; BIO.carga.tsvDS=DS.tsv; } pintar(); };
  if(/\.xlsx$/i.test(nom)){ fl.arrayBuffer().then(leerXLSX).then(function(H){ fin((H&&H[0]&&H[0].tsv)||''); }).catch(function(){ BIO.carga={error:'No se pudo leer el Excel. Guárdelo como .xlsx o como CSV.'}; pintar(); }); }
  else fl.text().then(function(s){ fin(s.indexOf('\t')>=0?s:s.split(/\r?\n/).map(function(l){ return l.split(/,(?=(?:[^"]*"[^"]*")*[^"]*$)/).join('\t'); }).join('\n')); });
 });
