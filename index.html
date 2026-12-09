@@ -2241,6 +2241,9 @@ body.vista-bio .btn-factura-flot{display:none!important}
 }
 @media (min-width:701px) and (max-width:1100px){ #v-bio table.bio-tbl td[data-l="1.ª medición"],#v-bio table.bio-tbl th:nth-child(6){display:none} }
 @media (max-width:700px){ #v-bio table.bio-tbl .bt-pc{display:none} }
+#v-bio .bio-pr{display:block;font-size:11px;opacity:.65}
+#v-bio table.bio-pisos{width:100%}#v-bio table.bio-pisos th,#v-bio table.bio-pisos td{white-space:normal}
+@media (max-width:700px){ #v-bio table.bio-pisos{font-size:13px} #v-bio table.bio-pisos th,#v-bio table.bio-pisos td{padding:6px 5px} #v-bio{max-width:100%;overflow-x:hidden} }
 @media (max-width:700px){
  #v-bio .bio-tabs{display:grid!important;grid-template-columns:1fr 1fr;gap:6px}
  #v-bio .bio-tabs button{width:100%;white-space:normal;padding:9px 8px;font-size:14px;line-height:1.2;margin:0}
@@ -31695,10 +31698,10 @@ function bioPorPiso(){ var G={}, orden=[];
  bioParcelasAnt().forEach(function(x){ var k=x.p.estrato||'Sombra'; if(!G[k]){ G[k]=[]; orden.push(k); } G[k].push(calcularParcela(x.p).co2ha||0); });
  if(orden.length<2)return '';
  var tot=[], rk=function(k){ var n=normTxt(k); return /baja/.test(n)?0:(/media/.test(n)?1:(/alta/.test(n)?2:3)); }; orden.sort(function(a,b){ return rk(a)-rk(b)||a.localeCompare(b); }); var fil=orden.map(function(k){ tot=tot.concat(G[k]); var E=bioEstadistica(G[k]), u=E.n>1&&E.m>0?tStudent(E.n-1)*E.sd/Math.sqrt(E.n)/E.m*100:null;
-  return '<tr><td>'+esc(k)+'</td><td class="n">'+E.n+'</td><td class="n">'+fmt(E.m,1)+'</td><td class="n">'+(u==null?'—':'± '+fmt(u,1)+' %')+'</td></tr>'; });
+  return '<tr><td title="'+esc(k)+'">'+esc(String(k).replace(/\s*\(.*\)\s*$/,''))+'<small class="bio-pr">'+esc((String(k).match(/\((.*)\)/)||['',''])[1])+'</small></td><td class="n">'+E.n+'</td><td class="n">'+fmt(E.m,1)+'</td><td class="n">'+(u==null?'—':'± '+fmt(u,1)+' %')+'</td></tr>'; });
  var T=bioEstadistica(tot), uT=T.n>1&&T.m>0?tStudent(T.n-1)*T.sd/Math.sqrt(T.n)/T.m*100:null;
- return '<h4 style="margin:14px 0 6px">Existencia de la primera medición por piso</h4><table class="tabla"><thead><tr><th>Piso</th><th class="n">Parcelas</th><th class="n">t CO₂e/ha</th><th class="n">Incertidumbre al 90 %</th></tr></thead><tbody>'+fil.join('')+
-  '<tr><td><b>Total</b></td><td class="n"><b>'+T.n+'</b></td><td class="n"><b>'+fmt(T.m,1)+'</b></td><td class="n"><b>'+(uT==null?'—':'± '+fmt(uT,1)+' %')+'</b></td></tr></tbody></table>'; }
+ return '<h4 style="margin:14px 0 6px">Existencia de la primera medición por piso</h4><div class="tabla-scroll"><table class="tabla bio-pisos"><thead><tr><th>Piso</th><th class="n">Parcelas</th><th class="n">t CO₂e/ha</th><th class="n">Incertidumbre<br>al 90 %</th></tr></thead><tbody>'+fil.join('')+
+  '<tr><td><b>Total</b></td><td class="n"><b>'+T.n+'</b></td><td class="n"><b>'+fmt(T.m,1)+'</b></td><td class="n"><b>'+(uT==null?'—':'± '+fmt(uT,1)+' %')+'</b></td></tr></tbody></table></div>'; }
 function bioEstadistica(L){ var n=L.length; if(!n)return {n:0,m:0,sd:0}; var m=L.reduce(function(a,x){ return a+x; },0)/n;
  var sd=n>1?Math.sqrt(L.reduce(function(a,x){ return a+(x-m)*(x-m); },0)/(n-1)):0; return {n:n,m:m,sd:sd}; }
 function bioIncertidumbre(){
