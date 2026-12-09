@@ -3794,6 +3794,7 @@ function remocionPeriodo(f){ return memo('rp|'+f.id,function(){
   R.motivo='Las dos mediciones están separadas por menos de medio año o sus fechas no son válidas. Con la ventana de medición constante las mediciones son anuales.'; return R; }
  var d=(R.E2-R.E1)/R.anios;
  var I=incertidumbreFinca(f), dI=(I&&I.descuento>0)?I.descuento:0;
+ if(S.perfil&&S.perfil.modBio&&S.perfil.bioTier!==false)dI=0; /* 08/12/2026: la incertidumbre se calcula y se declara; no se descuenta */
  if(d<0){ R.perdida=-d; R.rem=0; R.estado='pérdida'; R.motivo='La existencia bajó entre mediciones. Es pérdida del período: no se acredita y se reporta.'; return R; }
  R.rem=d*(1-dI/100);
  R.estado='calculada';
@@ -31511,6 +31512,44 @@ function bioDesglose(pAnt,q){
  ['crec','ing','mort','e1','e2'].forEach(function(k){ D[k]*=fha; });
  return D;
 }
+/* Incertidumbre a partir de los datos (08/12/2026): cuánto varía, por especie, el cambio de DAP y de altura entre la
+   medición del año base y la remedición. Esa variación se lleva por la ecuación de cada árbol (cuánto cambia su CO₂e
+   si el DAP o la altura se mueven una desviación estándar de su especie) y se combina con la dispersión entre parcelas
+   (error estándar con t de Student al 90 %). El resultado se declara como ± por ciento; no se descuenta. */
+function bioEstadistica(L){ var n=L.length; if(!n)return {n:0,m:0,sd:0}; var m=L.reduce(function(a,x){ return a+x; },0)/n;
+ var sd=n>1?Math.sqrt(L.reduce(function(a,x){ return a+(x-m)*(x-m); },0)/(n-1)):0; return {n:n,m:m,sd:sd}; }
+function bioIncertidumbre(){
+ var porEsp={}, todosD=[], todosH=[], P=bioParcelasAnt(), filas=[];
+ P.forEach(function(x){ var q=bioActual(x.f,x.p.codigo); if(bioEstado(q).k!=='ok')return;
+  q.individuos.forEach(function(i){ if(i.bioNuevo||!estaVivo(i))return; var D1=numDe(i.dapAnt), D2=numDe(i.dap); if(!(D1>0&&D2>0))return;
+   var k=i.especie||i.nombre||'sin especie', e=porEsp[k]=porEsp[k]||{nombre:i.nombre||k,dD:[],dH:[]};
+   e.dD.push(D2-D1); todosD.push(D2-D1);
+   var H1=numDe(i.altAnt), H2=numDe(i.altura); if(H1>0&&H2>0){ e.dH.push(H2-H1); todosH.push(H2-H1); } }); });
+ var gD=bioEstadistica(todosD), gH=bioEstadistica(todosH), esp=Object.keys(porEsp).map(function(k){ var e=porEsp[k], D=bioEstadistica(e.dD), H=bioEstadistica(e.dH);
+  return {especie:k,nombre:e.nombre,n:D.n,dD:D.m,sdD:D.n>1?D.sd:gD.sd,dH:H.m,sdH:H.n>1?H.sd:gH.sd,nH:H.n}; }).sort(function(a,b){ return b.n-a.n; });
+ var sdDe=function(k){ for(var i=0;i<esp.length;i++)if(esp[i].especie===k)return esp[i]; return {sdD:gD.sd,sdH:gH.sd}; };
+ var porPar=[], uMed2=0;
+ P.forEach(function(x){ var q=bioActual(x.f,x.p.codigo); if(bioEstado(q).k!=='ok')return;
+  var D=bioDesglose(x.p,q), fha=bioFha(x.p), anios=D.anios>0?D.anios:NaN; if(!isFinite(anios))return;
+  var u2=0; q.individuos.forEach(function(i){ if(!estaVivo(i))return; var e=sdDe(i.especie||i.nombre||'sin especie'), c=bioCo2(i), D2=numDe(i.dap), H2=numDe(i.altura);
+   var cD=bioCo2(Object.assign({},i,{dap:String(D2+(e.sdD||0))}))-c, cH=H2>0&&e.sdH?bioCo2(Object.assign({},i,{altura:String(H2+e.sdH)}))-c:0;
+   u2+=cD*cD+cH*cH; });
+  var anual=(D.crec+D.ing+D.mort)/anios, uAn=Math.sqrt(u2)*fha/anios; porPar.push(anual); uMed2+=uAn*uAn; });
+ var n=porPar.length, M=bioEstadistica(porPar), se=n>1?M.sd/Math.sqrt(n):0, t=n>1?tStudent(n-1):0;
+ var uMue=t*se, uMed=n?Math.sqrt(uMed2)/n:0, uTot=Math.sqrt(uMue*uMue+uMed*uMed);
+ return {esp:esp,gD:gD,gH:gH,n:n,media:M.m,uMue:uMue,uMed:uMed,uTot:uTot,pMue:M.m?uMue/Math.abs(M.m)*100:0,pMed:M.m?uMed/Math.abs(M.m)*100:0,pTot:M.m?uTot/Math.abs(M.m)*100:0};
+}
+function bioIncTxt(){
+ var U=bioIncertidumbre(); if(!U.n)return '';
+ var h='<div class="tarjeta"><h3>Incertidumbre calculada con los datos de la remedición</h3><div class="cuerpo">'+
+  '<div class="bio-fila tot"><span>Remoción anual promedio de '+fmt(U.media,2)+' t CO₂e/ha/año · incertidumbre combinada al 90 %, declarada y no descontada</span><b>± '+fmt(U.pTot,1)+' %</b></div>'+
+  '<div class="bio-fila"><span>Por la variación del DAP y la altura de cada especie, llevada por su ecuación</span><b>± '+fmt(U.pMed,1)+' %</b></div>'+
+  '<div class="bio-fila"><span>Por la dispersión entre parcelas ('+U.n+' remedidas, t de Student al 90 %)</span><b>'+(U.n>1?'± '+fmt(U.pMue,1)+' %':'hace falta más de una parcela')+'</b></div>'+
+  '<div class="tabla-scroll"><table class="tabla"><thead><tr><th>Especie</th><th class="n">Árboles</th><th class="n">Cambio de DAP, cm</th><th class="n">Desviación, cm</th><th class="n">Cambio de altura, m</th><th class="n">Desviación, m</th></tr></thead><tbody>'+
+  U.esp.map(function(e){ return '<tr><td>'+esc(e.nombre)+' <em class="pista">'+esc(e.especie)+'</em></td><td class="n">'+e.n+'</td><td class="n">'+(e.dD>=0?'+':'')+fmt(e.dD,2)+'</td><td class="n">'+fmt(e.sdD,2)+(e.n<2?'*':'')+'</td><td class="n">'+(e.nH?((e.dH>=0?'+':'')+fmt(e.dH,2)):'—')+'</td><td class="n">'+(e.nH?fmt(e.sdH,2)+(e.nH<2?'*':''):'—')+'</td></tr>'; }).join('')+
+  '</tbody></table></div><p class="pista">* Especie con un solo árbol: se usa la desviación de todas las especies juntas. Cada árbol se compara con su misma placa del año base.</p></div></div>';
+ return h;
+}
 function bioResumen(){
  var P=bioParcelasAnt(), R={tier:{1:0,2:0,3:0},interv:{},parcelas:P.length,arboles:0,especies:{},e1ha:0,n1:0,hechas:0,enCurso:0,remedidos:0,
   crec:0,ing:0,mort:0,anios:0,nRem:0,fincas:0,remAnual:0,existencia1:0,descuento:0};
@@ -31693,10 +31732,11 @@ function bioRemocion(R){
  h+='<div class="bio-desg">'+fila('Crecimiento de árboles vivos',R.crec)+fila('Árboles que entraron al umbral',R.ing)+fila('Mortalidad y cortas',R.mort,'rojo')+
   '<div class="bio-fila"><span>Cambio neto en '+fmt(R.anios,1)+' años, promedio por parcela</span><b>'+(R.netoHa>=0?'+ ':'− ')+fmt(Math.abs(R.netoHa),2)+' t CO₂e/ha</b></div>'+
   '<div class="bio-fila tot"><span>Remoción anual por hectárea</span><b>'+fmt(Math.max(0,R.anualHa),2)+' t CO₂e/ha/año</b></div></div>';
- if(R.fincas)h+='<div class="bio-fila tot"><span>Remoción anual declarable de las '+R.fincas+' fincas completas, con el descuento por incertidumbre del muestreo</span><b>'+fmt(R.remAnual,2)+' t CO₂e/año</b></div>';
+ if(R.fincas){ var U0=bioIncertidumbre(); h+='<div class="bio-fila tot"><span>Remoción anual de las '+R.fincas+' fincas completas'+(U0.n?' (± '+fmt(U0.pTot,1)+' % al 90 %)':'')+'</span><b>'+fmt(R.remAnual,2)+' t CO₂e/año</b></div>'; }
  else h+='<p class="pista">La cifra declarable por finca aparece cuando todas las parcelas de una finca estén remedidas y la finca tenga su superficie en hectáreas.</p>';
  if(R.netoHa<0)h+='<p class="bio-alerta">La existencia bajó: se reporta como pérdida del período y no se acredita.</p>';
  h+=bioTierTxt(R);
+ h+='</div></div>'+bioIncTxt()+'<div class="tarjeta"><div class="cuerpo">';
  return h+'<p class="pista">Se calcula con las ecuaciones alométricas del estudio, la relación raíz:tallo y la fracción de carbono del perfil. Si hay quema declarada en una finca, su remoción se suspende.</p></div></div>';
 }
 function bioCarga(ed){

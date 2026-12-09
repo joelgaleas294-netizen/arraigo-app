@@ -39,7 +39,7 @@ fs.writeFileSync(require('os').tmpdir()+'/primera.tsv',hoja.join('\n'));
  await p.fill('#bio-n-placa','0900'); await p.fill('#bio-n-dap','6,2'); await p.evaluate(()=>document.querySelector('[data-bio="nuevo-ok"]').click()); await p.waitForTimeout(300);
  console.log('cabecera:', await p.evaluate(()=>document.querySelector('.bio-cab')?.innerText.replace(/\n/g,' | ')));
  await p.evaluate(()=>{ const b=[...document.querySelectorAll('[data-bio="tab"]')].find(x=>x.dataset.t==='res'); b.click(); }); await p.waitForTimeout(400);
- console.log('remoción:', await p.evaluate(()=>({vista:document.querySelector('#v-bio')?.hidden, txt:document.querySelector('#v-bio')?.innerText.replace(/\n/g,' | ').slice(0,900)})));
+ console.log('remoción:', await p.evaluate(()=>({vista:document.querySelector('#v-bio')?.hidden, txt:document.querySelector('#v-bio')?.innerText.replace(/\n/g,' | ').slice(0,2600)})));
  await p.setViewportSize({width:1366,height:900}); await p.evaluate(()=>{ const b=[...document.querySelectorAll('[data-bio="tab"]')].find(x=>x.dataset.t==='par'); b.click(); }); await p.waitForTimeout(500);
  await p.screenshot({path:require('os').tmpdir()+'/bio-panel-escritorio.png'});
  await p.waitForTimeout(9000);
