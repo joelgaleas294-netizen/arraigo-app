@@ -7429,7 +7429,8 @@ async function cargarDeLaBaseAhora(){
     (crg.data.registros||[]).forEach(function(r){ if(!loc[r.id]){ (S.registros=S.registros||[]).push(r); loc[r.id]=r; } else if(r.estado==='anulado'&&loc[r.id].estado!=='anulado'){ loc[r.id].estado='anulado'; loc[r.id].motivoAnula=r.motivoAnula; } });
     var cb=crg.data.capBase||{}; S.capBase=S.capBase||{}; Object.keys(cb).forEach(function(k){ if(!S.capBase[k])S.capBase[k]=cb[k]; });
     /* Facturas que este equipo tiene y el servidor todavía no: se vuelven a subir (el servidor las suma, no reemplaza) */
-    var enSrv={}; (crg.data.registros||[]).forEach(function(r){ enSrv[r.id]=1; }); if((S.registros||[]).some(function(r){ return r&&!enSrv[r.id]; }))marcar('captura/registros'); } }catch(e){}
+    var enSrv={}; (crg.data.registros||[]).forEach(function(r){ enSrv[r.id]=1; }); if((S.registros||[]).some(function(r){ return r&&!enSrv[r.id]; }))marcar('captura/registros'); }
+   setTimeout(capConciliar,2500); }catch(e){}
   var od=await db.doc(dbr('ods/declaracion')).get();
   if(od&&od.exists&&od.data&&od.data.ods)S.ods=od.data.ods;
   var bi=await db.doc(dbr('bitacora/registro')).get();
@@ -25920,8 +25921,10 @@ function capRecalcular(ref){
  var st=(p.cat==='org')?S.beneficio:(S.insumos[p.fid]=S.insumos[p.fid]||{});
  st.valores=st.valores||{};
  S.capBase=S.capBase||{};
- var e=S.capBase[ref], actual=numDe(st.valores[p.l.id]); if(!isFinite(actual))actual=0;
- var base=e?Math.max(0,actual-(e.suma||0)):actual;
+ var e=S.capBase[ref], falta=!(p.l.id in st.valores)||st.valores[p.l.id]==null, actual=numDe(st.valores[p.l.id]); if(!isFinite(actual))actual=0;
+ /* Si el renglón desapareció del inventario (otro equipo guardó el inventario sin él, 09/12/2026), se repone con lo
+    anotado aparte que ya tenía más la suma de sus facturas; nunca se toma como si alguien lo hubiera puesto en cero */
+ var base=e?(falta?nv(e.base):Math.max(0,actual-(e.suma||0))):actual;
  var suma=capSumaRef(ref), nuevo=Math.round((base+suma)*1e6)/1e6;
  S.capBase[ref]={base:base,suma:suma,uLitros:true};
  if(nuevo!==actual){
@@ -25931,6 +25934,18 @@ function capRecalcular(ref){
    'derivado de la captura: '+fmt(base,2)+' anotado aparte + '+fmt(suma,2)+' de facturas vigentes');
  }
 }
+/* Conciliación del inventario con las facturas (09/12/2026): al abrir el estudio, quien puede editar recalcula cada fuente
+   con facturas, para que lo que subió el operario (que no escribe el inventario) o lo que borró otro equipo quede al día. */
+function capConciliar(){
+ try{ if(!PRY||!puedeEditar()||esOperario()||esEstudioBio())return;
+  var refs={}; Object.keys(S.capBase||{}).forEach(function(k){ refs[k]=1; });
+  /* fuentes con facturas que nunca pasaron al inventario: solo si el renglón está vacío, para no contar dos veces */
+  registros().forEach(function(r){ if(!r||r.estado==='anulado'||!r.linea)return; var cat=r.cat==='finca'?'finca':'org', l=capLinea(cat,r.linea); if(!l)return; var k=refLinea(l,cat,cat==='finca'?(r.fid||null):null); if(refs[k])return;
+   var st=cat==='org'?S.beneficio:(S.insumos[r.fid]||{}), v=numDe((st.valores||{})[l.id]); if(!(v>0))refs[k]=1; });
+  var antes=JSON.stringify([S.beneficio&&S.beneficio.valores,S.insumos]);
+  Object.keys(refs).forEach(function(k){ try{ capRecalcular(k); }catch(e){} });
+  if(JSON.stringify([S.beneficio&&S.beneficio.valores,S.insumos])!==antes){ limpiarMemo(); guardarLocal(); try{ pintar(); }catch(e){} }
+ }catch(e){} }
 function capAnular(id,motivo){
  var r=registros().filter(function(x){return x.id===id;})[0]; if(!r||r.estado==='anulado')return;
  r.estado='anulado'; r.motivoAnula=String(motivo||'').slice(0,300); r.anuladoPor=quienEdita(); r.anuladoEn=new Date().toISOString();
