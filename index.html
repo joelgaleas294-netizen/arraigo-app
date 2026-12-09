@@ -31647,7 +31647,10 @@ function bioAnalizar(tsv,nombre){
   var et=v(r,'especie'), e=bioEspecieDe(et); if(!e)sinEsp[et]=1;
   var est=normTxt(v(r,'estado')), caso=/muert/.test(est)?'muerto':(/cort|tal/.test(est)?'cortado':'normal');
   var estr=/caf/.test(normTxt(q.estrato))&&/^caf/.test(normTxt(et))?'cafe':'sombra';
-  q.arboles.push({placa:pl,especie:e?e[1]:et,nombre:e?e[0]:et,grupo:e?e[2]:'B',rho:e?String(e[3]):'',dap:String(d),altura:numDe(v(r,'altura'))>0?String(numDe(v(r,'altura'))):'',caso:caso,estrato:estr,clase:bioClaseDe(v(r,'interv'))});
+  /* Especie que no está en el catálogo (09/12/2026): conserva su nombre, pero toma el grupo y la densidad de la especie
+     no identificada (supuesto conservador declarado) en lugar del grupo de las ingas. */
+  var ei=e?null:bioEspecieDe('Indeterminada');
+  q.arboles.push({placa:pl,especie:e?e[1]:et,nombre:e?e[0]:et,grupo:e?e[2]:(ei?ei[2]:'C'),rho:e?String(e[3]):(ei?String(ei[3]):'0.4'),dap:String(d),altura:numDe(v(r,'altura'))>0?String(numDe(v(r,'altura'))):'',caso:caso,estrato:estr,clase:bioClaseDe(v(r,'interv'))});
   n++;
  });
  var L=orden.map(function(k){ return P[k]; });
@@ -31790,7 +31793,7 @@ function bioCarga(ed){
  if(C&&C.error)h+='<p class="bio-alerta">'+esc(C.error)+'</p>';
  else if(C){
   h+='<div class="bio-prev"><p><b>'+esc(C.nombre)+'</b>: '+C.fincas+' fincas, '+C.parcelas.length+' parcelas y '+C.arboles+' árboles.</p>'+
-   (C.sinEspecie.length?'<p class="pista">Especies que no están en el catálogo (se calculan con la densidad media de su grupo): '+esc(C.sinEspecie.slice(0,12).join(', '))+(C.sinEspecie.length>12?'…':'')+'</p>':'')+
+   (C.sinEspecie.length?'<p class="pista">Especies que no están en el catálogo (se calculan con el grupo y la densidad de la especie no identificada, supuesto conservador): '+esc(C.sinEspecie.slice(0,12).join(', '))+(C.sinEspecie.length>12?'…':'')+'</p>':'')+
    (C.problemas.length?'<details open><summary>'+C.problemas.length+' observaciones</summary><ul>'+C.problemas.slice(0,40).map(function(p){ return '<li>'+esc(p)+'</li>'; }).join('')+'</ul></details>':'<p>Sin observaciones.</p>')+
    '<table class="tabla"><thead><tr><th>Finca</th><th>Parcela</th><th class="n">m²</th><th>Fecha</th><th class="n">Árboles</th></tr></thead><tbody>'+
    C.parcelas.slice(0,60).map(function(q){ return '<tr><td>'+esc(q.finca)+'</td><td>'+esc(q.codigo)+'</td><td class="n">'+fmt(q.superficie,0)+'</td><td>'+esc(q.fecha)+'</td><td class="n">'+q.arboles.length+'</td></tr>'; }).join('')+'</tbody></table>'+
