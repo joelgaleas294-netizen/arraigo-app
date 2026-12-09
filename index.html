@@ -2064,6 +2064,12 @@ body.con-camara,body.con-vt{overflow:hidden}
 @media (max-width:760px){#btn-factura{display:none!important}
  .btn-factura-flot:not([hidden]){display:inline-flex;position:fixed;right:14px;bottom:86px;z-index:60;margin:0;min-height:52px;padding:10px 18px;border-radius:28px;font-size:16px;box-shadow:0 4px 14px rgba(0,0,0,.28)}
  .sel-anio select{width:auto!important;max-width:96px!important;padding-right:20px}}
+.sel-anio select.sel-prog{max-width:190px;font-weight:700;color:var(--acento,#1f6f4a)}
+@media (max-width:760px){.sel-anio select.sel-prog,.sel-anio label[for="sel-prog-pry"]{display:none}}
+.prog-switch{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin:0 0 14px;border:1px solid var(--line,#cfd6cf);border-radius:14px;background:var(--surface,#fff)}
+.prog-switch button{border:0;background:transparent;border-radius:10px;padding:10px 8px;font:inherit;font-weight:700;font-size:15px;color:var(--ink-2,#4a5a50);cursor:pointer;min-height:44px}
+.prog-switch button.act{background:var(--acento,#1f6f4a)!important;color:#fff!important;border-color:var(--acento,#1f6f4a)!important}
+.bio-act{margin-top:16px}
 .sel-anio{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;margin-left:8px}
 .sel-anio label{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
 .sel-anio select{min-height:36px;padding:4px 28px 4px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;font-size:14px;font-weight:600;max-width:46vw}
@@ -8540,7 +8546,7 @@ function vistaPortada(){
  var ncA=ncAbiertas(), ncV=ncVencidas();
 
  /* ---- encabezado: quién, qué ciclo, y las tres cifras que se venden ---- */
- var h=avisoRespaldoHTML()+movilInicioHTML()+'<div class="hero hero-compacto">'+
+ var h=avisoRespaldoHTML()+progSwitchHTML()+movilInicioHTML()+'<div class="hero hero-compacto">'+
   '<div class="hero-luz" aria-hidden="true"></div><img class="hero-sello" alt="" aria-hidden="true" src="'+INSIGNIA_ARRAIGO+'">'+
   '<div class="hero-izq">'+
    '<span class="hero-saludo">'+esc(saludoHora())+(SES&&SES.usuario?', '+esc(String(SES.usuario).split(' ')[0]):'')+' · JJ Global te da la bienvenida</span>'+
@@ -26471,7 +26477,7 @@ function verAplicarSiSePuede(){
 }
 function verAviso(){
  var b=$('btn-actualizar'), t=$('act-txt'); if(b)b.classList.add('hay'); if(t)t.textContent='Versión nueva lista';
- try{ if(vista==='portada')pintar(); }catch(e){}
+ try{ if(vista==='portada'||(vista==='bio'&&!BIO.pid))pintar(); }catch(e){}
  if(VER_ESPERA)return;
  /* se revisa cada minuto; se aplica apenas haya un momento libre en segundo plano */
  VER_ESPERA=setInterval(function(){ if(document.visibilityState==='hidden')verAplicarSiSePuede(); },60000);
@@ -30386,6 +30392,12 @@ function pryMismaOrg(){
  return proyectosVisibles().filter(function(p){ return (p.tipo==='biomasa')===bioA&&(p.id===PRY||pryEnServidor(p.id))&&((fp.orgId&&p.orgId===fp.orgId)||(fp.empresa&&ne(p.empresa)===ne(fp.empresa))); })
   .sort(function(a,b){ return (anioPry(b)+b.codigo).localeCompare(anioPry(a)+a.codigo); });
 }
+/* Estudio del otro programa (huella o biomasa) de la misma empresa: el del mismo año o, si no hay, el más reciente */
+function pryOtroPrograma(fp){ fp=fp||pryActual(); if(!fp)return null; var bio=esEstudioBio(fp);
+ var ne=function(t){ return String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,''); };
+ var L=proyectosVisibles().filter(function(p){ return p.id!==fp.id&&(p.tipo==='biomasa')!==bio&&((fp.orgId&&p.orgId===fp.orgId)||(fp.empresa&&ne(p.empresa)===ne(fp.empresa))); });
+ if(!L.length)return null; var a=anioPry(fp);
+ return L.filter(function(p){ return anioPry(p)===a; })[0]||L.slice().sort(function(x,y){ return String(anioPry(y)).localeCompare(String(anioPry(x))); })[0]; }
 function pintarSelAnio(){
  var vf=!(pryActual()&&puedeSubirFacturas());
  try{ document.body.classList.toggle('modo-operario',esOperario()); if(esOperario()){ CADENA.activo=true; cadenaPintar(); } }catch(e){}
@@ -30394,7 +30406,11 @@ function pintarSelAnio(){
  var fp=pryActual(), L=pryMismaOrg();
  if(!fp||!L.length){ e.hidden=true; e.innerHTML=''; return; }
  e.hidden=false;
- e.innerHTML='<label for="sel-anio-pry">Año</label><select id="sel-anio-pry" data-sel-anio="1" title="Año de referencia y de datos: abre el estudio de ese año">'+
+ /* Programa (09/12/2026): si la empresa tiene estudio de huella y de biomasa, se cambia entre ambos aquí, sin buscar */
+ var otro=esOperario()?null:pryOtroPrograma(fp);
+ e.innerHTML=(otro?'<label for="sel-prog-pry">Programa</label><select id="sel-prog-pry" data-sel-prog="1" class="sel-prog" title="Cambiar entre la huella de carbono y la biomasa de sombra de la empresa">'+
+   '<option value="'+esc(esEstudioBio(fp)?otro.id:fp.id)+'"'+(esEstudioBio(fp)?'':' selected')+'>Huella de carbono</option><option value="'+esc(esEstudioBio(fp)?fp.id:otro.id)+'"'+(esEstudioBio(fp)?' selected':'')+'>Biomasa de sombra</option></select>':'')+
+  '<label for="sel-anio-pry">Año</label><select id="sel-anio-pry" data-sel-anio="1" title="Año de referencia y de datos: abre el estudio de ese año">'+
   L.map(function(p){ var a=anioPry(p), rep=L.filter(function(q){ return anioPry(q)===a; }).length>1;
    return '<option value="'+esc(p.id)+'"'+(p.id===PRY?' selected':'')+' title="'+esc(p.codigo)+'">'+esc((a||'Sin año')+(rep||!a?' · '+p.codigo:''))+'</option>'; }).join('')+
   (puedeEditar()?'<option value="__nuevo__">＋ Otro año</option>':'')+'</select>';
@@ -31469,7 +31485,11 @@ function movilInicioHTML(){
  h+='<button type="button" class="mv-huella" data-vista="calc"><small>Huella hasta hoy</small><b>'+fmt(R.emisiones,2)+' <small>t CO₂e</small></b></button></div>';
  /* Actualizar desde el teléfono (08/12/2026): en la computadora el botón está en la barra lateral; en el teléfono quedaba
     escondido al fondo del Menú. Se muestra en Inicio, resaltado cuando ya hay una versión nueva lista. */
- var hace=REFRESCO_T?Math.max(0,Math.round((Date.now()-REFRESCO_T)/60000)):null;
+ h+=botonesActualizar();
+ return h;
+}
+function botonesActualizar(){
+ var hace=REFRESCO_T?Math.max(0,Math.round((Date.now()-REFRESCO_T)/60000)):null, h='';
  h+='<button type="button" class="mv-actualizar" data-accion="refrescar">↻ Ver lo último'+(hace==null?'':(' · '+(hace<1?'actualizado ahora':('actualizado hace '+hace+' min'))))+'</button>';
  var nueva=!!(typeof VER!=='undefined'&&VER&&VER.nueva);
  h+='<button type="button" class="mv-actualizar'+(nueva?' hay':'')+'" data-ver="act">⟳ '+(nueva?'<b>Versión nueva lista</b> · toque para actualizar':'Actualizar ARRAIGO')+'</button>';
@@ -31924,7 +31944,16 @@ function bioAgregarNuevo(){
  BIO.nuevo=false; marcar('parcelas/'+q.id); limpiarMemo(); guardarLocal(); msg('Árbol nuevo agregado'); pintar();
 }
 /* ---- pantallas ---- */
-function vistaBiomasa(){
+/* En el teléfono, los botones de actualizar también al pie de la biomasa (09/12/2026) */
+/* Cambio de programa visible en la pantalla (09/12/2026): Huella de carbono | Biomasa de sombra, cuando la empresa tiene los dos */
+function progSwitchHTML(){ var fp=pryActual(); if(!fp||esOperario())return ''; var o=pryOtroPrograma(fp); if(!o)return '';
+ var bio=esEstudioBio(fp), hId=bio?o.id:fp.id, bId=bio?fp.id:o.id;
+ return '<div class="prog-switch" role="tablist" aria-label="Programa"><button type="button" role="tab" data-prog="'+esc(hId)+'" class="'+(bio?'':'act')+'" aria-selected="'+(!bio)+'">Huella de carbono</button><button type="button" role="tab" data-prog="'+esc(bId)+'" class="'+(bio?'act':'')+'" aria-selected="'+bio+'">Biomasa de sombra</button></div>'; }
+function irPrograma(v){ if(!v||v===PRY)return; abrirProyecto(v); var f=pryActual(); BIO.pid=''; ir(esEstudioBio(f)?'bio':'portada'); if(typeof pintarNav==='function')pintarNav(); try{ pintarSelAnio(); }catch(e){} window.scrollTo(0,0);
+ msg((esEstudioBio(f)?'Biomasa de sombra':'Huella de carbono')+' · '+(f?f.codigo:'')); }
+document.addEventListener('click',function(ev){ var b=ev.target.closest&&ev.target.closest('[data-prog]'); if(!b)return; ev.preventDefault(); irPrograma(b.getAttribute('data-prog')); });
+function vistaBiomasa(){ var h=progSwitchHTML()+vistaBiomasaCuerpo(); return (BIO.tab==='rem'&&BIO.pid)?h:h+'<div class="bio-act">'+botonesActualizar()+'</div>'; }
+function vistaBiomasaCuerpo(){
  var ed=puedeEditar(), enVisita=BIO.tab==='rem'&&!!BIO.pid&&!!bioParcela();
  /* En la visita de campo la pantalla se dedica a la parcela: sin el encabezado largo ni el selector de alcance */
  if(enVisita&&bioFincas().length){ var tv=[['par','Parcelas'],['rem','Remedición'],['res','Remoción'],['car','1.ª medición']];
@@ -32312,6 +32341,7 @@ document.addEventListener('click',function(ev){ var b=ev.target&&ev.target.close
 (function(){ if(!/[?&]accion=factura\b/.test(location.search))return; var n=0, t=setInterval(function(){ n++;
  try{ if(pryActual()&&puedeSubirFacturas()){ clearInterval(t); if(!CADENA.activo){ CADENA.activo=true; cadenaPintar(); } try{ if(camSoportada())setTimeout(camAbrir,300); }catch(e2){} return; } }catch(e){}
  if(n>=30)clearInterval(t); },1000); })();
+document.addEventListener('change',function(ev){ var t=ev.target; if(!t||!t.dataset||!t.dataset.selProg)return; irPrograma(t.value); });
 document.addEventListener('change',function(ev){ var t=ev.target; if(!t||!t.dataset||!t.dataset.selAnio)return;
  var v=t.value;
  if(v==='__nuevo__'){ t.value=PRY||''; ir('pry'); setTimeout(function(){ var z=$('np-codigo'); if(z){ z.scrollIntoView({block:'center'}); z.focus(); } },150); return; }
