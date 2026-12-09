@@ -2234,12 +2234,12 @@ body.vista-bio .btn-factura-flot{display:none!important}
 @media (min-width:701px){
  #v-bio table.bio-tbl{width:100%;table-layout:auto;font-size:14px}
  #v-bio table.bio-tbl th,#v-bio table.bio-tbl td{padding:8px 8px;white-space:nowrap}
- #v-bio table.bio-tbl th{white-space:normal;line-height:1.2}
+ #v-bio table.bio-tbl th{white-space:nowrap;line-height:1.2;vertical-align:bottom}
  #v-bio table.bio-tbl td.bt-fin{white-space:normal;min-width:180px}
  #v-bio table.bio-tbl .bt-pl{display:none}
  #v-bio table.bio-tbl td.bt-acc button{padding:4px 12px}
 }
-@media (min-width:701px) and (max-width:1100px){ #v-bio table.bio-tbl td[data-l="Fecha 1.ª"],#v-bio table.bio-tbl th:nth-child(6){display:none} }
+@media (min-width:701px) and (max-width:1100px){ #v-bio table.bio-tbl td[data-l="1.ª medición"],#v-bio table.bio-tbl th:nth-child(6){display:none} }
 @media (max-width:700px){ #v-bio table.bio-tbl .bt-pc{display:none} }
 @media (max-width:700px){
  #v-bio .bio-tabs{display:grid!important;grid-template-columns:1fr 1fr;gap:6px}
@@ -31999,9 +31999,9 @@ function vistaBiomasaCuerpo(){
   '<div><small>Árboles con placa</small><b>'+fmt(R.arboles,0)+'</b><em>'+R.especies+' especies</em></div>'+
   '<div class="v"><small>Existencia 1.ª medición</small><b>'+(R.existencia1>0?fmt(R.existencia1,1):fmt(R.e1ha,1))+'</b><em>'+(R.existencia1>0?'t CO₂e en las fincas':'t CO₂e por hectárea, promedio')+'</em></div>'+
   '<div class="o"><small>Avance de la 2.ª medición</small><b>'+R.hechas+' / '+R.parcelas+'</b><em>parcelas · '+fmt(R.remedidos,0)+' árboles remedidos</em></div></div>';
- h+='<div class="tarjeta"><h3>Parcelas y estado de la remedición</h3><div class="cuerpo tabla-scroll"><table class="tabla bio-tbl"><thead><tr><th>Parcela</th><th>Finca</th><th>Piso</th><th class="n">Árboles</th><th class="n">t CO₂e/ha<br>1.ª medición</th><th>Fecha 1.ª</th><th>2.ª medición</th><th></th></tr></thead><tbody>'+
+ h+='<div class="tarjeta"><h3>Parcelas y estado de la remedición</h3><div class="cuerpo tabla-scroll"><table class="tabla bio-tbl"><thead><tr><th>Parcela</th><th>Finca</th><th>Piso</th><th class="n">Árboles</th><th class="n" title="Existencia de la primera medición, en toneladas de CO₂ equivalente por hectárea">t CO₂e/ha</th><th>1.ª medición</th><th>2.ª medición</th><th></th></tr></thead><tbody>'+
   bioParcelasAnt().slice().sort(function(a,b){ return String(a.p.codigo).localeCompare(String(b.p.codigo),'es',{numeric:true}); }).map(function(x){ var r=calcularParcela(x.p), q=bioActual(x.f,x.p.codigo), E=bioEstado(q);
-   return '<tr><td class="bt-cod">'+esc(x.p.codigo)+'</td><td class="bt-fin">'+esc(x.f.nombre||x.f.codigo)+'</td><td data-l="Piso" title="'+esc(x.p.estrato||'Sombra')+'"><span class="bt-pl">'+esc(x.p.estrato||'Sombra')+'</span><span class="bt-pc">'+esc(String(x.p.estrato||'Sombra').replace(/\s*\(.*\)\s*$/,''))+'</span></td><td class="n" data-l="Árboles">'+(x.p.individuos||[]).length+'</td><td class="n" data-l="t CO₂e/ha (1.ª)">'+fmt(r.co2ha,1)+'</td><td data-l="Fecha 1.ª">'+esc(x.p.fecha||'')+'</td>'+
+   return '<tr><td class="bt-cod">'+esc(x.p.codigo)+'</td><td class="bt-fin">'+esc(x.f.nombre||x.f.codigo)+'</td><td data-l="Piso" title="'+esc(x.p.estrato||'Sombra')+'"><span class="bt-pl">'+esc(x.p.estrato||'Sombra')+'</span><span class="bt-pc">'+esc(String(x.p.estrato||'Sombra').replace(/\s*\(.*\)\s*$/,''))+'</span></td><td class="n" data-l="Árboles">'+(x.p.individuos||[]).length+'</td><td class="n" data-l="t CO₂e/ha">'+fmt(r.co2ha,1)+'</td><td data-l="1.ª medición">'+esc(x.p.fecha||'')+'</td>'+
     '<td class="bt-est"><span class="bio-e '+E.k+'">'+esc(E.txt)+'</span></td><td class="bt-acc">'+(ed&&E.k!=='ok'?'<button type="button" class="mini" data-bio="medir" data-f="'+esc(x.f.id)+'" data-c="'+esc(x.p.codigo)+'">'+(E.k==='cur'?'Continuar':'Remedir')+'</button>':(E.k==='ok'&&ed?'<button type="button" class="mini" data-bio="medir" data-f="'+esc(x.f.id)+'" data-c="'+esc(x.p.codigo)+'">Ver</button>':''))+'</td></tr>'; }).join('')+
   '</tbody></table>'+bioPorPiso()+bioTierTxt(R)+'<p class="pista">Cada árbol se compara con su misma placa de la medición anterior. La remedición de control del 10 % de las parcelas la hace otra persona, en «Control de la medición».</p></div></div>';
  return h;
