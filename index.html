@@ -2221,6 +2221,9 @@ body.vista-bio .btn-factura-flot{display:none!important}
 .bio-int b{display:block;font-family:'IBM Plex Mono',monospace}.bio-int span{display:block;font-size:12px}.bio-int small{display:block;font-size:11px;color:var(--ink-2,#5B6B62)}.bio-int button.on{border-color:var(--acento);box-shadow:inset 0 0 0 2px var(--acento);background:var(--acento-suave,#E3F1E8)}
 .bio-tier{margin-top:10px;font-size:13px;line-height:1.6}.bio-tier span{display:inline-block;border-radius:10px;padding:1px 8px;margin:2px 4px 2px 0;background:#EEF0EE}.bio-tier .t3{background:#DDF1E3}.bio-tier .t2{background:#E2ECF6}.bio-tier .t1{background:#FFF1C8}
 .bio-alc>span{flex:1 1 100%}#v-bio .tabla-scroll{overflow-x:auto;max-width:100%}.bio-alc{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px;font-size:14px}.bio-alc button{flex:0 0 auto;width:auto!important;min-height:0!important;border:1px solid var(--line,#ccc);background:transparent;border-radius:16px;padding:5px 16px;font:inherit;cursor:pointer;color:inherit}.bio-alc button.act{background:var(--acento,#1f6f4a)!important;border-color:var(--acento,#1f6f4a)!important;color:#fff!important}.bio-lista{display:grid;gap:8px;margin:0 0 12px}.bio-acc{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.bio-pasos{display:flex;gap:6px;margin:0 0 10px;flex-wrap:wrap}.bio-pasos span{flex:1 1 30%;min-width:96px;border:1px solid var(--line,#ccc);border-radius:10px;padding:7px 9px;font-size:13px;display:flex;gap:6px;align-items:center}.bio-pasos span b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#e6ece8;font-size:12px}.bio-pasos span.act{border-color:var(--acento,#1f6f4a);box-shadow:0 0 0 1px var(--acento,#1f6f4a) inset}.bio-pasos span.act b,.bio-pasos span.ok b{background:var(--acento,#1f6f4a);color:#fff}
+.bio-visita{border:1px solid var(--line,#ccc);border-radius:12px;padding:12px 14px;margin:0 0 12px;background:var(--surface,#fff)}.bio-visita>summary{list-style:none;cursor:pointer}.bio-visita>summary::-webkit-details-marker{display:none}.bio-vt{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}.bio-dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:6px 14px;margin:6px 0}.bio-dl dt{font-size:12px;opacity:.7}.bio-dl dd{margin:0;font-variant-numeric:tabular-nums;font-weight:600}
+.bio-gps-b{height:8px;border-radius:6px;background:#e6ece8;overflow:hidden;margin:8px 0}.bio-gps-b i{display:block;height:100%;background:var(--acento,#1f6f4a);transition:width .4s}.bio-loc{font-size:12px;opacity:.8}.bio-piso{margin:14px 0 6px;font-size:14px}.bio-pasos-txt{margin:0 0 8px 18px;padding:0}.bio-cierre{border:1px solid var(--acento,#1f6f4a);border-radius:12px;padding:10px 14px;margin:0 0 12px}
 </style>
 <style id="cx-estilos">
 .arc-arbol{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}.arc-grupo{border:1px solid var(--borde,#d9d4c7);border-radius:10px;padding:8px}.arc-gt{font-weight:700;font-size:.85rem;margin-bottom:6px}.arc-c{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;background:transparent;border:0;border-radius:6px;padding:5px 6px;font-size:.85rem;cursor:pointer}.arc-c:hover{background:rgba(0,0,0,.05)}.arc-c.activo{background:var(--m8,#e6efe9);font-weight:700}.arc-c b{font-variant-numeric:tabular-nums;opacity:.75}
@@ -31480,6 +31483,80 @@ document.addEventListener('click',function(ev){ var t=ev.target; if(!t||!t.close
    fracción de carbono, descuentos) y se reportan aparte: no se suman ni se restan de la huella de producto.
    ==================================================================== */
 var BIO={tab:'par',pid:'',i:0,aviso:'',carga:null,nuevo:false};
+/* Visita de remedición (09/12/2026): al abrir la parcela, el teléfono toma la ubicación como en los mapas de Origen: escucha el
+   GPS hasta tener lecturas de 5 m o mejor, promedia hasta cinco ponderadas por su precisión y, si se agotan dos minutos, guarda la
+   mejor lectura marcada como «no cumple». La altitud se toma del GPS y, con señal, del modelo de elevación (Copernicus 90 m o
+   SRTM 30 m); funciona sin señal y la altitud del modelo se completa sola al volver la conexión. */
+var BIO_GPS={id:null,reloj:null,pid:'',estado:'',precision:null,buenas:0,seg:0,msg:''}, BIO_DEM={};
+function bioDistM(a1,o1,a2,o2){ var R=6371000, r=Math.PI/180, dA=(a2-a1)*r, dO=(o2-o1)*r, x=Math.sin(dA/2)*Math.sin(dA/2)+Math.cos(a1*r)*Math.cos(a2*r)*Math.sin(dO/2)*Math.sin(dO/2); return 2*R*Math.asin(Math.sqrt(x)); }
+function bioGpsParar(){ try{ if(BIO_GPS.id!=null)navigator.geolocation.clearWatch(BIO_GPS.id); }catch(e){} clearInterval(BIO_GPS.reloj); BIO_GPS.id=null; BIO_GPS.reloj=null; }
+function bioGpsPintar(){ var el=$('bio-gps'); if(el&&BIO.pid===BIO_GPS.pid){ var q=bioParcela(); if(q){ el.outerHTML=bioVisitaHtml(q,puedeEditar()); var ps=document.querySelector('#v-bio .bio-pasos'); if(ps)ps.outerHTML=bioPasosHtml(q); } } }
+function bioGpsIniciar(q){
+ bioGpsParar(); BIO_GPS={id:null,reloj:null,pid:q.id,estado:'buscando',precision:null,buenas:0,seg:0,msg:''};
+ if(!('geolocation' in navigator)){ BIO_GPS.estado='error'; BIO_GPS.msg='Este equipo no tiene GPS disponible. La visita sigue sin coordenada.'; bioGpsPintar(); return; }
+ var t0=Date.now(), buenas=[], mejor=null, tPrim=0, META=5, fin=false;
+ var r6=function(n){ return Math.round(n*1e6)/1e6; };
+ var terminar=BIO_GPS.terminar=function(){ if(fin)return; fin=true; bioGpsParar();
+  var g=null;
+  if(buenas.length){ var w=buenas.map(function(c){ return 1/Math.pow(Math.max(c.accuracy,1),2); }), W=w.reduce(function(a,b){ return a+b; },0), al=buenas.filter(function(c){ return c.altitude!=null; });
+   g={lat:r6(buenas.reduce(function(a,c,i){ return a+c.latitude*w[i]; },0)/W),lng:r6(buenas.reduce(function(a,c,i){ return a+c.longitude*w[i]; },0)/W),precision:Math.round(buenas.reduce(function(a,c){ return a+c.accuracy; },0)/buenas.length*10)/10,
+    altGps:al.length?Math.round(al.reduce(function(a,c){ return a+c.altitude; },0)/al.length):null,lecturas:buenas.length,cumple:true}; }
+  else if(mejor)g={lat:r6(mejor.latitude),lng:r6(mejor.longitude),precision:Math.round(mejor.accuracy*10)/10,altGps:mejor.altitude!=null?Math.round(mejor.altitude):null,lecturas:1,cumple:false};
+  var qq=(S.parcelas||[]).filter(function(x){ return x.id===BIO_GPS.pid; })[0];
+  if(!g||!qq){ BIO_GPS.estado='error'; BIO_GPS.msg='No se obtuvo señal de GPS. Salga a un claro y toque «Tomar de nuevo».'; bioGpsPintar(); return; }
+  g.fecha=new Date().toISOString(); g.tecnico=tecnico()||((typeof SES!=='undefined'&&SES&&SES.usuario)||'');
+  qq.visita=Object.assign({},qq.visita||{},g,{altDem:null,fuenteDem:''}); qq.visita.inicio=qq.visita.inicio||g.fecha;
+  marcar('parcelas/'+qq.id); guardarLocal(); BIO_GPS.estado='listo'; bioGpsPintar(); bioDemPedir(qq);
+ };
+ try{
+  BIO_GPS.id=navigator.geolocation.watchPosition(function(p){ var c=p.coords;
+   if(!mejor||c.accuracy<mejor.accuracy)mejor=c;
+   if(c.accuracy<=META){ if(!buenas.length)tPrim=Date.now(); buenas.push(c); }
+   BIO_GPS.precision=Math.round(c.accuracy*10)/10; BIO_GPS.buenas=buenas.length;
+   if(buenas.length>=5||(buenas.length>=3&&Date.now()-tPrim>10000))terminar(); else bioGpsPintar();
+  },function(er){ if(fin)return; if(er&&er.code===1){ fin=true; bioGpsParar(); BIO_GPS.estado='error'; BIO_GPS.msg='El permiso de ubicación está bloqueado. Actívelo para ARRAIGO en el navegador y toque «Tomar de nuevo».'; bioGpsPintar(); } },{enableHighAccuracy:true,maximumAge:0,timeout:30000});
+ }catch(e){ BIO_GPS.estado='error'; BIO_GPS.msg='No se pudo usar el GPS de este equipo.'; }
+ BIO_GPS.reloj=setInterval(function(){ BIO_GPS.seg=Math.round((Date.now()-t0)/1000); if(BIO_GPS.seg>=120||(buenas.length&&Date.now()-tPrim>15000))terminar(); else bioGpsPintar(); },1000);
+}
+function bioDemPedir(q){
+ var v=q&&q.visita; if(!v||!v.lat||v.altDem!=null||!navigator.onLine||BIO_DEM[q.id])return;
+ BIO_DEM[q.id]=1;
+ var conT=function(u){ var c=new AbortController(), t=setTimeout(function(){ c.abort(); },9000); return fetch(u,{signal:c.signal,cache:'no-store'}).finally(function(){ clearTimeout(t); }); };
+ conT('https://api.open-meteo.com/v1/elevation?latitude='+v.lat.toFixed(6)+'&longitude='+v.lng.toFixed(6)).then(function(r){ return r.ok?r.json():null; })
+  .then(function(j){ if(j&&j.elevation&&isFinite(j.elevation[0]))return {z:j.elevation[0],f:'Copernicus DEM 90 m (Open-Meteo)'};
+   return conT('https://api.opentopodata.org/v1/srtm30m?locations='+v.lat.toFixed(6)+','+v.lng.toFixed(6)).then(function(r){ return r.ok?r.json():null; }).then(function(k){ var z=k&&k.results&&k.results[0]&&k.results[0].elevation; return isFinite(z)&&z!=null?{z:z,f:'SRTM 30 m (Open Topo Data)'}:null; }); })
+  .then(function(R){ BIO_DEM[q.id]=0; if(!R)return; q.visita.altDem=Math.round(R.z); q.visita.fuenteDem=R.f; marcar('parcelas/'+q.id); guardarLocal(); bioGpsPintar(); })
+  .catch(function(){ BIO_DEM[q.id]=0; });
+}
+function bioPasosHtml(q){ var vz=q.visita||{}, L=q.individuos||[], hecho=L.filter(function(x){ return x.bioHecho; }).length, paso=!vz.lat?1:(hecho<L.length?2:3);
+ return '<div class="bio-pasos">'+[['Ubicación',vz.lat?'✓':''],['Árboles',hecho+' de '+L.length],['Cierre',vz.cierre?'✓':'']].map(function(x,k){ return '<span class="'+(paso===k+1?'act':(paso>k+1||x[1]==='✓'?'ok':''))+'"><b>'+(k+1)+'</b>'+x[0]+(x[1]?' · '+x[1]:'')+'</span>'; }).join('')+'</div>'; }
+function bioAntDe(q){ var f=(S.fincas||[]).filter(function(x){ return x.id===q.fincaId; })[0]; return f&&f.medAnt?(f.medAnt.parcelas||[]).filter(function(p){ return String(p.codigo)===String(q.codigo); })[0]||null:null; }
+function bioVisitaHtml(q,ed){
+ var v=q.visita||{}, a=bioAntDe(q)||{}, G=BIO_GPS.pid===q.id?BIO_GPS:{};
+ var h='<div id="bio-gps" class="bio-visita"><div class="bio-vt"><b>Ubicación de la parcela</b>';
+ if(G.estado==='buscando'){
+  h+='<span class="bio-e cur">Tomando la coordenada…</span></div><p>Quédese en el centro de la parcela, con el teléfono a la vista del cielo.</p>'+
+   '<div class="bio-gps-b"><i style="width:'+Math.min(100,Math.round((G.buenas||0)/5*100))+'%"></i></div><p class="pista">Precisión '+(G.precision!=null?fmt(G.precision,1)+' m':'—')+' · '+(G.buenas||0)+' de 5 lecturas de 5 m o mejor · '+(G.seg||0)+' s</p>'+
+   '<button type="button" class="mini" data-bio="gps-ya">Usar la mejor lectura ahora</button></div>';
+  return h;
+ }
+ if(!v.lat){
+  h+='<span class="bio-e pen">Sin coordenada</span></div>'+(G.msg?'<p class="bio-alerta">'+esc(G.msg)+'</p>':'<p>La coordenada se toma sola al abrir la visita.</p>')+(ed?'<button type="button" class="primario" data-bio="gps">Tomar la coordenada</button>':'')+'</div>';
+  return h;
+ }
+ var altRef=v.altDem!=null?v.altDem:v.altGps, dRef=(a.lat&&a.lng)?bioDistM(a.lat,a.lng,v.lat,v.lng):null, aprR=/aproximada/.test(a.coordOrigen||''), lejos=dRef!=null&&dRef>(aprR?300:60);
+ h='<details id="bio-gps" class="bio-visita"'+(lejos||!v.cumple?' open':'')+'><summary class="bio-vt"><b>Ubicación de la parcela</b><span class="bio-e '+(v.cumple&&!lejos?'ok':'cur')+'">'+(v.cumple?'±'+fmt(v.precision,1)+' m':'baja precisión ±'+fmt(v.precision,0)+' m')+(altRef>0?' · '+fmt(altRef,0)+' msnm':'')+(dRef!=null?' · a '+fmt(dRef,0)+' m del punto':'')+'</span></summary>';
+ h+='<dl class="bio-dl"><div><dt>Latitud</dt><dd>'+v.lat.toFixed(6)+'</dd></div><div><dt>Longitud</dt><dd>'+v.lng.toFixed(6)+'</dd></div>'+
+  '<div><dt>Altitud del GPS</dt><dd>'+(v.altGps!=null?fmt(v.altGps,0)+' msnm':'el teléfono no la da')+'</dd></div>'+
+  '<div><dt>Altitud del modelo</dt><dd>'+(v.altDem!=null?fmt(v.altDem,0)+' msnm':(navigator.onLine?'consultando…':'se completa al tener señal'))+'</dd></div>'+
+  '<div><dt>Piso</dt><dd>'+esc(q.estrato||a.estrato||'—')+'</dd></div><div><dt>Fecha y técnico</dt><dd>'+esc(String(v.fecha||'').slice(0,10))+(v.tecnico?' · '+esc(v.tecnico):'')+'</dd></div></dl>';
+ if(v.fuenteDem)h+='<p class="pista">Altitud del modelo: '+esc(v.fuenteDem)+'. Coordenadas en grados decimales, WGS84; '+(v.lecturas>1?v.lecturas+' lecturas promediadas':'una lectura')+'.</p>';
+ if(a.lat&&a.lng){ var d=bioDistM(a.lat,a.lng,v.lat,v.lng), apr=/aproximada/.test(a.coordOrigen||'');
+  h+=d>(apr?300:60)?'<p class="bio-alerta">Está a '+fmt(d,0)+' m del punto de la primera medición'+(apr?' (punto aproximado)':'')+'. Confirme que esta es la parcela '+esc(q.codigo)+' antes de medir.</p>':'<p class="bio-ok">✓ A '+fmt(d,0)+' m del punto de la primera medición'+(apr?' (punto aproximado)':'')+'.</p>'; }
+ if(altRef>0&&(q.estrato||a.estrato)&&/zona/i.test(q.estrato||a.estrato)&&bioPisoDe(altRef)!==(q.estrato||a.estrato))h+='<p class="pista">Con '+fmt(altRef,0)+' msnm el punto queda en '+esc(bioPisoDe(altRef))+'. La parcela conserva el piso de la primera medición para no romper la serie; si el dato anterior estaba mal, corríjalo con el responsable.</p>';
+ if(ed)h+='<button type="button" class="mini" data-bio="gps">Tomar de nuevo</button>';
+ return h+'</details>';
+}
 /* Ecuaciones del módulo: las regionales de Segura, Kanninen y Suárez (2006) para sombra y café, con Chave (2014) para
    lo que no cubren (más de 44 cm o especies fuera del ajuste). Se cargan del catálogo cotejado una sola vez. */
 function bioEcuaciones(){
@@ -31623,7 +31700,8 @@ var BIO_COLS=[['finca',['finca','codigo finca','código de finca','productor']],
  ['estrato',['estrato','sistema']],['placa',['placa','numero de placa','número de placa','arbol','árbol','id']],['especie',['especie','nombre','nombre comun','nombre común','nombre cientifico','nombre científico']],
  ['dap',['dap','dap (cm)','diametro','diámetro','dap cm']],['altura',['altura','altura (m)','altura m','h']],['estado',['estado','condicion','condición']],
  ['haFinca',['superficie finca','superficie de la finca (ha)','ha finca','area finca','área de la finca']],
- ['interv',['intervencion','intervención','clase de intervencion','clase de intervención','manejo','poda','clase']]];
+ ['interv',['intervencion','intervención','clase de intervencion','clase de intervención','manejo','poda','clase']],
+ ['lat',['latitud','lat']],['lng',['longitud','lon','lng']],['altitud',['altitud','altitud (msnm)','msnm','altura msnm']],['coordOrigen',['origen de la coordenada']]];
 /* Nombres locales de la región (Copán y Ocotepeque), con faltas de escritura comunes en los formularios de campo.
    Los dio el responsable del estudio o salen del catálogo; los «por confirmar» se declaran en la revisión de la carga. */
 var BIO_NOMBRES=[
@@ -31655,6 +31733,10 @@ function bioLugar(t){ var s=String(t||'').replace(/\s+/g,' ').trim();
 /* Módulo de reporte de DataScope (09/12/2026): el formulario «Reporte de Parcelas Permanentes de Monitoreo» se exporta con
    una fila por parcela y los árboles en columnas repetidas. Aquí se pasa a la plantilla de ARRAIGO, árbol por árbol, sin
    tocar el archivo original, y cada arreglo queda escrito en la revisión de la carga. */
+function bioCoordOk(la,lo){ return la>12&&la<17.5&&lo<-83&&lo>-90; }
+function bioCoordTxt(t){ var s=String(t||'').replace(/\s+/g,'');
+ var m=s.match(/(1[2-7])[.,](\d{4,7}?)[,;\/-]*-?0?(8[3-9])[.,](\d{3,7})/); if(!m)return null;
+ var la=Number(m[1]+'.'+m[2]), lo=-Number(m[3]+'.'+m[4]); return bioCoordOk(la,lo)?[Math.round(la*1e6)/1e6,Math.round(lo*1e6)/1e6]:null; }
 function bioEsDataScope(tsv){ var c=normTxt(String(tsv||'').split(/\r?\n/)[0]); return /datos por cada arbol/.test(c)&&/id de la parcela/.test(c); }
 function bioDesdeDataScope(tsv){
  var F=String(tsv||'').split(/\r?\n/).map(function(l){ return l.split('\t'); }).filter(function(r){ return r.some(function(x){ return String(x).trim(); }); });
@@ -31667,6 +31749,11 @@ function bioDesdeDataScope(tsv){
  F.slice(1).forEach(function(r,ix){
   var p={form:uno(r,'Código Formulario')||String(ix+1),cod:uno(r,'Id de la parcela').toUpperCase().replace(/\s+/g,''),prod:uno(r,'Id del productor'),lug:bioLugar(uno(r,'Ubicación de la parcela')),
    alt:numDe(uno(r,'Altura msnm')),fecha:uno(r,'Fecha de Medición').replace(/-/g,'/'),arb:[]};
+  /* Coordenada: la escrita por el técnico en «Coordenadas» (centro de la parcela); si no se puede leer, la que guardó el
+     teléfono al enviar el formulario, marcada como aproximada porque puede ser el lugar del envío y no la parcela */
+  var cc=bioCoordTxt(uno(r,'Coordenadas'));
+  if(cc){ p.lat=cc[0]; p.lng=cc[1]; p.coordOrigen='escrita en el formulario'; }
+  else{ var la=numDe(uno(r,'Latitud')), lo=numDe(uno(r,'Longitud')); if(bioCoordOk(la,lo)){ p.lat=la; p.lng=lo; p.coordOrigen='aproximada: lugar de envío del formulario'; } }
   for(var k=0;k<C.id.length;k++){ var g=function(L){ return L[k]!=null?String(r[L[k]]==null?'':r[L[k]]).trim():''; };
    var a={pl:g(C.id).toUpperCase(),esp:g(C.esp),dap:g(C.dap),alt:g(C.alt),fit:g(C.fit)};
    if(a.pl||a.esp||a.dap)p.arb.push(a); }
@@ -31679,13 +31766,15 @@ function bioDesdeDataScope(tsv){
   if(!/^A\d+$/.test(p.cod)){ var nn=1; while(usados[nn])nn++; usados[nn]=1; var nv0=p.cod; p.cod='A'+(nn<10?'0':'')+nn; obs.push(p.cod+': en DataScope el código de la parcela figura como «'+nv0+'»; se le asignó '+p.cod+', el primer número libre de la serie.'); }
   if(vistos[p.cod]){ var vj=p.cod; p.cod=vj+'-B'; obs.push(p.cod+': el código '+vj+' se repite en dos formularios; el segundo quedó como '+p.cod+'. Confirme el código correcto.'); }
   vistos[p.cod]=1;
+  if(!p.lat)obs.push(p.cod+': sin coordenada legible; se tomará en la primera visita de remedición.');
+  else if(/aproximada/.test(p.coordOrigen))obs.push(p.cod+': la coordenada escrita no se pudo leer; se usó la del envío del formulario, como aproximada. Se confirma en la visita de remedición.');
   if(p.arb.length>=C.id.length&&C.id.length)obs.push(p.cod+': el formulario llegó al máximo de '+C.id.length+' árboles que trae la exportación. Confirme si la parcela tiene más.');
  });
  /* altitud fuera de lugar: más de 500 m de la mediana de las parcelas del mismo lugar; el piso se asigna con la mediana */
  var lugarDe=function(p){ return normTxt(p.lug).split(',')[0].replace(/^el |^la |^los |^las /,'').trim(); };
  P.forEach(function(p){ var V=P.filter(function(q){ return q!==p&&lugarDe(q)===lugarDe(p)&&q.alt>0; }).map(function(q){ return q.alt; }).sort(function(a,b){ return a-b; });
   p.altPiso=p.alt; if(V.length>=2&&p.alt>0){ var med=V[Math.floor(V.length/2)]; if(Math.abs(p.alt-med)>500){ p.altPiso=med; obs.push(p.cod+': altitud registrada de '+fmt(p.alt,0)+' msnm; las demás parcelas de '+p.lug.split(',')[0]+' están cerca de '+fmt(med,0)+' msnm. El piso se asignó con '+fmt(med,0)+' msnm; corrija el dato en campo.'); } } });
- var sal=[['Finca','Parcela','Superficie (m2)','Fecha','Estrato','Placa','Especie','DAP (cm)','Altura (m)','Estado','Intervención'].join('\t')], sinEsp={}, porConf={};
+ var sal=[['Finca','Parcela','Superficie (m2)','Fecha','Estrato','Placa','Especie','DAP (cm)','Altura (m)','Estado','Intervención','Latitud','Longitud','Altitud (msnm)','Origen de la coordenada'].join('\t')], sinEsp={}, porConf={};
  P.forEach(function(p){
   var prod=/^[\dA]\d*$/i.test(p.prod)?'':p.prod.replace(/\s+/g,' ').toLowerCase().replace(/(^|\s)\S/g,function(m){ return m.toUpperCase(); });
   var finca=(prod?prod+' · ':'')+p.lug, piso=bioPisoDe(p.altPiso), pls={};
@@ -31696,7 +31785,7 @@ function bioDesdeDataScope(tsv){
    else if(L&&L[2])porConf[a.esp+' → '+e[1]]=(porConf[a.esp+' → '+e[1]]||0)+1;
    if(!(numDe(a.dap)>0))obs.push(p.cod+' · '+pl+': sin DAP; no entra al cálculo hasta completarlo.');
    else if(numDe(a.dap)>=60)obs.push(p.cod+' · '+pl+': DAP de '+a.dap+' cm con altura de '+(a.alt||'—')+' m; confirmar en la segunda medición.');
-   sal.push([finca,p.cod,'900',p.fecha,piso,pl,sp,a.dap,a.alt,/muert/i.test(a.fit)?'Muerto':'Vivo',''].join('\t'));
+   sal.push([finca,p.cod,'900',p.fecha,piso,pl,sp,a.dap,a.alt,/muert/i.test(a.fit)?'Muerto':'Vivo','',p.lat||'',p.lng||'',p.alt>0?p.alt:'',p.coordOrigen||''].join('\t'));
   });
  });
  var ks=Object.keys(porConf); if(ks.length)obs.push('Nombres locales asignados por confirmar: '+ks.map(function(k){ return k+' ('+porConf[k]+')'; }).join('; ')+'.');
@@ -31727,6 +31816,7 @@ function bioAnalizar(tsv,nombre){
   if(!fi||!pa){ prob.push('Fila '+(ix+2)+': sin finca o sin parcela'); return; }
   if(!(d>0)){ prob.push('Fila '+(ix+2)+': diámetro vacío o no válido (placa '+(pl||'s/n')+')'); return; }
   var k=fi+'|'+pa; if(!P[k]){ P[k]={finca:fi,codigo:pa,superficie:numDe(v(r,'superficie')),fecha:bioFechaTxt(v(r,'fecha')),estrato:v(r,'estrato'),haFinca:numDe(v(r,'haFinca')),arboles:[],placas:{}}; orden.push(k); }
+  if(!P[k].lat&&numDe(v(r,'lat'))){ P[k].lat=numDe(v(r,'lat')); P[k].lng=numDe(v(r,'lng')); P[k].coordOrigen=v(r,'coordOrigen'); } if(!P[k].altitud&&numDe(v(r,'altitud'))>0)P[k].altitud=numDe(v(r,'altitud'));
   var q=P[k]; if(!(q.superficie>0))q.superficie=numDe(v(r,'superficie')); if(!q.fecha)q.fecha=bioFechaTxt(v(r,'fecha'));
   if(pl&&q.placas[pl.toUpperCase()]){ prob.push('Fila '+(ix+2)+': la placa '+pl+' se repite en la parcela '+pa); return; }
   if(pl)q.placas[pl.toUpperCase()]=1;
@@ -31752,7 +31842,8 @@ function bioAplicarCarga(){
   var f=(S.fincas||[]).filter(function(x){ return normTxt(x.codigo)===normTxt(fn)||normTxt(x.nombre||x.productor)===normTxt(fn); })[0];
   if(!f){ f={id:uid('f'),codigo:fn,nombre:fn,superficie:''}; S.fincas.push(f); }
   var ha=porF[fn].map(function(q){ return q.haFinca; }).filter(function(x){ return x>0; })[0]; if(ha>0&&!(nv(f.superficie)>0))f.superficie=ha;
-  var ps=porF[fn].map(function(q){ return {codigo:q.codigo,superficie:q.superficie,fecha:q.fecha,estrato:q.estrato,individuos:q.arboles}; });
+  var ps=porF[fn].map(function(q){ var o={codigo:q.codigo,superficie:q.superficie,fecha:q.fecha,estrato:q.estrato,individuos:q.arboles};
+   if(q.lat&&q.lng){ o.lat=q.lat; o.lng=q.lng; o.coordOrigen=q.coordOrigen||''; } if(q.altitud>0)o.altitud=q.altitud; return o; });
   f.medAnt={fecha:fechaMedicion(ps),origen:'la primera medición cargada desde '+(C.nombre||'una hoja'),parcelas:ps,traida:new Date().toISOString()};
   marcar('fincas/'+f.id);
  });
@@ -31815,7 +31906,11 @@ function bioAgregarNuevo(){
 }
 /* ---- pantallas ---- */
 function vistaBiomasa(){
- var ed=puedeEditar(), h='<div class="cab-mod"><span class="mod-cod">MOD-BIO · Parcelas permanentes</span><h2>Biomasa de la sombra y del cafetal</h2></div>';
+ var ed=puedeEditar(), enVisita=BIO.tab==='rem'&&!!BIO.pid&&!!bioParcela();
+ /* En la visita de campo la pantalla se dedica a la parcela: sin el encabezado largo ni el selector de alcance */
+ if(enVisita&&bioFincas().length){ var tv=[['par','Parcelas'],['rem','Remedición'],['res','Remoción'],['car','1.ª medición']];
+  return '<div class="bio-tabs" role="tablist">'+tv.map(function(t){ return '<button type="button" role="tab" data-bio="tab" data-t="'+t[0]+'" aria-selected="'+(BIO.tab===t[0])+'"'+(BIO.tab===t[0]?' class="act"':'')+'>'+t[1]+'</button>'; }).join('')+'</div>'+bioRemedicion(ed); }
+ var h='<div class="cab-mod"><span class="mod-cod">MOD-BIO · Parcelas permanentes</span><h2>Biomasa de la sombra y del cafetal</h2></div>';
  h+='<div class="bio-aviso">Medición propia de la organización. La existencia y la remoción de la sombra se reportan aparte: no se suman ni se restan de la huella de producto.</div>';
  if(!bioActivo()&&!bioFincas().length){
   var B=estudiosBioDeEmpresa();
@@ -31894,12 +31989,19 @@ function bioCarga(ed){
 function bioRemedicion(ed){
  var q=bioParcela();
  if(!q){
-  return '<div class="tarjeta"><h3>Remedición en campo</h3><div class="cuerpo"><p>Elija la parcela que va a remedir. Funciona sin señal: lo medido se guarda en el teléfono y se sube al volver la conexión.</p><div class="bio-lista">'+
-   bioParcelasAnt().map(function(x){ var E=bioEstado(bioActual(x.f,x.p.codigo)); return '<button type="button" class="bio-par" data-bio="medir" data-f="'+esc(x.f.id)+'" data-c="'+esc(x.p.codigo)+'"'+(ed?'':' disabled')+'><b>'+esc(x.p.codigo)+'</b><span>'+esc(x.f.nombre||x.f.codigo)+' · '+(x.p.individuos||[]).length+' árboles</span><span class="bio-e '+E.k+'">'+esc(E.txt)+'</span></button>'; }).join('')+'</div></div></div>';
+  var grp={}, ordP=[]; bioParcelasAnt().forEach(function(x){ var k=x.p.estrato||'Sin piso'; if(!grp[k]){ grp[k]=[]; ordP.push(k); } grp[k].push(x); });
+  var rk=function(k){ var n=normTxt(k); return /baja/.test(n)?0:(/media/.test(n)?1:(/alta/.test(n)?2:3)); }; ordP.sort(function(a,b){ return rk(a)-rk(b)||a.localeCompare(b); });
+  return '<div class="tarjeta"><h3>Remedición en campo</h3><div class="cuerpo"><ol class="bio-pasos-txt"><li>Elija la parcela y párese en su centro.</li><li>ARRAIGO toma la coordenada y la altitud solo.</li><li>Mida árbol por árbol, en el orden de las placas.</li><li>Cierre la visita al terminar.</li></ol><p class="pista">Funciona sin señal: lo medido se guarda en el teléfono y se sube al volver la conexión.</p>'+
+   ordP.map(function(k){ return '<h4 class="bio-piso">'+esc(k)+' · '+grp[k].length+' parcelas</h4><div class="bio-lista">'+grp[k].map(function(x){ var qx=bioActual(x.f,x.p.codigo), E=bioEstado(qx), vx=qx&&qx.visita||{};
+    return '<button type="button" class="bio-par" data-bio="medir" data-f="'+esc(x.f.id)+'" data-c="'+esc(x.p.codigo)+'"'+(ed?'':' disabled')+'><b>'+esc(x.p.codigo)+'</b><span>'+esc(x.f.nombre||x.f.codigo)+' · '+(x.p.individuos||[]).length+' árboles</span><span class="bio-e '+E.k+'">'+esc(E.txt)+'</span>'+(vx.lat?'<span class="bio-loc">Ubicada ±'+fmt(vx.precision,0)+' m'+(vx.cierre?' · visita cerrada':'')+'</span>':'')+'</button>'; }).join('')+'</div>'; }).join('')+'</div></div>';
  }
  var f=(S.fincas||[]).filter(function(x){ return x.id===q.fincaId; })[0]||{}, L=q.individuos, i=L[BIO.i]||L[0], E=bioEstado(q);
  var hecho=L.filter(function(x){ return x.bioHecho; }).length;
- var h='<div class="bio-cab"><small>REMEDICIÓN · '+esc(q.codigo)+' · '+esc((f.nombre||f.codigo||'').toUpperCase())+'</small><h3>Árbol '+(BIO.i+1)+' de '+L.length+'</h3><span>'+esc(E.txt)+' · '+(navigator.onLine?'en línea':'sin señal · se guarda en el teléfono')+'</span><div class="bio-barra"><i style="width:'+Math.round(hecho/L.length*100)+'%"></i></div></div>';
+ var vz=q.visita||{};
+ var h=bioPasosHtml(q);
+ h+=bioVisitaHtml(q,ed);
+ h+='<div class="bio-cab"><small>REMEDICIÓN · '+esc(q.codigo)+' · '+esc((f.nombre||f.codigo||'').toUpperCase())+'</small><h3>Árbol '+(BIO.i+1)+' de '+L.length+'</h3><span>'+esc(E.txt)+' · '+(navigator.onLine?'en línea':'sin señal · se guarda en el teléfono')+'</span><div class="bio-barra"><i style="width:'+Math.round(hecho/L.length*100)+'%"></i></div></div>';
+ if(hecho===L.length&&L.length&&ed)h+='<div class="bio-cierre"><p><b>Todos los árboles de '+esc(q.codigo)+' están registrados.</b> '+(vz.lat?'':'Falta la coordenada de la parcela. ')+(vz.cierre?'La visita se cerró el '+esc(String(vz.cierre).slice(0,10))+'.':'Revise los avisos y cierre la visita.')+'</p>'+(vz.cierre?'':'<button type="button" class="primario" data-bio="cerrar-visita">Cerrar la visita</button>')+'</div>';
  if(!i)return h;
  var anios=aniosEntre((f.medAnt||{}).fecha,hoy()), D=numDe(i.dap), A=numDe(i.dapAnt);
  h+='<div class="bio-arbol"><span class="bio-placa">Placa '+esc(i.placa||'s/n')+'</span>'+(i.bioNuevo?' <span class="bio-e cur">Nuevo en el período</span>':'')+
@@ -31937,7 +32039,12 @@ document.addEventListener('click',function(ev){
   ae.href=URL.createObjectURL(bl); ae.download='ARRAIGO-primera-medicion-desde-DataScope.tsv'; document.body.appendChild(ae); ae.click(); ae.remove(); }
  else if(a==='cargar')bioAplicarCarga(), BIO.tab='par', pintar(), pintarNav();
  else if(a==='descartar'){ BIO.carga=null; pintar(); }
- else if(a==='medir'){ var q=bioIniciar(b.getAttribute('data-f'),b.getAttribute('data-c')); if(q){ BIO.pid=q.id; BIO.tab='rem'; BIO.aviso=''; var L=q.individuos; BIO.i=0; for(var k=0;k<L.length;k++){ if(!L[k].bioHecho){ BIO.i=k; break; } } pintar(); window.scrollTo(0,0); } }
+ else if(a==='medir'){ var q=bioIniciar(b.getAttribute('data-f'),b.getAttribute('data-c')); if(q){ BIO.pid=q.id; BIO.tab='rem'; BIO.aviso=''; var L=q.individuos; BIO.i=0; for(var k=0;k<L.length;k++){ if(!L[k].bioHecho){ BIO.i=k; break; } }
+  if(puedeEditar()&&!(q.visita&&q.visita.lat))bioGpsIniciar(q); else if(q.visita)bioDemPedir(q);
+  pintar(); window.scrollTo(0,0); } }
+ else if(a==='gps'){ var qg=bioParcela(); if(qg)bioGpsIniciar(qg); bioGpsPintar(); }
+ else if(a==='gps-ya'){ /* termina con la mejor lectura que haya */ var qy=bioParcela(); if(qy&&BIO_GPS.estado==='buscando'&&BIO_GPS.terminar)BIO_GPS.terminar(); }
+ else if(a==='cerrar-visita'){ var qc=bioParcela(); if(qc){ qc.visita=Object.assign({},qc.visita||{},{cierre:new Date().toISOString()}); marcar('parcelas/'+qc.id); guardarLocal(); try{ anotar('dato','Visita de remedición cerrada','',qc.codigo,(qc.individuos||[]).length+' árboles'+(qc.visita.lat?' · '+qc.visita.lat.toFixed(5)+', '+qc.visita.lng.toFixed(5):'')); }catch(e){} bioGpsParar(); BIO.pid=''; msg('Visita de '+qc.codigo+' cerrada'); try{ sincronizar(true); }catch(e){} pintar(); window.scrollTo(0,0); } }
  else if(a==='guardar')bioGuardarArbol(b.getAttribute('data-e'),false);
  else if(a==='forzar')bioGuardarArbol('normal',true);
  else if(a==='clase'){ BIO.clase=b.getAttribute('data-c'); var dv=$('bio-dap'), dval=dv?dv.value:''; var hv=$('bio-alt'), hval=hv?hv.value:''; pintar(); if($('bio-dap')&&dval)$('bio-dap').value=dval; if($('bio-alt')&&hval)$('bio-alt').value=hval; }
@@ -31946,7 +32053,7 @@ document.addEventListener('click',function(ev){
  else if(a==='nuevo'){ BIO.nuevo=true; pintar(); }
  else if(a==='nuevo-no'){ BIO.nuevo=false; pintar(); }
  else if(a==='nuevo-ok')bioAgregarNuevo();
- else if(a==='salir'){ BIO.pid=''; BIO.aviso=''; pintar(); }
+ else if(a==='salir'){ bioGpsParar(); BIO.pid=''; BIO.aviso=''; pintar(); }
 });
 document.addEventListener('change',function(ev){
  var t=ev.target; if(!t||t.id!=='bio-archivo'||!t.files||!t.files[0])return;
