@@ -1,7 +1,7 @@
-const {chromium}=require('playwright'); const fs=require('fs'); const path=require('path'); const html=fs.readFileSync('/home/claude/arraigo-app/index.html','utf8'); const P='pry-bio';
-const hoja=['Finca\tParcela\tSuperficie (m2)\tFecha\tEstrato\tPlaca\tEspecie\tDAP (cm)\tAltura (m)\tEstado\tSuperficie de la finca (ha)'];
+const {chromium}=require('playwright'); const fs=require('fs'); const html=fs.readFileSync('/home/claude/arraigo-app/index.html','utf8'); const P='pry-bio';
+const hoja=['Finca\tParcela\tSuperficie (m2)\tFecha\tEstrato\tPlaca\tEspecie\tDAP (cm)\tAltura (m)\tEstado\tIntervención\tSuperficie de la finca (ha)'];
 const esp=['Inga punctata','Cordia alliodora','Guama','Laurel','Inga spp.','Aguacate'];
-let n=1; for(const [f,ha] of [['El Aruco',12],['Las Mesas',8]]) for(const pa of ['P-01','P-02']) for(let k=0;k<12;k++){ hoja.push([f,pa,500,'12/03/2025','Sombra diversificada',String(n++).padStart(4,'0'),esp[k%esp.length],(10+((k*7)%25)).toFixed(1),(6+k%9),'Vivo',ha].join('\t')); }
+let n=1; for(const [f,ha] of [['El Aruco',12],['Las Mesas',8]]) for(const pa of ['P-01','P-02']) for(let k=0;k<12;k++){ hoja.push([f,pa,900,'12/03/2025','Piso medio',String(n++).padStart(4,'0'),esp[k%esp.length],(10+((k*7)%45)).toFixed(1),(6+k%9),'Vivo',['I0','I2','I3'][k%3],ha].join('\t')); }
 fs.writeFileSync(require('os').tmpdir()+'/primera.tsv',hoja.join('\n'));
 (async()=>{ const b=await chromium.launch(); const ctx=await b.newContext({viewport:{width:390,height:844}}); const p=await ctx.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
  const DB={[`proyectos/${P}`]:{proyecto:{id:P,codigo:'BIO2026',empresa:'Cafes Finos',ciclo:'2026',pais:'HN',orgId:'o',estado:'activo'}}}; const sets=[];
@@ -21,12 +21,13 @@ fs.writeFileSync(require('os').tmpdir()+'/primera.tsv',hoja.join('\n'));
  console.log('vista previa:', await p.evaluate(()=>document.querySelector('.bio-prev')?.innerText.slice(0,200)));
  await p.evaluate(()=>document.querySelector('[data-bio="cargar"]').click()); await p.waitForTimeout(800);
  console.log('panel:', await p.evaluate(()=>document.querySelector('.bio-cifras')?.innerText.replace(/\n/g,' | ')));
- console.log('fila 1:', await p.evaluate(()=>document.querySelector('#v-bio tbody tr')?.innerText.replace(/\t/g,' · ')));
+ console.log('tier:', await p.evaluate(()=>document.querySelector('.bio-tier')?.innerText)); console.log('fila 1:', await p.evaluate(()=>document.querySelector('#v-bio tbody tr')?.innerText.replace(/\t/g,' · ')));
  await p.screenshot({path:require('os').tmpdir()+'/bio-panel-movil.png',fullPage:true});
  // remedir P-01 de El Aruco
  await p.evaluate(()=>document.querySelector('[data-bio="medir"]').click()); await p.waitForTimeout(400);
  for(let k=0;k<12;k++){
   const ant=await p.evaluate(()=>parseFloat((document.querySelector('.bio-ant b')||{}).textContent)||0);
+  if(k===1){ await p.evaluate(()=>document.querySelector('[data-bio="clase"][data-c="I3"]').click()); await p.waitForTimeout(100); }
   if(k===3){ await p.evaluate(()=>document.querySelector('[data-bio="guardar"][data-e="cortado"]').click()); await p.waitForTimeout(150); continue; }
   const nuevo=k===5?ant-2:ant+1.1;
   await p.fill('#bio-dap', String(nuevo).replace('.',','));
