@@ -2224,6 +2224,23 @@ body.vista-bio .btn-factura-flot{display:none!important}
 .bio-pasos{display:flex;gap:6px;margin:0 0 10px;flex-wrap:wrap}.bio-pasos span{flex:1 1 30%;min-width:96px;border:1px solid var(--line,#ccc);border-radius:10px;padding:7px 9px;font-size:13px;display:flex;gap:6px;align-items:center}.bio-pasos span b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#e6ece8;font-size:12px}.bio-pasos span.act{border-color:var(--acento,#1f6f4a);box-shadow:0 0 0 1px var(--acento,#1f6f4a) inset}.bio-pasos span.act b,.bio-pasos span.ok b{background:var(--acento,#1f6f4a);color:#fff}
 .bio-visita{border:1px solid var(--line,#ccc);border-radius:12px;padding:12px 14px;margin:0 0 12px;background:var(--surface,#fff)}.bio-visita>summary{list-style:none;cursor:pointer}.bio-visita>summary::-webkit-details-marker{display:none}.bio-vt{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}.bio-dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:6px 14px;margin:6px 0}.bio-dl dt{font-size:12px;opacity:.7}.bio-dl dd{margin:0;font-variant-numeric:tabular-nums;font-weight:600}
 .bio-gps-b{height:8px;border-radius:6px;background:#e6ece8;overflow:hidden;margin:8px 0}.bio-gps-b i{display:block;height:100%;background:var(--acento,#1f6f4a);transition:width .4s}.bio-loc{font-size:12px;opacity:.8}.bio-piso{margin:14px 0 6px;font-size:14px}.bio-pasos-txt{margin:0 0 8px 18px;padding:0}.bio-cierre{border:1px solid var(--acento,#1f6f4a);border-radius:12px;padding:10px 14px;margin:0 0 12px}
+@media (max-width:700px){
+ #v-bio .bio-tabs{display:grid!important;grid-template-columns:1fr 1fr;gap:6px}
+ #v-bio .bio-tabs button{width:100%;white-space:normal;padding:9px 8px;font-size:14px;line-height:1.2;margin:0}
+ #v-bio .tabla-scroll{overflow-x:visible}
+ #v-bio table.bio-tbl,#v-bio table.bio-tbl tbody{display:block;width:100%}
+ #v-bio table.bio-tbl thead{display:none}
+ #v-bio table.bio-tbl tr{display:grid;grid-template-columns:auto 1fr auto;gap:2px 10px;align-items:center;border:1px solid var(--line,#ddd);border-radius:12px;padding:10px 12px;margin:0 0 8px;background:var(--surface,#fff)}
+ #v-bio table.bio-tbl td{display:block;border:0;padding:0;text-align:left!important}
+ #v-bio table.bio-tbl td.bt-cod{font-weight:700;font-size:16px;grid-column:1;grid-row:1}
+ #v-bio table.bio-tbl td.bt-fin{grid-column:2/4;grid-row:1;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ #v-bio table.bio-tbl td[data-l]{grid-column:span 1;font-size:13px}
+ #v-bio table.bio-tbl td[data-l]::before{content:attr(data-l);display:block;font-size:11px;opacity:.65}
+ #v-bio table.bio-tbl td[data-l="Piso"]{grid-column:1/4}
+ #v-bio table.bio-tbl td.bt-est{grid-column:1/3}
+ #v-bio table.bio-tbl td.bt-acc{grid-column:3;justify-self:end}
+ #v-bio table.bio-tbl td.bt-acc button{min-height:40px;padding:6px 16px}
+}
 </style>
 <style id="cx-estilos">
 .arc-arbol{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}.arc-grupo{border:1px solid var(--borde,#d9d4c7);border-radius:10px;padding:8px}.arc-gt{font-weight:700;font-size:.85rem;margin-bottom:6px}.arc-c{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;background:transparent;border:0;border-radius:6px;padding:5px 6px;font-size:.85rem;cursor:pointer}.arc-c:hover{background:rgba(0,0,0,.05)}.arc-c.activo{background:var(--m8,#e6efe9);font-weight:700}.arc-c b{font-variant-numeric:tabular-nums;opacity:.75}
@@ -31942,10 +31959,10 @@ function vistaBiomasa(){
   '<div><small>Árboles con placa</small><b>'+fmt(R.arboles,0)+'</b><em>'+R.especies+' especies</em></div>'+
   '<div class="v"><small>Existencia 1.ª medición</small><b>'+(R.existencia1>0?fmt(R.existencia1,1):fmt(R.e1ha,1))+'</b><em>'+(R.existencia1>0?'t CO₂e en las fincas':'t CO₂e por hectárea, promedio')+'</em></div>'+
   '<div class="o"><small>Avance de la 2.ª medición</small><b>'+R.hechas+' / '+R.parcelas+'</b><em>parcelas · '+fmt(R.remedidos,0)+' árboles remedidos</em></div></div>';
- h+='<div class="tarjeta"><h3>Parcelas y estado de la remedición</h3><div class="cuerpo tabla-scroll"><table class="tabla"><thead><tr><th>Parcela</th><th>Finca</th><th>Estrato</th><th class="n">Árboles</th><th class="n">t CO₂e/ha (1.ª)</th><th>Fecha 1.ª</th><th>2.ª medición</th><th></th></tr></thead><tbody>'+
+ h+='<div class="tarjeta"><h3>Parcelas y estado de la remedición</h3><div class="cuerpo tabla-scroll"><table class="tabla bio-tbl"><thead><tr><th>Parcela</th><th>Finca</th><th>Estrato</th><th class="n">Árboles</th><th class="n">t CO₂e/ha (1.ª)</th><th>Fecha 1.ª</th><th>2.ª medición</th><th></th></tr></thead><tbody>'+
   bioParcelasAnt().map(function(x){ var r=calcularParcela(x.p), q=bioActual(x.f,x.p.codigo), E=bioEstado(q);
-   return '<tr><td>'+esc(x.p.codigo)+'</td><td>'+esc(x.f.nombre||x.f.codigo)+'</td><td>'+esc(x.p.estrato||'Sombra')+'</td><td class="n">'+(x.p.individuos||[]).length+'</td><td class="n">'+fmt(r.co2ha,1)+'</td><td>'+esc(x.p.fecha||'')+'</td>'+
-    '<td><span class="bio-e '+E.k+'">'+esc(E.txt)+'</span></td><td>'+(ed&&E.k!=='ok'?'<button type="button" class="mini" data-bio="medir" data-f="'+esc(x.f.id)+'" data-c="'+esc(x.p.codigo)+'">'+(E.k==='cur'?'Continuar':'Remedir')+'</button>':(E.k==='ok'&&ed?'<button type="button" class="mini" data-bio="medir" data-f="'+esc(x.f.id)+'" data-c="'+esc(x.p.codigo)+'">Ver</button>':''))+'</td></tr>'; }).join('')+
+   return '<tr><td class="bt-cod">'+esc(x.p.codigo)+'</td><td class="bt-fin">'+esc(x.f.nombre||x.f.codigo)+'</td><td data-l="Piso">'+esc(x.p.estrato||'Sombra')+'</td><td class="n" data-l="Árboles">'+(x.p.individuos||[]).length+'</td><td class="n" data-l="t CO₂e/ha (1.ª)">'+fmt(r.co2ha,1)+'</td><td data-l="Fecha 1.ª">'+esc(x.p.fecha||'')+'</td>'+
+    '<td class="bt-est"><span class="bio-e '+E.k+'">'+esc(E.txt)+'</span></td><td class="bt-acc">'+(ed&&E.k!=='ok'?'<button type="button" class="mini" data-bio="medir" data-f="'+esc(x.f.id)+'" data-c="'+esc(x.p.codigo)+'">'+(E.k==='cur'?'Continuar':'Remedir')+'</button>':(E.k==='ok'&&ed?'<button type="button" class="mini" data-bio="medir" data-f="'+esc(x.f.id)+'" data-c="'+esc(x.p.codigo)+'">Ver</button>':''))+'</td></tr>'; }).join('')+
   '</tbody></table>'+bioPorPiso()+bioTierTxt(R)+'<p class="pista">Cada árbol se compara con su misma placa de la medición anterior. La remedición de control del 10 % de las parcelas la hace otra persona, en «Control de la medición».</p></div></div>';
  return h;
 }
