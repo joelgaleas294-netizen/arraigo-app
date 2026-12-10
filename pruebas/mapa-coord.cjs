@@ -59,7 +59,7 @@ const tesela=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQV
  await p.evaluate(()=>document.querySelector('#blm').scrollIntoView({block:'start'})); await p.evaluate(()=>window.scrollBy(0,-70)); await p.waitForTimeout(500); await p.screenshot({path:SAL+'/mapa-ficha.png',fullPage:false});
  await p.evaluate(()=>document.querySelector('[data-blm="ficha-cerrar"]').click()); await p.waitForTimeout(200);
  const cerrada=await p.evaluate(()=>document.getElementById('blm-ficha').hidden);
- const fichaOk=/Parcela A08/.test(ficha1)&&/Centro de la parcela/.test(ficha1)&&/Cómo llegar/.test(ficha1)&&/Desde donde está/.test(ficha2)&&/al (norte|noreste|este|sureste|sur|suroeste|oeste|noroeste)/.test(ficha2)&&cerrada;
+ const fichaOk=/Parcela A08/.test(ficha1)&&/Productor\s+Adelmo Paz/.test(ficha1)&&/Aldea\s+El Sapote/.test(ficha1)&&/Municipio\s+San Pedro, Copán/.test(ficha1)&&/Centro de la parcela/.test(ficha1)&&/Cómo llegar/.test(ficha1)&&/Desde donde está/.test(ficha2)&&/al (norte|noreste|este|sureste|sur|suroeste|oeste|noroeste)/.test(ficha2)&&cerrada;
  console.log('ficha:',fichaOk,ficha2.replace(/\n/g,' | ').slice(0,500));
  // un repintado no rehace el mapa
  const mismo=await p.evaluate(()=>{ const a=document.getElementById('blm-mapa'); window.__nucleo.ir('bio'); return new Promise(r=>setTimeout(()=>r(document.getElementById('blm-mapa')===a),500)); });

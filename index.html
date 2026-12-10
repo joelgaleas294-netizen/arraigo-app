@@ -31995,6 +31995,12 @@ function bioLCapas(L){
    medición y estado de la remedición. «Cómo llegar» abre la ruta en Google Maps con la coordenada del centro. */
 function bioRumbo(la1,lo1,la2,lo2){ var r=Math.PI/180, y=Math.sin((lo2-lo1)*r)*Math.cos(la2*r), x=Math.cos(la1*r)*Math.sin(la2*r)-Math.sin(la1*r)*Math.cos(la2*r)*Math.cos((lo2-lo1)*r), b=(Math.atan2(y,x)/r+360)%360;
  return {g:b,t:['norte','noreste','este','sureste','sur','suroeste','oeste','noroeste'][Math.round(b/45)%8]}; }
+/* Productor y lugar de la finca: la primera medición de DataScope guarda el nombre como «Productor · Aldea, Municipio,
+   Departamento»; si la finca tiene esos datos en sus propios campos, mandan esos */
+function bioFincaPartes(f){ var n=String((f&&(f.nombre||f.codigo))||''), i=n.indexOf(' · '), prod=i>=0?n.slice(0,i):'', lug=i>=0?n.slice(i+3):n;
+ var L=lug.split(/\s*,\s*/).filter(Boolean);
+ if(i<0&&L.length<2){ prod=n; L=[]; }
+ return {productor:(f&&f.productor)||prod,aldea:(f&&(f.aldea||f.comunidad))||L[0]||'',municipio:(f&&f.municipio)||L[1]||'',departamento:(f&&f.departamento)||L[2]||''}; }
 function bioLFichaHTML(cod){
  var p=(BLM.P||bioLDatos()).filter(function(y){ return String(y.cod)===String(cod); })[0]; if(!p)return '';
  var x=p.x, pi=bioPisoParcela(x), r={}; try{ r=calcularParcela(x.p)||{}; }catch(e){}
@@ -32002,7 +32008,10 @@ function bioLFichaHTML(cod){
  var esp=Object.keys(cnt).sort(function(a,b){ return cnt[b]-cnt[a]; }), sup=nv(x.p.superficie)||900, A=p.es.length>=3?bioArea(p.es):0;
  var fila=function(k,v){ return '<div class="blm-f"><span>'+k+'</span><b>'+v+'</b></div>'; };
  var h='<div class="blm-fc"><div><small>FICHA TÉCNICA DE LA PARCELA</small><h4>Parcela '+esc(p.cod)+'</h4></div><button type="button" class="mini" data-blm="ficha-cerrar" aria-label="Cerrar la ficha">Cerrar</button></div><div class="blm-fg">';
- h+=fila('Finca',esc(x.f.nombre||x.f.codigo||'—'));
+ var FP=bioFincaPartes(x.f);
+ h+=fila('Productor',FP.productor?esc(FP.productor):'No registrado<em>la primera medición solo trae el código del productor</em>');
+ h+=fila('Aldea',FP.aldea?esc(FP.aldea):'—');
+ h+=fila('Municipio',FP.municipio?esc(FP.municipio)+(FP.departamento?', '+esc(FP.departamento):''):'—');
  h+=fila('Piso altitudinal',esc(String(pi.piso||'—').replace(/\s*\(.*\)\s*$/,''))+(pi.alt?' · '+fmt(pi.alt,0)+' msnm':''));
  h+=fila('Centro de la parcela',p.C.lat.toFixed(6)+', '+p.C.lng.toFixed(6)+'<em>'+esc(p.C.fuente)+'</em>');
  if(BLM.yoPos){ var d=bioDistM(BLM.yoPos.lat,BLM.yoPos.lng,p.C.lat,p.C.lng), rb=bioRumbo(BLM.yoPos.lat,BLM.yoPos.lng,p.C.lat,p.C.lng);
