@@ -33,7 +33,7 @@ const tesela=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQV
  await p.screenshot({path:SAL+'/coord-arbol.png',fullPage:false});
  await p.evaluate(()=>document.querySelector('#bio-ag [data-bio="ag"]').click()); await p.waitForTimeout(14000);
  const trasBoton=await arb();
- for(let k=0;k<1;k++){ await p.fill('#bio-dap','20'); await p.evaluate(()=>document.querySelector('[data-bio="guardar"][data-e="normal"]').click()); await p.waitForTimeout(200); const fz=await p.$('[data-bio="forzar"]'); if(fz){ await fz.click(); await p.waitForTimeout(200);} }
+ for(let k=0;k<1;k++){ await p.fill('#bio-cap','62,8'); await p.fill('#bio-alt','9'); await p.evaluate(()=>document.querySelector('[data-bio="guardar"][data-e="normal"]').click()); await p.waitForTimeout(200); const fz=await p.$('[data-bio="forzar"]'); if(fz){ await fz.click(); await p.waitForTimeout(200);} }
  // árbol 2: escrito a mano; primero un número mal copiado, que se rechaza
  await p.evaluate(()=>{ document.querySelector('#bio-ag .bio-man').open=true; }); await p.fill('#bcm-ag-0-la','15.59990'); await p.fill('#bcm-ag-0-lo','-88.83775'); await p.fill('#bcm-ag-0-pr','1.5');
  await p.evaluate(()=>document.querySelector('[data-bio="coord-man"][data-t="ag"]').click()); await p.waitForTimeout(300); const rechazo=await arb();

@@ -26,17 +26,17 @@ fs.writeFileSync(require('os').tmpdir()+'/primera.tsv',hoja.join('\n'));
  // remedir P-01 de El Aruco
  await p.evaluate(()=>document.querySelector('[data-bio="medir"]').click()); await p.waitForTimeout(400);
  for(let k=0;k<12;k++){
-  const ant=await p.evaluate(()=>parseFloat((document.querySelector('.bio-ant b')||{}).textContent)||0);
+  const [ant,altA]=await p.evaluate(()=>{ const pl=(document.querySelector('.bio-placa')||{}).textContent.replace('Placa ','').trim(); for(const q of (window.__nucleo.estado().parcelas||[])){ const t=(q.individuos||[]).find(x=>String(x.placa)===pl); if(t)return [parseFloat(t.dapAnt)||0,parseFloat(t.altAnt)||8]; } return [0,8]; });
   if(k===1){ await p.evaluate(()=>document.querySelector('[data-bio="clase"][data-c="I3"]').click()); await p.waitForTimeout(100); }
   if(k===3){ await p.evaluate(()=>document.querySelector('[data-bio="guardar"][data-e="cortado"]').click()); await p.waitForTimeout(150); continue; }
   const nuevo=k===5?ant-2:ant+1.1;
-  await p.fill('#bio-dap', String(nuevo).replace('.',','));
+  await p.fill('#bio-cap', String(Math.round(nuevo*Math.PI*10)/10).replace('.',',')); await p.fill('#bio-alt', String(altA).replace('.',','));
   await p.evaluate(()=>document.querySelector('[data-bio="guardar"][data-e="normal"]').click()); await p.waitForTimeout(150);
-  if(k===5){ console.log('aviso de baja:', await p.evaluate(()=>document.querySelector('.bio-alerta')?.innerText.slice(0,90))); await p.evaluate(()=>document.querySelector('[data-bio="forzar"]').click()); await p.waitForTimeout(150); }
+  if(k===5){ console.log('avisos:', await p.evaluate(()=>[...document.querySelectorAll('.bio-alerta')].map(x=>x.innerText.slice(0,120)))); }
   if(k===0) await p.screenshot({path:require('os').tmpdir()+'/bio-remedicion-movil.png',fullPage:true});
  }
  await p.evaluate(()=>document.querySelector('[data-bio="nuevo"]').click()); await p.waitForTimeout(200);
- await p.fill('#bio-n-placa','0900'); await p.fill('#bio-n-dap','6,2'); await p.evaluate(()=>document.querySelector('[data-bio="nuevo-ok"]').click()); await p.waitForTimeout(300);
+ await p.fill('#bio-n-placa','0900'); await p.fill('#bio-n-cap','19,5'); await p.fill('#bio-n-alt','4'); await p.evaluate(()=>document.querySelector('[data-bio="nuevo-ok"]').click()); await p.waitForTimeout(300);
  console.log('cabecera:', await p.evaluate(()=>document.querySelector('.bio-cab')?.innerText.replace(/\n/g,' | ')));
  await p.evaluate(()=>{ const b=[...document.querySelectorAll('[data-bio="tab"]')].find(x=>x.dataset.t==='res'); b.click(); }); await p.waitForTimeout(400);
  console.log('captura:', await p.evaluate(()=>[...document.querySelectorAll('#v-bio table.bio-cap')].map(t=>t.innerText.split(String.fromCharCode(10)).join(' | ')).join(' ### ').slice(0,1800)));
