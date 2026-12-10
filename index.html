@@ -2287,6 +2287,15 @@ body.vista-bio .btn-factura-flot{display:none!important}
 .bt-av,.bt-esp{display:grid;grid-template-columns:minmax(90px,170px) 1fr auto;align-items:center;gap:8px;margin:6px 0;font-size:13px}.bt-esp i{opacity:.65;font-size:12px}
 .bt-barra{height:12px;border-radius:6px;background:rgba(0,0,0,.07);overflow:hidden;display:flex}.bt-barra i{display:block;height:100%;background:#2f9e57}.bt-barra i.cur{background:#f2c14e}
 .bt-mini{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:13px}
+.arranque{position:fixed;inset:0;z-index:9500;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:var(--bg,#EDF0EB);color:var(--ink,#14211B);text-align:center;padding:24px;transition:opacity .25s}
+.arranque[hidden]{display:none}
+.arranque.sale{opacity:0;pointer-events:none}
+.arranque b{font-size:22px;letter-spacing:.04em}
+.arranque span{font-size:15px;color:var(--ink-2,#4C5B53)}
+.arranque img:not([src]){visibility:hidden}
+.arranque-gira{width:28px;height:28px;margin-top:8px;border-radius:50%;border:3px solid currentColor;border-right-color:transparent;opacity:.55;animation:arrGira .8s linear infinite}
+@keyframes arrGira{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.arranque-gira{animation:none}}
 </style>
 <style id="cx-estilos">
 .arc-arbol{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}.arc-grupo{border:1px solid var(--borde,#d9d4c7);border-radius:10px;padding:8px}.arc-gt{font-weight:700;font-size:.85rem;margin-bottom:6px}.arc-c{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;background:transparent;border:0;border-radius:6px;padding:5px 6px;font-size:.85rem;cursor:pointer}.arc-c:hover{background:rgba(0,0,0,.05)}.arc-c.activo{background:var(--m8,#e6efe9);font-weight:700}.arc-c b{font-variant-numeric:tabular-nums;opacity:.75}
@@ -2626,6 +2635,9 @@ main nav.subpest button[aria-current="page"]{background:#15513a!important;color:
 </style>
 </head>
 <body>
+<div id="arranque" class="arranque" role="status" aria-live="polite" hidden><img id="arranque-ins" alt="" width="84" height="84"><b>ARRAIGO</b><span>Abriendo su estudio con los datos al día…</span><i class="arranque-gira" aria-hidden="true"></i></div>
+<script>/* El velo se muestra antes de pintar nada si hay conexión: así no se ve un estudio vacío o de otro año mientras llegan los datos */
+try{ if(navigator.onLine!==false)document.getElementById('arranque').hidden=false; }catch(e){}</script>
 <button type="button" class="saltar" data-accion="saltar-contenido">Saltar al contenido</button>
 
 <div class="portal" id="portal" hidden>
@@ -35537,7 +35549,18 @@ function pausarSiHaceFalta(){
   }
  }catch(e){}
 }
+/* Velo de arranque (10/12/2026): al abrir, la portada se pintaba con la copia local (otro estudio o vacía, en 0.00) y
+   segundos después cambiaba sola al estudio y los datos del servidor. Ahora se muestra el velo hasta que el estudio
+   correcto y sus datos están listos; sin conexión, o si tarda más de 12 s, se quita y se trabaja con la copia local. */
+var ARRANQUE_T=null;
+function quitarArranque(){
+ clearTimeout(ARRANQUE_T); var v=document.getElementById('arranque'); if(!v||v.hidden)return;
+ v.classList.add('sale'); setTimeout(function(){ v.hidden=true; v.classList.remove('sale'); },260);
+}
 function arrancar(){
+ try{ var vi=document.getElementById('arranque-ins'); if(vi&&typeof INSIGNIA_ARRAIGO!=='undefined')vi.src=INSIGNIA_ARRAIGO; }catch(e){}
+ ARRANQUE_T=setTimeout(quitarArranque,12000);
+ window.addEventListener('offline',quitarArranque);
  ponAspecto(aspecto(),false);
  aplicarPiel();
  (function(){ var t=null; window.addEventListener('resize',function(){
@@ -35561,7 +35584,7 @@ function arrancar(){
  usarCap('sample').then(function(x){ if(x){ muestreo=x; if(vista==='asi')pintar(); return; }
   asistenteServidor().then(function(f){ if(f){ muestreo=f; if(vista==='asi')pintar(); } }); });
  usarCap('assets').then(function(x){ assets=x; if(assets)setTimeout(function(){subirPendientes(true);},2500); });
- usarCap('db').then(conectarBase);
+ usarCap('db').then(function(x){ if(!x)quitarArranque(); return conectarBase(x); },quitarArranque);
  window.addEventListener('online',function(){ if(!db)usarCap('db').then(conectarBase); else sincronizar(true); setTimeout(function(){ try{ capReanudarEspera(); }catch(e){} },2500); cadenaPintar(); });
  window.addEventListener('offline',function(){ try{ cadenaPintar(); }catch(e){} });
  setTimeout(pausarSiHaceFalta,60);
@@ -35592,6 +35615,7 @@ function conectarBase(x){
      cerrarPortal(); vista='portada'; pintar(); pintarNav(); reiniciarInactividad(); msg('Bienvenido, '+(CENTRAL.nombre||'')+' · ARRAIGO');
     }
     if(!SES&&!$('portal').hidden)pintarPortal(ACC.portal?'entrar':'crear','');
+    if(!SES)quitarArranque();
     return cargarProyectosDeLaBase().then(function(){
      /* El operario trabaja en el estudio del año en curso de su empresa (las facturas de otro año se envían solas al suyo) */
      /* En un equipo nuevo (p. ej. la aplicación recién instalada en el teléfono) no hay proyecto abierto: se abre el
@@ -35616,7 +35640,7 @@ function conectarBase(x){
   }).then(function(){
    if(!PRY)return null;
    return cargarDeLaBase();
-  }).then(function(){ if(S.fincas.length&&S.fincas[0].id.indexOf('f-demo')!==0)S.demo=false; pintar(); sincronizar(true); subirLocalACentral(); });
+  }).then(function(){ if(S.fincas.length&&S.fincas[0].id.indexOf('f-demo')!==0)S.demo=false; pintar(); try{ pintarNav(); pintarSelAnio(); }catch(e){} quitarArranque(); sincronizar(true); subirLocalACentral(); },function(){ pintar(); quitarArranque(); });
 }
 /* volcado técnico, para verificación y para exportar el ejemplo */
 /* Punto de comprobación para la batería de pruebas. El apartado M7.2 pide
