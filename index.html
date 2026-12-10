@@ -2242,6 +2242,7 @@ body.vista-bio .btn-factura-flot{display:none!important}
 @media (min-width:701px) and (max-width:1100px){ #v-bio table.bio-tbl td[data-l="1.ª medición"],#v-bio table.bio-tbl th:nth-child(6){display:none} }
 @media (max-width:700px){ #v-bio table.bio-tbl .bt-pc{display:none} }
 #v-bio .bio-pr{display:block;font-size:11px;opacity:.65}
+#v-bio .bio-pisos-w{overflow-x:auto!important;max-width:100%;-webkit-overflow-scrolling:touch}
 #v-bio table.bio-pisos{width:100%}#v-bio table.bio-pisos th,#v-bio table.bio-pisos td{white-space:normal}
 @media (max-width:700px){ #v-bio table.bio-pisos{font-size:13px} #v-bio table.bio-pisos th,#v-bio table.bio-pisos td{padding:6px 5px} #v-bio{max-width:100%;overflow-x:hidden} }
 @media (max-width:700px){
@@ -2261,6 +2262,13 @@ body.vista-bio .btn-factura-flot{display:none!important}
  #v-bio table.bio-tbl td.bt-acc{grid-column:3;justify-self:end}
  #v-bio table.bio-tbl td.bt-acc button{min-height:40px;padding:6px 16px}
 }
+.aviso-rep{border:1px solid #d9b45a;background:#fff8e6;border-radius:12px;padding:10px 14px;margin:0 0 12px;display:grid;gap:6px}.aviso-rep>span{font-size:13px;opacity:.85}
+.aviso-evi{border-color:#c9a03a}.aviso-eq{border-color:#9bb7a6;background:#f1f7f3}
+.rep-f{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;border-top:1px solid rgba(0,0,0,.08);padding-top:6px}.rep-f>div{flex:1 1 220px;display:grid;gap:2px}.rep-f small{font-size:12px;opacity:.75}
+.rep-f .evi-mot{width:100%;margin-top:4px;padding:6px 8px;border:1px solid var(--line,#ccc);border-radius:8px;font:inherit;font-size:13px}
+.bio-area{display:flex;flex-wrap:wrap;gap:8px 16px;margin:4px 0 8px;font-size:14px}.bio-area input{width:110px;padding:6px 8px;border:1px solid var(--line,#ccc);border-radius:8px;font:inherit}
+#v-bio input.bio-ha{width:88px;padding:4px 6px;border:1px solid var(--line,#ccc);border-radius:6px;font:inherit;font-size:13px;text-align:right}
+.bio-proy{margin-top:10px}
 </style>
 <style id="cx-estilos">
 .arc-arbol{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}.arc-grupo{border:1px solid var(--borde,#d9d4c7);border-radius:10px;padding:8px}.arc-gt{font-weight:700;font-size:.85rem;margin-bottom:6px}.arc-c{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;background:transparent;border:0;border-radius:6px;padding:5px 6px;font-size:.85rem;cursor:pointer}.arc-c:hover{background:rgba(0,0,0,.05)}.arc-c.activo{background:var(--m8,#e6efe9);font-weight:700}.arc-c b{font-variant-numeric:tabular-nums;opacity:.75}
@@ -7272,6 +7280,7 @@ async function sincronizarAhora(silencio){
  }
  pintarSync();
  if(centralArchivos())setTimeout(function(){ subirPendientes(true); },800); /* la foto sube aunque falle otro documento */
+ setTimeout(function(){ equipoReportar(); },1500);
  if(SYNC.error&&!SYNC.error.sinRed&&SYNC.error.ruta==='captura/registros'&&Date.now()-(SYNC.avisado||0)>60000){ SYNC.avisado=Date.now(); alertarJJ('Facturas que no se pueden guardar en el servidor','Motivo: '+SYNC.error.motivo+'. Quedan '+capSinSubir()+' facturas solo en el equipo de '+quienEdita()+'.'); msg('Las facturas no se pudieron guardar en el servidor ('+SYNC.error.motivo+'). Siguen en este equipo y se reintenta solo.'); }
  if(rutas.length)guardarSnapshotAui();
  if(negados&&!silencio)msg('Su acceso no permite cambiar la configuración ni el beneficio');
@@ -8561,7 +8570,8 @@ function vistaPortada(){
  var ncA=ncAbiertas(), ncV=ncVencidas();
 
  /* ---- encabezado: quién, qué ciclo, y las tres cifras que se venden ---- */
- var h=avisoRespaldoHTML()+progSwitchHTML()+movilInicioHTML()+'<div class="hero hero-compacto">'+
+ try{ equiposCargar(); }catch(e){}
+ var h=avisoRespaldoHTML()+progSwitchHTML()+capRepAvisoHTML()+capSinEvidenciaHTML()+equiposHTML()+movilInicioHTML()+'<div class="hero hero-compacto">'+
   '<div class="hero-luz" aria-hidden="true"></div><img class="hero-sello" alt="" aria-hidden="true" src="'+INSIGNIA_ARRAIGO+'">'+
   '<div class="hero-izq">'+
    '<span class="hero-saludo">'+esc(saludoHora())+(SES&&SES.usuario?', '+esc(String(SES.usuario).split(' ')[0]):'')+' · JJ Global te da la bienvenida</span>'+
@@ -25657,6 +25667,76 @@ async function capRegistrarPendiente(Q){
  Q.quitado=true; CAP.cola=capCola().filter(function(x){return x!==Q;});
  return true;
 }
+/* Aviso de factura repetida (09/12/2026): al registrar una lectura se busca otra factura vigente de la misma fuente con el
+   mismo proveedor, número y cantidad. Si la hay, la nueva queda aparte (pendiente, no suma) hasta que alguien diga si es
+   repetida o distinta. Una factura con dos renglones de distinta cantidad no se marca. */
+function capNormTxt(t){ return String(t||'').toLowerCase().replace(/[^a-z0-9]/g,''); }
+function capPosibleRepetida(reg){
+ var np=capNormTxt(reg.proveedor), nn=capNormTxt(reg.numero); if(!np||!nn||nn==='sn')return null;
+ var q=numDe(reg.cantidad);
+ return registros().filter(function(r){ return r&&r.id!==reg.id&&r.estado==='vigente'&&r.linea===reg.linea&&r.cat===reg.cat&&capNormTxt(r.proveedor)===np&&capNormTxt(r.numero)===nn&&
+  (!isFinite(q)||!isFinite(numDe(r.cantidad))||Math.abs(numDe(r.cantidad)-q)<0.005); })[0]||null; }
+function capRepPendientes(){ return registros().filter(function(r){ return r&&r.repDe&&r.estado==='pendiente'; }); }
+function capRepResolver(id,esRep){
+ var r=registros().filter(function(x){ return x.id===id; })[0]; if(!r||!puedeEditar())return;
+ if(esRep){ capAnular(id,'Factura repetida confirmada al revisarla'); }
+ else{ r.estado='vigente'; r.cantidadLinea=r.cantRep||0; delete r.cantRep; delete r.repDe; r.nota='Revisada: no es repetida'; r.editado=new Date().toISOString();
+  anotar('dato','Factura revisada · '+(r.lineaNom||''),'repetida',fmt(r.cantidadLinea,2)+' '+(r.unidadLinea||''),'Factura '+(r.numero||'s/n')+' de '+(r.proveedor||'')+': se confirmó que es distinta y suma.');
+  marcar('captura/registros'); try{ var l=capLinea(r.cat,r.linea); if(l)capRecalcular(refLinea(l,r.cat,r.cat==='finca'?r.fid:null)); }catch(e){} guardarLocal(); }
+ pintar();
+}
+function capRepAvisoHTML(){ var L=capRepPendientes(); if(!L.length||!puedeEditar())return '';
+ return '<div class="aviso-rep"><b>'+L.length+' factura'+(L.length===1?'':'s')+' posiblemente repetida'+(L.length===1?'':'s')+'</b><span>Tienen el mismo proveedor, número y cantidad que otra ya registrada. No suman hasta revisarlas.</span>'+
+  L.slice(0,6).map(function(r){ var o=registros().filter(function(x){ return x.id===r.repDe; })[0]||{};
+   return '<div class="rep-f"><div><b>'+esc(r.proveedor||'')+' · '+esc(r.numero||'')+'</b><small>'+esc(r.lineaNom||'')+' · '+fmt(r.cantRep||0,2)+' '+esc(r.unidadLinea||'')+' · '+esc(String(r.fecha||'').slice(0,10))+' · ya registrada el '+esc(String(o.cuando||'').slice(0,10))+(r.adjuntoId?' · '+fotoCelda(r,18):'')+'</small></div>'+
+    '<button type="button" class="mini" data-rep-si="'+esc(r.id)+'">Es repetida · anular</button><button type="button" class="mini" data-rep-no="'+esc(r.id)+'">Es distinta · contar</button></div>'; }).join('')+
+  (L.length>6?'<small>y '+(L.length-6)+' más en Facturas.</small>':'')+'</div>'; }
+document.addEventListener('click',function(ev){ var b=ev.target.closest&&ev.target.closest('[data-rep-si],[data-rep-no]'); if(!b)return; ev.preventDefault();
+ var si=b.hasAttribute('data-rep-si'); capRepResolver(b.getAttribute(si?'data-rep-si':'data-rep-no'),si); });
+
+/* Dato sin factura (09/12/2026): lo «anotado aparte» de una fuente que también tiene facturas necesita un motivo y un
+   respaldo (apartado 3.3: sin evidencia recuperable no es cuantificable). Mientras no lo tenga, se muestra como dato sin
+   evidencia; sigue sumando, porque quitar emisiones no es conservador. */
+function capSinEvidencia(){ var out=[]; Object.keys(S.capBase||{}).forEach(function(k){ var e=S.capBase[k]; if(!e||!(nv(e.base)>0.005)||e.respaldo)return;
+  var pa=partesRef(k); if(!pa||!pa.l)return; out.push({ref:k,l:pa.l,base:nv(e.base),cat:pa.cat,fid:pa.fid}); }); return out; }
+function capSinEvidenciaHTML(){ var L=capSinEvidencia(); if(!L.length||!puedeEditar()||esOperario())return '';
+ return '<div class="aviso-rep aviso-evi"><b>Dato sin factura en '+L.length+' fuente'+(L.length===1?'':'s')+'</b><span>Cantidad anotada aparte, sin factura que la respalde. Escriba de dónde sale y deje el respaldo en el Archivo de evidencias, o iguale la fuente a sus facturas.</span>'+
+  L.map(function(x){ return '<div class="rep-f"><div><b>'+esc(x.l.et)+'</b><small>'+fmt(x.base,2)+' '+esc(x.l.un||'')+' sin factura</small><input type="text" class="evi-mot" data-evi-mot="'+esc(x.ref)+'" placeholder="De dónde sale (p. ej. bitácora de taller enero 2026)"></div>'+
+   '<button type="button" class="mini" data-evi-ok="'+esc(x.ref)+'">Guardar respaldo</button><button type="button" class="mini" data-evi-quitar="'+esc(x.ref)+'">Igualar a facturas</button></div>'; }).join('')+'</div>'; }
+function capEviGuardar(ref,motivo){ var e=(S.capBase||{})[ref]; if(!e||!motivo)return;
+ e.respaldo={motivo:motivo,por:quienEdita(),cuando:new Date().toISOString()}; marcar('captura/registros');
+ var pa=partesRef(ref); anotar('dato','Respaldo de dato sin factura · '+(pa&&pa.l?pa.l.et:ref),'',fmt(nv(e.base),2),motivo); guardarLocal(); pintar(); }
+function capEviQuitar(ref){ var e=(S.capBase||{})[ref], pa=partesRef(ref); if(!e||!pa||!pa.l)return;
+ var st=pa.cat==='org'?S.beneficio:S.insumos[pa.fid]; if(!st)return; st.valores=st.valores||{};
+ var suma=capSumaRef(ref), antes=st.valores[pa.l.id]; e.base=0; e.suma=suma; st.valores[pa.l.id]=String(Math.round(suma*1e4)/1e4);
+ anotar('dato','Inventario · '+pa.l.et,antes,st.valores[pa.l.id],'Igualada a la suma de sus facturas: se quita lo anotado sin factura.');
+ marcar(pa.cat==='org'?'beneficio/actual':'insumos/'+pa.fid); marcar('captura/registros'); limpiarMemo(); guardarLocal(); pintar(); }
+document.addEventListener('click',function(ev){ var b=ev.target.closest&&ev.target.closest('[data-evi-ok],[data-evi-quitar]'); if(!b)return; ev.preventDefault();
+ if(b.hasAttribute('data-evi-quitar')){ capEviQuitar(b.getAttribute('data-evi-quitar')); return; }
+ var ref=b.getAttribute('data-evi-ok'), inp=document.querySelector('[data-evi-mot="'+ref.replace(/"/g,'\\"')+'"]'), m=inp?inp.value.trim():'';
+ if(m.length<8){ msg('Escriba de dónde sale la cantidad (al menos una frase corta)'); if(inp)inp.focus(); return; } capEviGuardar(ref,m); });
+
+/* Equipos con datos sin subir (09/12/2026): cada equipo deja en el servidor cuántas facturas, fotos y datos tiene sin
+   subir y cuándo sincronizó por última vez; quien administra el estudio lo ve en Inicio. */
+var EQ={lista:null,t:0};
+function equipoId(){ try{ var v=localStorage.getItem('arraigo-equipo-id'); if(!v){ v=uid('eq'); localStorage.setItem('arraigo-equipo-id',v); } return v; }catch(e){ return 'eq-sin-id'; } }
+function equipoNombre(){ var u=navigator.userAgent||''; return /iPhone/.test(u)?'iPhone':/iPad/.test(u)?'iPad':/Android/.test(u)?'Android':/Windows/.test(u)?'Windows':/Mac/.test(u)?'Mac':'Equipo'; }
+var EQ_ULT=0;
+async function equipoReportar(forzar){
+ try{ if(!db||!PRY||(!forzar&&Date.now()-EQ_ULT<60000))return; EQ_ULT=Date.now();
+  var pend=Object.keys(pendientes||{}).filter(function(k){ return pendientes[k]; }).length;
+  await db.doc('equipos/'+PRY+'__'+equipoId()).set({proyecto_id:PRY,equipo:equipoId(),tipo:equipoNombre(),usuario:quienEdita(),facturasSinSubir:capSinSubir(),fotosEnEspera:Object.keys(ORIG_ESPERA||{}).length,datosSinSubir:pend,ultima:new Date().toISOString()});
+ }catch(e){} }
+async function equiposCargar(){ try{ if(!db||!PRY||esOperario()||!puedeEditar())return; if(EQ.lista&&Date.now()-EQ.t<120000&&EQ.pry===PRY)return;
+  var r=await db.collection('equipos').where('proyecto_id','==',PRY).get(); EQ={lista:r.docs.map(function(d){ return d.data; }),t:Date.now(),pry:PRY};
+  if(vista==='portada')pintar(); }catch(e){} }
+function equiposHTML(){ if(!EQ.lista||EQ.pry!==PRY||esOperario()||!puedeEditar())return '';
+ var dias=function(t){ return (Date.now()-new Date(t).getTime())/864e5; };
+ var L=EQ.lista.filter(function(x){ return x&&(x.facturasSinSubir>0||x.fotosEnEspera>0||(x.datosSinSubir>0&&dias(x.ultima)>0.04)); }).sort(function(a,b){ return String(a.ultima).localeCompare(String(b.ultima)); });
+ if(!L.length)return '';
+ return '<div class="aviso-rep aviso-eq"><b>'+L.length+' equipo'+(L.length===1?'':'s')+' con datos sin subir</b><span>Lo que está en esos teléfonos todavía no cuenta en el estudio. Pida que abran ARRAIGO con señal.</span>'+
+  L.map(function(x){ var d=dias(x.ultima); return '<div class="rep-f"><div><b>'+esc(x.usuario||'sin nombre')+' · '+esc(x.tipo||'')+'</b><small>'+(x.facturasSinSubir?x.facturasSinSubir+' factura'+(x.facturasSinSubir===1?'':'s')+' · ':'')+(x.fotosEnEspera?x.fotosEnEspera+' foto'+(x.fotosEnEspera===1?'':'s')+' · ':'')+(x.datosSinSubir?x.datosSinSubir+' dato'+(x.datosSinSubir===1?'':'s')+' · ':'')+'última conexión '+(d<1/24?'hace menos de una hora':d<1?'hace '+Math.round(d*24)+' h':'hace '+Math.round(d)+' día'+(Math.round(d)===1?'':'s'))+'</small></div></div>'; }).join('')+'</div>'; }
+
 async function capRegistrarTodas(){
  var L=capCola().filter(function(Q){return Q.estado==='revisar'&&!Q.dup;}), n=0, p=0, lee=capCola().filter(function(Q){return Q.estado==='leyendo';}).length, dup=capCola().filter(function(Q){return Q.dup;}).length;
  if(!L.length){ msg(lee?'Todavía hay '+lee+' hojas en lectura: espere a que terminen':'No hay documentos por registrar'); return; }
@@ -25883,8 +25963,12 @@ async function capConfirmarBase(P0,silencio){
    cantidadLinea:Math.round(it.cant*cv.f*1e6)/1e6,unidadLinea:l.un,importe:isFinite(it.importe)?it.importe:null,
    adjuntoId:adj[ref]||'',archivo:P.nombre||'',pagina:P.pagina||0,hash:P.hash||'',metHash:P.metHash||'',
    origen:P.origen,confianza:it.conf||d.confianza||'',por:quien,cuando:ahora,nota:d.observacion||'',estado:'vigente'};
+  var dupDe=capPosibleRepetida(reg);
+  if(dupDe){ reg.estado='pendiente'; reg.cantRep=reg.cantidadLinea; reg.cantidadLinea=0; reg.repDe=dupDe.id;
+   reg.nota='Posible repetida: mismo proveedor, número y cantidad que la factura registrada el '+String(dupDe.cuando||dupDe.fecha||'').slice(0,10)+'. No suma hasta revisarla.'; }
   registros().push(reg);
-  anotar('dato','Captura · '+l.et,'', fmt(reg.cantidadLinea,2)+' '+l.un,
+  if(dupDe){ try{ msg('Factura '+(d.numero||'')+' posiblemente repetida: queda aparte hasta revisarla'); }catch(e){} }
+  anotar('dato',(dupDe?'Captura posiblemente repetida · ':'Captura · ')+l.et,'', fmt(dupDe?reg.cantRep:reg.cantidadLinea,2)+' '+l.un,
    'factura '+(d.numero||'s/n')+' del '+d.fecha+', '+fmt(it.cant,3)+' '+it.uni+' × '+fmt(cv.f,6)+(cv.auto?' (conversión automática)':' (conversión declarada)')+
    ', lectura '+(P.origen==='ia'?'asistida y confirmada':'manual')+(P.hash?(', sello '+P.hash.slice(0,16)):', sin archivo de respaldo'));
   tocadas[ref]=true;
@@ -31619,7 +31703,7 @@ function bioVisitaHtml(q,ed){
  if(v.fuenteDem)h+='<p class="pista">Altitud del modelo: '+esc(v.fuenteDem)+'. Coordenadas en grados decimales, WGS84; '+(v.lecturas>1?v.lecturas+' lecturas promediadas':'una lectura')+'.</p>';
  if(a.lat&&a.lng){ var d=bioDistM(a.lat,a.lng,v.lat,v.lng), apr=/aproximada/.test(a.coordOrigen||'');
   h+=d>(apr?300:60)?'<p class="bio-alerta">Está a '+fmt(d,0)+' m del punto de la primera medición'+(apr?' (punto aproximado)':'')+'. Confirme que esta es la parcela '+esc(q.codigo)+' antes de medir.</p>':'<p class="bio-ok">✓ A '+fmt(d,0)+' m del punto de la primera medición'+(apr?' (punto aproximado)':'')+'.</p>'; }
- if(altRef>0&&(q.estrato||a.estrato)&&/zona/i.test(q.estrato||a.estrato)&&bioPisoDe(altRef)!==(q.estrato||a.estrato))h+='<p class="pista">Con '+fmt(altRef,0)+' msnm el punto queda en '+esc(bioPisoDe(altRef))+'. La parcela conserva el piso de la primera medición para no romper la serie; si el dato anterior estaba mal, corríjalo con el responsable.</p>';
+ if(altRef>0&&(q.estrato||a.estrato)&&/zona/i.test(q.estrato||a.estrato)&&bioPisoDe(altRef)!==(q.estrato||a.estrato))h+='<p class="pista">Con '+fmt(altRef,0)+' msnm la parcela queda en '+esc(bioPisoDe(altRef))+' (en la primera medición estaba en '+esc(q.estrato||a.estrato)+'). Los resultados por piso usan desde ahora esta altitud, en las dos mediciones, para que la serie no se rompa.</p>';
  if(ed)h+='<button type="button" class="mini" data-bio="gps">Tomar de nuevo</button>';
  return h+'</details>';
 }
@@ -31694,14 +31778,65 @@ function bioDesglose(pAnt,q){
 /* Existencia de la primera medición por piso altitudinal: media por hectárea de las parcelas del piso y su intervalo al 90 %
    (t de Student con n−1 grados de libertad). El área efectiva es la de la parcela, que representa el promedio del área de café
    bajo sombra del piso. */
-function bioPorPiso(){ var G={}, orden=[];
- bioParcelasAnt().forEach(function(x){ var k=x.p.estrato||'Sombra'; if(!G[k]){ G[k]=[]; orden.push(k); } G[k].push(calcularParcela(x.p).co2ha||0); });
- if(orden.length<2)return '';
- var tot=[], rk=function(k){ var n=normTxt(k); return /baja/.test(n)?0:(/media/.test(n)?1:(/alta/.test(n)?2:3)); }; orden.sort(function(a,b){ return rk(a)-rk(b)||a.localeCompare(b); }); var fil=orden.map(function(k){ tot=tot.concat(G[k]); var E=bioEstadistica(G[k]), u=E.n>1&&E.m>0?tStudent(E.n-1)*E.sd/Math.sqrt(E.n)/E.m*100:null;
-  return '<tr><td title="'+esc(k)+'">'+esc(String(k).replace(/\s*\(.*\)\s*$/,''))+'<small class="bio-pr">'+esc((String(k).match(/\((.*)\)/)||['',''])[1])+'</small></td><td class="n">'+E.n+'</td><td class="n">'+fmt(E.m,1)+'</td><td class="n">'+(u==null?'—':'± '+fmt(u,1)+' %')+'</td></tr>'; });
- var T=bioEstadistica(tot), uT=T.n>1&&T.m>0?tStudent(T.n-1)*T.sd/Math.sqrt(T.n)/T.m*100:null;
- return '<h4 style="margin:14px 0 6px">Existencia de la primera medición por piso</h4><div class="tabla-scroll"><table class="tabla bio-pisos"><thead><tr><th>Piso</th><th class="n">Parcelas</th><th class="n">t CO₂e/ha</th><th class="n">Incertidumbre<br>al 90 %</th></tr></thead><tbody>'+fil.join('')+
-  '<tr><td><b>Total</b></td><td class="n"><b>'+T.n+'</b></td><td class="n"><b>'+fmt(T.m,1)+'</b></td><td class="n"><b>'+(uT==null?'—':'± '+fmt(uT,1)+' %')+'</b></td></tr></tbody></table></div>'; }
+/* Piso de la parcela según la altitud que toma la aplicación (09/12/2026): si la visita ya tiene altitud (del modelo de
+   elevación o, si no, del GPS) manda esa; si no, la de la primera medición. */
+function bioPisoParcela(x){ var q=bioActual(x.f,x.p.codigo), v=q&&q.visita||{}, a=v.altDem!=null?v.altDem:v.altGps;
+ if(a>0)return {piso:bioPisoDe(a),alt:a,fuente:v.altDem!=null?'modelo de elevación':'GPS'};
+ if(x.p.estrato&&/zona/i.test(x.p.estrato))return {piso:x.p.estrato,alt:x.p.altitud||null,fuente:'primera medición'};
+ if(x.p.altitud>0)return {piso:bioPisoDe(x.p.altitud),alt:x.p.altitud,fuente:'primera medición'};
+ return {piso:x.p.estrato||'Sin piso',alt:null,fuente:''}; }
+function bioRk(k){ var n=normTxt(k); return /baja/.test(n)?0:(/media/.test(n)?1:(/alta/.test(n)?2:3)); }
+/* Toneladas del proyecto por piso y parcelas que faltan (09/12/2026). Existencia del piso = hectáreas del piso × media por
+   hectárea de sus parcelas; incertidumbre absoluta al 90 % = hectáreas × t(n−1) × DE / √n, combinada entre pisos como raíz de
+   la suma de cuadrados; valor conservador = total − incertidumbre. Si no se dan las hectáreas de cada piso, se reparten
+   las del proyecto en proporción a las parcelas del piso (supuesto declarado). Parcelas necesarias para una meta E %:
+   n = (t·CV/E)², con t de n−1 grados de libertad. */
+function bioProyecto(){
+ var f=pryActual()||{}, G={}, orden=[], cambios=0;
+ bioParcelasAnt().forEach(function(x){ var P=bioPisoParcela(x), k=P.piso; if(x.p.estrato&&P.piso!==x.p.estrato&&P.fuente!=='primera medición')cambios++;
+  if(!G[k]){ G[k]=[]; orden.push(k); } G[k].push(calcularParcela(x.p).co2ha||0); });
+ if(!orden.length)return null;
+ orden.sort(function(a,b){ return bioRk(a)-bioRk(b)||a.localeCompare(b); });
+ var nTot=0; orden.forEach(function(k){ nTot+=G[k].length; });
+ var A=numDe(f.bioArea), AP=f.bioAreaPiso||{}, propias=orden.every(function(k){ return numDe(AP[k])>0; }), meta=numDe(f.bioMeta)>0?numDe(f.bioMeta):15;
+ var filas=orden.map(function(k){ var E=bioEstadistica(G[k]), t=E.n>1?tStudent(E.n-1):null, se=E.n>1?E.sd/Math.sqrt(E.n):null, u=t&&E.m>0?t*se/E.m*100:null;
+  var ha=propias?numDe(AP[k]):(A>0?A*E.n/nTot:0), T=ha*E.m, U=t?ha*t*se:0;
+  var cv=E.m>0?E.sd/E.m*100:0, nReq=E.n>1?bioNReq(cv,meta):null;
+  return {k:k,n:E.n,m:E.m,u:u,ha:ha,T:T,U:U,cv:cv,nReq:nReq,faltan:nReq!=null?Math.max(0,nReq-E.n):null}; });
+ var T=0,U2=0,H=0; filas.forEach(function(r){ T+=r.T; U2+=r.U*r.U; H+=r.ha; });
+ var tot=[]; orden.forEach(function(k){ tot=tot.concat(G[k]); }); var ET=bioEstadistica(tot);
+ return {filas:filas,T:T,U:Math.sqrt(U2),H:H,A:A,propias:propias,meta:meta,cambios:cambios,ET:ET};
+}
+function bioNReq(cv,meta){ if(!(cv>0)||!(meta>0))return null; var n=Math.max(2,Math.ceil(Math.pow(1.645*cv/meta,2)));
+ for(var i=0;i<20;i++){ var n2=Math.max(2,Math.ceil(Math.pow(tStudent(n-1)*cv/meta,2))); if(n2===n)break; n=n2; } return n; }
+function bioPorPiso(){
+ var R=bioProyecto(); if(!R)return ''; var ed=puedeEditar(), f=pryActual()||{};
+ var h='<h4 style="margin:16px 0 6px">Existencia de la primera medición por piso y toneladas del proyecto</h4>';
+ h+='<div class="bio-area"><label>Área de café bajo sombra del proyecto <input type="number" min="0" step="any" inputmode="decimal" data-bioarea-total="1" value="'+(numDe(f.bioArea)>0?numDe(f.bioArea):'')+'"'+(ed?'':' disabled')+'> ha</label>'+
+  '<label>Meta de incertidumbre <input type="number" min="1" max="50" step="1" inputmode="numeric" data-biometa="1" value="'+R.meta+'"'+(ed?'':' disabled')+'> %</label></div>';
+ h+='<div class="tabla-scroll bio-pisos-w"><table class="tabla bio-pisos"><thead><tr><th>Piso</th><th class="n">Parcelas</th><th class="n">t CO₂e/ha</th><th class="n">Incertidumbre<br>al 90 %</th><th class="n">Área (ha)</th><th class="n">t CO₂e del proyecto</th><th class="n">Parcelas para<br>± '+fmt(R.meta,0)+' %</th></tr></thead><tbody>'+
+  R.filas.map(function(r){ var k=r.k;
+   return '<tr><td title="'+esc(k)+'">'+esc(String(k).replace(/\s*\(.*\)\s*$/,''))+'<small class="bio-pr">'+esc((String(k).match(/\((.*)\)/)||['',''])[1])+'</small></td><td class="n">'+r.n+'</td><td class="n">'+fmt(r.m,1)+'</td><td class="n">'+(r.u==null?'—':'± '+fmt(r.u,1)+' %')+'</td>'+
+    '<td class="n"><input type="number" min="0" step="any" inputmode="decimal" class="bio-ha" data-bioarea-piso="'+esc(k)+'" value="'+(numDe((f.bioAreaPiso||{})[k])>0?numDe(f.bioAreaPiso[k]):'')+'" placeholder="'+(r.ha>0?fmt(r.ha,0):'')+'"'+(ed?'':' disabled')+'></td>'+
+    '<td class="n">'+(r.ha>0?fmt(r.T,0)+(r.U?'<small class="bio-pr">± '+fmt(r.U,0)+'</small>':''):'—')+'</td>'+
+    '<td class="n">'+(r.nReq==null?'—':r.nReq+(r.faltan?'<small class="bio-pr">faltan '+r.faltan+'</small>':'<small class="bio-pr">cumple</small>'))+'</td></tr>'; }).join('');
+ var uT=R.H>0&&R.T>0?R.U/R.T*100:(R.ET.n>1&&R.ET.m>0?tStudent(R.ET.n-1)*R.ET.sd/Math.sqrt(R.ET.n)/R.ET.m*100:null);
+ h+='<tr><td><b>Total</b></td><td class="n"><b>'+R.ET.n+'</b></td><td class="n"><b>'+fmt(R.ET.m,1)+'</b></td><td class="n"><b>'+(uT==null?'—':'± '+fmt(uT,1)+' %')+'</b></td><td class="n"><b>'+(R.H>0?fmt(R.H,0):'—')+'</b></td><td class="n"><b>'+(R.H>0?fmt(R.T,0):'—')+'</b>'+(R.H>0?'<small class="bio-pr">± '+fmt(R.U,0)+'</small>':'')+'</td><td></td></tr></tbody></table></div>';
+ if(R.H>0){ h+='<div class="bio-cifras bio-proy"><div><span>Existencia del proyecto, valor central</span><b>'+fmt(R.T,0)+'</b><small>t CO₂e en '+fmt(R.H,0)+' ha</small></div>'+
+   '<div><span>Incertidumbre al 90 %</span><b>± '+fmt(R.U,0)+'</b><small>± '+fmt(R.T>0?R.U/R.T*100:0,1)+' %</small></div>'+
+   '<div><span>Valor conservador</span><b>'+fmt(Math.max(0,R.T-R.U),0)+'</b><small>t CO₂e · límite inferior al 90 %</small></div></div>';
+  h+='<p class="pista">'+(R.propias?'Con las hectáreas de café bajo sombra de cada piso.':'Supuesto declarado: las '+fmt(R.A,0)+' ha se reparten entre pisos en proporción a sus parcelas. Escriba las hectáreas de cada piso para reemplazarlo.')+
+   ' Es carbono en pie de la sombra (parte aérea y raíces) en la línea base: no es remoción ni crédito, no se suma ni se resta de la huella y es medición propia de la organización.</p>'; }
+ else h+='<p class="pista">Escriba el área de café bajo sombra del proyecto (o la de cada piso) para obtener las toneladas.</p>';
+ h+='<p class="pista">El piso de cada parcela sale de la altitud que toma la aplicación en la visita (modelo de elevación o, si no hay, GPS); mientras no se visita, se usa el de la primera medición.'+(R.cambios?' '+R.cambios+' parcela'+(R.cambios===1?'':'s')+' cambiaron de piso con la altitud medida.':'')+' «Parcelas para ± '+fmt(R.meta,0)+' %» indica cuántas parcelas necesita cada piso, con la variación ya medida, para llegar a esa incertidumbre.</p>';
+ return h;
+}
+function bioGuardarFicha(cambio){ var f=pryActual(); if(!f||!puedeEditar())return; cambio(f); f._m=Date.now(); guardarIndice(); marcar('__pry__/'+f.id); guardarLocal(); try{ sincronizar(true); }catch(e){} pintar(); }
+document.addEventListener('change',function(ev){ var t=ev.target; if(!t||!t.closest||!t.closest('#v-bio'))return;
+ if(t.hasAttribute('data-bioarea-total'))bioGuardarFicha(function(f){ var v=numDe(t.value); f.bioArea=v>0?v:''; anotar('dato','Área de café bajo sombra del proyecto','',v>0?fmt(v,2)+' ha':'(vacía)'); });
+ else if(t.hasAttribute('data-biometa'))bioGuardarFicha(function(f){ var v=numDe(t.value); f.bioMeta=v>0?v:15; });
+ else if(t.hasAttribute('data-bioarea-piso'))bioGuardarFicha(function(f){ var k=t.getAttribute('data-bioarea-piso'), v=numDe(t.value); f.bioAreaPiso=f.bioAreaPiso||{}; if(v>0)f.bioAreaPiso[k]=v; else delete f.bioAreaPiso[k]; anotar('dato','Área de café bajo sombra · '+k,'',v>0?fmt(v,2)+' ha':'(vacía)'); });
+});
 function bioEstadistica(L){ var n=L.length; if(!n)return {n:0,m:0,sd:0}; var m=L.reduce(function(a,x){ return a+x; },0)/n;
  var sd=n>1?Math.sqrt(L.reduce(function(a,x){ return a+(x-m)*(x-m); },0)/(n-1)):0; return {n:n,m:m,sd:sd}; }
 function bioIncertidumbre(){
@@ -35033,7 +35168,7 @@ window.__central={
  cargarEjemplo:function(){ return cargarOccidente(); }
 };
 window.__nucleo=(function(){ var O={
- ir:function(v){return ir(v);}, pryActual:function(){return pryActual();}, fincasN:function(){ return (S.fincas||[]).length+'/bio'+bioFincas().length+'/mod'+!!(S.perfil&&S.perfil.modBio); }, abrirProyecto:function(id){ abrirProyecto(id); pintarNav(); }, cds:function(){return CDS;}, cdsConciliacion:function(){return cdsConciliacion();}, cdsSustentos:function(){return cdsSustentos();}, cdsVerificar:function(){return cdsVerificar();}, cap:function(){return CAP;}, capSubir:function(f){return capSubir(f);}, capConfirmar:function(){return capConfirmar();}, capAnular:function(i,m){return capAnular(i,m);},
+ ir:function(v){return ir(v);}, pryActual:function(){return pryActual();}, capPosibleRepetida:function(r){return capPosibleRepetida(r);}, capRepPendientes:function(){return capRepPendientes();}, capRepResolver:function(id,si){return capRepResolver(id,si);}, capSinEvidencia:function(){return capSinEvidencia();}, bioNReq:function(c,m){return bioNReq(c,m);}, fincasN:function(){ return (S.fincas||[]).length+'/bio'+bioFincas().length+'/mod'+!!(S.perfil&&S.perfil.modBio); }, abrirProyecto:function(id){ abrirProyecto(id); pintarNav(); }, cds:function(){return CDS;}, cdsConciliacion:function(){return cdsConciliacion();}, cdsSustentos:function(){return cdsSustentos();}, cdsVerificar:function(){return cdsVerificar();}, cap:function(){return CAP;}, capSubir:function(f){return capSubir(f);}, capConfirmar:function(){return capConfirmar();}, capAnular:function(i,m){return capAnular(i,m);},
  capNormalizar:function(r,c){return capNormalizar(r,c);}, capPasos:function(l,c,f,q){return capPasos(capLinea(c,l),c,f,q);}, capUniLinea:function(c,l){return capUniLinea(capLinea(c,l));},
  presentacionesCalc:function(){return presentacionesCalc();},
  revisionPresentaciones:function(C){return revisionPresentaciones(C);},
