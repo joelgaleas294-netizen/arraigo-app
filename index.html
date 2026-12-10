@@ -2332,6 +2332,9 @@ html.blm-abierto,html.blm-abierto body{overflow:hidden}
 .bio-hm-cam b{position:absolute;left:8px;top:8px;background:rgba(0,0,0,.6);color:#fff;padding:3px 8px;border-radius:6px;font-size:16px}
 .bio-hm-acc{display:flex;flex-wrap:wrap;gap:6px}.bio-hm-acc .mini{font-size:15px;padding:9px 14px}
 .bio-hm-r{font-size:16px}.bio-hm-r b{font-size:20px}
+.bio-dapf{margin:6px 0 12px;padding:10px 12px;border-radius:10px;background:rgba(27,107,69,.08);border:1px solid rgba(27,107,69,.25)}
+.bio-dapf small{display:block;font-size:11px;letter-spacing:.06em;color:var(--ink-2,#4C5B53);margin-bottom:4px}
+.bio-dapf-f{font-size:14px;color:var(--ink-2,#4C5B53)}.bio-dapf-a{font-size:16px;margin-top:2px}.bio-dapf-a b{font-size:19px}
 </style>
 <style id="cx-estilos">
 .arc-arbol{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}.arc-grupo{border:1px solid var(--borde,#d9d4c7);border-radius:10px;padding:8px}.arc-gt{font-weight:700;font-size:.85rem;margin-bottom:6px}.arc-c{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;background:transparent;border:0;border-radius:6px;padding:5px 6px;font-size:.85rem;cursor:pointer}.arc-c:hover{background:rgba(0,0,0,.05)}.arc-c.activo{background:var(--m8,#e6efe9);font-weight:700}.arc-c b{font-variant-numeric:tabular-nums;opacity:.75}
@@ -32716,6 +32719,10 @@ function bioHmEncender(){
  else bioHmRepintar();
 }
 function bioHmMetodo(k,H){ var u=BIO_HM.usado; if(u&&u.k===k&&Math.abs(u.h-H)<0.05){ var o={metodo:u.metodo,dist:u.d,copa:u.c,base:u.b,unidad:u.unidad,fecha:new Date().toISOString()}; BIO_HM.usado=null; return o; } return {metodo:'escrita'}; }
+/* Apartado del cálculo del DAP a partir de la circunferencia (10/12/2026): se muestra la fórmula y su aplicación con el dato de hoy */
+function bioDapFormula(v){ var c=numDe(v);
+ return '<small>CÁLCULO DEL DAP</small><div class="bio-dapf-f">DAP = Circunferencia ÷ π</div>'+
+  (c>0?'<div class="bio-dapf-a">DAP = '+fmt(c,1)+' cm ÷ 3.1416 = <b>'+fmt(c/Math.PI,1)+' cm</b></div>':'<div class="bio-dapf-a">Escriba la circunferencia para ver el DAP</div>'); }
 function bioGuardarArbol(estado,forzar){
  var q=bioParcela(); if(!q)return; var L=q.individuos, i=L[BIO.i]; if(!i)return;
  /* Captura independiente (10/12/2026): en campo se mide la circunferencia a 1,30 m con cinta y la altura de hoy, sin ver
@@ -32948,7 +32955,7 @@ function bioRemedicion(ed){
  h+=bioArbolGpsHtml(q,BIO.i,ed);
  var capV=BIO.aviso&&BIO.tmp?BIO.tmp:(i.bioHecho&&estaVivo(i)?(numDe(i.cap)>0?String(i.cap):(D>0?String(Math.round(D*Math.PI*10)/10):'')):''), altV=BIO.aviso&&BIO.tmpH?BIO.tmpH:(i.bioHecho&&numDe(i.altura)>0?String(i.altura):'');
  h+='<label for="bio-cap">Circunferencia de hoy, a 1,30 m en la línea de pintura</label><div class="bio-in"><input id="bio-cap" type="text" inputmode="decimal" value="'+esc(capV)+'"'+(ed?'':' disabled')+' autocomplete="off"><span>cm</span></div>'+
-  '<p class="bio-dapc" id="bio-dapc">'+(numDe(capV)>0?'DAP calculado: '+fmt(numDe(capV)/Math.PI,1)+' cm':'El DAP se calcula solo: circunferencia ÷ 3,1416')+'</p>'+
+  '<div class="bio-dapf" id="bio-dapc">'+bioDapFormula(capV)+'</div>'+
   '<label for="bio-alt">Altura de hoy</label><div class="bio-in"><input id="bio-alt" type="text" inputmode="decimal" value="'+esc(altV)+'"'+(ed?'':' disabled')+' autocomplete="off"><span>m</span></div>'+
   (ed?bioHmHTML('bio-alt',q.id+'|'+BIO.i):'')+(i.bioHecho&&i.altMetodo&&i.altMetodo.metodo!=='escrita'?'<p class="bio-dapc">Altura medida con '+esc(BIO_HM_TXT[i.altMetodo.metodo]||i.altMetodo.metodo)+' · distancia '+fmt(i.altMetodo.dist,1)+' m</p>':'');
  if(i.bioHecho&&estaVivo(i)&&D>0)h+='<p class="bio-ok">✓ Registrado: circunferencia '+fmt(numDe(i.cap)>0?numDe(i.cap):D*Math.PI,1)+' cm · DAP '+fmt(D,1)+' cm · altura '+(numDe(i.altura)>0?fmt(numDe(i.altura),1)+' m':'—')+'</p>';
@@ -33031,7 +33038,7 @@ document.addEventListener('change',function(ev){
 });
 document.addEventListener('keydown',function(ev){ if(vista!=='bio'||ev.key!=='Enter'||!ev.target)return; if(ev.target.id==='bio-cap'){ ev.preventDefault(); var al=$('bio-alt'); if(al)al.focus(); } else if(ev.target.id==='bio-alt'){ ev.preventDefault(); bioGuardarArbol('normal',false); } });
 document.addEventListener('input',function(ev){ var hm=ev.target&&ev.target.getAttribute&&ev.target.getAttribute('data-hm'); if(hm){ BIO_HM[hm]=ev.target.value; var R=bioHmCalc(), c=ev.target.closest('.bio-hm-c'); if(c){ var rr=c.querySelector('.bio-hm-r'); if(rr)rr.innerHTML=R.h!=null?'Altura calculada: <b>'+fmt(R.h,1)+' m</b>':'Escriba la distancia y las dos lecturas'; var us=c.querySelector('[data-bio="hm-usar"]'); if(us)us.disabled=!(R.h>0); var al=c.querySelector('.bio-alerta'); if(R.av.length){ if(!al){ al=document.createElement('p'); al.className='bio-alerta'; c.insertBefore(al,us); } al.textContent=R.av.join(' '); } else if(al)al.remove(); } return; }
- if(!ev.target||ev.target.id!=='bio-cap')return; var c=numDe(ev.target.value), e=$('bio-dapc'); if(e)e.textContent=c>0?'DAP calculado: '+fmt(c/Math.PI,1)+' cm':'El DAP se calcula solo: circunferencia ÷ 3,1416'; });
+ if(!ev.target||ev.target.id!=='bio-cap')return; var e=$('bio-dapc'); if(e)e.innerHTML=bioDapFormula(ev.target.value); });
 
 /* EVOLUCION */
 /* ====================================================================
