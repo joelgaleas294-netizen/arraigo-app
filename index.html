@@ -2273,6 +2273,7 @@ body.vista-bio .btn-factura-flot{display:none!important}
 .bio-ley{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;margin:6px 0}.bio-ley i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px;border:1px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.25)}.bio-ley i.cuad{border-radius:2px;border:1.5px dashed #555;background:transparent;box-shadow:none}.bio-ley i.apr{background:#bbb;border:1.5px dashed #555}
 .bio-mapa{border-radius:10px;margin:6px 0;max-width:760px}.bio-mapa-par{margin:12px 0;border:1px solid var(--line,#ccc);border-radius:12px;padding:10px}.bio-mapa-par .bio-mapa{max-width:420px}
 .bio-mapa-v .bio-mapa{max-width:420px}
+#v-bio table.bio-cap td.rojo{color:#b3261e}#v-bio table.bio-cap{font-size:13px}
 </style>
 <style id="cx-estilos">
 .arc-arbol{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}.arc-grupo{border:1px solid var(--borde,#d9d4c7);border-radius:10px;padding:8px}.arc-gt{font-weight:700;font-size:.85rem;margin-bottom:6px}.arc-c{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;background:transparent;border:0;border-radius:6px;padding:5px 6px;font-size:.85rem;cursor:pointer}.arc-c:hover{background:rgba(0,0,0,.05)}.arc-c.activo{background:var(--m8,#e6efe9);font-weight:700}.arc-c b{font-variant-numeric:tabular-nums;opacity:.75}
@@ -32274,10 +32275,50 @@ function bioTierTxt(R){
  return '<div class="bio-tier"><b>Nivel de las ecuaciones (sin descuento, se declara):</b> '+[3,2,1].filter(function(k){ return R.tier[k]>0; }).map(function(k){ return '<span class="t'+k+'">'+BIO_TIER_TXT[k]+' · '+pct(k)+' de la existencia</span>'; }).join(' ')+
   '<br><b>Intervención de la sombra (árboles por clase):</b> '+esc(iv)+'. El descuento por intervención se aplica por grupo funcional y clase según la tabla del protocolo.</div>';
 }
+/* Captura de carbono por parcela y por especie (09/12/2026): existencia de la línea base (1.ª medición), existencia de la
+   remedición y cambio entre ambas, árbol por árbol con su misma placa. La remoción que se contabiliza es la anual con el
+   descuento por intervención ya aplicado (lo hace la ecuación del árbol según su clase); un cambio negativo se reporta
+   como pérdida y no se acredita. Todo en t CO₂e: dentro de las parcelas medidas y por hectárea. */
+function bioCaptura(){
+ var P=bioParcelasAnt(), par=[], esp={}, haRem=0, haTot=0;
+ var nomE=function(i){ return (i.nombre&&i.especie&&i.nombre!==i.especie)?(i.nombre+' · '+i.especie):(i.especie||i.nombre||'Sin especie'); };
+ var E=function(k){ return esp[k]=esp[k]||{k:k,n:0,e1:0,e1r:0,e2:0,cambio:0,anual:0,muertos:0,nuevos:0}; };
+ P.forEach(function(x){ var pA=x.p, q=bioActual(x.f,pA.codigo), st=bioEstado(q), ha=nv(pA.superficie)/10000, fha=bioFha(pA); haTot+=ha;
+  var e1=0; (pA.individuos||[]).forEach(function(i){ var c=bioCo2(i); e1+=c; var o=E(nomE(i)); o.n++; o.e1+=c; });
+  var r={cod:pA.codigo,finca:x.f.nombre||'',piso:bioPisoParcela(x).piso,n:(pA.individuos||[]).length,ha:ha,e1:e1,e1ha:e1*fha,hecha:st.k==='ok',est:st.txt};
+  if(r.hecha){ haRem+=ha; (pA.individuos||[]).forEach(function(i){ E(nomE(i)).e1r+=bioCo2(i); }); var D=bioDesglose(pA,q), an=D.anios>0?D.anios:0; r.e2ha=D.e2; r.e2=D.e2/fha; r.netoHa=D.crec+D.ing+D.mort; r.neto=r.netoHa/fha; r.anios=an; r.anualHa=an>0?r.netoHa/an:0; r.contHa=Math.max(0,r.anualHa);
+   (q.individuos||[]).forEach(function(i){ var c2=bioCo2(i), o=E(nomE(i)), d;
+    if(i.bioNuevo){ d=c2; o.nuevos++; }
+    else{ var c1=bioCo2(Object.assign({},i,{dap:i.dapAnt,altura:i.altAnt,caso:'normal',clase:i.claseAnt||'I0'})); d=estaVivo(i)?c2-c1:-c1; if(!estaVivo(i))o.muertos++; }
+    o.e2+=estaVivo(i)?c2:0; o.cambio+=d; if(an>0)o.anual+=d/an; }); }
+  par.push(r); });
+ par.sort(function(a,b){ return String(a.cod).localeCompare(String(b.cod),'es',{numeric:true}); });
+ var L=Object.keys(esp).map(function(k){ return esp[k]; }).sort(function(a,b){ return b.e1-a.e1; });
+ var T={e1:0,e1r:0,e2:0,cambio:0,anual:0}; L.forEach(function(o){ T.e1+=o.e1; T.e1r+=o.e1r; T.e2+=o.e2; T.cambio+=o.cambio; T.anual+=o.anual; });
+ return {par:par,esp:L,T:T,haRem:haRem,haTot:haTot,hechas:par.filter(function(r){ return r.hecha; }).length};
+}
+function bioCapturaHTML(){
+ var C=bioCaptura(); if(!C.par.length)return ''; var sg=function(v,d){ return (v>0?'+ ':v<0?'− ':'')+fmt(Math.abs(v),d); };
+ var h='<div class="tarjeta"><h3>Captura de carbono por parcela</h3><div class="cuerpo"><p class="pista">Línea base = primera medición. La remoción contabilizada es la anual, con el descuento por intervención ya aplicado; si una parcela perdió carbono se reporta como pérdida y se contabiliza en cero. '+(C.hechas?C.hechas+' de '+C.par.length+' parcelas remedidas.':'Ninguna parcela remedida todavía: la remoción aparece al cerrar cada visita.')+'</p>';
+ h+='<div class="tabla-scroll bio-pisos-w"><table class="tabla bio-pisos bio-cap"><thead><tr><th>Parcela</th><th>Piso</th><th class="n">Árboles</th><th class="n">Línea base<br>t CO₂e/ha</th><th class="n">Remedición<br>t CO₂e/ha</th><th class="n">Cambio<br>t CO₂e/ha</th><th class="n">Años</th><th class="n">Remoción<br>contabilizada<br>t CO₂e/ha/año</th></tr></thead><tbody>'+
+  C.par.map(function(r){ return '<tr><td><b>'+esc(r.cod)+'</b><small class="bio-pr">'+esc(r.finca)+'</small></td><td>'+esc(String(r.piso).replace(/\s*\(.*\)\s*$/,''))+'</td><td class="n">'+r.n+'</td><td class="n">'+fmt(r.e1ha,1)+'<small class="bio-pr">'+fmt(r.e1,2)+' t en la parcela</small></td>'+
+   (r.hecha?'<td class="n">'+fmt(r.e2ha,1)+'</td><td class="n'+(r.netoHa<0?' rojo':'')+'">'+sg(r.netoHa,2)+'</td><td class="n">'+fmt(r.anios,1)+'</td><td class="n"><b>'+fmt(r.contHa,2)+'</b>'+(r.anualHa<0?'<small class="bio-pr">pérdida '+fmt(-r.anualHa,2)+'</small>':'')+'</td>':'<td class="n" colspan="4"><small>'+esc(r.est)+'</small></td>')+'</tr>'; }).join('');
+ var H=C.par.filter(function(r){ return r.hecha; }), m=function(a,k){ return a.length?a.reduce(function(s,r){ return s+r[k]; },0)/a.length:0; };
+ h+='<tr><td colspan="3"><b>Promedio</b><small class="bio-pr">'+C.par.length+' parcelas · '+fmt(C.haTot,2)+' ha medidas</small></td><td class="n"><b>'+fmt(m(C.par,'e1ha'),1)+'</b></td>'+(H.length?'<td class="n"><b>'+fmt(m(H,'e2ha'),1)+'</b></td><td class="n"><b>'+sg(m(H,'netoHa'),2)+'</b></td><td class="n">'+fmt(m(H,'anios'),1)+'</td><td class="n"><b>'+fmt(m(H,'contHa'),2)+'</b></td>':'<td colspan="4"></td>')+'</tr></tbody></table></div></div></div>';
+ /* por especie */
+ h+='<div class="tarjeta"><h3>Captura de carbono por especie</h3><div class="cuerpo"><p class="pista">Suma de los árboles de cada especie dentro de las parcelas medidas, comparando cada árbol con su misma placa. El cambio y la remoción se calculan solo en las parcelas ya remedidas («base → remedición»), para comparar lo mismo; la línea base y su porcentaje incluyen todas las parcelas. El cambio incluye crecimiento, árboles nuevos y la pérdida por mortalidad o corta.'+(C.haRem>0?' «Por hectárea» divide entre las '+fmt(C.haRem,2)+' ha de las parcelas remedidas.':'')+'</p>';
+ h+='<div class="tabla-scroll bio-pisos-w"><table class="tabla bio-pisos bio-cap"><thead><tr><th>Especie</th><th class="n">Árboles</th><th class="n">Línea base<br>t CO₂e</th><th class="n">% de la<br>línea base</th><th class="n">Parcelas remedidas:<br>base → remedición</th><th class="n">Cambio<br>t CO₂e</th><th class="n">Remoción anual<br>t CO₂e/año</th><th class="n">Por hectárea<br>t CO₂e/ha/año</th></tr></thead><tbody>'+
+  C.esp.map(function(o){ var pt=C.T.e1>0?o.e1/C.T.e1*100:0, nom=String(o.k).split(' · ');
+   return '<tr><td>'+esc(nom[0])+(nom[1]?'<small class="bio-pr"><i>'+esc(nom[1])+'</i></small>':'')+'</td><td class="n">'+o.n+(o.nuevos?'<small class="bio-pr">+'+o.nuevos+' nuevos</small>':'')+(o.muertos?'<small class="bio-pr">'+o.muertos+' muertos</small>':'')+'</td><td class="n">'+fmt(o.e1,2)+'</td><td class="n">'+fmt(pt,1)+' %</td>'+
+    (C.hechas?'<td class="n">'+fmt(o.e1r,2)+' → '+fmt(o.e2,2)+'</td><td class="n'+(o.cambio<0?' rojo':'')+'">'+sg(o.cambio,3)+'</td><td class="n">'+sg(o.anual,3)+'</td><td class="n">'+(C.haRem>0?sg(o.anual/C.haRem,3):'—')+'</td>':'<td colspan="4"></td>')+'</tr>'; }).join('')+
+  '<tr><td><b>Total</b></td><td class="n"><b>'+C.esp.reduce(function(s,o){ return s+o.n; },0)+'</b></td><td class="n"><b>'+fmt(C.T.e1,2)+'</b></td><td class="n">100 %</td>'+(C.hechas?'<td class="n"><b>'+fmt(C.T.e1r,2)+' → '+fmt(C.T.e2,2)+'</b></td><td class="n"><b>'+sg(C.T.cambio,3)+'</b></td><td class="n"><b>'+sg(C.T.anual,3)+'</b><small class="bio-pr">contabilizada '+fmt(Math.max(0,C.T.anual),3)+'</small></td><td class="n"><b>'+(C.haRem>0?fmt(Math.max(0,C.T.anual)/C.haRem,3):'—')+'</b></td>':'<td colspan="4"><small>La remoción aparece con las parcelas remedidas.</small></td>')+'</tr></tbody></table></div>';
+ h+='<p class="pista">Las existencias (línea base y remedición) y la remoción no se suman entre sí. La remoción de una especie puede salir negativa si murieron o se cortaron árboles; el total contabilizado nunca es negativo. Medición propia de la organización, sin verificación independiente.</p></div></div>';
+ return h;
+}
 function bioRemocion(R){
  var h='<div class="tarjeta"><h3>Remoción del período · parcelas remedidas</h3><div class="cuerpo">'+
   '<div class="bio-barra"><i style="width:'+(R.parcelas?Math.round(R.hechas/R.parcelas*100):0)+'%"></i></div><p class="pista">'+R.hechas+' de '+R.parcelas+' parcelas remedidas'+(R.hechas<R.parcelas?': el resultado se completa al terminar la campaña.':'.')+'</p>';
- if(!R.hechas)return h+'<p>Todavía no hay parcelas remedidas. La remoción necesita la segunda medición de los mismos árboles.</p></div></div>';
+ if(!R.hechas)return h+'<p>Todavía no hay parcelas remedidas. La remoción necesita la segunda medición de los mismos árboles.</p></div></div>'+bioCapturaHTML();
  var fila=function(t,v,c){ return '<div class="bio-fila"><span>'+t+'</span><b'+(c?' class="'+c+'"':'')+'>'+(v>=0?'+ ':'− ')+fmt(Math.abs(v),2)+' t CO₂e/ha</b></div>'; };
  h+='<div class="bio-desg">'+fila('Crecimiento de árboles vivos',R.crec)+fila('Árboles que entraron al umbral',R.ing)+fila('Mortalidad y cortas',R.mort,'rojo')+
   '<div class="bio-fila"><span>Cambio neto en '+fmt(R.anios,1)+' años, promedio por parcela</span><b>'+(R.netoHa>=0?'+ ':'− ')+fmt(Math.abs(R.netoHa),2)+' t CO₂e/ha</b></div>'+
@@ -32287,7 +32328,7 @@ function bioRemocion(R){
  if(R.netoHa<0)h+='<p class="bio-alerta">La existencia bajó: se reporta como pérdida del período y no se acredita.</p>';
  h+=bioTierTxt(R);
  h+='</div></div>'+bioIncTxt()+'<div class="tarjeta"><div class="cuerpo">';
- return h+'<p class="pista">Se calcula con las ecuaciones alométricas del estudio, la relación raíz:tallo y la fracción de carbono del perfil. Si hay quema declarada en una finca, su remoción se suspende.</p></div></div>';
+ return h+'<p class="pista">Se calcula con las ecuaciones alométricas del estudio, la relación raíz:tallo y la fracción de carbono del perfil. Si hay quema declarada en una finca, su remoción se suspende.</p></div></div>'+bioCapturaHTML();
 }
 function bioCarga(ed){
  var h='<div class="tarjeta"><h3>Primera medición</h3><div class="cuerpo">';
