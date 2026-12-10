@@ -2270,6 +2270,9 @@ body.vista-bio .btn-factura-flot{display:none!important}
 #v-bio input.bio-ha{width:88px;padding:4px 6px;border:1px solid var(--line,#ccc);border-radius:6px;font:inherit;font-size:13px;text-align:right}
 .bio-proy{margin-top:10px}
 .bio-ag{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:8px 0 10px;padding:8px 10px;border:1px dashed var(--line,#ccc);border-radius:10px;font-size:13px}.bio-ag .bio-alerta{flex:1 1 100%}
+.bio-ley{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;margin:6px 0}.bio-ley i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px;border:1px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.25)}.bio-ley i.cuad{border-radius:2px;border:1.5px dashed #555;background:transparent;box-shadow:none}.bio-ley i.apr{background:#bbb;border:1.5px dashed #555}
+.bio-mapa{border-radius:10px;margin:6px 0;max-width:760px}.bio-mapa-par{margin:12px 0;border:1px solid var(--line,#ccc);border-radius:12px;padding:10px}.bio-mapa-par .bio-mapa{max-width:420px}
+.bio-mapa-v .bio-mapa{max-width:420px}
 </style>
 <style id="cx-estilos">
 .arc-arbol{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}.arc-grupo{border:1px solid var(--borde,#d9d4c7);border-radius:10px;padding:8px}.arc-gt{font-weight:700;font-size:.85rem;margin-bottom:6px}.arc-c{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;background:transparent;border:0;border-radius:6px;padding:5px 6px;font-size:.85rem;cursor:pointer}.arc-c:hover{background:rgba(0,0,0,.05)}.arc-c.activo{background:var(--m8,#e6efe9);font-weight:700}.arc-c b{font-variant-numeric:tabular-nums;opacity:.75}
@@ -31721,6 +31724,68 @@ function bioArbolGpsHtml(q,idx,ed,soloRepintar){
  if(ed)h+='<button type="button" class="mini" data-bio="ag">Tomar de nuevo</button>';
  return h+'</div>';
 }
+/* Mapa de puntos de biomasa (09/12/2026): imagen satelital con el cuadro de referencia de 30 × 30 m centrado en el punto
+   de la parcela (orientado al norte; el cuadro real puede estar girado) y cada árbol en su coordenada, con el círculo
+   de su precisión, el tamaño según su DAP y el color según su estado. En el conjunto, cada parcela con el color de su piso. */
+var BIO_COL_PISO={0:'#2f9e57',1:'#d7a21a',2:'#3f7fd1',3:'#999'};
+function bioMapaBase(centro,pts,opt){
+ opt=opt||{}; var W=opt.W||360, H=opt.H||360, z=opt.z, k=opt.sc||1;
+ if(!z){ var la=pts.map(function(p){ return p.lat; }).concat([centro.lat]), lo=pts.map(function(p){ return p.lng; }).concat([centro.lng]);
+  z=zoomPara(Math.min.apply(null,la),Math.max.apply(null,la),Math.min.apply(null,lo),Math.max.apply(null,lo),W,H); }
+ var c=mercPx(centro.lat,centro.lng,z), x0=c.x-W/2, y0=c.y-H/2, n=Math.pow(2,z);
+ var px=function(la,lo){ var m=mercPx(la,lo,z); return {x:m.x-x0,y:m.y-y0}; };
+ var mpp=156543.03392*Math.cos(centro.lat*Math.PI/180)/Math.pow(2,z);
+ var o='<div class="mapa-sat bio-mapa" style="width:100%;aspect-ratio:'+W+'/'+H+'"><div class="mapa-teselas">';
+ for(var ty=Math.floor(y0/256);ty<=Math.floor((y0+H)/256);ty++)for(var tx=Math.floor(x0/256);tx<=Math.floor((x0+W)/256);tx++){ if(ty<0||ty>=n)continue; var gx=((tx%n)+n)%n;
+  o+='<img alt="" loading="lazy" decoding="async" src="'+MAPA_TESELA+z+'/'+ty+'/'+gx+'" style="left:'+((tx*256-x0)/W*100).toFixed(4)+'%;top:'+((ty*256-y0)/H*100).toFixed(4)+'%;width:'+(256/W*100).toFixed(4)+'%;height:'+(256/H*100).toFixed(4)+'%" onerror="mapaSinRed(this)">'; }
+ o+='</div><svg class="mapa-marcas" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(opt.aria||'Mapa de puntos')+'">';
+ o+=opt.capa?opt.capa(px,mpp):'';
+ var metros=Math.pow(10,Math.floor(Math.log(W*0.25*mpp)/Math.LN10)); if(W*0.25*mpp/metros>4)metros*=5; else if(W*0.25*mpp/metros>2)metros*=2; var largo=metros/mpp;
+ o+='<g transform="translate('+(12*k)+','+(H-14*k)+') scale('+k+')"><line x1="0" y1="0" x2="'+(largo/k).toFixed(1)+'" y2="0" stroke="#fff" stroke-width="2.5"/><line x1="0" y1="-4" x2="0" y2="4" stroke="#fff" stroke-width="2"/><line x1="'+(largo/k).toFixed(1)+'" y1="-4" x2="'+(largo/k).toFixed(1)+'" y2="4" stroke="#fff" stroke-width="2"/>'+
+  '<text x="'+(largo/k/2).toFixed(1)+'" y="-7" text-anchor="middle" font-size="11" fill="#fff" stroke="rgba(0,0,0,.7)" stroke-width="3" paint-order="stroke">'+fmt(metros,0)+' m</text></g>'+
+  '<g transform="translate('+(W-14*k)+','+(8*k)+') scale('+k+')"><text x="0" y="14" text-anchor="middle" font-size="13" font-weight="700" fill="#fff" stroke="rgba(0,0,0,.7)" stroke-width="3" paint-order="stroke">N</text><path d="M0 18 l-5 12 h10z" fill="#fff" stroke="rgba(0,0,0,.6)"/></g>';
+ return o+'</svg></div>';
+}
+/* Centro de la parcela: el de la visita (GPS) o el de la primera medición */
+function bioCentro(q,pAnt){ var v=q&&q.visita||{}; if(v.lat&&v.lng)return {lat:v.lat,lng:v.lng,fuente:'GPS de la visita'};
+ if(pAnt&&pAnt.lat&&pAnt.lng)return {lat:pAnt.lat,lng:pAnt.lng,fuente:/aproximada/.test(pAnt.coordOrigen||'')?'punto aproximado de la primera medición':'primera medición'}; return null; }
+function bioMapaParcela(q,pAnt){
+ var C=bioCentro(q,pAnt); if(!C)return '<p class="pista">La parcela todavía no tiene coordenada: se toma al abrir la visita.</p>';
+ var L=(q&&q.individuos)||[], P=L.filter(function(t){ return t.gps&&t.gps.lat; }), sin=L.length-P.length;
+ var dmax=P.reduce(function(m,t){ return Math.max(m,bioDistM(C.lat,C.lng,t.gps.lat,t.gps.lng)); },0);
+ var z=18, mpp0=156543.03392*Math.cos(C.lat*Math.PI/180)/Math.pow(2,z), lado=Math.max(40,dmax*2+10), W=Math.max(48,Math.ceil(lado/mpp0)), H=W, sc=W/360;
+ var cap=function(px,mpp){ var o='', m2d=function(m){ return m/mpp; }, c=px(C.lat,C.lng), h=m2d(15), K=sc;
+  o+='<rect x="'+(c.x-h).toFixed(2)+'" y="'+(c.y-h).toFixed(2)+'" width="'+(2*h).toFixed(2)+'" height="'+(2*h).toFixed(2)+'" fill="rgba(255,255,255,.06)" stroke="#fff" stroke-width="'+(1.8*K).toFixed(2)+'" stroke-dasharray="'+(6*K).toFixed(2)+' '+(4*K).toFixed(2)+'"/>';
+  o+='<circle cx="'+c.x.toFixed(2)+'" cy="'+c.y.toFixed(2)+'" r="'+(4*K).toFixed(2)+'" fill="#fff"/><path d="M'+(c.x-9*K)+' '+c.y+' h'+(18*K)+' M'+c.x+' '+(c.y-9*K)+' v'+(18*K)+'" stroke="#fff" stroke-width="'+(1.5*K).toFixed(2)+'"/>';
+  P.forEach(function(t){ var g=t.gps, p=px(g.lat,g.lng), r=K*Math.max(3.5,Math.min(11,(numDe(t.bioHecho&&estaVivo(t)?t.dap:t.dapAnt)||10)/6)),
+    col=!t.bioHecho?'#f2c14e':(!estaVivo(t)?'#e05a47':(t.bioNuevo?'#5bc0eb':'#43c26b'));
+   o+='<circle cx="'+p.x.toFixed(2)+'" cy="'+p.y.toFixed(2)+'" r="'+m2d(g.precision||3).toFixed(2)+'" fill="none" stroke="'+col+'" stroke-opacity=".55" stroke-width="'+(1*K).toFixed(2)+'"/>';
+   o+='<circle cx="'+p.x.toFixed(2)+'" cy="'+p.y.toFixed(2)+'" r="'+r.toFixed(2)+'" fill="'+col+'" stroke="#fff" stroke-width="'+(1.4*K).toFixed(2)+'"><title>'+esc((t.placa||'')+' · '+(t.nombre||t.especie||'')+' · DAP '+fmt(numDe(t.dap)||numDe(t.dapAnt)||0,1)+' cm · ±'+fmt(g.precision,1)+' m')+'</title></circle>';
+   o+='<text x="'+(p.x+r+3*K).toFixed(2)+'" y="'+(p.y+4*K).toFixed(2)+'" font-size="'+(10*K).toFixed(2)+'" fill="#fff" stroke="rgba(0,0,0,.75)" stroke-width="'+(2.6*K).toFixed(2)+'" paint-order="stroke">'+esc(t.placa||'')+'</text>'; });
+  return o; };
+ var h=bioMapaBase(C,P.map(function(t){ return {lat:t.gps.lat,lng:t.gps.lng}; }),{W:W,H:H,z:z,sc:sc,capa:cap,aria:'Árboles de la parcela '+(q&&q.codigo||'')});
+ h+='<div class="bio-ley"><span><i style="background:#43c26b"></i>Vivo, remedido</span><span><i style="background:#5bc0eb"></i>Nuevo</span><span><i style="background:#e05a47"></i>Muerto o cortado</span><span><i style="background:#f2c14e"></i>Ubicado, sin remedir</span><span><i class="cuad"></i>Cuadro de 30 × 30 m</span></div>';
+ h+='<p class="pista">'+P.length+' de '+L.length+' árboles con coordenada'+(sin?' · '+sin+' sin ubicar todavía':'')+'. Centro: '+esc(C.fuente)+'. El cuadro de 30 × 30 m es de referencia, orientado al norte; el tamaño del punto sigue el DAP y el círculo fino, la precisión del GPS.</p>';
+ return h;
+}
+function bioMapaProyecto(){
+ var pts=[]; bioParcelasAnt().forEach(function(x){ var q=bioActual(x.f,x.p.codigo), C=bioCentro(q,x.p); if(!C)return; var P=bioPisoParcela(x);
+  pts.push({lat:C.lat,lng:C.lng,cod:x.p.codigo,piso:P.piso,rk:bioRk(P.piso),apr:/aproximado/.test(C.fuente),arb:q?(q.individuos||[]).filter(function(t){ return t.gps; }).length:0,n:(x.p.individuos||[]).length,f:x.f.id}); });
+ if(!pts.length)return '';
+ var med=function(a){ a=a.slice().sort(function(x,y){ return x-y; }); return a[Math.floor(a.length/2)]; }, mLa=med(pts.map(function(p){ return p.lat; })), mLo=med(pts.map(function(p){ return p.lng; }));
+ var lejos=pts.filter(function(p){ return bioDistM(mLa,mLo,p.lat,p.lng)>40000; }); pts=pts.filter(function(p){ return lejos.indexOf(p)<0; });
+ var la=pts.map(function(p){ return p.lat; }), lo=pts.map(function(p){ return p.lng; }), C={lat:(Math.min.apply(null,la)+Math.max.apply(null,la))/2,lng:(Math.min.apply(null,lo)+Math.max.apply(null,lo))/2};
+ var cap=function(px){ return pts.map(function(p){ var q=px(p.lat,p.lng), col=BIO_COL_PISO[p.rk]||'#999';
+   return '<g class="bio-mp" data-bio="mapa-par" data-c="'+esc(p.cod)+'" style="cursor:pointer"><circle cx="'+q.x.toFixed(1)+'" cy="'+q.y.toFixed(1)+'" r="'+(p.arb?7:5.5)+'" fill="'+col+'" stroke="#fff" stroke-width="'+(p.apr?1:2)+'"'+(p.apr?' stroke-dasharray="2 2"':'')+'><title>'+esc(p.cod+' · '+p.piso+' · '+p.arb+' de '+p.n+' árboles ubicados'+(p.apr?' · punto aproximado':''))+'</title></circle>'+
+    '<text x="'+(q.x+8).toFixed(1)+'" y="'+(q.y+4).toFixed(1)+'" font-size="10" fill="#fff" stroke="rgba(0,0,0,.75)" stroke-width="2.6" paint-order="stroke">'+esc(p.cod)+'</text></g>'; }).join(''); };
+ var h='<h4 style="margin:16px 0 6px">Mapa de parcelas y árboles</h4>'+bioMapaBase(C,pts,{W:760,H:470,capa:cap,aria:'Parcelas permanentes por piso'});
+ h+='<div class="bio-ley"><span><i style="background:'+BIO_COL_PISO[0]+'"></i>Zona baja</span><span><i style="background:'+BIO_COL_PISO[1]+'"></i>Zona media</span><span><i style="background:'+BIO_COL_PISO[2]+'"></i>Zona alta</span><span><i class="apr"></i>Punto aproximado</span></div>';
+ h+='<p class="pista">Toque una parcela para ver sus árboles en el mapa.'+(lejos.length?' Fuera del mapa por tener una coordenada a más de 40 km de las demás (revísela en la visita): '+lejos.map(function(p){ return esc(p.cod); }).join(', ')+'.':'')+'</p>';
+ if(BIO.mapa){ var x=bioParcelasAnt().filter(function(y){ return String(y.p.codigo)===String(BIO.mapa); })[0];
+  if(x)h+='<div class="bio-mapa-par"><div class="bio-vt"><b>Parcela '+esc(x.p.codigo)+' · '+esc(x.f.nombre||'')+'</b><button type="button" class="mini" data-bio="mapa-cerrar">Cerrar</button></div>'+bioMapaParcela(bioActual(x.f,x.p.codigo),x.p)+'</div>'; }
+ return h;
+}
+document.addEventListener('toggle',function(ev){ var t=ev.target; if(t&&t.classList&&t.classList.contains('bio-mapa-v'))BIO.verMapa=t.open; },true);
 function bioPasosHtml(q){ var vz=q.visita||{}, L=q.individuos||[], hecho=L.filter(function(x){ return x.bioHecho; }).length, paso=!vz.lat?1:(hecho<L.length?2:3);
  return '<div class="bio-pasos">'+[['Ubicación',vz.lat?'✓':''],['Árboles',hecho+' de '+L.length],['Cierre',vz.cierre?'✓':'']].map(function(x,k){ return '<span class="'+(paso===k+1?'act':(paso>k+1||x[1]==='✓'?'ok':''))+'"><b>'+(k+1)+'</b>'+x[0]+(x[1]?' · '+x[1]:'')+'</span>'; }).join('')+'</div>'; }
 function bioAntDe(q){ var f=(S.fincas||[]).filter(function(x){ return x.id===q.fincaId; })[0]; return f&&f.medAnt?(f.medAnt.parcelas||[]).filter(function(p){ return String(p.codigo)===String(q.codigo); })[0]||null:null; }
@@ -32199,7 +32264,7 @@ function vistaBiomasaCuerpo(){
   bioParcelasAnt().slice().sort(function(a,b){ return String(a.p.codigo).localeCompare(String(b.p.codigo),'es',{numeric:true}); }).map(function(x){ var r=calcularParcela(x.p), q=bioActual(x.f,x.p.codigo), E=bioEstado(q);
    return '<tr><td class="bt-cod">'+esc(x.p.codigo)+'</td><td class="bt-fin">'+esc(x.f.nombre||x.f.codigo)+'</td><td data-l="Piso" title="'+esc(x.p.estrato||'Sombra')+'"><span class="bt-pl">'+esc(x.p.estrato||'Sombra')+'</span><span class="bt-pc">'+esc(String(x.p.estrato||'Sombra').replace(/\s*\(.*\)\s*$/,''))+'</span></td><td class="n" data-l="Árboles">'+(x.p.individuos||[]).length+'</td><td class="n" data-l="t CO₂e/ha">'+fmt(r.co2ha,1)+'</td><td data-l="1.ª medición">'+esc(x.p.fecha||'')+'</td>'+
     '<td class="bt-est"><span class="bio-e '+E.k+'">'+esc(E.txt)+'</span></td><td class="bt-acc">'+(ed&&E.k!=='ok'?'<button type="button" class="mini" data-bio="medir" data-f="'+esc(x.f.id)+'" data-c="'+esc(x.p.codigo)+'">'+(E.k==='cur'?'Continuar':'Remedir')+'</button>':(E.k==='ok'&&ed?'<button type="button" class="mini" data-bio="medir" data-f="'+esc(x.f.id)+'" data-c="'+esc(x.p.codigo)+'">Ver</button>':''))+'</td></tr>'; }).join('')+
-  '</tbody></table>'+bioPorPiso()+bioTierTxt(R)+'<p class="pista">Cada árbol se compara con su misma placa de la medición anterior. La remedición de control del 10 % de las parcelas la hace otra persona, en «Control de la medición».</p></div></div>';
+  '</tbody></table>'+bioPorPiso()+bioMapaProyecto()+bioTierTxt(R)+'<p class="pista">Cada árbol se compara con su misma placa de la medición anterior. La remedición de control del 10 % de las parcelas la hace otra persona, en «Control de la medición».</p></div></div>';
  return h;
 }
 function bioTierTxt(R){
@@ -32258,6 +32323,7 @@ function bioRemedicion(ed){
  var vz=q.visita||{};
  var h=bioPasosHtml(q);
  h+=bioVisitaHtml(q,ed);
+ h+='<details class="bio-visita bio-mapa-v"'+(BIO.verMapa?' open':'')+'><summary class="bio-vt"><b>Mapa de los árboles</b><span class="bio-e">'+(q.individuos||[]).filter(function(t){ return t.gps; }).length+' de '+(q.individuos||[]).length+' ubicados</span></summary>'+bioMapaParcela(q,bioAntDe(q))+'</details>';
  h+='<div class="bio-cab"><small>REMEDICIÓN · '+esc(q.codigo)+' · '+esc((f.nombre||f.codigo||'').toUpperCase())+'</small><h3>Árbol '+(BIO.i+1)+' de '+L.length+'</h3><span>'+esc(E.txt)+' · '+(navigator.onLine?'en línea':'sin señal · se guarda en el teléfono')+'</span><div class="bio-barra"><i style="width:'+Math.round(hecho/L.length*100)+'%"></i></div></div>';
  var ubic=L.filter(function(x){ return x.gps&&x.gps.cumple; }).length, ubicT=L.filter(function(x){ return x.gps; }).length;
  if(hecho===L.length&&L.length&&ed)h+='<div class="bio-cierre"><p><b>Todos los árboles de '+esc(q.codigo)+' están registrados.</b> Árboles ubicados a '+BIO_AG_META+' m o mejor: '+ubic+' de '+L.length+(ubicT>ubic?' ('+(ubicT-ubic)+' con lectura de menor precisión)':'')+'. '+(vz.lat?'':'Falta la coordenada de la parcela. ')+(vz.cierre?'La visita se cerró el '+esc(String(vz.cierre).slice(0,10))+'.':'Revise los avisos y cierre la visita.')+'</p>'+(vz.cierre?'':'<button type="button" class="primario" data-bio="cerrar-visita">Cerrar la visita</button>')+'</div>';
@@ -32304,6 +32370,8 @@ document.addEventListener('click',function(ev){
   pintar(); window.scrollTo(0,0); } }
  else if(a==='gps'){ var qg=bioParcela(); if(qg)bioGpsIniciar(qg); bioGpsPintar(); }
  else if(a==='ag'){ var qa=bioParcela(); if(qa){ var ta=qa.individuos[BIO.i]; if(ta&&ta.gps){ delete ta.gps; } bioArbolGpsIniciar(qa.id,BIO.i); bioAgPintar(); } }
+ else if(a==='mapa-par'){ BIO.mapa=b.getAttribute('data-c'); pintar(); setTimeout(function(){ var e=document.querySelector('.bio-mapa-par'); if(e)e.scrollIntoView({behavior:'smooth',block:'start'}); },60); }
+ else if(a==='mapa-cerrar'){ BIO.mapa=''; pintar(); }
  else if(a==='ag-ya'){ if(BIO_AG.fin&&BIO_AG.estado==='buscando')BIO_AG.fin(); }
  else if(a==='gps-ya'){ /* termina con la mejor lectura que haya */ var qy=bioParcela(); if(qy&&BIO_GPS.estado==='buscando'&&BIO_GPS.terminar)BIO_GPS.terminar(); }
  else if(a==='cerrar-visita'){ var qc=bioParcela(); if(qc){ qc.visita=Object.assign({},qc.visita||{},{cierre:new Date().toISOString()}); marcar('parcelas/'+qc.id); guardarLocal(); try{ anotar('dato','Visita de remedición cerrada','',qc.codigo,(qc.individuos||[]).length+' árboles'+(qc.visita.lat?' · '+qc.visita.lat.toFixed(5)+', '+qc.visita.lng.toFixed(5):'')); }catch(e){} bioGpsParar(); BIO.pid=''; msg('Visita de '+qc.codigo+' cerrada'); try{ sincronizar(true); }catch(e){} pintar(); window.scrollTo(0,0); } }
