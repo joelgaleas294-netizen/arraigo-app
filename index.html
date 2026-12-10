@@ -2321,6 +2321,17 @@ html.blm-abierto,html.blm-abierto body{overflow:hidden}
 .blm-fa{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.blm-fa a.mini{display:inline-flex;align-items:center;min-height:40px;padding:5px 12px;border-radius:10px;background:#1b6b45;color:#fff;font-weight:600;text-decoration:none}
 .blm-et-p{cursor:pointer;pointer-events:auto;font-weight:700}
 .bio-dapc{margin:4px 0 10px;font-size:14px;color:var(--ink-2,#4C5B53)}
+.bio-hm{margin:6px 0 12px}.bio-hm-b{font-size:14px}
+.bio-hm-c{margin-top:8px;padding:12px;border:1px solid var(--line,#dfe3dd);border-radius:12px;background:var(--surface,#fff);display:grid;gap:10px}
+.bio-hm-c label{display:grid;gap:4px;font-size:13px}.bio-hm-c input{font-size:18px;padding:8px 10px}
+.bio-hm-m{display:grid;grid-template-columns:1fr 1fr;gap:6px}.bio-hm-m button{padding:10px;border-radius:10px;border:1px solid var(--line,#dfe3dd);background:transparent;font-weight:600}#v-bio .bio-hm-m button.on,.bio-hm-m button.on{background:#1b6b45;color:#fff;border-color:#1b6b45}
+.bio-hm-u{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px}#v-bio .bio-hm-u button.on,.bio-hm-u button.on{background:#1b6b45;color:#fff;border-color:#1b6b45}
+.bio-hm-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bio-hm-cam{position:relative;height:260px;border-radius:10px;overflow:hidden;background:#0d1511}.bio-hm-cam video{width:100%;height:100%;object-fit:cover}
+.bio-hm-x{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;pointer-events:none}.bio-hm-x:before,.bio-hm-x:after{content:'';position:absolute;background:#ff4d4d;box-shadow:0 0 0 1px rgba(0,0,0,.4)}.bio-hm-x:before{left:22px;top:0;width:2px;height:46px}.bio-hm-x:after{top:22px;left:0;height:2px;width:46px}
+.bio-hm-cam b{position:absolute;left:8px;top:8px;background:rgba(0,0,0,.6);color:#fff;padding:3px 8px;border-radius:6px;font-size:16px}
+.bio-hm-acc{display:flex;flex-wrap:wrap;gap:6px}.bio-hm-acc .mini{font-size:15px;padding:9px 14px}
+.bio-hm-r{font-size:16px}.bio-hm-r b{font-size:20px}
 </style>
 <style id="cx-estilos">
 .arc-arbol{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}.arc-grupo{border:1px solid var(--borde,#d9d4c7);border-radius:10px;padding:8px}.arc-gt{font-weight:700;font-size:.85rem;margin-bottom:6px}.arc-c{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;background:transparent;border:0;border-radius:6px;padding:5px 6px;font-size:.85rem;cursor:pointer}.arc-c:hover{background:rgba(0,0,0,.05)}.arc-c.activo{background:var(--m8,#e6efe9);font-weight:700}.arc-c b{font-variant-numeric:tabular-nums;opacity:.75}
@@ -32174,7 +32185,10 @@ function reporteBiomasa(){
  var tT=R.tier[1]+R.tier[2]+R.tier[3];
  h+='<p>Se miden todos los árboles de sombra con diámetro a la altura del pecho (DAP, a 1,30 m) de 5 cm o más, identificados con placa. La biomasa aérea se calcula árbol por árbol con ecuaciones alométricas publicadas: ecuaciones regionales para sombra de cafetales centroamericanos, que se declaran como nivel 2'+(tT>0?' ('+fmt(R.tier[2]/tT*100,0)+' % de la existencia)':'')+', y la ecuación pantropical de Chave et al. (2014) para diámetros fuera del rango regional o especies sin ecuación propia, que se declara como nivel 1'+(tT>0?' ('+fmt(R.tier[1]/tT*100,0)+' %)':'')+'. La calidad de la ecuación se declara por su nivel y no se descuenta.</p>';
  h+='<p>A la biomasa aérea se suma la de raíces con una relación raíz:tallo de '+fmt(nv(S.perfil.rs),2)+'; el carbono se obtiene con una fracción de '+fmt(nv(S.perfil.fc),2)+' y se expresa en dióxido de carbono equivalente con el factor 44/12. La intervención que recibió cada árbol en el período (clases I0 a I5) reduce su biomasa según la tabla del grupo funcional de la especie. Las especies que no figuran en el catálogo se calculan con el grupo y la densidad de la especie no identificada, como supuesto conservador.</p>';
- h+='<p>Para que el cambio entre mediciones refleje solo crecimiento, cada árbol remedido conserva la ecuación de su línea base y, si su altura no se volvió a medir, conserva la altura anterior. La incertidumbre de las existencias se expresa al 90 % con la t de Student sobre la variación entre parcelas; en el total del proyecto se combina entre pisos como raíz de la suma de cuadrados, y el valor conservador es el límite inferior de ese intervalo.</p>';
+ var MH={clino:0,telefono:0,escrita:0,ant:0}; P.forEach(function(x){ var q=bioActual(x.f,x.p.codigo); ((q&&q.individuos)||[]).forEach(function(t){ if(!t.bioHecho||!estaVivo(t))return; if(t.altMetodo)MH[t.altMetodo.metodo in MH?t.altMetodo.metodo:'escrita']++; else MH.ant++; }); });
+ var nMH=MH.clino+MH.telefono+MH.escrita+MH.ant;
+ h+='<p>En la remedición se mide en cada árbol la circunferencia a 1,30 m con cinta, de la que se obtiene el DAP dividiendo entre π, y la altura del día, sin consultar los valores de la medición anterior. La comparación por placa se hace después, en el cálculo.'+(nMH?' De los '+fmt(nMH,0)+' árboles vivos remedidos, la altura se midió con clinómetro o hipsómetro en '+fmt(MH.clino,0)+', con el teléfono como clinómetro en '+fmt(MH.telefono,0)+' y se anotó directamente en '+fmt(MH.escrita+MH.ant,0)+'. Con el clinómetro y con el teléfono la altura se calcula con la distancia horizontal y las lecturas a la copa y a la base, que quedan guardadas con cada árbol.':'')+'</p>';
+ h+='<p>Para que el cambio entre mediciones refleje solo crecimiento, cada árbol remedido conserva la ecuación de su línea base. La incertidumbre de las existencias se expresa al 90 % con la t de Student sobre la variación entre parcelas; en el total del proyecto se combina entre pisos como raíz de la suma de cuadrados, y el valor conservador es el límite inferior de ese intervalo.</p>';
  h+=secc('Existencia de la línea base');
  if(PR){ h+=tabla(['Piso','Parcelas','t CO₂e/ha','Incertidumbre al 90 %','Área (ha)','t CO₂e del proyecto'],PR.filas.map(function(r){ return [r.k,r.n,fmt(r.m,1),r.u==null?'—':'± '+fmt(r.u,1)+' %',r.ha>0?fmt(r.ha,0):'—',r.ha>0?fmt(r.T,0)+' ± '+fmt(r.U,0):'—']; }));
   if(PR.H>0)h+='<p>Con '+fmt(PR.H,0)+' ha de café bajo sombra, la existencia de carbono en la sombra del proyecto se estima en '+fmt(PR.T,0)+' t CO₂e, con una incertidumbre de ± '+fmt(PR.U,0)+' t CO₂e (± '+fmt(PR.T>0?PR.U/PR.T*100:0,1)+' %) al 90 %. El valor conservador, que es el que se declara, es de '+fmt(Math.max(0,PR.T-PR.U),0)+' t CO₂e. '+(PR.propias?'Las hectáreas de cada piso fueron declaradas por la organización.':'Las hectáreas se repartieron entre pisos en proporción al número de parcelas de cada piso, supuesto que se reemplaza al declarar el área real de cada piso.')+'</p>';
@@ -32648,6 +32662,60 @@ function bioIniciar(fid,cod){
  return q;
 }
 function bioParcela(){ return (S.parcelas||[]).filter(function(x){ return x.id===BIO.pid; })[0]||null; }
+/* Medición de la altura dentro de ARRAIGO (10/12/2026). Dos métodos:
+   · Clinómetro o hipsómetro: distancia horizontal medida con cinta y las lecturas a la copa y a la base, en grados o en
+     porcentaje. Altura = distancia × (tan copa − tan base); en porcentaje, distancia × (copa − base) ÷ 100. La lectura a la
+     base va negativa cuando la base queda por debajo de los ojos, y así se corrige la pendiente.
+   · Teléfono como clinómetro: la cámara con una cruz al centro y el sensor de inclinación; se apunta a la copa y a la base
+     y se toca cada botón. Menos preciso (1 a 2 grados): se recomienda comprobarlo cada mañana con un poste de altura conocida.
+   Con cada altura queda el método, la distancia y las lecturas, para que el verificador pueda repetir el cálculo. */
+var BIO_HM={k:'',abierto:false,modo:'clino',unidad:'grados',dist:'',copa:'',base:'',res:null,usado:null,stream:null,ori:null,beta:[],tel:{copa:null,base:null}};
+var BIO_HM_TXT={clino:'clinómetro o hipsómetro',telefono:'el teléfono como clinómetro',escrita:'lectura escrita directamente'};
+function bioHmCalc(){ var d=numDe(BIO_HM.dist), c, b;
+ if(BIO_HM.modo==='telefono'){ c=BIO_HM.tel.copa; b=BIO_HM.tel.base; } else { c=numDe(String(BIO_HM.copa).replace(/^\+/,'')); b=numDe(BIO_HM.base); if(String(BIO_HM.base).trim()==='')b=null; }
+ var r={d:d,c:c,b:b,h:null,av:[]}; if(!(d>0)||c==null||b==null||!isFinite(c)||!isFinite(b))return r;
+ var pct=BIO_HM.modo!=='telefono'&&BIO_HM.unidad==='pct', ta=function(g){ return Math.tan(g*Math.PI/180); };
+ var h=pct?d*(c-b)/100:d*(ta(c)-ta(b)); r.h=Math.round(h*10)/10;
+ var cg=pct?Math.atan(c/100)*180/Math.PI:c; if(cg>60)r.av.push('El ángulo a la copa pasa de 60°: aléjese del árbol para reducir el error. Lo recomendado es medir a una distancia parecida a la altura del árbol.');
+ if(cg<=b&&!pct||pct&&c<=b)r.av.push('La lectura a la copa debe ser mayor que la de la base. Revise los signos: la base va negativa si queda por debajo de sus ojos.');
+ if(r.h!=null&&(r.h<1.3||r.h>45))r.av.push('Una altura de '+fmt(r.h,1)+' m está fuera de lo común para un árbol de sombra.');
+ if(d<5)r.av.push('Con menos de 5 m de distancia el error es grande; mida desde más lejos.');
+ return r; }
+function bioHmHTML(tgt,k){
+ var ab=BIO_HM.abierto&&BIO_HM.k===k;
+ var h='<div class="bio-hm" id="bio-hm-'+tgt+'"><button type="button" class="mini bio-hm-b" data-bio="hm" data-t="'+tgt+'" data-k="'+esc(k)+'">'+(ab?'Cerrar la medición de altura':'Medir la altura')+'</button>';
+ if(!ab)return h+'</div>';
+ var R=bioHmCalc(), m=BIO_HM.modo;
+ h+='<div class="bio-hm-c"><div class="bio-hm-m"><button type="button" data-bio="hm-modo" data-m="clino" class="'+(m==='clino'?'on':'')+'">Con clinómetro</button><button type="button" data-bio="hm-modo" data-m="telefono" class="'+(m==='telefono'?'on':'')+'">Con el teléfono</button></div>';
+ h+='<label>Distancia horizontal al tronco, medida con cinta (m)<input type="text" inputmode="decimal" data-hm="dist" value="'+esc(BIO_HM.dist)+'" placeholder="15"></label>';
+ if(m==='clino'){
+  h+='<div class="bio-hm-u"><span>Unidad del clinómetro:</span><button type="button" data-bio="hm-u" data-u="grados" class="mini'+(BIO_HM.unidad==='grados'?' on':'')+'">Grados</button><button type="button" data-bio="hm-u" data-u="pct" class="mini'+(BIO_HM.unidad==='pct'?' on':'')+'">Porcentaje</button></div>'+
+   '<div class="bio-hm-2"><label>Lectura a la copa<input type="text" inputmode="text" data-hm="copa" value="'+esc(BIO_HM.copa)+'" placeholder="'+(BIO_HM.unidad==='pct'?'60':'31')+'"></label><label>Lectura a la base<input type="text" inputmode="text" data-hm="base" value="'+esc(BIO_HM.base)+'" placeholder="'+(BIO_HM.unidad==='pct'?'-8':'-5')+'"></label></div>'+
+   '<p class="pista">Párese a una distancia parecida a la altura del árbol, con la copa a la vista. La lectura a la base va con signo menos si la base queda por debajo de sus ojos.</p>';
+ } else {
+  h+='<div class="bio-hm-cam"><video id="bio-hm-v" playsinline muted autoplay></video><i class="bio-hm-x" aria-hidden="true"></i><b id="bio-hm-ang">'+(BIO_HM.ori?(bioHmAngulo()!=null?(bioHmAngulo()>=0?'+':'')+fmt(bioHmAngulo(),1)+'°':'Apunte con la cruz'):'Toque «Encender la cámara»')+'</b></div>'+
+   '<div class="bio-hm-acc">'+(BIO_HM.stream||BIO_HM.ori?'':'<button type="button" class="primario" data-bio="hm-cam">Encender la cámara y el sensor</button>')+
+   '<button type="button" class="mini" data-bio="hm-tomar" data-p="copa">Copa'+(BIO_HM.tel.copa!=null?' · '+fmt(BIO_HM.tel.copa,1)+'°':'')+'</button><button type="button" class="mini" data-bio="hm-tomar" data-p="base">Base'+(BIO_HM.tel.base!=null?' · '+fmt(BIO_HM.tel.base,1)+'°':'')+'</button></div>'+
+   '<p class="pista">Sostenga el teléfono vertical, ponga la cruz sobre la punta de la copa y toque «Copa»; luego sobre la base del tronco y toque «Base». El sensor del teléfono tiene un error de 1 a 2 grados: compruébelo cada mañana midiendo un poste de altura conocida.</p>';
+ }
+ h+='<div class="bio-hm-r">'+(R.h!=null?'Altura calculada: <b>'+fmt(R.h,1)+' m</b>':'Escriba la distancia y las dos lecturas')+'</div>';
+ if(R.av.length)h+='<p class="bio-alerta">'+R.av.map(esc).join(' ')+'</p>';
+ h+='<button type="button" class="primario" data-bio="hm-usar" data-t="'+tgt+'"'+(R.h>0?'':' disabled')+'>Usar esta altura</button></div>';
+ if(m==='telefono')setTimeout(bioHmVideo,0);
+ return h+'</div>'; }
+function bioHmRepintar(){ ['bio-alt','bio-n-alt'].forEach(function(t){ var e=$('bio-hm-'+t); if(!e)return; var b=e.querySelector('[data-bio="hm"]'); var k=b?b.getAttribute('data-k'):''; var n=document.createElement('div'); n.innerHTML=bioHmHTML(t,k); e.replaceWith(n.firstChild); }); }
+function bioHmVideo(){ var v=$('bio-hm-v'); if(v&&BIO_HM.stream&&v.srcObject!==BIO_HM.stream){ v.srcObject=BIO_HM.stream; try{ v.play(); }catch(e){} } }
+function bioHmApagar(){ if(BIO_HM.stream){ try{ BIO_HM.stream.getTracks().forEach(function(t){ t.stop(); }); }catch(e){} } BIO_HM.stream=null; if(BIO_HM.ori){ window.removeEventListener('deviceorientation',BIO_HM.ori); BIO_HM.ori=null; } BIO_HM.beta=[]; }
+function bioHmAngulo(){ var B=BIO_HM.beta; if(!B.length)return null; var s=0; B.forEach(function(x){ s+=x; }); return s/B.length; }
+function bioHmEncender(){
+ var ori=function(){ BIO_HM.ori=function(e){ if(e.beta==null)return; var a=e.beta-90; BIO_HM.beta.push(a); if(BIO_HM.beta.length>12)BIO_HM.beta.shift(); var t=$('bio-hm-ang'); if(t)t.textContent=(a>=0?'+':'')+fmt(bioHmAngulo(),1)+'°'; }; window.addEventListener('deviceorientation',BIO_HM.ori); };
+ var pedir=(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==='function')?DeviceOrientationEvent.requestPermission():Promise.resolve('granted');
+ var revisar=function(){ setTimeout(function(){ if(BIO_HM.ori&&!BIO_HM.beta.length)msg('No llegan lecturas del sensor de inclinación. Revise el permiso de movimiento del navegador o use el clinómetro'); },2500); };
+ pedir.then(function(){ ori(); revisar(); }).catch(function(){ ori(); revisar(); });
+ if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false}).then(function(st){ BIO_HM.stream=st; bioHmRepintar(); }).catch(function(){ msg('Sin cámara: puede apuntar por el borde superior del teléfono'); bioHmRepintar(); });
+ else bioHmRepintar();
+}
+function bioHmMetodo(k,H){ var u=BIO_HM.usado; if(u&&u.k===k&&Math.abs(u.h-H)<0.05){ var o={metodo:u.metodo,dist:u.d,copa:u.c,base:u.b,unidad:u.unidad,fecha:new Date().toISOString()}; BIO_HM.usado=null; return o; } return {metodo:'escrita'}; }
 function bioGuardarArbol(estado,forzar){
  var q=bioParcela(); if(!q)return; var L=q.individuos, i=L[BIO.i]; if(!i)return;
  /* Captura independiente (10/12/2026): en campo se mide la circunferencia a 1,30 m con cinta y la altura de hoy, sin ver
@@ -32661,7 +32729,7 @@ function bioGuardarArbol(estado,forzar){
   var D=Math.round(C/Math.PI*10)/10;
   if(!forzar&&(C<10||C>950)){ BIO.aviso='Una circunferencia de '+fmt(C,1)+' cm (DAP de '+fmt(D,1)+' cm) está fuera de lo común. Revise que la cinta esté a 1,30 m y en centímetros; si está bien, toque «Guardar igual».'; pintar(); return; }
   if(!forzar&&(H<1.3||H>45)){ BIO.aviso='Una altura de '+fmt(H,1)+' m está fuera de lo común para un árbol de sombra. Revise la lectura; si está bien, toque «Guardar igual».'; pintar(); return; }
-  i.cap=String(C); i.dap=String(D); i.altura=String(H); i.altCopiada=false; i.medidaCon='circunferencia';
+  i.cap=String(C); i.dap=String(D); i.altura=String(H); i.altCopiada=false; i.medidaCon='circunferencia'; i.altMetodo=bioHmMetodo(q.id+'|'+BIO.i,H);
  } else { i.dap=i.dapAnt; i.altura=i.altAnt; }
  i.caso=estado; i.bioHecho=true; i.fecha=hoy(); i.medidor=tecnico()||quienEdita();
  if(BIO.clase)i.clase=BIO.clase; BIO.clase='';
@@ -32682,7 +32750,7 @@ function bioAgregarNuevo(){
  if(!(D>0)){ msg('Escriba la circunferencia a 1,30 m'); return; }
  if(!(H>0)){ msg('Escriba la altura'); return; }
  var e=bioEspecieDe(et);
- q.individuos.push({placa:pl,especie:e?e[1]:et,nombre:e?e[0]:et,grupo:e?e[2]:'B',rho:e?String(e[3]):'',cap:String(Cn),dap:String(D),altura:String(H),medidaCon:'circunferencia',caso:'normal',estrato:'sombra',clase:'I0',
+ q.individuos.push({placa:pl,especie:e?e[1]:et,nombre:e?e[0]:et,grupo:e?e[2]:'B',rho:e?String(e[3]):'',cap:String(Cn),dap:String(D),altura:String(H),medidaCon:'circunferencia',altMetodo:bioHmMetodo(q.id+'|nuevo',H),caso:'normal',estrato:'sombra',clase:'I0',
   cohorte:'Reclutado',bioNuevo:true,bioHecho:true,fecha:hoy(),medidor:tecnico()||quienEdita(),token:tokenArbol(q,q.individuos.length)});
  BIO.nuevo=false; marcar('parcelas/'+q.id); limpiarMemo(); guardarLocal(); msg('Árbol nuevo agregado'); pintar();
 }
@@ -32881,7 +32949,8 @@ function bioRemedicion(ed){
  var capV=BIO.aviso&&BIO.tmp?BIO.tmp:(i.bioHecho&&estaVivo(i)?(numDe(i.cap)>0?String(i.cap):(D>0?String(Math.round(D*Math.PI*10)/10):'')):''), altV=BIO.aviso&&BIO.tmpH?BIO.tmpH:(i.bioHecho&&numDe(i.altura)>0?String(i.altura):'');
  h+='<label for="bio-cap">Circunferencia de hoy, a 1,30 m en la línea de pintura</label><div class="bio-in"><input id="bio-cap" type="text" inputmode="decimal" value="'+esc(capV)+'"'+(ed?'':' disabled')+' autocomplete="off"><span>cm</span></div>'+
   '<p class="bio-dapc" id="bio-dapc">'+(numDe(capV)>0?'DAP calculado: '+fmt(numDe(capV)/Math.PI,1)+' cm':'El DAP se calcula solo: circunferencia ÷ 3,1416')+'</p>'+
-  '<label for="bio-alt">Altura de hoy</label><div class="bio-in"><input id="bio-alt" type="text" inputmode="decimal" value="'+esc(altV)+'"'+(ed?'':' disabled')+' autocomplete="off"><span>m</span></div>';
+  '<label for="bio-alt">Altura de hoy</label><div class="bio-in"><input id="bio-alt" type="text" inputmode="decimal" value="'+esc(altV)+'"'+(ed?'':' disabled')+' autocomplete="off"><span>m</span></div>'+
+  (ed?bioHmHTML('bio-alt',q.id+'|'+BIO.i):'')+(i.bioHecho&&i.altMetodo&&i.altMetodo.metodo!=='escrita'?'<p class="bio-dapc">Altura medida con '+esc(BIO_HM_TXT[i.altMetodo.metodo]||i.altMetodo.metodo)+' · distancia '+fmt(i.altMetodo.dist,1)+' m</p>':'');
  if(i.bioHecho&&estaVivo(i)&&D>0)h+='<p class="bio-ok">✓ Registrado: circunferencia '+fmt(numDe(i.cap)>0?numDe(i.cap):D*Math.PI,1)+' cm · DAP '+fmt(D,1)+' cm · altura '+(numDe(i.altura)>0?fmt(numDe(i.altura),1)+' m':'—')+'</p>';
  if(BIO.aviso)h+='<p class="bio-alerta">'+esc(BIO.aviso)+' <button type="button" class="mini" data-bio="forzar">Guardar igual</button></p>';
  var cl=BIO.clase||i.clase||'I0', g=(GRUPOS.filter(function(x){ return x[0]===i.grupo; })[0]||[i.grupo||'B','']);
@@ -32892,7 +32961,7 @@ function bioRemedicion(ed){
   if(BIO.nuevo){
    var esp=catalogo().slice().sort(function(a,b){ return String(a[0]).localeCompare(String(b[0])); });
    h+='<div class="tarjeta bio-nuevo"><h3>Árbol nuevo que entró al umbral</h3><div class="cuerpo"><label>Placa<input id="bio-n-placa" type="text"></label><label>Especie<select id="bio-n-esp">'+esp.map(function(e){ return '<option value="'+esc(e[1])+'">'+esc(e[0])+' · '+esc(e[1])+'</option>'; }).join('')+'</select></label>'+
-    '<label>Circunferencia a 1,30 m (cm)<input id="bio-n-cap" type="text" inputmode="decimal"></label><label>Altura (m)<input id="bio-n-alt" type="text" inputmode="decimal"></label><button type="button" class="primario" data-bio="nuevo-ok">Agregar</button> <button type="button" class="mini" data-bio="nuevo-no">Cancelar</button></div></div>';
+    '<label>Circunferencia a 1,30 m (cm)<input id="bio-n-cap" type="text" inputmode="decimal"></label><label>Altura (m)<input id="bio-n-alt" type="text" inputmode="decimal"></label>'+bioHmHTML('bio-n-alt',q.id+'|nuevo')+'<button type="button" class="primario" data-bio="nuevo-ok">Agregar</button> <button type="button" class="mini" data-bio="nuevo-no">Cancelar</button></div></div>';
   } else h+='<button type="button" class="bio-agregar" data-bio="nuevo">+ Árbol nuevo que entró al umbral</button>';
  }
  h+='<div class="bio-mini">'+L.map(function(x,k){ return '<button type="button" data-bio="ir" data-k="'+k+'" class="'+(k===BIO.i?'act ':'')+(x.bioHecho?(estaVivo(x)?'ok':'baja'):'')+'" title="'+esc((x.placa||'')+' '+(x.nombre||''))+'">'+esc(x.placa||String(k+1))+'</button>'; }).join('')+'</div>'+
@@ -32902,6 +32971,8 @@ function bioRemedicion(ed){
 document.addEventListener('click',function(ev){
  var b=ev.target.closest&&ev.target.closest('[data-bio]'); if(!b)return;
  var a=b.getAttribute('data-bio');
+ /* La cámara de la medición de altura se apaga al cambiar de árbol o de pantalla */
+ if((a==='mover'||a==='ir'||a==='salir'||a==='tab'||a==='guardar')&&BIO_HM.abierto){ BIO_HM.abierto=false; bioHmApagar(); }
  if(a==='activar'){ S.perfil.modBio=true; bioEcuaciones(); marcar('org/perfil'); guardarLocal(); BIO.tab='car'; pintar(); pintarNav(); }
  else if(a==='crear')bioCrearEstudio(b.getAttribute('data-alc')==='1');
  else if(a==='abrir-est'){ abrirProyecto(b.getAttribute('data-id')); BIO.tab='par'; ir('bio'); pintarNav(); }
@@ -32928,6 +32999,12 @@ document.addEventListener('click',function(ev){
    anotar('dato','Control de calidad cerrado · parcela '+b.getAttribute('data-c'),'',Rq?(Rq.cumple?'cumple':'no cumple'):'sin comparación',Rq?(fmt(Rq.pctD,0)+' % de árboles dentro de tolerancia en DAP; diferencia de carbono '+fmt(Rq.dC,1)+' %'):''); guardarLocal(); try{ sincronizar(true); }catch(e){} pintar(); } }
  else if(a==='informe'){ try{ abrirModal('biomasa'); }catch(e){ msg('No se pudo abrir el informe'); } }
  else if(a==='es'){ var qe=bioParcela(); if(qe)bioEsquinaIniciar(qe.id,parseInt(b.getAttribute('data-k'),10)||0); bioEsPintar(); }
+ else if(a==='hm'){ var kk=b.getAttribute('data-k'); if(BIO_HM.abierto&&BIO_HM.k===kk){ BIO_HM.abierto=false; bioHmApagar(); } else { if(BIO_HM.k!==kk){ BIO_HM.copa=''; BIO_HM.base=''; BIO_HM.tel={copa:null,base:null}; } BIO_HM.k=kk; BIO_HM.abierto=true; } bioHmRepintar(); }
+ else if(a==='hm-modo'){ BIO_HM.modo=b.getAttribute('data-m'); if(BIO_HM.modo!=='telefono')bioHmApagar(); bioHmRepintar(); }
+ else if(a==='hm-u'){ BIO_HM.unidad=b.getAttribute('data-u'); bioHmRepintar(); }
+ else if(a==='hm-cam')bioHmEncender();
+ else if(a==='hm-tomar'){ var ag=bioHmAngulo(); if(ag==null){ msg('Encienda el sensor y apunte primero'); return; } BIO_HM.tel[b.getAttribute('data-p')]=Math.round(ag*10)/10; bioHmRepintar(); }
+ else if(a==='hm-usar'){ var Rh=bioHmCalc(); if(!(Rh.h>0))return; var tg=$(b.getAttribute('data-t')); if(tg)tg.value=String(Rh.h); BIO_HM.usado={k:BIO_HM.k,h:Rh.h,metodo:BIO_HM.modo==='telefono'?'telefono':'clino',d:Rh.d,c:Rh.c,b:Rh.b,unidad:BIO_HM.modo==='telefono'?'grados':BIO_HM.unidad}; BIO_HM.abierto=false; bioHmApagar(); bioHmRepintar(); msg('Altura '+fmt(Rh.h,1)+' m puesta en el campo. Revise y guarde el árbol'); }
  else if(a==='coord-man')bioCoordManualGuardar(b.getAttribute('data-t'),parseInt(b.getAttribute('data-k'),10)||0);
  else if(a==='ver-mapa'){ var cm=b.getAttribute('data-c'); BIO.mapa=cm; BIO.tab='map'; pintar(); window.scrollTo(0,0); setTimeout(function(){ if(BLM.ir)BLM.ir(cm); },400); }
  else if(a==='es-ya'){ if(BIO_ES.fin&&BIO_ES.estado==='buscando')BIO_ES.fin(); }
@@ -32953,7 +33030,8 @@ document.addEventListener('change',function(ev){
  else fl.text().then(function(s){ fin(s.indexOf('\t')>=0?s:s.split(/\r?\n/).map(function(l){ return l.split(/,(?=(?:[^"]*"[^"]*")*[^"]*$)/).join('\t'); }).join('\n')); });
 });
 document.addEventListener('keydown',function(ev){ if(vista!=='bio'||ev.key!=='Enter'||!ev.target)return; if(ev.target.id==='bio-cap'){ ev.preventDefault(); var al=$('bio-alt'); if(al)al.focus(); } else if(ev.target.id==='bio-alt'){ ev.preventDefault(); bioGuardarArbol('normal',false); } });
-document.addEventListener('input',function(ev){ if(!ev.target||ev.target.id!=='bio-cap')return; var c=numDe(ev.target.value), e=$('bio-dapc'); if(e)e.textContent=c>0?'DAP calculado: '+fmt(c/Math.PI,1)+' cm':'El DAP se calcula solo: circunferencia ÷ 3,1416'; });
+document.addEventListener('input',function(ev){ var hm=ev.target&&ev.target.getAttribute&&ev.target.getAttribute('data-hm'); if(hm){ BIO_HM[hm]=ev.target.value; var R=bioHmCalc(), c=ev.target.closest('.bio-hm-c'); if(c){ var rr=c.querySelector('.bio-hm-r'); if(rr)rr.innerHTML=R.h!=null?'Altura calculada: <b>'+fmt(R.h,1)+' m</b>':'Escriba la distancia y las dos lecturas'; var us=c.querySelector('[data-bio="hm-usar"]'); if(us)us.disabled=!(R.h>0); var al=c.querySelector('.bio-alerta'); if(R.av.length){ if(!al){ al=document.createElement('p'); al.className='bio-alerta'; c.insertBefore(al,us); } al.textContent=R.av.join(' '); } else if(al)al.remove(); } return; }
+ if(!ev.target||ev.target.id!=='bio-cap')return; var c=numDe(ev.target.value), e=$('bio-dapc'); if(e)e.textContent=c>0?'DAP calculado: '+fmt(c/Math.PI,1)+' cm':'El DAP se calcula solo: circunferencia ÷ 3,1416'; });
 
 /* EVOLUCION */
 /* ====================================================================
