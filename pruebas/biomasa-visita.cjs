@@ -30,7 +30,7 @@ fs.writeFileSync(os.tmpdir()+'/visita.tsv',hoja.join('\n'));
  console.log('pasos:', await p.evaluate(()=>document.querySelector('.bio-pasos')?.innerText.replace(/\n/g,' ')));
  await p.screenshot({path:os.tmpdir()+'/visita-lista-gps.png',fullPage:true});
  for(let k=0;k<3;k++){ await p.fill('#bio-dap','20'); await p.evaluate(()=>document.querySelector('[data-bio="guardar"][data-e="normal"]').click()); await p.waitForTimeout(200); const fz=await p.$('[data-bio="forzar"]'); if(fz){ await fz.click(); await p.waitForTimeout(200);} }
- console.log('cierre:', await p.evaluate(()=>document.querySelector('.bio-cierre')?.innerText.replace(/\n/g,' ')));
+ console.log('arboles gps:', await p.evaluate(()=>{ const q=(window.__nucleo.estado().parcelas||[]).find(x=>x.codigo==='A07'); return q?q.individuos.map(t=>t.gps?(t.gps.cumple?'ok':'no')+t.gps.precision:'-').join(','):'sin parcela'; })); console.log('cierre:', await p.evaluate(()=>document.querySelector('.bio-cierre')?.innerText.replace(/\n/g,' ')));
  await p.evaluate(()=>document.querySelector('[data-bio="cerrar-visita"]').click()); await p.waitForTimeout(500);
  console.log('después:', await p.evaluate(()=>[...document.querySelectorAll('.bio-par')].map(x=>x.innerText.replace(/\n/g,' · ')).join(' || ')));
  console.log('errores', errs.slice(0,5)); await b.close(); })();
