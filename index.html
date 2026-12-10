@@ -2274,6 +2274,7 @@ body.vista-bio .btn-factura-flot{display:none!important}
 .bio-mapa{border-radius:10px;margin:6px 0;max-width:760px}.bio-mapa-par{margin:12px 0;border:1px solid var(--line,#ccc);border-radius:12px;padding:10px}.bio-mapa-par .bio-mapa{max-width:420px}
 .bio-mapa-v .bio-mapa{max-width:420px}
 #v-bio table.bio-cap td.rojo{color:#b3261e}#v-bio table.bio-cap{font-size:13px}
+#v-bio table.bio-cap td.nw{white-space:nowrap}#v-bio tr.bio-cap-f{cursor:pointer}#v-bio tr.bio-cap-f:hover td,#v-bio tr.bio-cap-f.act td{background:rgba(31,111,74,.07)}#v-bio table.bio-cap tr.baja td{opacity:.75}
 </style>
 <style id="cx-estilos">
 .arc-arbol{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}.arc-grupo{border:1px solid var(--borde,#d9d4c7);border-radius:10px;padding:8px}.arc-gt{font-weight:700;font-size:.85rem;margin-bottom:6px}.arc-c{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;background:transparent;border:0;border-radius:6px;padding:5px 6px;font-size:.85rem;cursor:pointer}.arc-c:hover{background:rgba(0,0,0,.05)}.arc-c.activo{background:var(--m8,#e6efe9);font-weight:700}.arc-c b{font-variant-numeric:tabular-nums;opacity:.75}
@@ -3675,6 +3676,9 @@ function ecuacionDe(ind){
  var porOrden=function(a,b){return ((numDe(a.orden)||9)-(numDe(b.orden)||9))||(ecuEspecifica(b)-ecuEspecifica(a));};
  var compl=cands.filter(ecuCompleta).sort(porOrden);
  if(!compl.length)return Object.assign({},cands.slice().sort(porOrden)[0],{incompleta:true,dentro:false,extrap:''});
+ /* Un árbol remedido conserva la ecuación de su línea base (09/12/2026): si el DAP cruza el límite de una ecuación entre
+    mediciones, cambiar de ecuación crearía un cambio de carbono que no es crecimiento. Se elige con el DAP de la 1.ª medición. */
+ if(ind&&!ind.bioNuevo&&numDe(ind.dapAnt)>0)D=numDe(ind.dapAnt);
  var cubre=function(e){var lo=numDe(e.dmin), hi=numDe(e.dmax); return (!(lo>0)||D>=lo)&&(!(hi>0)||D<=hi);};
  var dentro=compl.filter(cubre);
  if(dentro.length)return Object.assign({},dentro[0],{dentro:true,extrap:''});
@@ -32192,7 +32196,9 @@ function bioGuardarArbol(estado,forzar){
   BIO.tmp=String(D);
   if(!forzar&&A>0&&D<A-0.5){ BIO.aviso='El diámetro bajó '+fmt(A-D,1)+' cm desde la medición anterior. Revise que la cinta esté en la línea de pintura y vuelva a medir; si está bien, toque «Guardar igual».'; pintar(); return; }
   if(!forzar&&A>0&&anios>0&&(D-A)/anios>3){ BIO.aviso='Creció '+fmt(D-A,1)+' cm en '+fmt(anios,1)+' años, más de lo normal. Confirme la medición; si está bien, toque «Guardar igual».'; pintar(); return; }
-  i.dap=String(D); if(H>0)i.altura=String(H);
+  /* Si no se midió la altura de hoy se conserva la anterior (09/12/2026): sin ella, la ecuación estimaría la altura
+     con el modelo altura-diámetro y podría inflar el cambio. Conservar la anterior es conservador: el árbol no se encoge. */
+  i.dap=String(D); i.altura=H>0?String(H):(numDe(i.altAnt)>0?String(i.altAnt):''); i.altCopiada=!(H>0)&&numDe(i.altAnt)>0;
  } else { i.dap=i.dapAnt; i.altura=i.altAnt; }
  i.caso=estado; i.bioHecho=true; i.fecha=hoy(); i.medidor=tecnico()||quienEdita();
  if(BIO.clase)i.clase=BIO.clase; BIO.clase='';
@@ -32297,14 +32303,41 @@ function bioCaptura(){
  var T={e1:0,e1r:0,e2:0,cambio:0,anual:0}; L.forEach(function(o){ T.e1+=o.e1; T.e1r+=o.e1r; T.e2+=o.e2; T.cambio+=o.cambio; T.anual+=o.anual; });
  return {par:par,esp:L,T:T,haRem:haRem,haTot:haTot,hechas:par.filter(function(r){ return r.hecha; }).length};
 }
+/* Captura árbol por árbol (09/12/2026): cada placa con su DAP y altura de las dos mediciones, la intervención y su
+   descuento, el CO₂e de la línea base y de la remedición, el cambio y la remoción anual. En kg para que se lea a escala
+   de árbol; los totales en t. */
+function bioCapturaArbolesHTML(cod){
+ var x=bioParcelasAnt().filter(function(y){ return String(y.p.codigo)===String(cod); })[0]; if(!x)return '';
+ var pA=x.p, q=bioActual(x.f,pA.codigo), hecha=bioEstado(q).k==='ok', anios=q?aniosEntre(pA.fecha,q.bioFin||q.fecha):0;
+ var ant={}; (pA.individuos||[]).forEach(function(i){ ant[String(i.placa)]=i; });
+ var L=(hecha&&q?q.individuos:pA.individuos)||[], kg=function(v){ return fmt(v*1000,1); }, sg=function(v){ return (v>0?'+ ':v<0?'− ':'')+fmt(Math.abs(v)*1000,1); };
+ var T={c1:0,c2:0,d:0};
+ var filas=L.map(function(i){ var a=ant[String(i.placa)]||{}, nuevo=!!i.bioNuevo, vivo=estaVivo(i);
+  var c1=nuevo?0:bioCo2(hecha?Object.assign({},i,{dap:i.dapAnt,altura:i.altAnt,caso:'normal',clase:i.claseAnt||'I0'}):i);
+  var c2=hecha?(vivo?bioCo2(i):0):null, d=hecha?(c2-c1):null, cl=hecha?(i.clase||'I0'):(i.clase||'I0'), dsc=descuento(i.grupo,cl);
+  T.c1+=c1; if(hecha){ T.c2+=c2; T.d+=d; }
+  var est=!hecha?'—':nuevo?'Nuevo':!vivo?(String(i.caso||'')==='corta'||/cort/i.test(String(i.caso||''))?'Cortado':'Muerto'):'Vivo';
+  return '<tr'+(hecha&&!vivo?' class="baja"':'')+'><td><b>'+esc(i.placa||'')+'</b></td><td>'+esc(i.nombre||i.especie||'')+'<small class="bio-pr"><i>'+esc(i.especie||'')+'</i></small></td>'+
+   '<td class="n nw">'+(nuevo?'—':fmt(numDe(hecha?i.dapAnt:i.dap)||0,1))+(hecha&&vivo?' → '+fmt(numDe(i.dap)||0,1):'')+'</td>'+
+   '<td class="n nw">'+(nuevo?'—':(numDe(hecha?i.altAnt:i.altura)>0?fmt(numDe(hecha?i.altAnt:i.altura),1):'—'))+(hecha&&vivo&&numDe(i.altura)>0?' → '+fmt(numDe(i.altura),1):'')+(i.altCopiada?'<small class="bio-pr">sin remedir</small>':'')+'</td>'+
+   '<td class="n">'+esc(cl)+(dsc?'<small class="bio-pr">−'+fmt(dsc,0)+' %</small>':'')+'</td>'+
+   '<td class="n">'+kg(c1)+'</td><td class="n">'+(hecha?kg(c2):'—')+'</td><td class="n'+(d<0?' rojo':'')+'">'+(hecha?sg(d):'—')+'</td>'+
+   '<td class="n">'+(hecha&&anios>0?sg(d/anios):'—')+'</td><td>'+esc(est)+(i.gps?'<small class="bio-pr">±'+fmt(i.gps.precision,1)+' m</small>':'')+'</td></tr>'; });
+ var h='<div class="bio-mapa-par"><div class="bio-vt"><b>Parcela '+esc(pA.codigo)+' · árbol por árbol</b><button type="button" class="mini" data-bio="cap-cerrar">Cerrar</button></div>';
+ h+='<div class="tabla-scroll bio-pisos-w"><table class="tabla bio-pisos bio-cap"><thead><tr><th>Placa</th><th>Especie</th><th class="n">DAP cm<br>1.ª → 2.ª</th><th class="n">Altura m<br>1.ª → 2.ª</th><th class="n">Interven-<br>ción</th><th class="n">Línea base<br>kg CO₂e</th><th class="n">Remedición<br>kg CO₂e</th><th class="n">Cambio<br>kg CO₂e</th><th class="n">Remoción<br>kg CO₂e/año</th><th>Estado</th></tr></thead><tbody>'+filas.join('')+
+  '<tr><td colspan="5"><b>Total de la parcela</b><small class="bio-pr">'+L.length+' árboles'+(hecha?' · '+fmt(anios,1)+' años':'')+'</small></td><td class="n"><b>'+fmt(T.c1,3)+' t</b></td><td class="n"><b>'+(hecha?fmt(T.c2,3)+' t':'—')+'</b></td><td class="n"><b>'+(hecha?(T.d>=0?'+ ':'− ')+fmt(Math.abs(T.d),3)+' t':'—')+'</b></td><td class="n"><b>'+(hecha&&anios>0?(T.d>=0?'+ ':'− ')+fmt(Math.abs(T.d/anios),3)+' t/año':'—')+'</b></td><td></td></tr></tbody></table></div>';
+ h+='<p class="pista">'+(hecha?'Cada árbol se compara con su misma placa. El CO₂e de la remedición ya lleva el descuento por la intervención del período; un árbol muerto o cortado pasa a cero y su pérdida se descuenta del total.':'Parcela sin remedir: se muestra solo la línea base; el resto se llena al remedirla.')+' El CO₂e incluye la parte aérea y las raíces.</p></div>';
+ return h;
+}
 function bioCapturaHTML(){
  var C=bioCaptura(); if(!C.par.length)return ''; var sg=function(v,d){ return (v>0?'+ ':v<0?'− ':'')+fmt(Math.abs(v),d); };
  var h='<div class="tarjeta"><h3>Captura de carbono por parcela</h3><div class="cuerpo"><p class="pista">Línea base = primera medición. La remoción contabilizada es la anual, con el descuento por intervención ya aplicado; si una parcela perdió carbono se reporta como pérdida y se contabiliza en cero. '+(C.hechas?C.hechas+' de '+C.par.length+' parcelas remedidas.':'Ninguna parcela remedida todavía: la remoción aparece al cerrar cada visita.')+'</p>';
  h+='<div class="tabla-scroll bio-pisos-w"><table class="tabla bio-pisos bio-cap"><thead><tr><th>Parcela</th><th>Piso</th><th class="n">Árboles</th><th class="n">Línea base<br>t CO₂e/ha</th><th class="n">Remedición<br>t CO₂e/ha</th><th class="n">Cambio<br>t CO₂e/ha</th><th class="n">Años</th><th class="n">Remoción<br>contabilizada<br>t CO₂e/ha/año</th></tr></thead><tbody>'+
-  C.par.map(function(r){ return '<tr><td><b>'+esc(r.cod)+'</b><small class="bio-pr">'+esc(r.finca)+'</small></td><td>'+esc(String(r.piso).replace(/\s*\(.*\)\s*$/,''))+'</td><td class="n">'+r.n+'</td><td class="n">'+fmt(r.e1ha,1)+'<small class="bio-pr">'+fmt(r.e1,2)+' t en la parcela</small></td>'+
+  C.par.map(function(r){ return '<tr class="bio-cap-f'+(BIO.capPar===r.cod?' act':'')+'" data-bio="cap-par" data-c="'+esc(r.cod)+'"><td><b>'+esc(r.cod)+'</b> <small>›</small><small class="bio-pr">'+esc(r.finca)+'</small></td><td>'+esc(String(r.piso).replace(/\s*\(.*\)\s*$/,''))+'</td><td class="n">'+r.n+'</td><td class="n">'+fmt(r.e1ha,1)+'<small class="bio-pr">'+fmt(r.e1,2)+' t en la parcela</small></td>'+
    (r.hecha?'<td class="n">'+fmt(r.e2ha,1)+'</td><td class="n'+(r.netoHa<0?' rojo':'')+'">'+sg(r.netoHa,2)+'</td><td class="n">'+fmt(r.anios,1)+'</td><td class="n"><b>'+fmt(r.contHa,2)+'</b>'+(r.anualHa<0?'<small class="bio-pr">pérdida '+fmt(-r.anualHa,2)+'</small>':'')+'</td>':'<td class="n" colspan="4"><small>'+esc(r.est)+'</small></td>')+'</tr>'; }).join('');
  var H=C.par.filter(function(r){ return r.hecha; }), m=function(a,k){ return a.length?a.reduce(function(s,r){ return s+r[k]; },0)/a.length:0; };
- h+='<tr><td colspan="3"><b>Promedio</b><small class="bio-pr">'+C.par.length+' parcelas · '+fmt(C.haTot,2)+' ha medidas</small></td><td class="n"><b>'+fmt(m(C.par,'e1ha'),1)+'</b></td>'+(H.length?'<td class="n"><b>'+fmt(m(H,'e2ha'),1)+'</b></td><td class="n"><b>'+sg(m(H,'netoHa'),2)+'</b></td><td class="n">'+fmt(m(H,'anios'),1)+'</td><td class="n"><b>'+fmt(m(H,'contHa'),2)+'</b></td>':'<td colspan="4"></td>')+'</tr></tbody></table></div></div></div>';
+ h+='';
+ h+='<tr><td colspan="3"><b>Promedio</b><small class="bio-pr">'+C.par.length+' parcelas · '+fmt(C.haTot,2)+' ha medidas</small></td><td class="n"><b>'+fmt(m(C.par,'e1ha'),1)+'</b></td>'+(H.length?'<td class="n"><b>'+fmt(m(H,'e2ha'),1)+'</b></td><td class="n"><b>'+sg(m(H,'netoHa'),2)+'</b></td><td class="n">'+fmt(m(H,'anios'),1)+'</td><td class="n"><b>'+fmt(m(H,'contHa'),2)+'</b></td>':'<td colspan="4"></td>')+'</tr></tbody></table></div><p class="pista">Toque una parcela para ver la captura árbol por árbol.</p>'+(BIO.capPar?bioCapturaArbolesHTML(BIO.capPar):'')+'</div></div>';
  /* por especie */
  h+='<div class="tarjeta"><h3>Captura de carbono por especie</h3><div class="cuerpo"><p class="pista">Suma de los árboles de cada especie dentro de las parcelas medidas, comparando cada árbol con su misma placa. El cambio y la remoción se calculan solo en las parcelas ya remedidas («base → remedición»), para comparar lo mismo; la línea base y su porcentaje incluyen todas las parcelas. El cambio incluye crecimiento, árboles nuevos y la pérdida por mortalidad o corta.'+(C.haRem>0?' «Por hectárea» divide entre las '+fmt(C.haRem,2)+' ha de las parcelas remedidas.':'')+'</p>';
  h+='<div class="tabla-scroll bio-pisos-w"><table class="tabla bio-pisos bio-cap"><thead><tr><th>Especie</th><th class="n">Árboles</th><th class="n">Línea base<br>t CO₂e</th><th class="n">% de la<br>línea base</th><th class="n">Parcelas remedidas:<br>base → remedición</th><th class="n">Cambio<br>t CO₂e</th><th class="n">Remoción anual<br>t CO₂e/año</th><th class="n">Por hectárea<br>t CO₂e/ha/año</th></tr></thead><tbody>'+
@@ -32411,6 +32444,8 @@ document.addEventListener('click',function(ev){
   pintar(); window.scrollTo(0,0); } }
  else if(a==='gps'){ var qg=bioParcela(); if(qg)bioGpsIniciar(qg); bioGpsPintar(); }
  else if(a==='ag'){ var qa=bioParcela(); if(qa){ var ta=qa.individuos[BIO.i]; if(ta&&ta.gps){ delete ta.gps; } bioArbolGpsIniciar(qa.id,BIO.i); bioAgPintar(); } }
+ else if(a==='cap-par'){ BIO.capPar=BIO.capPar===b.getAttribute('data-c')?'':b.getAttribute('data-c'); pintar(); setTimeout(function(){ var e=document.querySelectorAll('.bio-mapa-par'); e=e[e.length-1]; if(e&&BIO.capPar)e.scrollIntoView({behavior:'smooth',block:'start'}); },60); }
+ else if(a==='cap-cerrar'){ BIO.capPar=''; pintar(); }
  else if(a==='mapa-par'){ BIO.mapa=b.getAttribute('data-c'); pintar(); setTimeout(function(){ var e=document.querySelector('.bio-mapa-par'); if(e)e.scrollIntoView({behavior:'smooth',block:'start'}); },60); }
  else if(a==='mapa-cerrar'){ BIO.mapa=''; pintar(); }
  else if(a==='ag-ya'){ if(BIO_AG.fin&&BIO_AG.estado==='buscando')BIO_AG.fin(); }
