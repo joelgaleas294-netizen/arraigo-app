@@ -2275,6 +2275,9 @@ body.vista-bio .btn-factura-flot{display:none!important}
 .bio-mapa-v .bio-mapa{max-width:420px}
 #v-bio table.bio-cap td.rojo{color:#b3261e}#v-bio table.bio-cap{font-size:13px}
 #v-bio table.bio-cap td.nw{white-space:nowrap}#v-bio tr.bio-cap-f{cursor:pointer}#v-bio tr.bio-cap-f:hover td,#v-bio tr.bio-cap-f.act td{background:rgba(31,111,74,.07)}#v-bio table.bio-cap tr.baja td{opacity:.75}
+.bio-fotos-g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.bio-foto{display:grid;gap:4px;align-content:start;font-size:12px}
+.bio-foto-m{aspect-ratio:4/3;border:1px dashed var(--line,#bbb);border-radius:8px;overflow:hidden;display:grid;place-items:center;background:rgba(0,0,0,.03)}.bio-foto-m img{width:100%;height:100%;object-fit:cover}.bio-foto-m span{font-size:22px;opacity:.35;font-weight:700}
+.bio-foto-b{justify-self:start;cursor:pointer}
 </style>
 <style id="cx-estilos">
 .arc-arbol{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}.arc-grupo{border:1px solid var(--borde,#d9d4c7);border-radius:10px;padding:8px}.arc-gt{font-weight:700;font-size:.85rem;margin-bottom:6px}.arc-c{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;background:transparent;border:0;border-radius:6px;padding:5px 6px;font-size:.85rem;cursor:pointer}.arc-c:hover{background:rgba(0,0,0,.05)}.arc-c.activo{background:var(--m8,#e6efe9);font-weight:700}.arc-c b{font-variant-numeric:tabular-nums;opacity:.75}
@@ -31791,6 +31794,21 @@ function bioMapaProyecto(){
  return h;
 }
 document.addEventListener('toggle',function(ev){ var t=ev.target; if(t&&t.classList&&t.classList.contains('bio-mapa-v'))BIO.verMapa=t.open; },true);
+/* Fotografías de la parcela (09/12/2026): tres tomas fijas en cada visita, para comparar la misma vista entre mediciones.
+   Se guardan como evidencia de la parcela (con fecha, técnico y coordenada), se comprimen y suben al volver la señal. */
+var BIO_FOTOS=[['foto-centro','Desde el centro, mirando al norte'],['foto-dosel','Dosel, hacia arriba desde el centro'],['foto-general','Vista general desde la esquina de la placa A01']];
+function bioFotosDe(q){ var A=(q&&q.adjuntos)||[], v=q&&q.visita||{}, ini=String(v.inicio||'');
+ return BIO_FOTOS.map(function(t){ var L=A.filter(function(a){ return a.tipo===t[0]&&(!ini||String(a.fecha||'')>=ini.slice(0,10)); }); return {t:t,m:L[L.length-1]||null}; }); }
+function bioFotosHTML(q,ed){
+ var F=bioFotosDe(q), n=F.filter(function(x){ return x.m; }).length, ref='parcela:'+q.id;
+ var h='<details class="bio-visita bio-fotos"'+(n<3?' open':'')+'><summary class="bio-vt"><b>Fotografías de la parcela</b><span class="bio-e '+(n>=3?'ok':'cur')+'">'+n+' de 3</span></summary>';
+ h+='<p class="pista">Tome las tres desde el mismo lugar en cada visita, para comparar cómo cambia la sombra.</p><div class="bio-fotos-g">';
+ F.forEach(function(x,k){ var t=x.t;
+  h+='<div class="bio-foto"><div class="bio-foto-m">'+(x.m?'<img data-foto="'+esc(x.m.id)+'" data-ref="'+esc(ref)+'" alt="'+esc(t[1])+'">':'<span>'+(k+1)+'</span>')+'</div><small>'+esc(t[1])+'</small>'+
+   (x.m?'<small class="bio-pr">'+esc(String(x.m.fecha||'').slice(0,10))+(x.m.lat!=null?' · ±'+fmt(x.m.acc,0)+' m':'')+'</small>':'')+
+   (ed?'<label class="mini bio-foto-b"><input type="file" accept="image/*" capture="environment" data-adj="'+esc(ref)+'" data-tipo="'+esc(t[0])+'" hidden>'+(x.m?'Tomar otra':'Tomar foto')+'</label>':'')+'</div>'; });
+ return h+'</div></details>';
+}
 function bioPasosHtml(q){ var vz=q.visita||{}, L=q.individuos||[], hecho=L.filter(function(x){ return x.bioHecho; }).length, paso=!vz.lat?1:(hecho<L.length?2:3);
  return '<div class="bio-pasos">'+[['Ubicación',vz.lat?'✓':''],['Árboles',hecho+' de '+L.length],['Cierre',vz.cierre?'✓':'']].map(function(x,k){ return '<span class="'+(paso===k+1?'act':(paso>k+1||x[1]==='✓'?'ok':''))+'"><b>'+(k+1)+'</b>'+x[0]+(x[1]?' · '+x[1]:'')+'</span>'; }).join('')+'</div>'; }
 function bioAntDe(q){ var f=(S.fincas||[]).filter(function(x){ return x.id===q.fincaId; })[0]; return f&&f.medAnt?(f.medAnt.parcelas||[]).filter(function(p){ return String(p.codigo)===String(q.codigo); })[0]||null:null; }
@@ -32398,9 +32416,10 @@ function bioRemedicion(ed){
  var h=bioPasosHtml(q);
  h+=bioVisitaHtml(q,ed);
  h+='<details class="bio-visita bio-mapa-v"'+(BIO.verMapa?' open':'')+'><summary class="bio-vt"><b>Mapa de los árboles</b><span class="bio-e">'+(q.individuos||[]).filter(function(t){ return t.gps; }).length+' de '+(q.individuos||[]).length+' ubicados</span></summary>'+bioMapaParcela(q,bioAntDe(q))+'</details>';
+ h+=bioFotosHTML(q,ed);
  h+='<div class="bio-cab"><small>REMEDICIÓN · '+esc(q.codigo)+' · '+esc((f.nombre||f.codigo||'').toUpperCase())+'</small><h3>Árbol '+(BIO.i+1)+' de '+L.length+'</h3><span>'+esc(E.txt)+' · '+(navigator.onLine?'en línea':'sin señal · se guarda en el teléfono')+'</span><div class="bio-barra"><i style="width:'+Math.round(hecho/L.length*100)+'%"></i></div></div>';
- var ubic=L.filter(function(x){ return x.gps&&x.gps.cumple; }).length, ubicT=L.filter(function(x){ return x.gps; }).length;
- if(hecho===L.length&&L.length&&ed)h+='<div class="bio-cierre"><p><b>Todos los árboles de '+esc(q.codigo)+' están registrados.</b> Árboles ubicados a '+BIO_AG_META+' m o mejor: '+ubic+' de '+L.length+(ubicT>ubic?' ('+(ubicT-ubic)+' con lectura de menor precisión)':'')+'. '+(vz.lat?'':'Falta la coordenada de la parcela. ')+(vz.cierre?'La visita se cerró el '+esc(String(vz.cierre).slice(0,10))+'.':'Revise los avisos y cierre la visita.')+'</p>'+(vz.cierre?'':'<button type="button" class="primario" data-bio="cerrar-visita">Cerrar la visita</button>')+'</div>';
+ var ubic=L.filter(function(x){ return x.gps&&x.gps.cumple; }).length, ubicT=L.filter(function(x){ return x.gps; }).length, nFot=bioFotosDe(q).filter(function(x){ return x.m; }).length;
+ if(hecho===L.length&&L.length&&ed)h+='<div class="bio-cierre"><p><b>Todos los árboles de '+esc(q.codigo)+' están registrados.</b> Árboles ubicados a '+BIO_AG_META+' m o mejor: '+ubic+' de '+L.length+(ubicT>ubic?' ('+(ubicT-ubic)+' con lectura de menor precisión)':'')+'. Fotografías: '+nFot+' de 3'+(nFot<3?' (faltan '+(3-nFot)+')':'')+'. '+(vz.lat?'':'Falta la coordenada de la parcela. ')+(vz.cierre?'La visita se cerró el '+esc(String(vz.cierre).slice(0,10))+'.':'Revise los avisos y cierre la visita.')+'</p>'+(vz.cierre?'':'<button type="button" class="primario" data-bio="cerrar-visita">Cerrar la visita</button>')+'</div>';
  if(!i)return h;
  var anios=aniosEntre((f.medAnt||{}).fecha,hoy()), D=numDe(i.dap), A=numDe(i.dapAnt);
  h+='<div class="bio-arbol"><span class="bio-placa">Placa '+esc(i.placa||'s/n')+'</span>'+(i.bioNuevo?' <span class="bio-e cur">Nuevo en el período</span>':'')+
