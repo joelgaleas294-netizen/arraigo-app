@@ -51,9 +51,19 @@ const tesela=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQV
  const mapa=await p.evaluate(()=>({leaflet:!!document.querySelector('#blm-mapa.leaflet-container'),parcelas:document.querySelectorAll('.blm-et:not(.blm-et-a)').length,arboles:document.querySelectorAll('#blm-mapa path.leaflet-interactive').length,capas:!!document.querySelector('.leaflet-control-layers'),zoom:window.L&&document.querySelector('#blm-mapa')?1:0}));
  await p.screenshot({path:SAL+'/mapa-parcela.png',fullPage:false});
  await p.evaluate(()=>document.querySelector('[data-blm="todo"]').click()); await p.waitForTimeout(1200); await p.screenshot({path:SAL+'/mapa-todo.png',fullPage:false});
+ // ficha técnica al tocar el número de la parcela
+ await p.evaluate(()=>{ const t=[...document.querySelectorAll('.blm-et-p')].find(x=>x.textContent.trim()==='A08'); t.dispatchEvent(new MouseEvent('click',{bubbles:true})); }); await p.waitForTimeout(800);
+ const ficha1=await p.evaluate(()=>{ const f=document.getElementById('blm-ficha'); return f&&!f.hidden?f.innerText:''; });
+ await p.evaluate(()=>document.querySelector('[data-blm="ficha-yo"]').click()); await p.waitForTimeout(1500);
+ const ficha2=await p.evaluate(()=>document.getElementById('blm-ficha').innerText);
+ await p.evaluate(()=>document.querySelector('#blm').scrollIntoView({block:'start'})); await p.evaluate(()=>window.scrollBy(0,-70)); await p.waitForTimeout(500); await p.screenshot({path:SAL+'/mapa-ficha.png',fullPage:false});
+ await p.evaluate(()=>document.querySelector('[data-blm="ficha-cerrar"]').click()); await p.waitForTimeout(200);
+ const cerrada=await p.evaluate(()=>document.getElementById('blm-ficha').hidden);
+ const fichaOk=/Parcela A08/.test(ficha1)&&/Centro de la parcela/.test(ficha1)&&/Cómo llegar/.test(ficha1)&&/Desde donde está/.test(ficha2)&&/al (norte|noreste|este|sureste|sur|suroeste|oeste|noroeste)/.test(ficha2)&&cerrada;
+ console.log('ficha:',fichaOk,ficha2.replace(/\n/g,' | ').slice(0,500));
  // un repintado no rehace el mapa
  const mismo=await p.evaluate(()=>{ const a=document.getElementById('blm-mapa'); window.__nucleo.ir('bio'); return new Promise(r=>setTimeout(()=>r(document.getElementById('blm-mapa')===a),500)); });
  await p.evaluate(()=>document.querySelector('[data-blm="full"]').click()); await p.waitForTimeout(500); await p.screenshot({path:SAL+'/mapa-completo.png',fullPage:false});
- const ok=sinAuto==='-,-,-'&&/Tomar la coordenada del árbol/.test(boton)&&/^gps/.test(trasBoton)&&rechazo.split(',')[1]==='-'&&aMano.split(',')[1]==='man1.5'&&/esquina 1/.test(rotulo)&&esquinas==='man,man,man,man'&&/4 de 4/.test(area)&&mapa.leaflet&&mapa.parcelas===3&&mapa.capas&&mismo&&pidioMapas>0;
+ const ok=fichaOk&&sinAuto==='-,-,-'&&/Tomar la coordenada del árbol/.test(boton)&&/^gps/.test(trasBoton)&&rechazo.split(',')[1]==='-'&&aMano.split(',')[1]==='man1.5'&&/esquina 1/.test(rotulo)&&esquinas==='man,man,man,man'&&/4 de 4/.test(area)&&mapa.leaflet&&mapa.parcelas===3&&mapa.capas&&mismo&&pidioMapas>0;
  console.log(JSON.stringify({sinAuto,boton,trasBoton,rechazo,aMano,rotulo,esquinas,area,mapa,mismo,pidioMapas}));
  console.log(ok?'OK: coordenadas solo con el botón o escritas a mano, y mapa satelital interactivo':'FALLA'); console.log('errores',errs.slice(0,5)); await b.close(); process.exit(ok?0:1); })();
