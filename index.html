@@ -33037,7 +33037,13 @@ document.addEventListener('click',function(ev){ var b=ev.target.closest&&ev.targ
 function vistaBiomasa(){ var h=progSwitchHTML()+vistaBiomasaCuerpo(); return (BIO.tab==='rem'&&BIO.pid)?h:h+'<div class="bio-act">'+botonesActualizar()+'</div>'; }
 function vistaBiomasaCuerpo(){
  var ed=puedeEditar(), enVisita=BIO.tab==='rem'&&!!BIO.pid&&!!bioParcela();
- if(esLev()){ if(['rem','res','cal','car'].indexOf(BIO.tab)>=0)BIO.tab='lev'; return bioLevVista(ed); }
+ if(esLev()){ if(['rem','res','cal','car'].indexOf(BIO.tab)>=0)BIO.tab='lev';
+  /* Si una pantalla de la Medición 2026 falla, se muestra el detalle y la lista sigue a mano, en lugar de quedar en la pantalla anterior */
+  try{ return bioLevVista(ed); }catch(er){ try{ console.error(er); }catch(e2){} var det=String((er&&er.message)||er)+' · '+String((er&&er.stack)||'').split('\n').slice(1,3).join(' ').replace(/https?:\/\/[^\s)]+/g,'').trim();
+   try{ anotar('error','Pantalla de la Medición 2026 ('+BIO.tab+')','',det.slice(0,300),''); }catch(e3){}
+   BIO.pid=''; BIO.levArbol=false; var h2='';
+   try{ h2=bioLevTabs()+bioLevListaHTML(ed); }catch(e4){ h2=bioLevTabs(); }
+   return '<div class="bio-alerta"><b>No se pudo abrir esta pantalla.</b> Se muestra la lista de parcelas. Detalle para soporte: '+esc(det.slice(0,300))+'</div>'+h2; } }
  /* En la visita de campo la pantalla se dedica a la parcela: sin el encabezado largo ni el selector de alcance */
  if(enVisita&&bioFincas().length){ var tv=[['tab','Tablero'],['map','Mapa'],['par','Parcelas'],['rem','Remedición'],['res','Remoción'],['cal','Calidad'],['car','1.ª medición']];
   return '<div class="bio-tabs" role="tablist">'+tv.map(function(t){ return '<button type="button" role="tab" data-bio="tab" data-t="'+t[0]+'" aria-selected="'+(BIO.tab===t[0])+'"'+(BIO.tab===t[0]?' class="act"':'')+'>'+t[1]+'</button>'; }).join('')+'</div>'+bioRemedicion(ed); }
