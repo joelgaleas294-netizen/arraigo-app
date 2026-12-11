@@ -51,10 +51,19 @@ const tesela=fs.existsSync('/tmp/claude-0/-home-claude/50bc9491-bd0b-522c-bcdd-3
  const arb=await p.evaluate(()=>{ const q=(window.__nucleo.estado().parcelas||[]).find(x=>x.bioLev); return q.individuos.map(t=>[t.placa,t.nombre,t.especie,t.cap,t.dap,t.altura,!!t.pendiente]); });
  await p.evaluate(()=>window.scrollTo(0,document.body.scrollHeight)); await p.waitForTimeout(150); await p.screenshot({path:SAL+'/m26-parcela.png'});
  await p.evaluate(()=>document.querySelector('[data-bio="lev-cerrar"]').click()); await p.waitForTimeout(300);
+ // cálculo por árbol en la parcela y Excel
+ const calc=await p.evaluate(()=>{ const d=document.querySelector('.bio-calc'); return d?d.innerText.replace(/\n/g,' | '):''; });
+ await p.evaluate(()=>{ const d=document.querySelector('.bio-calc'); d.scrollIntoView({block:'start'}); window.scrollBy(0,-70); }); await p.waitForTimeout(150); await p.screenshot({path:SAL+'/m26-calc.png'});
+ await p.evaluate(()=>{ const w=document.querySelector('.bio-calc .tabla-scroll'); w.scrollLeft=w.scrollWidth; }); await p.waitForTimeout(150); await p.screenshot({path:SAL+'/m26-calc-2.png'});
+ await p.setViewportSize({width:1366,height:900}); await p.waitForTimeout(300); await p.evaluate(()=>{ const d=document.querySelector('.bio-calc'); d.scrollIntoView({block:'start'}); window.scrollBy(0,-80); }); await p.waitForTimeout(200); await p.screenshot({path:SAL+'/m26-calc-pc.png'}); await p.setViewportSize({width:390,height:844}); await p.waitForTimeout(200);
+ const T=await p.evaluate(()=>{ const q=(window.__nucleo.estado().parcelas||[]).find(x=>x.bioLev); return window.__nucleo.bioParcelaCalc(q).T; });
+ const xls=await p.evaluate(async()=>{ const b=await window.__nucleo.bioExcel(); return b?Array.from(b):null; }).catch(e=>'ERR '+e.message);
+ if(Array.isArray(xls))fs.writeFileSync(SAL+'/m26-biomasa.xlsx',Buffer.from(xls));
+ console.log('T',JSON.stringify(T)); console.log('calc',calc.slice(0,500)); console.log('xls',Array.isArray(xls)?xls.length:xls);
  // tablero, parcelas, mapa y ficha
  await p.evaluate(()=>document.querySelector('[data-bio="lev-volver"]').click()); await p.waitForTimeout(300);
  await p.evaluate(()=>{ const b=[...document.querySelectorAll('[data-bio="tab"]')].find(x=>x.dataset.t==='par'); b.click(); }); await p.waitForTimeout(300);
- const tabla=await p.evaluate(()=>document.querySelector('.bio-levt').innerText.replace(/\n/g,' | '));
+ const tabla=await p.evaluate(()=>document.querySelector('.bio-levt').innerText.replace(/\n/g,' | ')); await p.evaluate(()=>{ document.querySelector('.bio-levt').closest('.tarjeta').scrollIntoView({block:'start'}); window.scrollBy(0,-70); }); await p.waitForTimeout(150); await p.screenshot({path:SAL+'/m26-parcelas.png'}); await p.setViewportSize({width:1366,height:900}); await p.waitForTimeout(300); await p.evaluate(()=>{ document.querySelector('.bio-levt').closest('.tarjeta').scrollIntoView({block:'start'}); window.scrollBy(0,-80); }); await p.waitForTimeout(200); await p.screenshot({path:SAL+'/m26-parcelas-pc.png'}); await p.setViewportSize({width:390,height:844}); await p.waitForTimeout(200);
  await p.evaluate(()=>{ const b=[...document.querySelectorAll('[data-bio="tab"]')].find(x=>x.dataset.t==='tab'); b.click(); }); await p.waitForTimeout(400);
  const tablero=await p.evaluate(()=>document.querySelector('.bt-grid').innerText.replace(/\n/g,' | '));
  await p.screenshot({path:SAL+'/m26-tablero.png'});

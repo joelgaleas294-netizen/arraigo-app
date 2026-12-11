@@ -2339,6 +2339,14 @@ html.blm-abierto,html.blm-abierto body{overflow:hidden}
 .bio-levb{width:100%;margin:8px 0;font-size:16px;min-height:48px}
 .bio-m26{margin:8px 0}
 table.bio-levt{width:100%;font-size:14px}table.bio-levt th,table.bio-levt td{padding:8px 6px}table.bio-levt tr[data-bio]{cursor:pointer}table.bio-levt td small{color:var(--ink-2,#4C5B53)}
+#v-bio table.bio-levt th{white-space:normal;line-height:1.15;vertical-align:bottom;font-size:11px;padding:6px 5px}#v-bio table.bio-levt td{padding:7px 5px}
+#v-bio .bio-calc-t{font-size:12.5px}#v-bio .bio-calc-t td{white-space:nowrap}#v-bio .bio-calc-t td:nth-child(2),#v-bio .bio-calc-t td:nth-child(7){white-space:normal;min-width:90px}#v-bio .bio-calc-t tfoot td{border-top:2px solid var(--line,#cfd5cc);white-space:normal}
+.bio-calc-m{display:none}
+@media (max-width:700px){.bio-calc .tabla-scroll{display:none}.bio-calc-m{display:grid;gap:8px;margin-top:8px}}
+.bio-calc-a{border:1px solid var(--line,#dfe3dd);border-radius:12px;padding:10px 12px;background:var(--surface,#fff)}
+.bio-calc-h{display:grid;gap:1px;margin-bottom:6px}.bio-calc-h i{font-size:13px;color:var(--ink-2,#4C5B53)}.bio-calc-h small{font-size:12px;color:var(--ink-2,#4C5B53)}
+.bio-calc-g{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}.bio-calc-g div{display:flex;justify-content:space-between;gap:6px;font-size:13px;border-top:1px solid var(--line,#eceee9);padding-top:3px}.bio-calc-g span{color:var(--ink-2,#4C5B53)}
+.bio-calc-t1{color:#1b6b45!important;font-size:15px}.bio-calc-tot{background:rgba(27,107,69,.07)}
 </style>
 <style id="cx-estilos">
 .arc-arbol{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}.arc-grupo{border:1px solid var(--borde,#d9d4c7);border-radius:10px;padding:8px}.arc-gt{font-weight:700;font-size:.85rem;margin-bottom:6px}.arc-c{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;background:transparent;border:0;border-radius:6px;padding:5px 6px;font-size:.85rem;cursor:pointer}.arc-c:hover{background:rgba(0,0,0,.05)}.arc-c.activo{background:var(--m8,#e6efe9);font-weight:700}.arc-c b{font-variant-numeric:tabular-nums;opacity:.75}
@@ -32766,7 +32774,7 @@ function bioLevVista(ed){
  var h='<div class="cab-mod"><span class="mod-cod">MOD-BIO · Medición 2026</span><h2>Medición 2026 · parcelas nuevas</h2></div>';
  h+='<div class="bio-aviso">Levantamiento desde cero: parcelas, códigos y datos nuevos, sin vínculo con mediciones anteriores. Medición propia de la organización; la existencia de la sombra se reporta aparte y no se suma ni se resta de la huella de producto.</div>';
  if(q&&q.bioLev&&BIO.tab==='lev')return h+bioLevTabs()+bioLevParcelaHTML(q,ed);
- if(bioFincas().length)h+='<div class="bio-inf"><button type="button" class="primario" data-bio="informe">Informe de biomasa</button><span class="pista">Documento formal para imprimir o guardar en PDF.</span></div>';
+ if(bioFincas().length)h+='<div class="bio-inf"><button type="button" class="primario" data-bio="informe">Informe de biomasa</button><button type="button" class="mini" data-bio="excel-bio">Excel de biomasa</button><span class="pista">Informe para imprimir o guardar en PDF y Excel con el cálculo por árbol y por parcela.</span></div>';
  h+=bioLevTabs();
  if(BIO.tab==='lev'||!bioFincas().length)return h+bioLevListaHTML(ed);
  var R=bioResumen(); try{ bioGuardarResumen(R); }catch(e){}
@@ -32798,10 +32806,11 @@ function bioLevListaHTML(ed){
 }
 function bioLevTablaHTML(ed){
  var P=bioParcelasAnt().slice().sort(function(a,b){ return String(a.p.codigo).localeCompare(String(b.p.codigo),'es',{numeric:true}); });
- return '<div class="tarjeta"><h3>Parcelas de la Medición 2026</h3><div class="cuerpo tabla-scroll"><table class="tabla bio-levt"><thead><tr><th>Parcela</th><th>Productor</th><th>Aldea y municipio</th><th>Piso</th><th class="n">Árboles</th><th class="n">t CO₂e/ha</th><th>Estado</th><th></th></tr></thead><tbody>'+
-  P.map(function(x){ var r={}; try{ r=calcularParcela(x.p)||{}; }catch(e){} var F=bioFincaPartes(x.f), E=bioEstado(x.p);
-   return '<tr><td class="bt-cod">'+esc(x.p.codigo)+'</td><td>'+esc(F.productor||'—')+'</td><td>'+esc([F.aldea,F.municipio].filter(Boolean).join(', ')||'—')+'</td><td>'+esc(String(x.p.estrato||'—').replace(/\s*\(.*\)\s*$/,''))+'</td><td class="n">'+(x.p.individuos||[]).length+'</td><td class="n">'+(r.co2ha!=null?fmt(r.co2ha,1):'—')+'</td><td><span class="bio-e '+E.k+'">'+esc(E.txt)+'</span></td><td>'+(ed?'<button type="button" class="mini" data-bio="lev-abrir" data-id="'+esc(x.p.id)+'">Abrir</button>':'')+'</td></tr>'; }).join('')+
-  '</tbody></table>'+bioPorPiso()+'</div></div>';
+ var Tt={agb:0,bgb:0,tot:0,t:0,n:0};
+ return '<div class="tarjeta"><h3>Parcelas de la Medición 2026</h3><div class="cuerpo"><div class="bio-acc"><button type="button" class="primario" data-bio="excel-bio">Descargar Excel de biomasa</button><span class="pista">Una hoja por parcela con el cálculo de cada árbol y sus fórmulas, resumen, ecuaciones y parámetros.</span></div><div class="tabla-scroll"><table class="tabla bio-levt"><thead><tr><th>Parcela</th><th>Productor</th><th>Aldea y municipio</th><th>Piso</th><th class="n">Árboles</th><th class="n">Biomasa aérea t</th><th class="n">Biomasa subterránea t</th><th class="n">Biomasa total t</th><th class="n">t CO₂e</th><th class="n">t CO₂e/ha</th><th>Estado</th><th></th></tr></thead><tbody>'+
+  P.map(function(x){ var C=bioParcelaCalc(x.p).T, F=bioFincaPartes(x.f), E=bioEstado(x.p); Tt.agb+=C.agb; Tt.bgb+=C.bgb; Tt.tot+=C.tot; Tt.t+=C.t; Tt.n+=C.n;
+   return '<tr><td class="bt-cod">'+esc(x.p.codigo)+'</td><td>'+esc(F.productor||'—')+'</td><td>'+esc([F.aldea,F.municipio].filter(Boolean).join(', ')||'—')+'</td><td>'+esc(String(x.p.estrato||'—').replace(/\s*\(.*\)\s*$/,''))+'</td><td class="n">'+C.n+'</td><td class="n">'+fmt(C.agb/1000,3)+'</td><td class="n">'+fmt(C.bgb/1000,3)+'</td><td class="n">'+fmt(C.tot/1000,3)+'</td><td class="n">'+fmt(C.t,3)+'</td><td class="n"><b>'+fmt(C.t*C.fha,2)+'</b></td><td><span class="bio-e '+E.k+'">'+esc(E.txt)+'</span></td><td>'+(ed?'<button type="button" class="mini" data-bio="lev-abrir" data-id="'+esc(x.p.id)+'">Abrir</button>':'')+'</td></tr>'; }).join('')+
+  '</tbody><tfoot><tr><td colspan="4"><b>Total · '+P.length+' parcela'+(P.length===1?'':'s')+'</b></td><td class="n"><b>'+Tt.n+'</b></td><td class="n"><b>'+fmt(Tt.agb/1000,3)+'</b></td><td class="n"><b>'+fmt(Tt.bgb/1000,3)+'</b></td><td class="n"><b>'+fmt(Tt.tot/1000,3)+'</b></td><td class="n"><b>'+fmt(Tt.t,3)+'</b></td><td colspan="3"></td></tr></tfoot></table></div><p class="pista">Biomasa en toneladas de materia seca. La subterránea se calcula con la relación raíz/tallo y el CO₂e con la fracción de carbono y 44/12. Abra una parcela para ver el cálculo árbol por árbol.</p>'+bioPorPiso()+'</div></div>';
 }
 function bioLevParcelaHTML(q,ed){
  var U=bioLevUbic(q), L=q.individuos||[], ok=L.filter(function(t){ return !t.pendiente; }), v=q.visita||{};
@@ -32815,7 +32824,7 @@ function bioLevParcelaHTML(q,ed){
   L.map(function(x,k){ if(x.pendiente)return ''; return '<tr class="bio-cap-f" data-bio="lev-arbol" data-k="'+k+'"><td><b>'+esc(x.placa)+'</b></td><td>'+esc(x.nombre||'')+(x.especie?'<br><small><i>'+esc(x.especie)+'</i></small>':'')+'</td><td class="n">'+fmt(numDe(x.cap),1)+'</td><td class="n">'+fmt(numDe(x.dap),1)+'</td><td class="n">'+fmt(numDe(x.altura),1)+'</td><td>'+(x.gps?'✓':'—')+'</td></tr>'; }).join('')+'</tbody></table></div><p class="pista">Toque un árbol para corregirlo.</p>';
  else h+='<p class="pista">Todavía no hay árboles registrados en esta parcela.</p>';
  if(ed&&!v.cierre)h+='<button type="button" class="primario bio-levb" data-bio="lev-arbol-nuevo">+ Agregar árbol</button>';
- h+='</div></div>';
+ h+='</div></div>'+bioCalcArbolesHTML(q);
  if(ed){ if(v.cierre)h+='<p class="bio-ok">✓ Parcela cerrada el '+esc(String(v.cierre).slice(0,10).split('-').reverse().join('/'))+' con '+ok.length+' árboles.</p><button type="button" class="mini" data-bio="lev-reabrir">Reabrir para corregir</button>';
   else h+='<div class="bio-cierre"><p>'+(v.lat?'':'<b>Falta la coordenada del centro.</b> ')+'Al terminar todos los árboles, cierre la parcela.</p><button type="button" class="primario" data-bio="lev-cerrar"'+(ok.length&&v.lat?'':' disabled')+'>Cerrar la parcela</button></div>'; }
  return h+'<button type="button" class="mini" data-bio="lev-volver">← Volver a la lista de parcelas</button>';
@@ -32870,6 +32879,76 @@ function bioLevCrearParcela(){
  try{ anotar('dato','Parcela nueva de la Medición 2026','',q.codigo,nombre); }catch(e){}
  BIO.levNueva=false; BIO.pid=q.id; BIO.tab='lev'; BIO.levArbol=false; if(puedeEditar())bioGpsIniciar(q); pintar(); window.scrollTo(0,0); msg('Parcela '+q.codigo+' creada');
 }
+/* ---------- Cálculo por árbol y por parcela, y Excel de biomasa (10/12/2026) ----------
+   La calculadora muestra, árbol por árbol, lo que antes solo calculaba por dentro: biomasa aérea con la ecuación,
+   descuento por intervención, biomasa subterránea (relación raíz/tallo), biomasa total, carbono (fracción de carbono),
+   kg y t de CO₂e. Las cifras salen de calcularArbol, la misma función del resultado, para que pantalla, Excel e informe
+   coincidan hasta el decimal. */
+function bioArbolCalc(t){ var r=calcularArbol(t)||{}, D=nv(t.dap), rho=nv(t.rho), e=especie(t.especie);
+ if(!(rho>0))rho=(e&&nv(e[3])>0)?nv(e[3]):(e?rhoGrupo(e[2]):0.55);
+ var hEst=!(nv(t.altura)>0), H=hEst?(D>0?alturaEstimada(D):0):nv(t.altura), ecu=D>0?ecuacionDe(t):null, tot=(r.acr||0)+(r.bgb||0);
+ return {cap:nv(t.cap)>0?nv(t.cap):D*Math.PI,D:D,H:H,hEst:hEst,rho:rho,ecu:ecu,agb:r.agb||0,desc:descuento(t.grupo,t.clase),acr:r.acr||0,bgb:r.bgb||0,tot:tot,
+  carb:tot*nv(S.perfil.fc),co2kg:(r.co2bruto||0)*1000,t:r.co2||0,estado:r.estado||'',motivo:r.motivo||''}; }
+function bioEcuNombre(e){ if(!e)return 'Sin ecuación'; var id=String(e.idint||e.id||''); var m={'SEGURA-2006-GENERAL':'Segura 2006, general de sombra','SEGURA-2006-CORDIA':'Segura 2006, Cordia','SEGURA-2006-JUGLANS':'Segura 2006, Juglans','SEGURA-2006-INGA-TONDUZZI':'Segura 2006, Inga tonduzii','SEGURA-2006-INGA-GENERO':'Segura 2006, género Inga','SEGURA-2006-CAFE-D':'Segura 2006, café (DAP)','SEGURA-2006-CAFE-DH':'Segura 2006, café (DAP y altura)','CHAVE-2014-EC4':'Chave 2014, pantropical'}; return m[id]||e.nom||id||'Ecuación declarada'; }
+function bioParcelaCalc(q){ var L=(q.individuos||[]).filter(function(t){ return !t.pendiente; }), S0={n:L.length,agb:0,acr:0,bgb:0,tot:0,carb:0,co2kg:0,t:0}, A=L.map(function(t){ var c=bioArbolCalc(t); ['agb','acr','bgb','tot','carb','co2kg','t'].forEach(function(k){ S0[k]+=c[k]; }); return {t:t,c:c}; });
+ var sup=nv(q.superficie)||900; S0.sup=sup; S0.fha=10000/sup; return {A:A,T:S0}; }
+function bioCalcArbolesHTML(q){
+ var P=bioParcelaCalc(q), T=P.T, f4=function(v){ return fmt(v,2); };
+ if(!P.A.length)return '';
+ var h='<details class="bio-visita bio-calc" open><summary class="bio-vt"><b>Cálculo de biomasa y carbono por árbol</b><span class="bio-e ok">'+fmt(T.t,3)+' t CO₂e</span></summary>';
+ h+='<div class="tabla-scroll"><table class="tabla bio-levt bio-calc-t"><thead><tr><th>N.º</th><th>Árbol</th><th class="n">Circunf. cm</th><th class="n">DAP cm</th><th class="n">Altura m</th><th class="n">Densidad g/cm³</th><th>Ecuación</th><th class="n">Biomasa aérea kg</th><th class="n">Desc. %</th><th class="n">Biomasa subterránea kg</th><th class="n">Biomasa total kg</th><th class="n">Carbono kg C</th><th class="n">CO₂e kg</th><th class="n">CO₂e t</th></tr></thead><tbody>'+
+  P.A.map(function(o){ var t=o.t, c=o.c; return '<tr><td><b>'+esc(t.placa)+'</b></td><td>'+esc(t.nombre||'')+(t.especie?'<br><small><i>'+esc(t.especie)+'</i></small>':'')+'</td><td class="n">'+fmt(c.cap,1)+'</td><td class="n">'+fmt(c.D,1)+'</td><td class="n">'+fmt(c.H,1)+(c.hEst?'*':'')+'</td><td class="n">'+fmt(c.rho,2)+'</td><td><small>'+esc(bioEcuNombre(c.ecu))+'</small></td><td class="n">'+f4(c.agb)+'</td><td class="n">'+fmt(c.desc,0)+'</td><td class="n">'+f4(c.bgb)+'</td><td class="n">'+f4(c.tot)+'</td><td class="n">'+f4(c.carb)+'</td><td class="n">'+f4(c.co2kg)+'</td><td class="n"><b>'+fmt(c.t,4)+'</b></td></tr>'; }).join('')+
+  '</tbody><tfoot><tr><td colspan="7"><b>Total de la parcela</b> · '+T.n+' árboles</td><td class="n"><b>'+f4(T.agb)+'</b></td><td></td><td class="n"><b>'+f4(T.bgb)+'</b></td><td class="n"><b>'+f4(T.tot)+'</b></td><td class="n"><b>'+f4(T.carb)+'</b></td><td class="n"><b>'+f4(T.co2kg)+'</b></td><td class="n"><b>'+fmt(T.t,4)+'</b></td></tr>'+
+  '<tr><td colspan="7"><b>Por hectárea</b> · parcela de '+fmt(T.sup,0)+' m², factor '+fmt(T.fha,2)+'</td><td class="n">'+fmt(T.agb*T.fha/1000,2)+' t</td><td></td><td class="n">'+fmt(T.bgb*T.fha/1000,2)+' t</td><td class="n">'+fmt(T.tot*T.fha/1000,2)+' t</td><td class="n">'+fmt(T.carb*T.fha/1000,2)+' t C</td><td class="n"></td><td class="n"><b>'+fmt(T.t*T.fha,2)+' t</b></td></tr></tfoot></table></div>';
+ /* En el teléfono, una ficha por árbol en lugar de la tabla ancha */
+ var fl=function(k,v){ return '<div><span>'+k+'</span><b>'+v+'</b></div>'; };
+ h+='<div class="bio-calc-m">'+P.A.map(function(o){ var t=o.t, c=o.c; return '<div class="bio-calc-a"><div class="bio-calc-h"><b>'+esc(t.placa)+' · '+esc(t.nombre||'')+'</b>'+(t.especie?'<i>'+esc(t.especie)+'</i>':'')+'<small>'+esc(bioEcuNombre(c.ecu))+'</small></div>'+
+   '<div class="bio-calc-g">'+fl('Circunferencia',fmt(c.cap,1)+' cm')+fl('DAP',fmt(c.D,1)+' cm')+fl('Altura',fmt(c.H,1)+' m'+(c.hEst?'*':''))+fl('Densidad',fmt(c.rho,2)+' g/cm³')+fl('Biomasa aérea',f4(c.agb)+' kg')+fl('Biomasa subterránea',f4(c.bgb)+' kg')+fl('Biomasa total',f4(c.tot)+' kg')+fl('Carbono',f4(c.carb)+' kg C')+fl('CO₂e',f4(c.co2kg)+' kg')+fl('CO₂e','<span class="bio-calc-t1">'+fmt(c.t,4)+' t</span>')+'</div></div>'; }).join('')+
+  '<div class="bio-calc-a bio-calc-tot"><div class="bio-calc-h"><b>Total de la parcela · '+T.n+' árboles</b></div><div class="bio-calc-g">'+fl('Biomasa aérea',f4(T.agb)+' kg')+fl('Biomasa subterránea',f4(T.bgb)+' kg')+fl('Biomasa total',f4(T.tot)+' kg')+fl('Carbono',f4(T.carb)+' kg C')+fl('CO₂e',f4(T.co2kg)+' kg')+fl('CO₂e',fmt(T.t,4)+' t')+fl('Por hectárea',fmt(T.t*T.fha,2)+' t CO₂e/ha')+fl('Biomasa total por hectárea',fmt(T.tot*T.fha/1000,2)+' t/ha')+'</div></div></div>';
+ h+='<p class="pista">Biomasa aérea con la ecuación alométrica de cada árbol. Subterránea = aérea contabilizada (aérea menos el descuento por intervención) × '+fmt(nv(S.perfil.rs),2)+'. Total = aérea contabilizada + subterránea. Carbono = total × '+fmt(nv(S.perfil.fc),2)+'. CO₂e = carbono × 44/12. Biomasa en kg de materia seca.'+(P.A.some(function(o){ return o.c.hEst; })?' * Altura estimada con el modelo altura-diámetro.':'')+'</p></details>';
+ return h; }
+
+/* Excel de biomasa: una hoja por parcela con fórmulas amarradas, resumen, ecuaciones y parámetros; 4 decimales, protegido */
+function bioEcuFormula(e,r,hEst){ if(!ecuCompleta(e))return null; var k=function(x){ var v=coefEcu(e,x); return isFinite(v)?'('+v+')':'0'; }, D='H'+r, H='I'+r, R='J'+r, cf=coefEcu(e,'cf'), CF=(cf>0)?'*('+cf+')':'';
+ var F={chave:k('a')+'*('+R+'*'+D+'^2*'+H+')^'+k('b'), dh:k('a')+'*('+D+'^2*'+H+')^'+k('b'), d:k('a')+'*'+D+'^'+k('b'),
+  log10:'10^('+k('a')+'+'+k('b')+'*LOG10('+D+')'+(isFinite(coefEcu(e,'c'))&&coefEcu(e,'c')?'+'+k('c')+'*LOG10('+H+')':'')+')',
+  ln:'EXP('+k('a')+'+'+k('b')+'*LN('+D+')'+(coefEcu(e,'c')?'+'+k('c')+'*LN('+H+')':'')+(coefEcu(e,'d')?'+'+k('d')+'*LN('+R+')':'')+')',
+  lnpol:'EXP('+k('a')+'+'+k('b')+'*LN('+D+')'+(coefEcu(e,'c')?'+'+k('c')+'*LN('+D+')^2':'')+(coefEcu(e,'e')?'+'+k('e')+'*LN('+D+')^3':'')+(coefEcu(e,'d')?'+'+k('d')+'*LN('+R+')':'')+')',
+  cuad:'MAX(0,'+k('a')+'+'+k('b')+'*'+D+'^2)', combi:'MAX(0,'+k('a')+'+'+k('b')+'*'+D+'^2+'+k('c')+'*'+H+'+'+k('d')+'*'+D+'^2*'+H+')'}[e.forma];
+ return F?'('+F+')'+CF:null; }
+async function bioExcel(){
+ var fp=pryActual()||{}, P=bioParcelasAnt().slice().sort(function(a,b){ return String(a.p.codigo).localeCompare(String(b.p.codigo),'es',{numeric:true}); });
+ if(!P.length){ msg('No hay parcelas para exportar'); return; }
+ var PRX=await protParaExportar(), cod=['ARR','BIO',String(fp.codigo||'BIO').replace(/[^A-Za-z0-9-]/g,''),hoy().replace(/-/g,'')].join('-');
+ var tituloX='Cálculo de biomasa y carbono de la sombra por árbol y por parcela';
+ var port=portadaExcel(tituloX,cod,[['Organización',S.perfil.organizacion||fp.empresa||''],['Estudio',(fp.nombre?fp.nombre+' · ':'')+(fp.codigo||'')],['Parcelas',String(P.length)],['Emisor','Programa ARRAIGO de JJ Global'],['Fecha de emisión',fechaDMA(hoy())],['Elaborado por',quienEdita()||''],['Estado del resultado','Medición propia de la organización, sin verificación independiente'],['Clasificación','Confidencial, de uso restringido a las partes del proyecto']],PRX.fijada);
+ var PAR=[[{b:'Parámetro'},{b:'Valor'},{b:'Uso y fuente'}],['Relación raíz/tallo (R)',nv(S.perfil.rs),'Biomasa subterránea = biomasa aérea contabilizada × R. IPCC 2006/2019, vol. 4, cap. 4, cuadro 4.4'],['Fracción de carbono (FC)',nv(S.perfil.fc),'Carbono = biomasa total × FC. IPCC 2006, vol. 4, cap. 4'],['Relación CO₂/C',{f:'44/12',v:44/12},'CO₂e = carbono × 44/12'],['Factor por hectárea','10000 / superficie de la parcela (m²)','Se aplica en la hoja Resumen'],['DAP','Circunferencia a 1,30 m ÷ π','Redondeado a 0,1 cm, como lo registra la aplicación']];
+ var usadas={}, hojas=[], RES=[[{b:'Parcela'},{b:'Productor'},{b:'Aldea'},{b:'Municipio'},{b:'Departamento'},{b:'Latitud'},{b:'Longitud'},{b:'Altitud msnm'},{b:'Piso'},{b:'Superficie m²'},{b:'Árboles'},{b:'Biomasa aérea kg'},{b:'Biomasa subterránea kg'},{b:'Biomasa total kg'},{b:'Carbono kg C'},{b:'CO₂e kg'},{b:'t CO₂e'},{b:'t CO₂e por hectárea'}]];
+ P.forEach(function(x){ var q=bioQ(x)||x.p, C=bioParcelaCalc(x.p), nom=String(x.p.codigo).replace(/[\\\/\?\*\[\]:]/g,'-').slice(0,31), ref="'"+nom.replace(/'/g,"''")+"'!";
+  var F=[[{b:'N.º'},{b:'Nombre común'},{b:'Especie'},{b:'Grupo'},{b:'Intervención'},{b:'Ecuación'},{b:'Circunferencia cm'},{b:'DAP cm'},{b:'Altura m'},{b:'Densidad g/cm³'},{b:'Biomasa aérea kg'},{b:'Descuento %'},{b:'Aérea contabilizada kg'},{b:'Biomasa subterránea kg'},{b:'Biomasa total kg'},{b:'Carbono kg C'},{b:'CO₂e kg'},{b:'t CO₂e'},{b:'t CO₂e contabilizada'},{b:'Estado'}]];
+  C.A.forEach(function(o,i){ var r=i+2, t=o.t, c=o.c, fe=c.ecu?bioEcuFormula(c.ecu,r,c.hEst):null, idE=c.ecu?String(c.ecu.idint||c.ecu.id||''):''; if(c.ecu)usadas[idE]=c.ecu;
+   var chk=fe?(function(){ try{ return true; }catch(e){ return false; } })():false;
+   F.push([t.placa,t.nombre||'',t.especie||'',t.grupo||'',t.clase||'I0',bioEcuNombre(c.ecu),
+    Math.round(c.cap*10)/10,{f:'ROUND(G'+r+'/PI(),1)',v:c.D},c.H,c.rho,
+    fe?{f:fe,v:c.agb}:c.agb,c.desc,{f:'K'+r+'*(1-L'+r+'/100)',v:c.acr},{f:"M"+r+"*'Parámetros'!$B$2",v:c.bgb},{f:'M'+r+'+N'+r,v:c.tot},{f:"O"+r+"*'Parámetros'!$B$3",v:c.carb},{f:'P'+r+'*44/12',v:c.co2kg},{f:'Q'+r+'/1000',v:c.co2kg/1000},
+    c.estado==='cuantificado'||c.estado==='extrapolado'?{f:'R'+r,v:c.t}:c.t,(c.estado||'')+(c.motivo?': '+c.motivo:'')]); });
+  var n=F.length, tr=n+1; F.push(['Total','','','','','','','','','',{f:'SUM(K2:K'+n+')',s:7},'',{f:'SUM(M2:M'+n+')',s:7},{f:'SUM(N2:N'+n+')',s:7},{f:'SUM(O2:O'+n+')',s:7},{f:'SUM(P2:P'+n+')',s:7},{f:'SUM(Q2:Q'+n+')',s:7},{f:'SUM(R2:R'+n+')',s:7},{f:'SUM(S2:S'+n+')',s:7},'']);
+  hojas.push({nombre:nom,filas:F,filtro:true,tabla:{filas:n-1},congelar:{x:2,y:1},anchos:[8,22,26,8,12,30,14,10,10,12,14,11,16,16,16,14,14,12,14,40],estilos:[4,4,4,4,4,4,2,2,2,2,2,2,2,2,2,2,2,2,2,4]});
+  var U=bioFincaPartes(x.f), v=(q&&q.visita)||{}, pz=bioPisoParcela(x), rr=RES.length+1;
+  RES.push([x.p.codigo,U.productor||'',U.aldea||'',U.municipio||'',U.departamento||'',v.lat||x.p.lat||'',v.lng||x.p.lng||'',pz.alt||'',String(pz.piso||'').replace(/\s*\(.*\)\s*$/,''),C.T.sup,C.T.n,
+   {f:ref+'K'+tr,v:C.T.agb},{f:ref+'N'+tr,v:C.T.bgb},{f:ref+'O'+tr,v:C.T.tot},{f:ref+'P'+tr,v:C.T.carb},{f:ref+'Q'+tr,v:C.T.co2kg},{f:ref+'S'+tr,v:C.T.t},{f:'Q'+rr+'*10000/J'+rr,v:C.T.t*C.T.fha}]); });
+ var nR=RES.length; RES.push(['Total','','','','','','','','',{f:'SUM(J2:J'+nR+')',s:7},{f:'SUM(K2:K'+nR+')',s:7},{f:'SUM(L2:L'+nR+')',s:7},{f:'SUM(M2:M'+nR+')',s:7},{f:'SUM(N2:N'+nR+')',s:7},{f:'SUM(O2:O'+nR+')',s:7},{f:'SUM(P2:P'+nR+')',s:7},{f:'SUM(Q2:Q'+nR+')',s:7},{f:'AVERAGE(R2:R'+nR+')',s:7}]);
+ RES.push(['El total por hectárea es el promedio de las parcelas. Medición propia de la organización: la existencia de la sombra se reporta aparte y no se suma ni se resta de la huella de producto.']);
+ var EC=[[{b:'Ecuación'},{b:'Identificador'},{b:'Forma'},{b:'a'},{b:'b'},{b:'c'},{b:'d'},{b:'Factor de corrección'},{b:'DAP mínimo cm'},{b:'DAP máximo cm'},{b:'Fuente'}]];
+ Object.keys(usadas).forEach(function(k){ var e=usadas[k], fo=(FORMAS_ECU.filter(function(z){ return z[0]===e.forma; })[0]||[])[1]||e.forma; EC.push([bioEcuNombre(e),k,fo,coefEcu(e,'a'),coefEcu(e,'b'),isFinite(coefEcu(e,'c'))?coefEcu(e,'c'):'',isFinite(coefEcu(e,'d'))?coefEcu(e,'d'):'',coefEcu(e,'cf')>0?coefEcu(e,'cf'):1,nv(e.dmin)||'',nv(e.dmax)||'',e.pub||'']); });
+ var bytes=xlsxLibro([port,
+  {nombre:'Resumen',filas:RES,filtro:true,tabla:{filas:nR-1},congelar:{x:1,y:1},anchos:[12,26,18,18,16,12,12,12,12,12,9,16,16,16,14,14,12,14],estilos:[4,4,4,4,4,2,2,9,4,9,9,2,2,2,2,2,2,2]}].concat(hojas).concat([
+  {nombre:'Ecuaciones',filas:EC,congelar:{x:1,y:1},anchos:[32,28,34,10,10,10,10,12,10,10,70],estilos:[4,4,4,2,2,2,2,2,9,9,4]},
+  {nombre:'Parámetros',filas:PAR,congelar:{x:0,y:1},anchos:[30,16,90],estilos:[4,2,4]}]),
+  {proteccion:PRX,encabezado:{izq:'JJ Global, Programa ARRAIGO',centro:tituloX,der:cod+', versión 01',pie:'JJ Global, '+contactoJJ()+'. Documento controlado del Sistema de Gestión de Calidad.'}});
+ var ok=await bajar('ARRAIGO-biomasa-'+String(fp.codigo||'estudio').replace(/[^\w-]/g,'-')+'-'+hoy()+'.xlsx',bytes);
+ if(ok){ try{ anotar('dato','Excel de biomasa descargado','',P.length+' parcelas',''); }catch(e){} }
+ return bytes; }
 function bioGuardarArbol(estado,forzar){
  var q=bioParcela(); if(!q)return; var L=q.individuos, i=L[BIO.i]; if(!i)return;
  /* Captura independiente (10/12/2026): en campo se mide la circunferencia a 1,30 m con cinta y la altura de hoy, sin ver
@@ -33163,6 +33242,7 @@ document.addEventListener('click',function(ev){
  else if(a==='hm-tomar'){ var ag=bioHmAngulo(); if(ag==null){ msg('Encienda el sensor y apunte primero'); return; } BIO_HM.tel[b.getAttribute('data-p')]=Math.round(ag*10)/10; bioHmRepintar(); }
  else if(a==='hm-usar'){ var Rh=bioHmCalc(); if(!(Rh.h>0))return; var tg=$(b.getAttribute('data-t')); if(tg)tg.value=String(Rh.h); BIO_HM.usado={k:BIO_HM.k,h:Rh.h,metodo:BIO_HM.modo==='telefono'?'telefono':'clino',d:Rh.d,c:Rh.c,b:Rh.b,unidad:BIO_HM.modo==='telefono'?'grados':BIO_HM.unidad}; BIO_HM.abierto=false; bioHmApagar(); bioHmRepintar(); msg('Altura '+fmt(Rh.h,1)+' m puesta en el campo. Revise y guarde el árbol'); }
  else if(a==='lev-estudio')bioLevEstudio();
+ else if(a==='excel-bio'){ b.disabled=true; bioExcel().then(function(){ b.disabled=false; },function(e){ b.disabled=false; msg('No se pudo preparar el Excel: '+((e&&e.message)||e)); }); }
  else if(a==='lev-nueva'){ BIO.levNueva=true; pintar(); setTimeout(function(){ var e=$('lev-prod'); if(e)e.focus(); },60); }
  else if(a==='lev-cancelar'){ BIO.levNueva=false; pintar(); }
  else if(a==='lev-crear')bioLevCrearParcela();
@@ -36104,6 +36184,7 @@ window.__central={
  cargarEjemplo:function(){ return cargarOccidente(); }
 };
 window.__nucleo=(function(){ var O={
+ bioParcelaCalc:function(q){ return bioParcelaCalc(q); }, bioExcel:function(){ return bioExcel(); },
  ir:function(v){return ir(v);}, pryActual:function(){return pryActual();}, capPosibleRepetida:function(r){return capPosibleRepetida(r);}, capRepPendientes:function(){return capRepPendientes();}, capRepResolver:function(id,si){return capRepResolver(id,si);}, capSinEvidencia:function(){return capSinEvidencia();}, bioNReq:function(c,m){return bioNReq(c,m);}, fincasN:function(){ return (S.fincas||[]).length+'/bio'+bioFincas().length+'/mod'+!!(S.perfil&&S.perfil.modBio); }, abrirProyecto:function(id){ abrirProyecto(id); pintarNav(); }, cds:function(){return CDS;}, cdsConciliacion:function(){return cdsConciliacion();}, cdsSustentos:function(){return cdsSustentos();}, cdsVerificar:function(){return cdsVerificar();}, cap:function(){return CAP;}, capSubir:function(f){return capSubir(f);}, capConfirmar:function(){return capConfirmar();}, capAnular:function(i,m){return capAnular(i,m);},
  capNormalizar:function(r,c){return capNormalizar(r,c);}, capPasos:function(l,c,f,q){return capPasos(capLinea(c,l),c,f,q);}, capUniLinea:function(c,l){return capUniLinea(capLinea(c,l));},
  presentacionesCalc:function(){return presentacionesCalc();},
