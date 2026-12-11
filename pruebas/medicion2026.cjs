@@ -58,6 +58,7 @@ const tesela=fs.existsSync('/tmp/claude-0/-home-claude/50bc9491-bd0b-522c-bcdd-3
  await p.evaluate(()=>window.scrollTo(0,document.body.scrollHeight)); await p.waitForTimeout(150); await p.screenshot({path:SAL+'/m26-parcela.png'});
  await p.evaluate(()=>document.querySelector('[data-bio="lev-cerrar"]').click()); await p.waitForTimeout(300);
  // cálculo por árbol en la parcela y Excel
+ await p.evaluate(()=>{ const d=document.querySelector('.bio-calc'); if(d)d.open=true; }); await p.waitForTimeout(100);
  const calc=await p.evaluate(()=>{ const d=document.querySelector('.bio-calc'); return d?d.innerText.replace(/\n/g,' | '):''; });
  await p.evaluate(()=>{ const d=document.querySelector('.bio-calc'); d.scrollIntoView({block:'start'}); window.scrollBy(0,-70); }); await p.waitForTimeout(150); await p.screenshot({path:SAL+'/m26-calc.png'});
  await p.evaluate(()=>{ const d=document.querySelector('.bio-calc-m .bio-fxd'); d.open=true; d.scrollIntoView({block:'start'}); window.scrollBy(0,-160); }); await p.waitForTimeout(150); await p.screenshot({path:SAL+'/m26-fx-movil.png'});
