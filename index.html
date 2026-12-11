@@ -2352,6 +2352,7 @@ table.bio-levt{width:100%;font-size:14px}table.bio-levt th,table.bio-levt td{pad
 .bio-fxpc{margin-top:10px}.bio-fxpc h4{margin:6px 0}
 @media (max-width:700px){.bio-fxpc{display:none}.bio-fx div{grid-template-columns:1fr}}
 .bio-nc{font-size:11px;color:#9a6b00;white-space:normal}.bio-nc-p{margin:6px 0 0;font-size:12.5px;color:#7a5600;background:rgba(215,162,26,.12);border-radius:8px;padding:6px 8px}
+#v-bio .bio-in.bio-rojo{border-color:#c0392b!important;background:rgba(192,57,43,.06);box-shadow:0 0 0 2px rgba(192,57,43,.25)}#v-bio .bio-in.bio-rojo input{color:#b03020}.bio-dapf.bio-rojo{background:rgba(192,57,43,.08);border-color:rgba(192,57,43,.45)}.bio-dapf-x{margin-top:6px;color:#b03020;font-weight:600;font-size:14px}
 </style>
 <style id="cx-estilos">
 .arc-arbol{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}.arc-grupo{border:1px solid var(--borde,#d9d4c7);border-radius:10px;padding:8px}.arc-gt{font-weight:700;font-size:.85rem;margin-bottom:6px}.arc-c{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;background:transparent;border:0;border-radius:6px;padding:5px 6px;font-size:.85rem;cursor:pointer}.arc-c:hover{background:rgba(0,0,0,.05)}.arc-c.activo{background:var(--m8,#e6efe9);font-weight:700}.arc-c b{font-variant-numeric:tabular-nums;opacity:.75}
@@ -32752,9 +32753,18 @@ function bioHmEncender(){
 }
 function bioHmMetodo(k,H){ var u=BIO_HM.usado; if(u&&u.k===k&&Math.abs(u.h-H)<0.05){ var o={metodo:u.metodo,dist:u.d,copa:u.c,base:u.b,unidad:u.unidad,fecha:new Date().toISOString()}; BIO_HM.usado=null; return o; } return {metodo:'escrita'}; }
 /* Apartado del cálculo del DAP a partir de la circunferencia (10/12/2026): se muestra la fórmula y su aplicación con el dato de hoy */
-function bioDapFormula(v){ var c=numDe(v);
+/* Umbral de DAP de la sombra (10 cm por protocolo, o el que fije el estudio). Desde el 10/12/2026 un árbol por debajo
+   del umbral no se puede registrar: el campo se marca en rojo y no deja guardar. */
+function bioUmbral(){ var u=umbralDe({estrato:'sombra'}); return u>0?u:10; }
+function bioCapMin(){ return Math.round(bioUmbral()*Math.PI*10)/10; }
+function bioBajoUmbral(cap){ var c=numDe(cap); return c>0&&c<bioCapMin(); }
+function bioDapFormula(v){ var c=numDe(v), U=bioUmbral(), bajo=bioBajoUmbral(v);
  return '<small>CÁLCULO DEL DAP</small><div class="bio-dapf-f">DAP = Circunferencia ÷ π</div>'+
-  (c>0?'<div class="bio-dapf-a">DAP = '+fmt(c,1)+' cm ÷ 3.1416 = <b>'+fmt(c/Math.PI,1)+' cm</b></div>':'<div class="bio-dapf-a">Escriba la circunferencia para ver el DAP</div>'); }
+  (c>0?'<div class="bio-dapf-a">DAP = '+fmt(c,1)+' cm ÷ 3.1416 = <b>'+fmt(c/Math.PI,1)+' cm</b></div>':'<div class="bio-dapf-a">Escriba la circunferencia para ver el DAP</div>')+
+  (bajo?'<div class="bio-dapf-x">DAP menor de '+fmt(U,0)+' cm (circunferencia menor de '+fmt(bioCapMin(),1)+' cm): este árbol no entra en la medición y no se puede registrar.</div>':''); }
+function bioUmbralMarcar(){ var i=$('bio-cap'); if(!i)return; var bajo=bioBajoUmbral(i.value), w=i.closest('.bio-in'), f=$('bio-dapc');
+ if(w)w.classList.toggle('bio-rojo',bajo); if(f)f.classList.toggle('bio-rojo',bajo);
+ Array.prototype.forEach.call(document.querySelectorAll('[data-bio="lev-guardar"],[data-bio="lev-forzar"]'),function(b){ b.disabled=bajo; }); }
 /* ---------- Medición 2026: estudio y levantamiento en campo ---------- */
 function bioLevEstudio(){
  var fp=pryActual(); if(!fp){ msg('Abra primero el estudio de la empresa'); return; }
@@ -32842,7 +32852,8 @@ function bioLevArbolHTML(q,t,ed){
  h+='<label for="lev-placa">Número del árbol (placa)</label><div class="bio-in"><input id="lev-placa" type="text" inputmode="numeric" value="'+esc(BIO.levPlaca!=null?BIO.levPlaca:(t.placa||''))+'" autocomplete="off"></div>';
  h+='<label for="lev-nom">Nombre común del árbol</label><div class="bio-in"><input id="lev-nom" type="text" list="lev-dl-esp" value="'+esc(BIO.levNom!=null?BIO.levNom:(t.nombre||''))+'" autocomplete="off" placeholder="Guama, laurel, cedro…"></div><datalist id="lev-dl-esp">'+esp.map(function(e){ return '<option value="'+esc(String(e[0]).split(',')[0].trim())+'">'+esc(e[1])+'</option>'; }).join('')+'</datalist>';
  h+=bioArbolGpsHtml(q,BIO.i,ed);
- h+='<label for="bio-cap">Circunferencia a 1,30 m</label><div class="bio-in"><input id="bio-cap" type="text" inputmode="decimal" value="'+esc(capV)+'" autocomplete="off"><span>cm</span></div>'+
+ setTimeout(bioUmbralMarcar,0);
+ h+='<label for="bio-cap">Circunferencia a 1,30 m · desde '+fmt(bioCapMin(),1)+' cm (DAP '+fmt(bioUmbral(),0)+' cm)</label><div class="bio-in"><input id="bio-cap" type="text" inputmode="decimal" value="'+esc(capV)+'" autocomplete="off"><span>cm</span></div>'+
   '<div class="bio-dapf" id="bio-dapc">'+bioDapFormula(capV)+'</div>'+
   '<label for="bio-alt">Altura</label><div class="bio-in"><input id="bio-alt" type="text" inputmode="decimal" value="'+esc(altV)+'" autocomplete="off"><span>m</span></div>'+(ed?bioHmHTML('bio-alt',q.id+'|'+BIO.i):'');
  if(BIO.aviso)h+='<p class="bio-alerta">'+esc(BIO.aviso)+' <button type="button" class="mini" data-bio="lev-forzar">Guardar igual</button></p>';
@@ -32861,8 +32872,9 @@ function bioLevGuardarArbol(forzar,sig){
  if(!nom){ msg('Escriba el nombre común del árbol'); return; }
  if(!(C>0)){ msg('Escriba la circunferencia a 1,30 m'); return; }
  if(!(H>0)){ msg('Escriba la altura'); return; }
- var D=Math.round(C/Math.PI*10)/10;
- if(!forzar&&(C<15.7||C>950)){ BIO.aviso='Una circunferencia de '+fmt(C,1)+' cm (DAP de '+fmt(D,1)+' cm) está fuera de lo común'+(C<15.7?'; el protocolo mide árboles de 5 cm de DAP o más (circunferencia de 15,7 cm)':'')+'. Revise la medida; si está bien, toque «Guardar igual».'; pintar(); return; }
+ var D=Math.round(C/Math.PI*10)/10, Uu=bioUmbral();
+if(bioBajoUmbral(C)){ msg('DAP de '+fmt(D,1)+' cm: menor de '+fmt(Uu,0)+' cm, este árbol no se registra'); bioUmbralMarcar(); var ic=$('bio-cap'); if(ic)ic.focus(); return; }
+ if(!forzar&&C>950){ BIO.aviso='Una circunferencia de '+fmt(C,1)+' cm (DAP de '+fmt(D,1)+' cm) está fuera de lo común. Revise la medida; si está bien, toque «Guardar igual».'; pintar(); return; }
  if(!forzar&&(H<1.3||H>45)){ BIO.aviso='Una altura de '+fmt(H,1)+' m está fuera de lo común para un árbol de sombra. Revise la lectura; si está bien, toque «Guardar igual».'; pintar(); return; }
  var e=bioEspecieDe(nom);
  t.placa=pl; t.nombre=nom; t.especie=e?e[1]:''; t.grupo=e?e[2]:'B'; t.rho=e?String(e[3]):''; t.cap=String(C); t.dap=String(D); t.altura=String(H); t.medidaCon='circunferencia';
@@ -33019,6 +33031,7 @@ function bioAgregarNuevo(){
  if(!pl){ msg('Escriba la placa del árbol nuevo'); return; }
  if(q.individuos.some(function(x){ return String(x.placa).toUpperCase()===pl.toUpperCase(); })){ msg('Esa placa ya existe en la parcela'); return; }
  if(!(D>0)){ msg('Escriba la circunferencia a 1,30 m'); return; }
+if(bioBajoUmbral(Cn)){ msg('DAP de '+fmt(D,1)+' cm: menor de '+fmt(bioUmbral(),0)+' cm, este árbol no se registra'); return; }
  if(!(H>0)){ msg('Escriba la altura'); return; }
  var e=bioEspecieDe(et);
  q.individuos.push({placa:pl,especie:e?e[1]:et,nombre:e?e[0]:et,grupo:e?e[2]:'B',rho:e?String(e[3]):'',cap:String(Cn),dap:String(D),altura:String(H),medidaCon:'circunferencia',altMetodo:bioHmMetodo(q.id+'|nuevo',H),caso:'normal',estrato:'sombra',clase:'I0',
@@ -33326,7 +33339,7 @@ document.addEventListener('change',function(ev){
 });
 document.addEventListener('keydown',function(ev){ if(vista!=='bio'||ev.key!=='Enter'||!ev.target)return; if(ev.target.id==='bio-cap'){ ev.preventDefault(); var al=$('bio-alt'); if(al)al.focus(); } else if(ev.target.id==='bio-alt'){ ev.preventDefault(); if(esLev())bioLevGuardarArbol(false,false); else bioGuardarArbol('normal',false); } });
 document.addEventListener('input',function(ev){ var hm=ev.target&&ev.target.getAttribute&&ev.target.getAttribute('data-hm'); if(hm){ BIO_HM[hm]=ev.target.value; var R=bioHmCalc(), c=ev.target.closest('.bio-hm-c'); if(c){ var rr=c.querySelector('.bio-hm-r'); if(rr)rr.innerHTML=R.h!=null?'Altura calculada: <b>'+fmt(R.h,1)+' m</b>':'Escriba la distancia y las dos lecturas'; var us=c.querySelector('[data-bio="hm-usar"]'); if(us)us.disabled=!(R.h>0); var al=c.querySelector('.bio-alerta'); if(R.av.length){ if(!al){ al=document.createElement('p'); al.className='bio-alerta'; c.insertBefore(al,us); } al.textContent=R.av.join(' '); } else if(al)al.remove(); } return; }
- if(!ev.target||ev.target.id!=='bio-cap')return; var e=$('bio-dapc'); if(e)e.innerHTML=bioDapFormula(ev.target.value); });
+ if(!ev.target||ev.target.id!=='bio-cap')return; var e=$('bio-dapc'); if(e)e.innerHTML=bioDapFormula(ev.target.value); if(esLev())bioUmbralMarcar(); });
 
 /* EVOLUCION */
 /* ====================================================================
