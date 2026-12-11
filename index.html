@@ -7597,7 +7597,7 @@ async function cargarDeLaBaseAhora(){
     else { S.capBase={}; } }
    if(crg&&crg.exists&&crg.data){ S.capBase={}; var loc={}; (S.registros||[]).forEach(function(r){loc[r.id]=r;});
     (crg.data.registros||[]).forEach(function(r){ if(!loc[r.id]){ (S.registros=S.registros||[]).push(r); loc[r.id]=r; } else if(r.estado==='anulado'&&loc[r.id].estado!=='anulado'){ loc[r.id].estado='anulado'; loc[r.id].motivoAnula=r.motivoAnula; } });
-    var cb=crg.data.capBase||{}; S.capBase=S.capBase||{}; Object.keys(cb).forEach(function(k){ if(!S.capBase[k])S.capBase[k]=cb[k]; });
+    var cb=crg.data.capBase||{}; S.capBase=S.capBase||{}; Object.keys(cb).forEach(function(k){ if(!S.capBase[k]||(cb[k]&&cb[k].manual&&cb[k].manual>(S.capBase[k].manual||'')))S.capBase[k]=cb[k]; });
     /* Facturas que este equipo tiene y el servidor todavía no: se vuelven a subir (el servidor las suma, no reemplaza) */
     var enSrv={}; (crg.data.registros||[]).forEach(function(r){ enSrv[r.id]=1; }); if((S.registros||[]).some(function(r){ return r&&!enSrv[r.id]; }))marcar('captura/registros'); }
    setTimeout(capConciliar,2500); }catch(e){}
@@ -25862,6 +25862,11 @@ function capSinEvidenciaHTML(){ var L=capSinEvidencia(); if(!L.length||!puedeEdi
  return '<div class="aviso-rep aviso-evi"><b>Dato sin factura en '+L.length+' fuente'+(L.length===1?'':'s')+'</b><span>Cantidad anotada aparte, sin factura que la respalde. Escriba de dónde sale y deje el respaldo en el Archivo de evidencias, o iguale la fuente a sus facturas.</span>'+
   L.map(function(x){ return '<div class="rep-f"><div><b>'+esc(x.l.et)+'</b><small>'+fmt(x.base,2)+' '+esc(x.l.un||'')+' sin factura</small><input type="text" class="evi-mot" data-evi-mot="'+esc(x.ref)+'" placeholder="De dónde sale (p. ej. bitácora de taller enero 2026)"></div>'+
    '<button type="button" class="mini" data-evi-ok="'+esc(x.ref)+'">Guardar respaldo</button><button type="button" class="mini" data-evi-quitar="'+esc(x.ref)+'">Igualar a facturas</button></div>'; }).join('')+'</div>'; }
+/* Cantidad escrita a mano en una fuente que también tiene facturas: lo que excede la suma de facturas queda como anotado
+   aparte (dato sin factura, con su aviso de respaldo). Es la única vía, además de la carga inicial, que mueve esa base. */
+function capFijarManual(cat,lid,fid){ try{ var l=capLinea(cat,lid); if(!l)return; var ref=refLinea(l,cat,cat==='finca'?(fid||null):null); S.capBase=S.capBase||{}; var e=S.capBase[ref]; if(!e)return;
+ var st=cat==='org'?S.beneficio:(S.insumos[fid]||{}), v=numDe((st.valores||{})[lid]); if(!isFinite(v))v=0; var suma=capSumaRef(ref), b=Math.max(0,Math.round((v-suma)*1e6)/1e6);
+ if(Math.abs(b-nv(e.base))>0.005){ e.base=b; delete e.respaldo; } e.suma=suma; e.manual=new Date().toISOString(); marcar('captura/registros'); }catch(x){} }
 function capEviGuardar(ref,motivo){ var e=(S.capBase||{})[ref]; if(!e||!motivo)return;
  e.respaldo={motivo:motivo,por:quienEdita(),cuando:new Date().toISOString()}; marcar('captura/registros');
  var pa=partesRef(ref); anotar('dato','Respaldo de dato sin factura · '+(pa&&pa.l?pa.l.et:ref),'',fmt(nv(e.base),2),motivo); guardarLocal(); pintar(); }
@@ -26170,7 +26175,11 @@ function capRecalcular(ref){
  var e=S.capBase[ref], falta=!(p.l.id in st.valores)||st.valores[p.l.id]==null, actual=numDe(st.valores[p.l.id]); if(!isFinite(actual))actual=0;
  /* Si el renglón desapareció del inventario (otro equipo guardó el inventario sin él, 09/12/2026), se repone con lo
     anotado aparte que ya tenía más la suma de sus facturas; nunca se toma como si alguien lo hubiera puesto en cero */
- var base=e?(falta?nv(e.base):Math.max(0,actual-(e.suma||0))):actual;
+ /* Lo anotado aparte solo cambia cuando alguien escribe la cantidad a mano (capFijarManual) o la iguala a sus facturas
+    (11/12/2026). Antes se deducía como «valor actual − última suma conocida»: cuando el valor llegaba de otro equipo con
+    más facturas que la suma guardada en este, la diferencia se tomaba como dato sin factura y esas facturas se contaban
+    dos veces (34 481 L de diésel en CFC2026). */
+ var base=e?nv(e.base):actual;
  var suma=capSumaRef(ref), nuevo=Math.round((base+suma)*1e6)/1e6;
  S.capBase[ref]={base:base,suma:suma,uLitros:true};
  if(nuevo!==actual){
@@ -34307,7 +34316,7 @@ document.addEventListener('input',function(ev){
   var hcat=t.dataset.cat, hfid=t.dataset.fid||null;
   var st2=(hcat==='org')?S.beneficio:(S.insumos[hfid]=S.insumos[hfid]||{});
   st2.valores=st2.valores||{}; st2.conversiones=st2.conversiones||{};
-  if(t.dataset.hojaDato)st2.valores[t.dataset.hojaDato]=t.value;
+  if(t.dataset.hojaDato){ st2.valores[t.dataset.hojaDato]=t.value; capFijarManual(hcat==='org'?'org':'finca',t.dataset.hojaDato,hfid); }
   else st2.conversiones[t.dataset.hojaConv]=t.value;
   marcar((hcat==='org')?'beneficio/actual':('insumos/'+hfid));
   pintarHojaViva(); return;}
@@ -34582,7 +34591,7 @@ document.addEventListener('input',function(ev){
  if(t.dataset.ods){S.ods[t.dataset.ods]=S.ods[t.dataset.ods]||{}; S.ods[t.dataset.ods].valor=t.value; marcar('ods/declaracion'); return;}
  if(t.dataset.conv){var stc=estadoInsumo(); if(!stc)return; stc.conversiones=stc.conversiones||{};
   stc.conversiones[t.dataset.conv]=t.value; marcar(rutaInsumo()); pintar(); return;}
- if(t.dataset.linea){var st=estadoInsumo(); if(!st)return; st.valores[t.dataset.linea]=t.value;
+ if(t.dataset.linea){var st=estadoInsumo(); if(!st)return; st.valores[t.dataset.linea]=t.value; capFijarManual(vista==='ben'?'org':'finca',t.dataset.linea,vista==='ben'?null:sel.finca);
   marcar(rutaInsumo()); actualizarInsumos(); return;}
  if(t.dataset.prod!==undefined&&t.dataset.prod){var s2=estadoInsumo(); if(s2){s2.produccion=t.value;marcar(rutaInsumo());} return;}
  if(t.dataset.destino&&sel.poda){var d=S.podas.find(function(x){return x.id===sel.poda;});
@@ -36445,6 +36454,7 @@ window.__nucleo=(function(){ var O={
  arcImportarIndice:function(L){return arcImportarIndice(L);},
  marcar:function(r){return marcar(r);}, anotar:function(a,b,c,d,e){return anotar(a,b,c,d,e);}, guardarLocal:function(){return guardarLocal();},
  numTxt:function(v,d){return numTxt(v,d);}, capAnular:function(id,m){return capAnular(id,m);},
+ capBaseDe:function(cat,lid,fid){ var l=capLinea(cat,lid); return l?(S.capBase||{})[refLinea(l,cat,fid||null)]||null:null; }, valorFuente:function(lid){ return ((S.beneficio||{}).valores||{})[lid]; }, fijarValorFuente:function(lid,v){ S.beneficio.valores=S.beneficio.valores||{}; S.beneficio.valores[lid]=String(v); },
  capRecalcularLinea:function(cat,lid,fid){ var l=capLinea(cat,lid); if(l)capRecalcular(refLinea(l,cat,fid||null)); },
  repetidasTodas:function(){ var f=[]; ['org','finca'].forEach(function(c){ lineasDe(c).forEach(function(l){ f.push({l:l,cat:c}); }); }); return calcRepetidas({filas:f}); },
  arcDe:function(x){return arcDe(x);},
