@@ -47,7 +47,8 @@ const tesela=fs.existsSync('/tmp/claude-0/-home-claude/50bc9491-bd0b-522c-bcdd-3
  await p.evaluate(()=>document.querySelector('[data-bio="lev-guardar"][data-sig="1"]').click()); await p.waitForTimeout(300);
  const placa2=await p.inputValue('#lev-placa');
  await arbol('Laurel','62,8','14',true);
- await arbol('Árbol desconocido','40','7',false);
+ await arbol('Árbol desconocido','40','7',true);
+ await arbol('Nogal','26','6',false);
  const arb=await p.evaluate(()=>{ const q=(window.__nucleo.estado().parcelas||[]).find(x=>x.bioLev); return q.individuos.map(t=>[t.placa,t.nombre,t.especie,t.cap,t.dap,t.altura,!!t.pendiente]); });
  await p.evaluate(()=>window.scrollTo(0,document.body.scrollHeight)); await p.waitForTimeout(150); await p.screenshot({path:SAL+'/m26-parcela.png'});
  await p.evaluate(()=>document.querySelector('[data-bio="lev-cerrar"]').click()); await p.waitForTimeout(300);
@@ -56,6 +57,7 @@ const tesela=fs.existsSync('/tmp/claude-0/-home-claude/50bc9491-bd0b-522c-bcdd-3
  await p.evaluate(()=>{ const d=document.querySelector('.bio-calc'); d.scrollIntoView({block:'start'}); window.scrollBy(0,-70); }); await p.waitForTimeout(150); await p.screenshot({path:SAL+'/m26-calc.png'});
  await p.evaluate(()=>{ const d=document.querySelector('.bio-calc-m .bio-fxd'); d.open=true; d.scrollIntoView({block:'start'}); window.scrollBy(0,-160); }); await p.waitForTimeout(150); await p.screenshot({path:SAL+'/m26-fx-movil.png'});
  const fx=await p.evaluate(()=>document.querySelector('.bio-calc-m .bio-fx').innerText.replace(/\n/g,' | ')); console.log('fx',fx);
+ const nog=await p.evaluate(()=>{ const c=[...document.querySelectorAll('.bio-calc-m .bio-calc-a')].find(x=>/Nogal/.test(x.innerText)); c.querySelector('.bio-fxd').open=true; c.scrollIntoView({block:'start'}); window.scrollBy(0,-80); return c.innerText.replace(/\n/g,' | '); }); await p.waitForTimeout(150); await p.screenshot({path:SAL+'/m26-nogal.png'}); console.log('nogal',nog); global.NOG=nog;
  await p.setViewportSize({width:1366,height:900}); await p.waitForTimeout(300); await p.evaluate(()=>{ const d=document.querySelector('.bio-calc'); d.scrollIntoView({block:'start'}); window.scrollBy(0,-80); }); await p.waitForTimeout(200); await p.screenshot({path:SAL+'/m26-calc-pc.png'}); await p.evaluate(()=>{ const d=document.querySelector('.bio-fxpc .bio-fxd'); d.open=true; document.querySelector('.bio-fxpc').scrollIntoView({block:'start'}); window.scrollBy(0,-120); }); await p.waitForTimeout(150); await p.screenshot({path:SAL+'/m26-fx-pc.png'}); await p.setViewportSize({width:390,height:844}); await p.waitForTimeout(200);
  const T=await p.evaluate(()=>{ const q=(window.__nucleo.estado().parcelas||[]).find(x=>x.bioLev); return window.__nucleo.bioParcelaCalc(q).T; });
  const xls=await p.evaluate(async()=>{ const b=await window.__nucleo.bioExcel(); return b?Array.from(b):null; }).catch(e=>'ERR '+e.message);
@@ -73,6 +75,6 @@ const tesela=fs.existsSync('/tmp/claude-0/-home-claude/50bc9491-bd0b-522c-bcdd-3
  const ficha=await p.evaluate(()=>{ const f=document.getElementById('blm-ficha'); return f&&!f.hidden?f.innerText.replace(/\n/g,' | '):''; });
  await p.evaluate(()=>{ document.querySelector('#blm').scrollIntoView({block:'start'}); window.scrollBy(0,-70); }); await p.waitForTimeout(400); await p.screenshot({path:SAL+'/m26-ficha.png'});
  const archivado=await p.evaluate(()=>{ try{ return JSON.parse(localStorage.getItem('arraigo-proyectos-v1')).proy.find(x=>x.id==='pry-bio').estado; }catch(e){ return '?'; } });
- const ok=hayBoton&&est.modo==='lev'&&est.cod==='MEDICION-2026'&&est.parcelas===0&&par.cod==='M26-001'&&par.lat>14.6&&placa1==='1'&&placa2==='2'&&arb.length===3&&arb[0][3]==='94.2'&&arb[0][4]==='30'&&arb[2][2]===''&&!arb.some(t=>t[6])&&/María Elena Romero/.test(tabla)&&/Las Flores, Corquín/.test(tabla)&&/Cerrada/.test(tabla)&&/Parcelas cerradas \| 1 \/ 1/.test(tablero)&&/Productor \| María Elena Romero/.test(ficha)&&/Aldea \| Las Flores/.test(ficha)&&/Municipio \| Corquín, Copán/.test(ficha)&&archivado==='archivado';
+ const ok=/CO₂e \| 0\.0\d{3} t/.test(global.NOG||'')&&/Contabilizado \| 0\.0000 t/.test(global.NOG||'')&&/bajo el umbral de 10 cm/.test(global.NOG||'')&&hayBoton&&est.modo==='lev'&&est.cod==='MEDICION-2026'&&est.parcelas===0&&par.cod==='M26-001'&&par.lat>14.6&&placa1==='1'&&placa2==='2'&&arb.length===4&&arb[0][3]==='94.2'&&arb[0][4]==='30'&&arb[2][2]===''&&!arb.some(t=>t[6])&&/María Elena Romero/.test(tabla)&&/Las Flores, Corquín/.test(tabla)&&/Cerrada/.test(tabla)&&/Parcelas cerradas \| 1 \/ 1/.test(tablero)&&/Productor \| María Elena Romero/.test(ficha)&&/Aldea \| Las Flores/.test(ficha)&&/Municipio \| Corquín, Copán/.test(ficha)&&archivado==='archivado';
  console.log(JSON.stringify({hayBoton,est,par,placa1,placa2,arb,tabla:tabla.slice(0,300),tablero:tablero.slice(0,300),ficha:ficha.slice(0,400),archivado}));
  console.log(ok?'OK: Medición 2026 desde cero':'FALLA'); console.log('errores',errs.slice(0,5)); await b.close(); process.exit(ok?0:1); })();
