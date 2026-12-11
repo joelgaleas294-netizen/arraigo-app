@@ -29395,20 +29395,30 @@ function svgPareto(filas){
 /* Columnas apiladas por mes */
 function svgMeses(meses,series){
  if(!meses.length||!series.length)return '';
- var W=640, H=230, x0=46, x1=W-10, y0=14, y1=H-46, n=meses.length, bw=(x1-x0)/n;
+ var W=640, x0=46, x1=W-10, y0=14, n=meses.length, bw=(x1-x0)/n;
+ var LEY=[], lxx=x0, fil=0; series.forEach(function(s){ var et=s.et.length>30?s.et.slice(0,29)+'…':s.et, an=Math.min(300,26+et.length*5.2); if(lxx+an>x1&&lxx>x0){ fil++; lxx=x0; } LEY.push({et:et,c:s.c,x:lxx,f:fil}); lxx+=an; });
+ var H=200+(fil+1)*14, y1=H-34-(fil+1)*14;
  var tot=meses.map(function(m){ return series.reduce(function(a,s){return a+(s.v[m]||0);},0); }), mx=Math.max.apply(null,tot.concat([1e-9]));
  var paso=Math.pow(10,Math.floor(Math.log10(mx))); if(mx/paso<2)paso/=5; else if(mx/paso<5)paso/=2;
  var h='<svg class="svg-g" viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Emisiones por mes" style="font-family:Times New Roman,Times,serif">';
  var dec=paso<1?Math.ceil(-Math.log10(paso)):0; for(var g=0;g<=mx+1e-9;g+=paso){ var y=y1-(y1-y0)*g/mx; h+='<line x1="'+x0+'" x2="'+x1+'" y1="'+y.toFixed(1)+'" y2="'+y.toFixed(1)+'" stroke="#e3e7e1"/><text x="'+(x0-5)+'" y="'+(y+3).toFixed(1)+'" font-size="9" text-anchor="end" fill="#8a948f">'+fmt(g,dec)+'</text>'; }
  meses.forEach(function(m,i){ var acc=0, x=x0+i*bw+bw*0.14, w=bw*0.72;
-  series.forEach(function(s,k){ var v=s.v[m]||0; if(!(v>0))return; var bh=(y1-y0)*v/mx; h+='<rect x="'+x.toFixed(1)+'" y="'+(y1-acc-bh).toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+bh.toFixed(1)+'" fill="'+s.c+'"><title>'+esc(mesNom(m))+' · '+esc(s.et)+': '+fmt(v,2)+' t CO₂e</title></rect>'; acc+=bh; });
+  series.forEach(function(s,k){ var v=s.v[m]||0; if(!(v>0))return; var bh=Math.max(2,(y1-y0)*v/mx); h+='<rect x="'+x.toFixed(1)+'" y="'+(y1-acc-bh).toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+bh.toFixed(1)+'" fill="'+s.c+'"><title>'+esc(mesNom(m))+' · '+esc(s.et)+': '+fmt(v,2)+' t CO₂e</title></rect>'; acc+=bh; });
   if(tot[i]>0)h+='<text x="'+(x+w/2).toFixed(1)+'" y="'+(y1-acc-3).toFixed(1)+'" font-size="8.5" text-anchor="middle" fill="#1d2522">'+fmt(tot[i],tot[i]<10?1:0)+'</text>';
   h+='<text x="'+(x+w/2).toFixed(1)+'" y="'+(y1+13)+'" font-size="9" text-anchor="middle" fill="#3f4a44">'+esc(mesNom(m).slice(0,3))+'</text>';
   if(i===0||m.slice(5)==='01')h+='<text x="'+(x+w/2).toFixed(1)+'" y="'+(y1+25)+'" font-size="8.5" text-anchor="middle" fill="#8a948f">'+m.slice(0,4)+'</text>';
  });
- var lx=x0; h+='<g font-size="9" fill="#3f4a44">';
- series.forEach(function(s){ var et=s.et.length>24?s.et.slice(0,23)+'…':s.et; h+='<rect x="'+lx+'" y="'+(H-12)+'" width="9" height="9" fill="'+s.c+'"/><text x="'+(lx+12)+'" y="'+(H-4)+'">'+esc(et)+'</text>'; lx+=Math.min(170,26+et.length*5.2); });
+ h+='<g font-size="9" fill="#3f4a44">';
+ LEY.forEach(function(L){ var yy=y1+34+L.f*14; h+='<rect x="'+L.x+'" y="'+(yy-8)+'" width="9" height="9" fill="'+L.c+'"/><text x="'+(L.x+12)+'" y="'+yy+'">'+esc(L.et)+'</text>'; });
  return h+'</g></svg>';
+}
+function dshTablaMeses(meses,series){
+ var f2=function(v){ return v>0?fmt(v,v<1?3:2):'–'; };
+ var h='<details class="dsh-tm" style="margin-top:10px"><summary style="cursor:pointer;font-weight:600">Ver toneladas por fuente y mes (incluye las fuentes pequeñas)</summary><div class="tabla-caja" style="margin-top:8px"><table><thead><tr><th>Fuente</th>'+meses.map(function(m){return '<th>'+esc(mesNom(m).slice(0,3))+'</th>';}).join('')+'<th>Total t CO₂e</th></tr></thead><tbody>';
+ var tot={}, tg=0;
+ series.forEach(function(s){ var t=0; h+='<tr><td><span style="display:inline-block;width:9px;height:9px;background:'+s.c+';margin-right:6px"></span>'+esc(s.et)+'</td>'+meses.map(function(m){ var v=s.v[m]||0; t+=v; tot[m]=(tot[m]||0)+v; return '<td style="text-align:right">'+f2(v)+'</td>'; }).join('')+'<td style="text-align:right"><b>'+f2(t)+'</b></td></tr>'; tg+=t; });
+ h+='<tr><td><b>Total</b></td>'+meses.map(function(m){ return '<td style="text-align:right"><b>'+f2(tot[m]||0)+'</b></td>'; }).join('')+'<td style="text-align:right"><b>'+f2(tg)+'</b></td></tr>';
+ return h+'</tbody></table></div><p class="pista" style="margin-top:6px">Las fuentes pequeñas se dibujan con una franja mínima para que se vean; el valor exacto está en esta tabla y al pasar el cursor sobre cada barra.</p></details>';
 }
 function dshMensual(){
  var X=cxFuentes(), I=cxIndice(X), rep={}, PE=cxPeriodo(), porL={}, meses={};
@@ -29419,8 +29429,8 @@ function dshMensual(){
  var mensual=[], ciclo=[];
  Object.keys(porL).forEach(function(k){ var o=porL[k]; (Object.keys(o.v).length>=3?mensual:ciclo).push(o); });
  mensual.sort(function(a,b){return b.t-a.t;});
- var cols=['#1f3a5f','#3b8e6b','#c9993d','#2f6f8a','#b8452f'], series=mensual.slice(0,4).map(function(o,i){ return {et:o.et,v:o.v,c:cols[i]}; });
- if(mensual.length>4){ var otr={et:'Otras fuentes mensuales',v:{},c:'#9aa39d'}; mensual.slice(4).forEach(function(o){ Object.keys(o.v).forEach(function(m){ otr.v[m]=(otr.v[m]||0)+o.v[m]; }); }); series.push(otr); }
+ var cols=['#1f3a5f','#3b8e6b','#c9993d','#2f6f8a','#b8452f','#7a4e9c','#8a9a3b','#d16f8f'], series=mensual.slice(0,8).map(function(o,i){ return {et:o.et,v:o.v,c:cols[i],t:o.t}; });
+ if(mensual.length>8){ var otr={et:'Otras fuentes mensuales',v:{},c:'#9aa39d'}; mensual.slice(8).forEach(function(o){ Object.keys(o.v).forEach(function(m){ otr.v[m]=(otr.v[m]||0)+o.v[m]; }); }); series.push(otr); }
  var MS=calcMeses(); if(!MS.length)MS=Object.keys(meses).sort();
  return {series:series,meses:MS,ciclo:ciclo,tCiclo:ciclo.reduce(function(a,o){return a+o.t;},0)};
 }
@@ -29471,7 +29481,7 @@ function vistaDashboard(){
  h+=dshCaja('Huella por unidad funcional',esc_.length?svgBarras(esc_,{ancho:460,et:200,val:100,fila:28,titulo:'Huella por unidad funcional'}):'<p class="dsh-vacio">Faltan las presentaciones del estudio.</p>','kg CO₂e por saco o por bolsa: azul hasta Puerto Cortés, dorado hasta el puerto de destino.');
  /* mensual */
  var M=dshMensual();
- h+=dshCaja('Emisiones con registro mensual, por mes',M.series.length?svgMeses(M.meses,M.series):'<p class="dsh-vacio">No hay fuentes con facturas en tres meses o más.</p>',
+ h+=dshCaja('Emisiones con registro mensual, por mes',M.series.length?(svgMeses(M.meses,M.series)+dshTablaMeses(M.meses,M.series)):'<p class="dsh-vacio">No hay fuentes con facturas en tres meses o más.</p>',
   'Solo fuentes con facturas en tres meses o más. '+(M.ciclo.length?(M.ciclo.length+' fuente'+(M.ciclo.length===1?' se registra':'s se registran')+' una vez por ciclo ('+fmt(M.tCiclo,1)+' t CO₂e) y no se reparte por mes.'):''),true);
  /* comparativo y matriz */
  h+=dshCaja('Comparación con referencias internacionales',graficoComparativo(),'kg CO₂e por kg. Las referencias tienen límites distintos: la comparación es orientativa.',true);
