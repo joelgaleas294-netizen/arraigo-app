@@ -39,13 +39,8 @@ const tesela=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQV
  await p.evaluate(()=>document.querySelector('[data-bio="coord-man"][data-t="ag"]').click()); await p.waitForTimeout(300); const rechazo=await arb();
  await p.fill('#bcm-ag-0-la','14,59990'); await p.fill('#bcm-ag-0-eq','Garmin GPSMAP 65'); await p.evaluate(()=>document.querySelector('[data-bio="coord-man"][data-t="ag"]').click()); await p.waitForTimeout(300); const aMano=await arb();
  await p.evaluate(()=>{ document.querySelector('#bio-ag .bio-man').open=true; }); await p.screenshot({path:SAL+'/coord-mano.png',fullPage:false});
- // esquinas: dos con el botón y dos escritas
+ // las esquinas ya no están en pantalla (10/12/2026)
  const esq=()=>p.evaluate(()=>{ const q=(window.__nucleo.estado().parcelas||[]).find(x=>x.codigo==='A07'); return ((q.visita||{}).esquinas||[]).map(e=>e?(e.manual?'man':'gps'):'-').join(','); });
- const rotulo=await p.evaluate(()=>{ const b=document.querySelector('#bio-es [data-bio="es"][data-k="0"]'); return b?b.innerText:''; });
- const ptsE=[[14.59961,-88.83782],[14.59961,-88.83754],[14.59988,-88.83754],[14.59988,-88.83782]];
- for(let k=0;k<4;k++){ await p.evaluate(k=>{ const d=document.querySelectorAll('#bio-es .bio-man')[k]; if(d)d.open=true; },k);
-  await p.fill('#bcm-es-'+k+'-la',String(ptsE[k][0])); await p.fill('#bcm-es-'+k+'-lo',String(ptsE[k][1])); await p.fill('#bcm-es-'+k+'-pr','2'); await p.evaluate(k=>document.querySelector('[data-bio="coord-man"][data-t="es"][data-k="'+k+'"]').click(),k); await p.waitForTimeout(200); }
- const esquinas=await esq(); const area=await p.evaluate(()=>document.querySelector('#bio-es summary .bio-e').innerText);
  // mapa interactivo desde la visita
  await p.evaluate(()=>{ const d=document.querySelector('.bio-mapa-v'); if(d)d.open=true; }); await p.evaluate(()=>document.querySelector('[data-bio="ver-mapa"]').click()); await p.waitForTimeout(2500);
  const mapa=await p.evaluate(()=>({leaflet:!!document.querySelector('#blm-mapa.leaflet-container'),parcelas:document.querySelectorAll('.blm-et:not(.blm-et-a)').length,arboles:document.querySelectorAll('#blm-mapa path.leaflet-interactive').length,capas:!!document.querySelector('.leaflet-control-layers'),zoom:window.L&&document.querySelector('#blm-mapa')?1:0}));
@@ -64,6 +59,6 @@ const tesela=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQV
  // un repintado no rehace el mapa
  const mismo=await p.evaluate(()=>{ const a=document.getElementById('blm-mapa'); window.__nucleo.ir('bio'); return new Promise(r=>setTimeout(()=>r(document.getElementById('blm-mapa')===a),500)); });
  await p.evaluate(()=>document.querySelector('[data-blm="full"]').click()); await p.waitForTimeout(500); await p.screenshot({path:SAL+'/mapa-completo.png',fullPage:false});
- const ok=fichaOk&&sinAuto==='-,-,-'&&/Tomar la coordenada del árbol/.test(boton)&&/^gps/.test(trasBoton)&&rechazo.split(',')[1]==='-'&&aMano.split(',')[1]==='man1.5'&&/esquina 1/.test(rotulo)&&esquinas==='man,man,man,man'&&/4 de 4/.test(area)&&mapa.leaflet&&mapa.parcelas===3&&mapa.capas&&mismo&&pidioMapas>0;
- console.log(JSON.stringify({sinAuto,boton,trasBoton,rechazo,aMano,rotulo,esquinas,area,mapa,mismo,pidioMapas}));
+ const ok=fichaOk&&sinAuto==='-,-,-'&&/Tomar la coordenada del árbol/.test(boton)&&/^gps/.test(trasBoton)&&rechazo.split(',')[1]==='-'&&aMano.split(',')[1]==='man1.5'&&!(await p.$('#bio-es'))&&mapa.leaflet&&mapa.parcelas===3&&mapa.capas&&mismo&&pidioMapas>0;
+ console.log(JSON.stringify({sinAuto,boton,trasBoton,rechazo,aMano,mapa,mismo,pidioMapas}));
  console.log(ok?'OK: coordenadas solo con el botón o escritas a mano, y mapa satelital interactivo':'FALLA'); console.log('errores',errs.slice(0,5)); await b.close(); process.exit(ok?0:1); })();

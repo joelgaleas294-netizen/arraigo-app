@@ -32820,7 +32820,8 @@ function bioLevTablaHTML(ed){
 function bioLevParcelaHTML(q,ed){
  var U=bioLevUbic(q), L=q.individuos||[], ok=L.filter(function(t){ return !t.pendiente; }), v=q.visita||{};
  var h='<div class="bio-cab"><small>MEDICIÓN 2026 · PARCELA NUEVA</small><h3>Parcela '+esc(q.codigo)+'</h3><span>'+esc(U.F.productor||'Sin productor')+(U.lug?' · '+esc(U.lug):'')+'</span></div>';
- h+=bioVisitaHtml(q,ed)+bioEquipoHTML(q,ed)+bioEsquinasHTML(q,ed)+bioFotosHTML(q,ed);
+ /* Esquinas de la parcela retiradas de la pantalla (10/12/2026, a pedido: aún no se usan); el código queda para activarlas después */
+ h+=bioVisitaHtml(q,ed)+bioEquipoHTML(q,ed)+bioFotosHTML(q,ed);
  if(ok.some(function(t){ return t.gps; }))h+='<details class="bio-visita bio-mapa-v"'+(BIO.verMapa?' open':'')+'><summary class="bio-vt"><b>Mapa de los árboles</b><span class="bio-e">'+ok.filter(function(t){ return t.gps; }).length+' de '+ok.length+' ubicados</span></summary>'+bioMapaParcela(q,null)+'<button type="button" class="mini" data-bio="ver-mapa" data-c="'+esc(q.codigo)+'">Ver en el mapa satelital interactivo</button></details>';
  var t=BIO.levArbol?L[BIO.i]:null;
  if(t)return h+bioLevArbolHTML(q,t,ed);
@@ -33208,7 +33209,7 @@ function bioRemedicion(ed){
  h+=bioVisitaHtml(q,ed);
  h+='<details class="bio-visita bio-mapa-v"'+(BIO.verMapa?' open':'')+'><summary class="bio-vt"><b>Mapa de los árboles</b><span class="bio-e">'+(q.individuos||[]).filter(function(t){ return t.gps; }).length+' de '+(q.individuos||[]).length+' ubicados</span></summary>'+bioMapaParcela(q,bioAntDe(q))+'<button type="button" class="mini" data-bio="ver-mapa" data-c="'+esc(q.codigo)+'">Ver en el mapa satelital interactivo</button></details>';
  h+=bioEquipoHTML(q,ed);
- h+=bioEsquinasHTML(q,ed);
+ /* Esquinas de la parcela retiradas de la pantalla (10/12/2026) */
  h+=bioFotosHTML(q,ed);
  h+='<div class="bio-cab"><small>REMEDICIÓN · '+esc(q.codigo)+' · '+esc((f.nombre||f.codigo||'').toUpperCase())+'</small><h3>Árbol '+(BIO.i+1)+' de '+L.length+'</h3><span>'+esc(E.txt)+' · '+(navigator.onLine?'en línea':'sin señal · se guarda en el teléfono')+'</span><div class="bio-barra"><i style="width:'+Math.round(hecho/L.length*100)+'%"></i></div></div>';
  var ubic=L.filter(function(x){ return x.gps&&x.gps.cumple; }).length, ubicT=L.filter(function(x){ return x.gps; }).length, nFot=bioFotosDe(q).filter(function(x){ return x.m; }).length;
