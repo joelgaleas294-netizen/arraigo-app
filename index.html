@@ -15352,9 +15352,11 @@ function aicProdHTML(q){
  var ok=aicUnidadCompatible(p.unidad,uEst), ops=[];
  if(p.exp>0)ops.push(['exp','Exportación del período',p.exp]);
  if(p.tot>0&&p.tot!==p.exp)ops.push(['tot','Total del período (exportación y venta nacional)',p.tot]);
+ /* Si una de las cifras ya es la del estudio, queda elegida: el OK no cambia nada que la persona no escoja. */
+ var actN=nv(act), sel0=0; ops.forEach(function(o,i){ if(String(act).trim()&&Math.abs(o[2]-actN)<0.5)sel0=i; });
  var h='<div class="aic-prod"><b>Producción para el estudio</b> <small>(período '+esc(per.desde||'?')+' a '+esc(per.hasta||'?')+')</small>'+
   '<table class="rep-tabla"><tbody>'+
-  ops.map(function(o,i){ return '<tr><td><label><input type="radio" name="aicp-'+q.id+'" data-aic-pv="'+q.id+'" value="'+esc(String(o[2]))+'"'+(i===0?' checked':'')+'> '+esc(o[1])+'</label></td><td class="n"><b>'+fmt(o[2],o[2]%1?1:0)+'</b> '+esc(p.unidad||'')+'</td></tr>'; }).join('')+
+  ops.map(function(o,i){ return '<tr><td><label><input type="radio" name="aicp-'+q.id+'" data-aic-pv="'+q.id+'" value="'+esc(String(o[2]))+'"'+(i===sel0?' checked':'')+'> '+esc(o[1])+(String(act).trim()&&Math.abs(o[2]-actN)<0.5?' <small>(es la cifra actual)</small>':'')+'</label></td><td class="n"><b>'+fmt(o[2],o[2]%1?1:0)+'</b> '+esc(p.unidad||'')+'</td></tr>'; }).join('')+
   (p.nac>0?'<tr><td>Venta nacional del período</td><td class="n">'+fmt(p.nac,p.nac%1?1:0)+' '+esc(p.unidad||'')+'</td></tr>':'')+
   (p.totDoc>0?'<tr><td>Total del documento'+(p.perDoc?' ('+esc(p.perDoc)+')':'')+'</td><td class="n">'+fmt(p.totDoc,p.totDoc%1?1:0)+' '+esc(p.unidad||'')+'</td></tr>':'')+
   '<tr><td>Valor actual del estudio («Producción exportada del período»)</td><td class="n">'+(String(act).trim()?fmt(nv(act),nv(act)%1?1:0)+' · '+esc(uEst):'sin dato')+'</td></tr>'+
