@@ -6380,12 +6380,21 @@ function nombreLinea(id){
  return NOMLIN[id]||id;
 }
 function nEvidenciaLinea(l,cat,fid){ return adjuntosDe(refLinea(l,cat,fid)).length; }
+/* Las fotos de las facturas también son evidencia de la fuente (13/12/2026): antes solo contaban los archivos cargados en
+   el renglón, y una fuente con todas sus facturas fotografiadas salía «sin evidencia». Cuenta solo si las facturas cubren
+   lo declarado y todas tienen su archivo; con una sola factura sin foto, la fuente sigue pendiente. */
+function facturasRespaldan(l,cat,fid){
+ try{ var q=cantidad(l,cat,fid); if(!(q>0))return false;
+  var regs=registros().filter(function(r){ return r&&r.estado!=='anulado'&&r.linea===l.id&&r.cat===cat&&String(r.fid||'')===String(fid||''); });
+  if(!regs.length||regs.some(function(r){ return !r.adjuntoId; }))return false;
+  return capSumaRef(refLinea(l,cat,fid))>=q*0.999; }catch(e){ return false; }
+}
 function sustento(){
  /* cuántos datos capturados tienen evidencia recuperable */
  var con=0,sin=0;
  LINEAS_TODAS().forEach(function(x){
   if(!cantidad(x.l,x.cat,x.fid))return;
-  if(nEvidenciaLinea(x.l,x.cat,x.fid)||cargaDeLinea(x.l.id,x.cat,x.fid))con++; else sin++;
+  if(nEvidenciaLinea(x.l,x.cat,x.fid)||cargaDeLinea(x.l.id,x.cat,x.fid)||facturasRespaldan(x.l,x.cat,x.fid))con++; else sin++;
  });
  return {con:con,sin:sin,total:con+sin,pct:(con+sin)?Math.round(con*100/(con+sin)):0};
 }
