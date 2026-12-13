@@ -8230,6 +8230,19 @@ function destDefecto(){
   {id:'eu',nom:'Europa',puerto:'Puerto Cortés → Hamburgo / Amberes',km:9500,origen:'Distancia aproximada y conservadora. Reemplazar por la del conocimiento de embarque o la naviera'}
  ];
 }
+/* 13/12/2026: el flete de cada destino usa el mismo factor y la misma distancia que el inventario (renglones por
+   contenedor de GLEC), divididos entre 10 t por contenedor, que es la carga que el marco indica cuando no se conoce.
+   Así el informe no muestra dos cifras distintas para el mismo barco. Sin renglón equivalente se usa FLETE_MAR. */
+function fleteDest(d){
+ var nom=String((d&&d.nom)||'').toLowerCase(), id=String((d&&d.id)||'').toLowerCase(), lid=null;
+ if(id==='eu'||/europ|alemania|b[eé]lgica|hamburgo|amberes/.test(nom))lid='mar_teu_eu';
+ else if(id==='us'||/estados unidos|ee\.? ?uu|norteam|canad|usa/.test(nom))lid='mar_teu_na';
+ else if(id==='as'||/asia|jap[oó]n|corea|china|taiw/.test(nom))lid='mar_teu_as';
+ var l=lid?capLinea('org',lid):null;
+ if(l){ var f=factor(l,'org',null), km=conver(l,'org',null);
+  if(f>0&&km>0)return {f:f/10,km:km,linea:l,fue:fuenteDe(l)+'. Entre 10 t por contenedor (GLEC, sección 1, capítulo 2). Distancia: la del renglón «'+l.et+'» del inventario',anio:anioDe(l)||'2024'}; }
+ return {f:FLETE_MAR.f,km:nv(d&&d.km)||0,linea:null,fue:FLETE_MAR.fue+'. Distancia: '+((d&&d.origen)||'sin declarar'),anio:FLETE_MAR.anio};
+}
 function presLista(){ var P=S.prod||{}; return (P.pres instanceof Array&&P.pres.length)?P.pres:presDefecto(); }
 function destLista(){ var P=S.prod||{}; return (P.dest instanceof Array&&P.dest.length)?P.dest:destDefecto(); }
 function presAsegura(){ S.prod=S.prod||{}; if(!(S.prod.pres instanceof Array)||!S.prod.pres.length)S.prod.pres=presDefecto(); if(!(S.prod.dest instanceof Array)||!S.prod.dest.length)S.prod.dest=destDefecto(); }
@@ -8248,8 +8261,8 @@ function presentacionesCalc(){
   var kgU=nv(pr.kg)||0, kgEmp=0, emp=0, empMin=0, empMax=0;
   (pr.mat||[]).forEach(function(x){ var k=nv(x.kg)||0; kgEmp+=k; emp+=k*factorMat(x.m); empMin+=k*factorMat(x.m,0); empMax+=k*factorMat(x.m,2); });
   destLista().forEach(function(d){
-   var km=nv(d.km)||0, masa=kgU>0?(kgU+kgEmp)/kgU:0;
-   var fl=masa*km*FLETE_MAR.f/1000, e=kgU>0?emp/kgU:0;
+   var FD=fleteDest(d), km=FD.km, masa=kgU>0?(kgU+kgEmp)/kgU:0;
+   var fl=masa*km*FD.f/1000, e=kgU>0?emp/kgU:0;
    var tot=base+e+fl;
    res.push({pres:pr,dest:d,kgU:kgU,kgEmp:kgEmp,base:base,emp:e,flete:fl,tot:tot,porU:tot*kgU,porT:tot*1000,
     min:base+(kgU>0?empMin/kgU:0)+fl*0.85, max:base+(kgU>0?empMax/kgU:0)+fl*1.15});
@@ -8310,10 +8323,12 @@ function tarjetaPresentaciones(){
  h+='<h4 style="margin-top:16px">Rutas marítimas</h4><div class="tabla-caja"><table><thead><tr><th>Destino</th><th>Ruta</th><th>Kilómetros por mar</th><th>Respaldo de la distancia</th></tr></thead><tbody>';
  dest.forEach(function(d,k){
   h+='<tr><td><input type="text" data-dest="'+k+'" data-pc="nom" value="'+esc(d.nom||'')+'"'+dis+'></td><td><input type="text" data-dest="'+k+'" data-pc="puerto" value="'+esc(d.puerto||'')+'"'+dis+'></td>'+
-   '<td><input type="text" inputmode="decimal" data-num="1" data-dest="'+k+'" data-pc="km" value="'+esc(d.km)+'" style="max-width:100px"'+dis+'></td>'+
+   (function(){ var FD=fleteDest(d); return FD.linea
+     ? '<td class="n">'+fmt(FD.km,0)+'<br><small>del renglón «'+esc(FD.linea.et)+'» del inventario</small></td>'
+     : '<td><input type="text" inputmode="decimal" data-num="1" data-dest="'+k+'" data-pc="km" value="'+esc(d.km)+'" style="max-width:100px"'+dis+'></td>'; })()+
    '<td><input type="text" data-dest="'+k+'" data-pc="origen" value="'+esc(d.origen||'')+'"'+dis+'></td></tr>';
  });
- h+='</tbody></table></div>'+(ed?'<div class="acciones"><button type="button" class="mini" data-accion="dest-add">Agregar destino</button>'+(dest.length>1?'<button type="button" class="mini" data-accion="dest-del">Quitar el último destino</button>':'')+'</div>':'')+'<p class="pista">Flete marítimo: '+fmt(FLETE_MAR.f,5)+' kg CO₂e por t·km de masa bruta (café más empaque). '+esc(FLETE_MAR.fue)+'.</p>';
+ h+='</tbody></table></div>'+(ed?'<div class="acciones"><button type="button" class="mini" data-accion="dest-add">Agregar destino</button>'+(dest.length>1?'<button type="button" class="mini" data-accion="dest-del">Quitar el último destino</button>':'')+'</div>':'')+'<p class="pista">Flete marítimo por t·km de masa bruta (café más empaque): '+dest.map(function(d){ var FD=fleteDest(d); return esc(d.nom||'destino')+' '+fmt(FD.f,5)+' kg CO₂e'; }).join(', ')+'. Factor y distancia salen de los renglones de flete por contenedor del inventario (GLEC v3.1), divididos entre 10 t por contenedor; sin renglón equivalente se usa '+esc(FLETE_MAR.fue)+'.</p>';
  /* resultados */
  h+='<h4 style="margin-top:16px">Resultado</h4><div class="tabla-caja"><table><thead><tr><th>Presentación</th><th>Destino</th><th>Hasta puerto de embarque</th><th>Empaque</th><th>Flete marítimo</th><th>Total por kg</th><th>Por unidad</th><th>Por tonelada</th><th>Rango de sensibilidad</th></tr></thead><tbody>';
  if(!(C.kgTot>0))h+='<tr><td colspan="9">Falta la producción del ciclo en la tarjeta anterior: sin ella no hay huella por kilogramo.</td></tr>';
@@ -8541,7 +8556,7 @@ function repCFPPresentaciones(){
  var filas=[];
  pres.forEach(function(x){ (x.mat||[]).forEach(function(m){ ((MAT_EMP[m.m]||{}).partes||[]).forEach(function(p){
   filas.push([x.nom,p.t,fmt(nv(m.kg),3)+' kg',fmt(p.f,4)+' kg CO₂e/kg',p.est==='cotejado'?'Cotejado':(p.est==='supuesto'?'Supuesto conservador':'Aproximado'),p.fue+'. Masa: '+(m.origen||'sin declarar')]); }); }); });
- dest.forEach(function(d){ filas.push(['Flete a '+d.nom,d.puerto||'',fmt(nv(d.km),0)+' km',fmt(FLETE_MAR.f,5)+' kg CO₂e/t·km','Cotejado',FLETE_MAR.fue+'. Distancia: '+(d.origen||'sin declarar')]); });
+ dest.forEach(function(d){ var FD=fleteDest(d); filas.push(['Flete a '+d.nom,d.puerto||'',fmt(FD.km,0)+' km',fmt(FD.f,5)+' kg CO₂e/t·km','Cotejado',FD.fue]); });
  h+=tabla(['Ámbito','Dato','Cantidad','Factor','Estado','Fuente y respaldo'],filas);
  if(C.lim.partes&&C.lim.partes.length){
   h+='<h3 class="rep-h3">Renglones del tramo común</h3>';
@@ -26925,7 +26940,7 @@ function cfeItems(cod){
    bib:dd&&dd.doc?{cod:dd.doc.cod||'',titulo:dd.doc.titulo||'',ref:dd.doc.ref||'',url:dd.doc.url||'',modo:dd.modo}:null});
  });
  try{ if(typeof FLETE_MAR==='object'&&FLETE_MAR)out.push({carpeta:'08',nombre:'Flete marítimo en buque portacontenedores',amb:'Exportación',valor:FLETE_MAR.f,unidad:'kg CO₂e por tonelada-kilómetro',
-  usado:FLETE_MAR.f,unidadUso:'kg CO₂e por t·km',nivel:'generico',fuente:FLETE_MAR.fue,anio:FLETE_MAR.anio,documento:'',organismo:'',gases:'',nota:'Se usa en la huella por presentación puesta en el puerto de destino.',bib:null}); }catch(e){}
+  usado:FLETE_MAR.f,unidadUso:'kg CO₂e por t·km',nivel:'generico',fuente:FLETE_MAR.fue,anio:FLETE_MAR.anio,documento:'',organismo:'',gases:'',nota:'Respaldo: se usa en la huella por presentación solo para destinos sin renglón de flete por contenedor en el inventario.',bib:null}); }catch(e){}
  try{ if(typeof MAT_EMP==='object'&&MAT_EMP)Object.keys(MAT_EMP).forEach(function(k){ (MAT_EMP[k].partes||[]).forEach(function(pt){
   out.push({carpeta:'06',nombre:MAT_EMP[k].nom+' · '+pt.t,amb:'Exportación',valor:pt.f,unidad:'kg CO₂e por kg de material',usado:pt.f,unidadUso:'kg CO₂e por kg',
    nivel:pt.est==='supuesto'?'supuesto':'generico',fuente:pt.fue,anio:'',documento:'',organismo:'',gases:'',nota:pt.est==='supuesto'?'Supuesto conservador: sustituir por la declaración del fabricante.':'',bib:null}); }); }); }catch(e){}
@@ -28798,7 +28813,7 @@ function calcDatos(){
  var etapas=['Producción agrícola en las fincas','Beneficiado y procesamiento','Preparación para la exportación'].filter(function(k){return et[k];}).map(function(k){ et[k].filas.sort(function(a,b){return b.t-a.t;}); return et[k]; });
  if(R){
   etapas.push({t:'Empaque de la presentación',kg:R.emp,filas:(pr.mat||[]).map(function(m){ var M=MAT_EMP[m.m]||{nom:m.m}; var k=nv(m.kg)*factorMat(m.m); return {et:M.nom,dato:fmt(nv(m.kg),3)+' kg por unidad',fac:fmt(factorMat(m.m),3),t:0,kgU:k,kgkg:kgU>0?k/kgU:0}; })});
-  etapas.push({t:'Flete marítimo',kg:R.flete,filas:[{et:(de.puerto||de.nom),dato:fmt(nv(de.km),0)+' km por mar · '+fmt(kgU+R.kgEmp,1)+' kg brutos',fac:fmt(FLETE_MAR.f,5)+' por t·km',t:0,kgU:R.flete*kgU,kgkg:R.flete}]});
+  etapas.push({t:'Flete marítimo',kg:R.flete,filas:[{et:(de.puerto||de.nom),dato:fmt(fleteDest(de).km,0)+' km por mar · '+fmt(kgU+R.kgEmp,1)+' kg brutos',fac:fmt(fleteDest(de).f,5)+' por t·km',t:0,kgU:R.flete*kgU,kgkg:R.flete}]});
  }
  var tot=R?R.tot:0;
  etapas.forEach(function(e){ e.pct=tot>0?e.kg/tot*100:0; e.kgU=e.kg*kgU; });
@@ -28865,9 +28880,12 @@ function cxFuentes(){
   if(!(q>0))return;
   var amb=(cat==='finca')?'finca':(EX[l.id]?'expo':'org'), pasa=G[amb]&&(!FLETE_INTL[l.id]||G.flete);
   var F=cxFacturas(l,cat,usados,repIds), adm=admisibleFactor(l);
+  /* 13/12/2026: en el flete de exportación el documento válido es el reporte de exportaciones o el conocimiento de
+     embarque, no una factura de compra. Con un documento adjunto a la línea, la cantidad queda respaldada. */
+  var respDoc=(cat==='org'&&!!LINEAS_EXPORTA[l.id]&&nEvidenciaLinea(l,cat,null)>0);
   out.push({l:l,cat:cat,amb:amb,fids:usados,q:q,conv:conv,f:fac,aj:aj,t:t,t2:t2,dir:esDirecta(l),
    enLim:pasa&&G.cats.indexOf(l.cat)>=0, enLim2:pasa&&!!l.cat2&&G.cats.indexOf(l.cat2)>=0,
-   F:F, sinFact:Math.max(0,q-F.suma), adm:adm, porque:cxPorQue(l,adm)});
+   F:F, respDoc:respDoc, sinFact:respDoc?0:Math.max(0,q-F.suma), adm:adm, porque:cxPorQue(l,adm)});
  }
  var fz=S.fincas.map(function(f){return f.id;});
  lineasDe('finca').forEach(function(l){ fila(l,'finca',fz); });
@@ -28933,7 +28951,7 @@ function vistaCalculadora(){
  try{ var GC=gasesCalcTabla(X.filas.filter(function(x){ return x.tLim>0; })); h+='<div class="cx-gases" style="margin:18px 0"><h3>Emisiones por gas <small>masa de cada gas y su equivalente</small></h3>'+GC.html+'</div>'; }catch(e){}
  /* 2 · revisar antes de declarar */
  var malos=X.filas.filter(function(x){ return x.tLim>0&&(x.tSin>0.005||x.F.rep||x.F.futuras||!x.adm.ok||x.adm.jur==='extranjera'||/sin fuente publicada confirmada/i.test(x.adm.fuente||'')||avisosFactor(x.adm).length); });
- var sinFacturaNinguna=X.filas.filter(function(x){ return x.tLim>0&&!x.dir&&!x.F.n; });
+ var sinFacturaNinguna=X.filas.filter(function(x){ return x.tLim>0&&!x.dir&&!x.F.n&&!x.respDoc; });
  if(malos.length){
   CALC.catObj={nom:'todas las fuentes del proyecto',filas:X.todas};
   var nRep=0; X.filas.forEach(function(x){ nRep+=x.F.rep; });
@@ -29341,7 +29359,7 @@ function cxSubFacturas(x,rep,PE){
    '<td><span class="tg-chip '+e[1]+'">'+e[0]+'</span></td></tr>'; });
  if(F.lista.length>400)h+='<tr><td colspan="8" class="tg-nota">Se muestran 400 de '+F.lista.length+'. Todas están en «Datos cargados» y en el Excel para el auditor.</td></tr>';
  if(!x.dir&&x.sinFact>0.005)h+='<tr class="tg-fila-mal"><td colspan="3"><b>Anotado sin factura</b></td><td class="n">—</td><td class="n">'+fmt(x.sinFact,3)+'</td><td class="n">'+fmt(x.tSin,4)+'</td><td>—</td><td><span class="tg-chip tg-e-mal">sin respaldo</span></td></tr>';
- if(!F.lista.length&&!(x.sinFact>0.005))h+='<tr><td colspan="8" class="tg-nota">'+(x.dir?'Valor anotado directamente en t CO₂e.':'Sin facturas registradas.')+'</td></tr>';
+ if(!F.lista.length&&!(x.sinFact>0.005))h+='<tr><td colspan="8" class="tg-nota">'+(x.dir?'Valor anotado directamente en t CO₂e.':(x.respDoc?'Respaldado por el documento de embarque adjunto a la línea (reporte de exportaciones o conocimiento de embarque).':'Sin facturas registradas.'))+'</td></tr>';
  h+='<tr class="tg-pie"><td colspan="4">Factor: '+esc(x.adm.fuente||x.l.or||'sin fuente declarada')+(x.adm.anio?(' · '+esc(String(x.adm.anio))):'')+'</td><td colspan="4" style="text-align:right"><button type="button" class="mini" data-vista="pai">Cambiar el factor</button> <button type="button" class="mini" data-vista="cap">Subir facturas</button></td></tr>';
  return h+'</tbody></table></div></td></tr>';
 }
