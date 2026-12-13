@@ -2674,6 +2674,19 @@ main table.tg tr[style*="acento-suave"]>td,main table.tg tr.tg-total>td,main tab
  #v-fla .fla-alc input[type=checkbox]{width:18px!important;height:18px!important;min-height:0!important;min-width:0!important;flex:none;margin:1px 0 0!important;padding:0!important;accent-color:#15513a}
  #v-fla .fla-alc small{color:#9a978e}
  #v-fla .fla-alc label.fla-fuera{color:#9a978e!important;cursor:default}
+ .fla-fila{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+ .fla-acc{display:flex;gap:4px;flex:none;opacity:.75}.fla-fila:hover .fla-acc,.fla-acc:focus-within{opacity:1}
+ #v-fla .fla-acc button.mini{min-height:30px!important;min-width:0!important;padding:2px 8px!important;font-size:12.5px!important}
+ #v-fla .fla-mas{margin:6px 0 2px;font-size:13.5px}
+ .fla-conf{border:1.5px solid #c9573f;background:#fbedea;border-radius:10px;padding:8px 12px;margin:4px 0 8px;font-size:14px}.fla-conf p{margin:0 0 6px}
+ .fla-ed{border:1.5px solid #15513a;background:#fbfdfb;border-radius:10px;padding:8px 12px;margin:4px 0 10px;display:grid;gap:6px}
+ #v-fla .fla-ed label.fla-campo{display:flex!important;flex-direction:column!important;gap:2px;padding:0!important;font-size:13px!important;text-transform:none!important;letter-spacing:0!important;font-weight:600!important;cursor:default}
+ #v-fla .fla-ed input[type=text],#v-fla .fla-ed select{width:100%;font-size:14.5px;font-weight:400;min-height:36px;padding:4px 8px}
+ .fla-fu{border-top:1px solid var(--borde,#dcd8cc);padding-top:6px;display:grid;gap:4px}.fla-fu-t{font-weight:700;font-size:13px}
+ .fla-fu ul{margin:0;padding-left:18px;font-size:14px}.fla-fu li{margin:2px 0}
+ #v-fla .fla-fu li button.mini{min-height:26px!important;padding:1px 7px!important;font-size:12px!important;margin-left:4px}
+ .fla-aviso{background:#fdf3df;border:1px solid #c9993d;color:#6b4a0c;border-radius:10px;padding:8px 12px;margin:8px 0;font-size:14px}
+ .fla-rest .mini{margin:2px}
  .fla-ley{display:flex;flex-wrap:wrap;gap:6px 16px;margin:6px 0 8px;font-size:13px;align-items:center}
  .fla-ley i{display:inline-block;width:18px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
  .fla-n{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#15513a;color:#fff;font-size:12px;margin-right:6px}
@@ -30015,7 +30028,23 @@ var FLA_U=[
   doc:'Órdenes de recarga de aire acondicionado, comprobantes de recolección de residuos y registro de viajes',
   ver:'Revisar aires acondicionados, residuos y viajes del personal.'}
 ];
-function flaU(id){ for(var i=0;i<FLA_U.length;i++)if(FLA_U[i].id===id)return FLA_U[i]; return null; }
+/* ====== Unidades propias de cada organización (13/12/2026) ======
+   La cadena tipo (FLA_U) es solo el punto de partida. Cada organización agrega unidades con nombre propio, las
+   renombra, las cambia de etapa o de lugar en el flujo, les asigna sus fuentes de emisión o las quita. La lista vive
+   en S.prod.flaUnid (documento de gestión del estudio); mientras nadie la edite se usa la cadena tipo. El flujograma
+   se dibuja solo con las unidades que la organización marcó o agregó, en el orden de sus etapas.
+   Quitar una unidad nunca borra datos: lo cargado en sus fuentes sigue en «Fuentes de emisión» y en el cálculo, y el
+   flujograma avisa si alguna fuente con dato queda sin unidad. Cada cambio queda en la bitácora (ISO 14067, 6.3.4). */
+(function(){ var m={aguas:{ent:'aguas mieles del lavado'},compost:{ent:'pulpa del despulpado y cascarilla',vuelve:'fincas',vuelveTxt:'compost que vuelve a las fincas'}};
+ FLA_U.forEach(function(u){ var x=m[u.id]; if(x)for(var k in x)u[k]=x[k]; }); })();
+var FLA_ORDEN=['finca','org','expo','flete','tumba'];
+var FLA_LUGAR={main:'En la cadena principal',der:'Recibe un subproducto de otra unidad',izq:'Servicio de apoyo a toda la cadena'};
+function flaLista(){ var L=(S.prod||{}).flaUnid; return (L instanceof Array)?L:FLA_U; }
+function flaPropia(){ S.prod=S.prod||{}; if(!(S.prod.flaUnid instanceof Array))S.prod.flaUnid=JSON.parse(JSON.stringify(FLA_U)); return S.prod.flaUnid; }
+function flaU(id){ var L=flaLista(); for(var i=0;i<L.length;i++)if(L[i].id===id)return L[i]; return null; }
+function flaTipo(id){ for(var i=0;i<FLA_U.length;i++)if(FLA_U[i].id===id)return FLA_U[i]; return null; }
+/* Orden de la cadena: por etapa y, dentro de la etapa, en el orden en que la organización las dejó */
+function flaCadena(){ var L=flaLista(); return L.map(function(u,i){ return {u:u,i:i}; }).sort(function(a,b){ return (FLA_ORDEN.indexOf(a.u.etapa)-FLA_ORDEN.indexOf(b.u.etapa))||(a.i-b.i); }).map(function(x){ return x.u; }); }
 function flaLinea(id){ var L=[].concat(typeof FINCA!=='undefined'?FINCA:[],typeof ORG!=='undefined'?ORG:[],typeof EXPO!=='undefined'?EXPO:[]); for(var i=0;i<L.length;i++)if(L[i].id===id)return L[i]; return null; }
 /* ¿La etapa de la unidad entra en el límite del estudio? */
 function flaEnLimite(u){ var G=reglaLimite((S.prod||{}).limites); return u.etapa==='tumba'?G.cats.indexOf(5)>=0:!!G[u.etapa]; }
@@ -30023,113 +30052,232 @@ function flaEnLimite(u){ var G=reglaLimite((S.prod||{}).limites); return u.etapa
 function flaAplica(u){ if(!flaEnLimite(u))return false; var m=(S.prod||{}).alcUnid; return m&&typeof m[u.id]==='boolean'?m[u.id]:u.id!=='aguasabajo'; }
 function flaDatos(){
  var X=sxDatos(), porId={}; X.filas.forEach(function(r){ porId[r.id]=(porId[r.id]||0)+r.t; });
- var U=FLA_U.map(function(u){
-  var fu=u.lineas.filter(function(id){ return !!flaLinea(id); }).map(function(id){ var l=flaLinea(id); return {id:id,et:l?l.et:nombreLinea(id),un:l?l.un:'',t:porId[id]||0}; });
+ var C=flaCadena();
+ var U=C.map(function(u){
+  var fu=(u.lineas||[]).filter(function(id){ return !!flaLinea(id); }).map(function(id){ var l=flaLinea(id); return {id:id,et:l?l.et:nombreLinea(id),un:l?l.un:'',t:porId[id]||0}; });
   var t=fu.reduce(function(a,f){ return a+f.t; },0);
   return {u:u,fu:fu,t:t,conDato:fu.filter(function(f){ return f.t>0; }).length,lim:flaEnLimite(u),ap:flaAplica(u)}; });
  var ap=U.filter(function(x){ return x.ap; });
  /* orden para verificar: con datos, de mayor a menor peso; sin datos, en el orden de la cadena */
- var orden=ap.slice().sort(function(a,b){ return (b.t-a.t)||(FLA_U.indexOf(a.u)-FLA_U.indexOf(b.u)); });
+ var orden=ap.slice().sort(function(a,b){ return (b.t-a.t)||(C.indexOf(a.u)-C.indexOf(b.u)); });
  orden.forEach(function(x,i){ x.orden=i+1; });
- return {X:X,U:U,ap:ap,orden:orden,total:X.total};
+ /* Fuentes con emisión calculada que no quedan en ninguna unidad de la organización: el flujograma debe mostrar todo lo calculado */
+ var cub={}; ap.forEach(function(x){ (x.u.lineas||[]).concat(x.u.comp||[]).forEach(function(id){ cub[id]=1; }); });
+ var sueltas=Object.keys(porId).filter(function(id){ return porId[id]>0&&!cub[id]; }).map(function(id){ return {id:id,et:nombreLinea(id),t:porId[id]}; }).sort(function(a,b){ return b.t-a.t; });
+ return {X:X,U:U,ap:ap,orden:orden,total:X.total,sueltas:sueltas};
 }
 function flaEstado(x){ if(!x.lim)return 'fuera'; if(!x.ap)return 'no'; return x.conDato?'dato':'falta'; }
 var FLA_COL={dato:['#e7f3ea','#1c6b43','#123b2a'],falta:['#fdf3df','#c9993d','#6b4a0c'],no:['#f3f2ee','#b9b6ab','#77746b'],fuera:['#fafaf8','#d8d5cc','#9a978e']};
+/* El flujograma se arma con la cadena de la organización: solo sus unidades, en el orden de sus etapas */
 function svgFlujoAlcance(D){
  var W=820, bw=250, bh=58, gy=34, xm=285, xi=18, xd=575, bws=225, y0=58;
- var main=D.U.filter(function(x){ return x.u.c==='main'; }), pos={};
+ var vis=D.U.filter(function(x){ return x.ap; }), pos={}, ver={};
+ vis.forEach(function(x){ ver[x.u.id]=x; });
+ var main=vis.filter(function(x){ return x.u.c!=='der'&&x.u.c!=='izq'; }),
+     der=vis.filter(function(x){ return x.u.c==='der'; }), izq=vis.filter(function(x){ return x.u.c==='izq'; });
  main.forEach(function(x,i){ pos[x.u.id]={x:xm,y:y0+i*(bh+gy),w:bw}; });
- var der=D.U.filter(function(x){ return x.u.c==='der'; }), izq=D.U.filter(function(x){ return x.u.c==='izq'; });
- var yb=pos.bhumedo.y; der.forEach(function(x,i){ pos[x.u.id]={x:xd,y:yb-30+i*(bh+30),w:bws}; });
- izq.forEach(function(x,i){ pos[x.u.id]={x:xi,y:pos.secado.y+i*(bh+30),w:bws}; });
- var H=y0+main.length*(bh+gy)+10;
+ /* ramales a la derecha, junto a la unidad de la que salen */
+ var yd=y0, hijos={};
+ der.forEach(function(x){ var pa=x.u.de&&pos[x.u.de]&&pos[x.u.de].x===xm?pos[x.u.de]:null;
+  var base=pa?pa.y-(hijos[x.u.de]?0:30):yd, y=Math.max(base,yd); if(pa)hijos[x.u.de]=1;
+  pos[x.u.id]={x:xd,y:y,w:bws,pa:pa?x.u.de:null}; yd=y+bh+30; });
+ /* servicios de apoyo a la izquierda, a media cadena */
+ var yi=main.length?pos[main[Math.min(3,main.length-1)].u.id].y:y0+24; yi=Math.max(yi,y0+24); var yiHead=yi;
+ izq.forEach(function(x){ pos[x.u.id]={x:xi,y:yi,w:bws}; yi+=bh+30; });
+ var H=Math.max(y0+main.length*(bh+gy)+10,yd+10,yi+10,y0+bh+20);
  var h='<svg class="svg-g fla-svg" viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Flujograma de emisiones por unidad de la cadena" style="font-family:Times New Roman,Times,serif">';
  h+='<defs><marker id="flaA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6b7a72"/></marker>'+
   '<marker id="flaV" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3b8e6b"/></marker></defs>';
- h+='<text x="'+(xm+bw/2)+'" y="22" text-anchor="middle" font-size="15" font-weight="700" fill="#15513a">Cadena del café y punto de origen de cada emisión</text>';
+ h+='<text x="'+(xm+bw/2)+'" y="22" text-anchor="middle" font-size="15" font-weight="700" fill="#15513a">Cadena de la organización y punto de origen de cada emisión</text>';
  h+='<text x="'+(xm+bw/2)+'" y="40" text-anchor="middle" font-size="11.5" fill="#5f6b66">Límite del estudio: '+esc((S.prod||{}).limites||'De la cuna al puerto de destino')+'</text>';
  /* flechas de la cadena principal, con el producto que pasa */
- for(var i=0;i<main.length-1;i++){ var a=pos[main[i].u.id], b=pos[main[i+1].u.id], fx=a.x+a.w/2, on=main[i].ap&&main[i+1].ap;
-  h+='<line x1="'+fx+'" y1="'+(a.y+bh)+'" x2="'+fx+'" y2="'+(b.y-2)+'" stroke="'+(on?'#6b7a72':'#cfccc2')+'" stroke-width="1.5"'+(on?'':' stroke-dasharray="4 3"')+' marker-end="url(#flaA)"/>';
-  if(main[i].u.sale)h+='<text x="'+(fx+8)+'" y="'+(a.y+bh+gy/2+4)+'" font-size="11" font-style="italic" fill="'+(on?'#4a5751':'#b0ada4')+'">'+esc(main[i].u.sale)+'</text>'; }
- /* ramales del beneficio húmedo: aguas mieles y pulpa a la planta de abonos; el compost vuelve a las fincas */
- var bhx=pos.bhumedo.x+bw, bhy=pos.bhumedo.y+bh/2;
- der.forEach(function(x){ var p=pos[x.u.id], on=x.ap&&D.U.filter(function(z){return z.u.id==='bhumedo';})[0].ap;
-  h+='<path d="M'+bhx+','+bhy+' C'+(bhx+25)+','+bhy+' '+(p.x-25)+','+(p.y+bh/2)+' '+(p.x-2)+','+(p.y+bh/2)+'" fill="none" stroke="'+(on?'#6b7a72':'#cfccc2')+'" stroke-width="1.4"'+(on?'':' stroke-dasharray="4 3"')+' marker-end="url(#flaA)"/>';
-  h+='<text x="'+(p.x+4)+'" y="'+(p.y-6)+'" font-size="10.5" font-style="italic" fill="#4a5751">'+(x.u.id==='aguas'?'aguas mieles del lavado':'pulpa del despulpado y cascarilla')+'</text>'; });
- var pc=pos.compost, pf=pos.fincas, cOn=D.U.filter(function(z){return z.u.id==='compost';})[0].ap&&D.U.filter(function(z){return z.u.id==='fincas';})[0].ap;
- var xr=W-10, ym=pc.y+bh/2, yf=pf.y+bh/2;
- h+='<path d="M'+(pc.x+bws)+','+ym+' L'+xr+','+ym+' L'+xr+','+yf+' L'+(pf.x+bw+2)+','+yf+'" fill="none" stroke="'+(cOn?'#3b8e6b':'#cfccc2')+'" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#flaV)"/>';
- h+='<text x="'+(pf.x+bw+14)+'" y="'+(yf-7)+'" font-size="11" font-weight="700" fill="'+(cOn?'#2d7a55':'#b0ada4')+'">compost que vuelve a las fincas</text>';
- /* servicios de apoyo: flota y oficinas sirven a toda la cadena */
+ for(var i=0;i<main.length-1;i++){ var a=pos[main[i].u.id], b=pos[main[i+1].u.id], fx=a.x+a.w/2;
+  h+='<line x1="'+fx+'" y1="'+(a.y+bh)+'" x2="'+fx+'" y2="'+(b.y-2)+'" stroke="#6b7a72" stroke-width="1.5" marker-end="url(#flaA)"/>';
+  if(main[i].u.sale)h+='<text x="'+(fx+8)+'" y="'+(a.y+bh+gy/2+4)+'" font-size="11" font-style="italic" fill="#4a5751">'+esc(main[i].u.sale)+'</text>'; }
+ /* ramales: lo que la unidad de origen le entrega */
+ der.forEach(function(x){ var p=pos[x.u.id];
+  if(p.pa){ var q=pos[p.pa], sx=q.x+q.w, sy=q.y+bh/2;
+   h+='<path d="M'+sx+','+sy+' C'+(sx+25)+','+sy+' '+(p.x-25)+','+(p.y+bh/2)+' '+(p.x-2)+','+(p.y+bh/2)+'" fill="none" stroke="#6b7a72" stroke-width="1.4" marker-end="url(#flaA)"/>'; }
+  if(x.u.ent||!p.pa)h+='<text x="'+(p.x+4)+'" y="'+(p.y-6)+'" font-size="10.5" font-style="italic" fill="'+(p.pa?'#4a5751':'#a06a12')+'">'+esc(p.pa?x.u.ent:'sin unidad de origen en la cadena')+'</text>'; });
+ /* retornos: lo que una unidad devuelve a otra (por ejemplo, el compost a las fincas) */
+ var kr=0;
+ vis.forEach(function(x){ var t=x.u.vuelve&&pos[x.u.vuelve], p=pos[x.u.id]; if(!t||!p||x.u.vuelve===x.u.id)return;
+  var xr=W-10-kr*12, ym=p.y+bh/2, yf=t.y+bh/2; kr++;
+  h+='<path d="M'+(p.x+p.w)+','+ym+' L'+xr+','+ym+' L'+xr+','+yf+' L'+(t.x+t.w+2)+','+yf+'" fill="none" stroke="#3b8e6b" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#flaV)"/>';
+  if(x.u.vuelveTxt)h+='<text x="'+(t.x+t.w+14)+'" y="'+(yf-7)+'" font-size="11" font-weight="700" fill="#2d7a55">'+esc(x.u.vuelveTxt)+'</text>'; });
+ /* servicios de apoyo: sirven a toda la cadena */
  izq.forEach(function(x){ var p=pos[x.u.id];
-  h+='<line x1="'+(p.x+bws)+'" y1="'+(p.y+bh/2)+'" x2="'+(xm-2)+'" y2="'+(p.y+bh/2)+'" stroke="#b9b6ab" stroke-width="1.2" stroke-dasharray="2 3"/>'; });
- h+='<text x="'+xi+'" y="'+(pos.flota.y-10)+'" font-size="11" font-weight="700" fill="#5f6b66">SERVICIOS DE APOYO A TODA LA CADENA</text>';
+  if(main.length)h+='<line x1="'+(p.x+bws)+'" y1="'+(p.y+bh/2)+'" x2="'+(xm-2)+'" y2="'+(p.y+bh/2)+'" stroke="#b9b6ab" stroke-width="1.2" stroke-dasharray="2 3"/>'; });
+ if(izq.length)h+='<text x="'+xi+'" y="'+(yiHead-10)+'" font-size="11" font-weight="700" fill="#5f6b66">SERVICIOS DE APOYO A TODA LA CADENA</text>';
  /* cajas */
- D.U.forEach(function(x){ var p=pos[x.u.id], w=p.w, est=flaEstado(x), c=FLA_COL[est], sel_=sel.flaU===x.u.id;
-  h+='<g data-fla-u="'+x.u.id+'" style="cursor:pointer" tabindex="0" role="button" aria-label="'+esc(x.u.n)+'">';
-  h+='<rect x="'+p.x+'" y="'+p.y+'" width="'+w+'" height="'+bh+'" rx="9" fill="'+c[0]+'" stroke="'+(sel_?'#15513a':c[1])+'" stroke-width="'+(sel_?2.6:1.4)+'"'+(est==='fuera'||est==='no'?' stroke-dasharray="5 3"':'')+'/>';
+ vis.forEach(function(x){ var p=pos[x.u.id], w=p.w, est=flaEstado(x), c=FLA_COL[est], sel_=sel.flaU===x.u.id;
+  h+='<g data-fla-u="'+esc(x.u.id)+'" style="cursor:pointer" tabindex="0" role="button" aria-label="'+esc(x.u.n)+'">';
+  h+='<rect x="'+p.x+'" y="'+p.y+'" width="'+w+'" height="'+bh+'" rx="9" fill="'+c[0]+'" stroke="'+(sel_?'#15513a':c[1])+'" stroke-width="'+(sel_?2.6:1.4)+'"/>';
   if(x.orden)h+='<circle cx="'+(p.x+16)+'" cy="'+(p.y+17)+'" r="11" fill="'+(x.orden===1?'#15513a':'#fff')+'" stroke="#15513a" stroke-width="1.3"/><text x="'+(p.x+16)+'" y="'+(p.y+21)+'" text-anchor="middle" font-size="11.5" font-weight="700" fill="'+(x.orden===1?'#fff':'#15513a')+'">'+x.orden+'</text>';
-  var tx=p.x+(x.orden?32:12), nom=x.u.n.length>(w>240?34:30)?x.u.n.slice(0,w>240?33:29)+'…':x.u.n;
+  var tx=p.x+(x.orden?32:12), nm=String(x.u.n||''), nom=nm.length>(w>240?34:30)?nm.slice(0,w>240?33:29)+'…':nm;
   h+='<text x="'+tx+'" y="'+(p.y+21)+'" font-size="13" font-weight="700" fill="'+c[2]+'">'+esc(nom)+'</text>';
-  var lin2=est==='fuera'?'Fuera del límite del estudio':(est==='no'?'No aplica en esta organización':(x.fu.length+' fuente'+(x.fu.length===1?'':'s')+' · '+(x.conDato?(fmt(x.t,2)+' t CO₂e'):'falta el dato')));
+  var lin2=x.fu.length?(x.fu.length+' fuente'+(x.fu.length===1?'':'s')+' · '+(x.conDato?(fmt(x.t,2)+' t CO₂e'):'falta el dato')):'sin fuentes asignadas';
   h+='<text x="'+tx+'" y="'+(p.y+39)+'" font-size="11.5" fill="'+c[2]+'">'+esc(lin2)+'</text>';
-  if(est==='dato'||est==='falta')h+='<text x="'+tx+'" y="'+(p.y+52)+'" font-size="10.5" fill="#6b7a72">Carpeta '+esc(x.u.carpeta)+'</text>';
+  if(x.u.carpeta)h+='<text x="'+tx+'" y="'+(p.y+52)+'" font-size="10.5" fill="#6b7a72">Carpeta '+esc(x.u.carpeta)+'</text>';
   h+='</g>'; });
  return h+'</svg>';
 }
 function flaLeyenda(){
- return '<div class="fla-ley">'+[['dato','Aplica y tiene dato'],['falta','Aplica y falta el dato'],['no','No aplica en la organización'],['fuera','Fuera del límite del estudio']].map(function(k){
-  var c=FLA_COL[k[0]]; return '<span><i style="background:'+c[0]+';border:1.5px '+(k[0]==='no'||k[0]==='fuera'?'dashed':'solid')+' '+c[1]+'"></i>'+k[1]+'</span>'; }).join('')+
+ return '<div class="fla-ley">'+[['dato','Tiene dato'],['falta','Falta el dato']].map(function(k){
+  var c=FLA_COL[k[0]]; return '<span><i style="background:'+c[0]+';border:1.5px solid '+c[1]+'"></i>'+k[1]+'</span>'; }).join('')+
   '<span><b class="fla-n">1</b>Orden sugerido para verificar</span></div>';
 }
+/* Lo que el flujograma deja fuera, dicho en texto: unidades que no aplican, fuera del límite y fuentes con dato sin unidad */
+function flaNotas(D){
+ var no=D.U.filter(function(x){ return x.lim&&!x.ap; }).map(function(x){ return x.u.n; }), fu=D.U.filter(function(x){ return !x.lim; }).map(function(x){ return x.u.n; }), h='';
+ if(no.length)h+='<p class="tg-leyenda">No aplican en esta organización: '+esc(no.join(', '))+'.</p>';
+ if(fu.length)h+='<p class="tg-leyenda">Fuera del límite del estudio: '+esc(fu.join(', '))+'.</p>';
+ if(D.sueltas.length)h+='<div class="fla-aviso"><b>Fuentes con emisión calculada que no están en ninguna unidad de la cadena.</b> Siguen en el cálculo; asígnelas a una unidad para que el flujograma muestre todo lo calculado: '+
+  esc(D.sueltas.map(function(s){ return s.et+' ('+fmt(s.t,2)+' t CO₂e)'; }).join('; '))+'.</div>';
+ return h;
+}
+function flaEditable(){ return puedeEditar()&&!cicloCerrado(); }
 function flaAlcanceHTML(D){
- var ed=puedeEditar()&&!cicloCerrado(), h='<div class="fla-alc">';
- ['finca','org','expo','flete','tumba'].forEach(function(et){
-  var us=D.U.filter(function(x){ return x.u.etapa===et; }); if(!us.length)return;
-  h+='<fieldset><legend>'+esc(FLA_ETAPAS[et])+'</legend>'+us.map(function(x){
-   return '<label class="'+(x.lim?'':'fla-fuera')+'"><input type="checkbox" data-fla-ap="'+x.u.id+'"'+(x.ap?' checked':'')+(x.lim&&ed?'':' disabled')+'> '+esc(x.u.n)+
-    (x.lim?'':' <small>(fuera del límite)</small>')+'</label>'; }).join('')+'</fieldset>'; });
+ var ed=flaEditable(), h='<div class="fla-alc">', G=reglaLimite((S.prod||{}).limites);
+ FLA_ORDEN.forEach(function(et){
+  var us=D.U.filter(function(x){ return x.u.etapa===et; }), limEt=et==='tumba'?G.cats.indexOf(5)>=0:!!G[et];
+  if(!us.length&&!(ed&&limEt))return;
+  h+='<fieldset><legend>'+esc(FLA_ETAPAS[et])+'</legend>'+us.map(function(x){ var id=esc(x.u.id);
+   var f='<div class="fla-fila"><label class="'+(x.lim?'':'fla-fuera')+'"><input type="checkbox" data-fla-ap="'+id+'"'+(x.ap?' checked':'')+(x.lim&&ed?'':' disabled')+'> <span>'+esc(x.u.n)+
+    (x.lim?'':' <small>(fuera del límite)</small>')+'</span></label>'+
+    (x.lim&&ed?'<span class="fla-acc no-imprimir"><button type="button" class="mini" data-fla-ed="'+id+'" title="Editar la unidad" aria-label="Editar '+esc(x.u.n)+'">Editar</button><button type="button" class="mini peligro" data-fla-quitar="'+id+'" title="Quitar la unidad" aria-label="Quitar '+esc(x.u.n)+'">Quitar</button></span>':'')+'</div>';
+   if(sel.flaQuitar===x.u.id&&ed)f+=flaConfirmarQuitar(x);
+   if(sel.flaEd===x.u.id&&ed&&x.lim)f+=flaEditor(x);
+   return f; }).join('')+
+   (ed&&limEt?'<button type="button" class="mini fla-mas no-imprimir" data-fla-nueva="'+et+'">+ Agregar unidad</button>':'')+'</fieldset>'; });
+ h+='</div>';
+ /* unidades de la cadena tipo que la organización quitó: se pueden volver a poner */
+ if(ed&&(S.prod||{}).flaUnid instanceof Array){ var q=FLA_U.filter(function(u){ return !flaU(u.id); });
+  if(q.length)h+='<p class="tg-leyenda fla-rest no-imprimir">Unidades tipo quitadas: '+q.map(function(u){ return '<button type="button" class="mini" data-fla-rest="'+esc(u.id)+'">Volver a poner «'+esc(u.n)+'»</button>'; }).join(' ')+'</p>'; }
+ return h;
+}
+function flaConfirmarQuitar(x){
+ var cd=x.fu.filter(function(f){ return f.t>0; });
+ return '<div class="fla-conf" role="alertdialog"><p>'+(cd.length?('«'+esc(x.u.n)+'» tiene '+cd.length+' fuente'+(cd.length===1?'':'s')+' con dato ('+fmt(x.t,2)+' t CO₂e). Si la quita, los datos no se borran: siguen en «Fuentes de emisión» y en el cálculo, pero dejan de ubicarse en el flujograma hasta que los asigne a otra unidad.'):
+  ('¿Quitar «'+esc(x.u.n)+'» de la cadena de la organización? No tiene datos cargados.'))+'</p>'+
+  '<div class="acciones"><button type="button" class="mini peligro" data-fla-siquitar="'+esc(x.u.id)+'">Quitar la unidad</button><button type="button" class="mini" data-fla-noquitar="1">Cancelar</button></div></div>';
+}
+function flaEditor(x){
+ var u=x.u, id=esc(u.id), L=flaCadena(), c=u.c==='der'||u.c==='izq'?u.c:'main';
+ function campo(k,et,ph){ return '<label class="fla-campo"><span>'+et+'</span><input type="text" data-fla-id="'+id+'" data-fla-campo="'+k+'" value="'+esc(u[k]||'')+'"'+(ph?' placeholder="'+esc(ph)+'"':'')+'></label>'; }
+ function opciones(sel_,vacio,filtro){ return '<option value="">'+esc(vacio)+'</option>'+L.filter(function(z){ return z.id!==u.id&&(!filtro||filtro(z)); }).map(function(z){ return '<option value="'+esc(z.id)+'"'+(z.id===sel_?' selected':'')+'>'+esc(z.n)+'</option>'; }).join(''); }
+ var h='<div class="fla-ed" id="fla-ed">';
+ h+=campo('n','Nombre de la unidad')+campo('d','Descripción breve','Qué se hace ahí');
+ h+='<label class="fla-campo"><span>Etapa</span><select data-fla-id="'+id+'" data-fla-campo="etapa">'+FLA_ORDEN.map(function(e){ return '<option value="'+e+'"'+(e===u.etapa?' selected':'')+'>'+esc(FLA_ETAPAS[e])+'</option>'; }).join('')+'</select></label>';
+ h+='<label class="fla-campo"><span>Lugar en el flujograma</span><select data-fla-id="'+id+'" data-fla-campo="c">'+Object.keys(FLA_LUGAR).map(function(k){ return '<option value="'+k+'"'+(k===c?' selected':'')+'>'+esc(FLA_LUGAR[k])+'</option>'; }).join('')+'</select></label>';
+ if(c==='der'){
+  h+='<label class="fla-campo"><span>Unidad de la que sale</span><select data-fla-id="'+id+'" data-fla-campo="de">'+opciones(u.de,'(ninguna)',function(z){ return z.c!=='der'&&z.c!=='izq'; })+'</select></label>';
+  h+=campo('ent','Qué recibe de ella','Por ejemplo, pulpa del despulpado'); }
+ if(c==='main')h+=campo('sale','Qué sale hacia la unidad siguiente','Por ejemplo, pergamino seco');
+ h+='<label class="fla-campo"><span>Devuelve algo a otra unidad</span><select data-fla-id="'+id+'" data-fla-campo="vuelve">'+opciones(u.vuelve,'(no devuelve nada)')+'</select></label>';
+ if(u.vuelve)h+=campo('vuelveTxt','Qué devuelve','Por ejemplo, compost a las fincas');
+ h+=campo('carpeta','Carpeta de evidencias','Por ejemplo, 02.2.5')+campo('doc','Documento que sustenta el dato')+campo('ver','Qué verificar primero');
+ /* fuentes de emisión de la unidad: cada fuente se ubica en una sola unidad */
+ h+='<div class="fla-fu"><span class="fla-fu-t">Fuentes de emisión de la unidad</span>'+(x.fu.length?('<ul>'+x.fu.map(function(f){ return '<li>'+esc(f.et)+(f.t>0?' <small>· '+fmt(f.t,2)+' t CO₂e</small>':'')+
+   ' <button type="button" class="mini" data-fla-qf="'+esc(f.id)+'" data-fla-id="'+id+'" aria-label="Quitar la fuente '+esc(f.et)+'">Quitar</button></li>'; }).join('')+'</ul>'):'<p class="pista">Todavía no tiene fuentes asignadas.</p>');
+ var dueno={}; flaLista().forEach(function(z){ (z.lineas||[]).forEach(function(l){ dueno[l]=z; }); });
+ var grupos=[['Fincas',typeof FINCA!=='undefined'?FINCA:[]],['Organización',typeof ORG!=='undefined'?ORG:[]],['Exportación',typeof EXPO!=='undefined'?EXPO:[]]], vistos={};
+ h+='<label class="fla-campo"><span>Agregar una fuente de emisión</span><select data-fla-id="'+id+'" data-fla-af="1"><option value="">Elija la fuente…</option>'+grupos.map(function(g){
+  return '<optgroup label="'+g[0]+'">'+g[1].filter(function(l){ if(vistos[l.id]||(u.lineas||[]).indexOf(l.id)>=0)return false; vistos[l.id]=1; return true; }).map(function(l){ var o=dueno[l.id];
+   return '<option value="'+esc(l.id)+'">'+esc(l.et)+(o?' (se mueve desde «'+esc(o.n)+'»)':'')+'</option>'; }).join('')+'</optgroup>'; }).join('')+'</select></label>';
+ h+='<p class="pista">Si una fuente de la organización no está en la lista, use el renglón «Otro…» de su tipo en «Fuentes de emisión» y asígnelo aquí.</p></div>';
+ h+='<div class="acciones"><button type="button" class="mini" data-fla-sub="'+id+'">Subir</button><button type="button" class="mini" data-fla-baj="'+id+'">Bajar</button><button type="button" class="primario mini" data-fla-listo="1">Listo</button></div>';
  return h+'</div>';
 }
 function flaDetalle(D){
  var x=D.U.filter(function(z){ return z.u.id===sel.flaU; })[0]; if(!x)return '';
  var u=x.u, est=flaEstado(x);
  var h='<div class="fla-det" id="fla-det"><h3>'+(x.orden?('<b class="fla-n">'+x.orden+'</b> '):'')+esc(u.n)+(u.d?' <small>· '+esc(u.d)+'</small>':'')+'</h3>';
- h+='<p class="pista">'+esc(FLA_ETAPAS[u.etapa])+(u.sale?' · sale: '+esc(u.sale):'')+' · carpeta '+esc(u.carpeta)+(est==='fuera'?' · fuera del límite del estudio':(est==='no'?' · marcada como no aplica':''))+'</p>';
- h+='<p><b>Qué verificar primero:</b> '+esc(u.ver)+'</p><p><b>Documento que sustenta el dato:</b> '+esc(u.doc)+'</p>';
+ h+='<p class="pista">'+esc(FLA_ETAPAS[u.etapa]||'')+(u.sale?' · sale: '+esc(u.sale):'')+(u.carpeta?' · carpeta '+esc(u.carpeta):'')+(est==='fuera'?' · fuera del límite del estudio':(est==='no'?' · marcada como no aplica':''))+'</p>';
+ if(u.ver)h+='<p><b>Qué verificar primero:</b> '+esc(u.ver)+'</p>'; if(u.doc)h+='<p><b>Documento que sustenta el dato:</b> '+esc(u.doc)+'</p>';
  h+='<div class="tabla-caja"><table class="tg"><thead><tr><th>Fuente de emisión</th><th>Dato de actividad</th><th class="n">t CO₂e</th><th>Estado</th></tr></thead><tbody>'+
+  (x.fu.length?'':'<tr><td colspan="4">Sin fuentes asignadas.</td></tr>')+
   x.fu.map(function(f){ return '<tr><td>'+esc(f.et)+'</td><td>'+esc(f.un)+'</td><td class="n">'+(f.t>0?fmt(f.t,2):'—')+'</td><td>'+(f.t>0?'con dato':'sin dato')+'</td></tr>'; }).join('')+
-  (u.comp||[]).map(function(id){ return '<tr><td>'+esc(nombreLinea(id))+'</td><td colspan="3"><small>Compartida: se registra en «'+esc((flaU(id==='elec_org'?'bseco':'')||{}).n||'otra unidad')+'» y aquí solo se señala su uso</small></td></tr>'; }).join('')+
+  (u.comp||[]).map(function(id){ var dn=null; flaLista().forEach(function(z){ if((z.lineas||[]).indexOf(id)>=0)dn=z; }); return '<tr><td>'+esc(nombreLinea(id))+'</td><td colspan="3"><small>Compartida: se registra en «'+esc(dn?dn.n:'otra unidad')+'» y aquí solo se señala su uso</small></td></tr>'; }).join('')+
   '</tbody></table></div>';
- h+='<div class="acciones no-imprimir"><button type="button" class="mini" data-vista="ben">Ir a las fuentes de emisión</button><button type="button" class="mini" data-vista="arc">Ir a la carpeta '+esc(u.carpeta)+'</button><button type="button" class="mini" data-fla-cerrar="1">Cerrar</button></div>';
+ h+='<div class="acciones no-imprimir">'+(flaEditable()&&x.lim?'<button type="button" class="mini" data-fla-ed="'+esc(u.id)+'">Editar la unidad</button>':'')+'<button type="button" class="mini" data-vista="ben">Ir a las fuentes de emisión</button>'+(u.carpeta?'<button type="button" class="mini" data-vista="arc">Ir a la carpeta '+esc(u.carpeta)+'</button>':'')+'<button type="button" class="mini" data-fla-cerrar="1">Cerrar</button></div>';
  return h+'</div>';
 }
 function flaRuta(D){
- if(!D.orden.length)return '<p class="dsh-vacio">Marque las unidades que existen en la organización.</p>';
+ if(!D.orden.length)return '<p class="dsh-vacio">Marque o agregue las unidades que existen en la organización.</p>';
  var conDatos=D.total>0;
  return '<ol class="fla-ruta">'+D.orden.map(function(x){ var est=flaEstado(x);
-  return '<li><button type="button" class="fla-paso" data-fla-u="'+x.u.id+'"><span><b class="fla-n">'+x.orden+'</b><b>'+esc(x.u.n)+'</b></span>'+(x.orden===1?' <span class="fla-ini">Empiece aquí</span>':'')+
-   '<small>'+(est==='dato'?(fmt(x.t,2)+' t CO₂e · '+fmt(D.total>0?x.t/D.total*100:0,1)+' % de la huella'):'Falta el dato')+' · carpeta '+esc(x.u.carpeta)+'</small>'+
-   '<small>'+esc(x.u.ver)+'</small></button></li>'; }).join('')+'</ol>'+
-  '<p class="tg-leyenda">'+(conDatos?'El orden sigue el peso de cada unidad en la huella: se verifica primero lo que más pesa.':'Mientras no haya datos, el orden sigue la cadena del café, de la finca al embarque. Al cargar datos, el orden pasa a ser por peso.')+'</p>';
+  return '<li><button type="button" class="fla-paso" data-fla-u="'+esc(x.u.id)+'"><span><b class="fla-n">'+x.orden+'</b><b>'+esc(x.u.n)+'</b></span>'+(x.orden===1?' <span class="fla-ini">Empiece aquí</span>':'')+
+   '<small>'+(est==='dato'?(fmt(x.t,2)+' t CO₂e · '+fmt(D.total>0?x.t/D.total*100:0,1)+' % de la huella'):(x.fu.length?'Falta el dato':'Sin fuentes asignadas'))+(x.u.carpeta?' · carpeta '+esc(x.u.carpeta):'')+'</small>'+
+   (x.u.ver?'<small>'+esc(x.u.ver)+'</small>':'')+'</button></li>'; }).join('')+'</ol>'+
+  '<p class="tg-leyenda">'+(conDatos?'El orden sigue el peso de cada unidad en la huella: se verifica primero lo que más pesa.':'Mientras no haya datos, el orden sigue la cadena de la organización, de la finca al embarque. Al cargar datos, el orden pasa a ser por peso.')+'</p>';
 }
-function flaGuardar(id,v){ S.prod=S.prod||{}; var m=S.prod.alcUnid=S.prod.alcUnid&&typeof S.prod.alcUnid==='object'?S.prod.alcUnid:{};
- FLA_U.forEach(function(u){ if(typeof m[u.id]!=='boolean')m[u.id]=flaAplica(u); }); m[id]=!!v;
- anotar('alcance','Unidad de la cadena '+(v?'marcada como aplica':'marcada como no aplica'),(flaU(id)||{}).n||id,'',''); marcar('gestion/declaraciones'); guardarLocal(); pintar(); }
-document.addEventListener('change',function(ev){ var c=ev.target.closest&&ev.target.closest('[data-fla-ap]'); if(c)flaGuardar(c.getAttribute('data-fla-ap'),c.checked); });
-document.addEventListener('click',function(ev){
- var g=ev.target.closest&&ev.target.closest('[data-fla-u]'); if(g){ sel.flaU=g.getAttribute('data-fla-u'); pintar(); setTimeout(function(){ var d=document.getElementById('fla-det'); if(d)d.scrollIntoView({behavior:'smooth',block:'start'}); },60); return; }
- if(ev.target.closest&&ev.target.closest('[data-fla-cerrar]')){ sel.flaU=null; pintar(); }
+/* Cambios de la cadena: todos pasan por aquí, quedan en la bitácora y se guardan con el documento de gestión */
+function flaCambio(que,de,a,motivo,sinPintar){ anotar('alcance',que,de,a,motivo||''); marcar('gestion/declaraciones'); guardarLocal(); if(!sinPintar)pintar(); }
+function flaMarcasCompletas(){ S.prod=S.prod||{}; var m=S.prod.alcUnid=S.prod.alcUnid&&typeof S.prod.alcUnid==='object'?S.prod.alcUnid:{};
+ flaLista().forEach(function(u){ if(typeof m[u.id]!=='boolean')m[u.id]=flaAplica(u); }); return m; }
+function flaGuardar(id,v){ if(!flaEditable())return; var m=flaMarcasCompletas(); m[id]=!!v;
+ flaCambio('Unidad de la cadena '+(v?'marcada como aplica':'marcada como no aplica'),(flaU(id)||{}).n||id,'',''); }
+var FLA_CAMPOS={n:'nombre',d:'descripción',etapa:'etapa',c:'lugar en el flujograma',de:'unidad de origen',ent:'lo que recibe',sale:'lo que sale',vuelve:'unidad a la que devuelve',vuelveTxt:'lo que devuelve',carpeta:'carpeta de evidencias',doc:'documento que sustenta el dato',ver:'qué verificar primero'};
+function flaCambiar(id,k,v){ if(!flaEditable()||!FLA_CAMPOS[k])return; flaMarcasCompletas(); var u=null; flaPropia().forEach(function(z){ if(z.id===id)u=z; }); if(!u)return;
+ v=String(v==null?'':v).trim().slice(0,160); if(k==='n'&&!v)return pintar(); var antes=u[k]||''; if(antes===v)return;
+ if(k==='etapa'&&FLA_ORDEN.indexOf(v)<0)return; if(k==='c'&&!FLA_LUGAR[v])return;
+ u[k]=v; if(k==='c'&&v!=='der'){ u.de=''; }
+ var texto=k!=='etapa'&&k!=='c'&&k!=='de'&&k!=='vuelve';
+ flaCambio('Unidad de la cadena «'+u.n+'»: '+FLA_CAMPOS[k],k==='etapa'?FLA_ETAPAS[antes]||antes:(k==='c'?FLA_LUGAR[antes]||antes:((k==='de'||k==='vuelve')?((flaU(antes)||{}).n||antes):antes)),
+  k==='etapa'?FLA_ETAPAS[v]:(k==='c'?FLA_LUGAR[v]:((k==='de'||k==='vuelve')?((flaU(v)||{}).n||''):v)),'',texto); }
+function flaFuente(id,lin,agregar){ if(!flaEditable()||!lin)return; flaMarcasCompletas(); var L=flaPropia(), u=null, de=null;
+ L.forEach(function(z){ if(z.id===id)u=z; }); if(!u)return; u.lineas=u.lineas||[];
+ if(agregar){ if(u.lineas.indexOf(lin)>=0||!flaLinea(lin))return;
+  L.forEach(function(z){ if(z!==u&&(z.lineas||[]).indexOf(lin)>=0){ de=z; z.lineas=z.lineas.filter(function(l){ return l!==lin; }); } });
+  u.lineas.push(lin); flaCambio('Fuente de emisión asignada a «'+u.n+'»',de?de.n:'',nombreLinea(lin),de?'se mueve desde otra unidad':''); }
+ else { if(u.lineas.indexOf(lin)<0)return; u.lineas=u.lineas.filter(function(l){ return l!==lin; });
+  flaCambio('Fuente de emisión quitada de «'+u.n+'»',nombreLinea(lin),'','los datos de la fuente se conservan'); } }
+function flaNueva(et){ if(!flaEditable()||FLA_ORDEN.indexOf(et)<0)return; var m=flaMarcasCompletas(), L=flaPropia();
+ var id='u'+Date.now().toString(36), n={id:id,n:'Nueva unidad',d:'',c:'main',etapa:et,sale:'',carpeta:'',lineas:[],doc:'',ver:'',propia:true}, k=-1;
+ L.forEach(function(z,i){ if(z.etapa===et)k=i; }); if(k<0)L.push(n); else L.splice(k+1,0,n);
+ m[id]=true; sel.flaEd=id; sel.flaQuitar=null;
+ flaCambio('Unidad de la cadena agregada','',n.n+' · '+FLA_ETAPAS[et],'');
+ setTimeout(function(){ var e=document.querySelector('#fla-ed input[data-fla-campo="n"]'); if(e){ e.focus(); e.select(); } },60); }
+function flaQuitar(id){ if(!flaEditable())return; flaMarcasCompletas(); var L=flaPropia(), i=-1; L.forEach(function(z,j){ if(z.id===id)i=j; }); if(i<0)return;
+ var D=flaDatos(), x=D.U.filter(function(z){ return z.u.id===id; })[0], cd=x?x.fu.filter(function(f){ return f.t>0; }).length:0, u=L[i];
+ L.splice(i,1); L.forEach(function(z){ if(z.de===id)z.de=''; if(z.vuelve===id){ z.vuelve=''; z.vuelveTxt=''; } });
+ sel.flaQuitar=null; if(sel.flaEd===id)sel.flaEd=null; if(sel.flaU===id)sel.flaU=null;
+ flaCambio('Unidad de la cadena quitada',u.n,'',cd?(cd+' fuente'+(cd===1?'':'s')+' con dato; los datos se conservan en «Fuentes de emisión»'):''); }
+function flaRestaurar(id){ if(!flaEditable()||flaU(id))return; var t=flaTipo(id); if(!t)return; var m=flaMarcasCompletas(), L=flaPropia(), c=JSON.parse(JSON.stringify(t));
+ /* sus fuentes vuelven con ella solo si ninguna otra unidad las tiene */
+ var usadas={}; L.forEach(function(z){ (z.lineas||[]).forEach(function(l){ usadas[l]=1; }); }); c.lineas=(c.lineas||[]).filter(function(l){ return !usadas[l]; });
+ var ti=FLA_U.indexOf(t), k=L.length; for(var j=0;j<L.length;j++){ var tj=FLA_U.indexOf(flaTipo(L[j].id)); if(L[j].etapa===t.etapa&&tj>ti){ k=j; break; } }
+ L.splice(k,0,c); m[id]=true; flaCambio('Unidad de la cadena tipo vuelta a poner','',c.n,''); }
+function flaMover(id,d){ if(!flaEditable())return; var L=flaPropia(), i=-1; L.forEach(function(z,j){ if(z.id===id)i=j; }); if(i<0)return;
+ var j=i+d; while(j>=0&&j<L.length&&L[j].etapa!==L[i].etapa)j+=d; if(j<0||j>=L.length)return;
+ var a=L[i]; L[i]=L[j]; L[j]=a; flaCambio('Unidad de la cadena «'+a.n+'» '+(d<0?'subida':'bajada')+' en su etapa','',L[i].n,''); }
+document.addEventListener('change',function(ev){ var t=ev.target; if(!t.closest)return;
+ var c=t.closest('[data-fla-ap]'); if(c){ flaGuardar(c.getAttribute('data-fla-ap'),c.checked); return; }
+ if(t.hasAttribute('data-fla-campo')){ flaCambiar(t.getAttribute('data-fla-id'),t.getAttribute('data-fla-campo'),t.value); return; }
+ if(t.hasAttribute('data-fla-af')){ flaFuente(t.getAttribute('data-fla-id'),t.value,true); } });
+document.addEventListener('click',function(ev){ var t=ev.target, b; if(!t.closest)return;
+ if((b=t.closest('[data-fla-ed]'))){ var e=b.getAttribute('data-fla-ed'); sel.flaEd=sel.flaEd===e&&!b.closest('.fla-det')?null:e; sel.flaQuitar=null; pintar(); setTimeout(function(){ var d=document.getElementById('fla-ed'); if(d)d.scrollIntoView({behavior:'smooth',block:'center'}); },60); return; }
+ if((b=t.closest('[data-fla-quitar]'))){ sel.flaQuitar=b.getAttribute('data-fla-quitar'); sel.flaEd=null; pintar(); return; }
+ if((b=t.closest('[data-fla-siquitar]'))){ flaQuitar(b.getAttribute('data-fla-siquitar')); return; }
+ if(t.closest('[data-fla-noquitar]')){ sel.flaQuitar=null; pintar(); return; }
+ if((b=t.closest('[data-fla-nueva]'))){ flaNueva(b.getAttribute('data-fla-nueva')); return; }
+ if((b=t.closest('[data-fla-rest]'))){ flaRestaurar(b.getAttribute('data-fla-rest')); return; }
+ if((b=t.closest('[data-fla-qf]'))){ flaFuente(b.getAttribute('data-fla-id'),b.getAttribute('data-fla-qf'),false); return; }
+ if((b=t.closest('[data-fla-sub]'))){ flaMover(b.getAttribute('data-fla-sub'),-1); return; }
+ if((b=t.closest('[data-fla-baj]'))){ flaMover(b.getAttribute('data-fla-baj'),1); return; }
+ if(t.closest('[data-fla-listo]')){ sel.flaEd=null; pintar(); return; }
+ var g=t.closest('[data-fla-u]'); if(g){ sel.flaU=g.getAttribute('data-fla-u'); pintar(); setTimeout(function(){ var d=document.getElementById('fla-det'); if(d)d.scrollIntoView({behavior:'smooth',block:'start'}); },60); return; }
+ if(t.closest('[data-fla-cerrar]')){ sel.flaU=null; pintar(); }
 });
 document.addEventListener('keydown',function(ev){ if(ev.key!=='Enter'&&ev.key!==' ')return; var g=ev.target.closest&&ev.target.closest('g[data-fla-u]'); if(g){ ev.preventDefault(); sel.flaU=g.getAttribute('data-fla-u'); pintar(); } });
 function flaSeccion(){
  var D=flaDatos(), conDato=D.ap.filter(function(x){ return x.conDato; }).length, fuentes=D.ap.reduce(function(a,x){ return a+x.fu.length; },0);
- var h='<dl class="tg-cifras"><div><dt>Unidades que aplican</dt><dd>'+D.ap.length+' de '+FLA_U.length+'</dd></div><div><dt>Con dato cargado</dt><dd>'+conDato+'</dd></div>'+
+ var h='<dl class="tg-cifras"><div><dt>Unidades que aplican</dt><dd>'+D.ap.length+' de '+D.U.length+'</dd></div><div><dt>Con dato cargado</dt><dd>'+conDato+'</dd></div>'+
   '<div><dt>Fuentes de emisión en el alcance</dt><dd>'+fuentes+'</dd></div><div><dt>Empezar a verificar por</dt><dd style="font-size:15px">'+esc(D.orden[0]?D.orden[0].u.n:'—')+'</dd></div></dl>';
- h+='<h2 class="calc-h2">1. Unidades de la cadena que tiene la organización</h2><p class="tg-leyenda">Marque lo que existe en la operación. Lo que queda fuera del límite del estudio aparece bloqueado; el límite se cambia en «Estudio ISO 14067».</p>'+flaAlcanceHTML(D);
- h+='<h2 class="calc-h2">2. Flujograma: dónde nace cada emisión</h2><p class="tg-leyenda">Toque una unidad para ver sus fuentes, el dato que pide y el documento que lo sustenta.</p>'+flaLeyenda()+
-  '<div class="dsh-c fla-lienzo">'+svgFlujoAlcance(D)+'</div>'+flaDetalle(D);
+ h+='<h2 class="calc-h2">1. Unidades de la cadena que tiene la organización</h2><p class="tg-leyenda">Marque lo que existe en la operación; agregue, edite o quite unidades para que la cadena sea la de esta organización. Lo que queda fuera del límite del estudio aparece bloqueado; el límite se cambia en «Estudio ISO 14067».</p>'+flaAlcanceHTML(D);
+ h+='<h2 class="calc-h2">2. Flujograma: dónde nace cada emisión</h2><p class="tg-leyenda">Se arma con las unidades de la organización, en el orden de sus etapas. Toque una unidad para ver sus fuentes, el dato que pide y el documento que lo sustenta.</p>'+flaLeyenda()+
+  '<div class="dsh-c fla-lienzo">'+(D.ap.length?svgFlujoAlcance(D):'<p class="dsh-vacio">Marque o agregue las unidades que existen en la organización.</p>')+'</div>'+flaNotas(D)+flaDetalle(D);
  h+='<h2 class="calc-h2">3. Por dónde empezar la verificación</h2>'+flaRuta(D);
  return h;
 }
