@@ -27487,6 +27487,33 @@ function docEliminar(idAdj){
   msg('Documento eliminado'+(vig.length?(' y '+vig.length+' renglón'+(vig.length===1?'':'es')+' quitado'+(vig.length===1?'':'s')+' del inventario'):''));
  });
 }
+/* Los documentos de factores que ya están en el Archivo de evidencias (carpeta 03, y los POE de la 09
+   vinculados a una fuente) aparecen también en «Carpetas de documentos · Factores de emisión», en la carpeta
+   de su tipo de fuente. Se muestran desde el archivo, sin copiarlos: un solo documento, un solo sello. */
+function clFeDeTexto(t){
+ t=String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+ if(/refrig|r-?22\b|r-?410|r-?134/.test(t))return '09';
+ if(/electric|(^|[^a-z])elec_|kwh|ieasen/.test(t))return '01';
+ if(/\bkm_|carretera|terrestre|camion/.test(t))return '07';
+ if(/marit|naviera|buque|contened|(^|[^a-z])teu|puerto/.test(t))return '08';
+ if(/empaq|saco|yute|polipropileno|bolsa|big ?bag/.test(t))return '06';
+ if(/diesel|gasolin|\bglp\b|gas lp|gas licuado|propano|bunker|combust|lena\b|carbon veg/.test(t))return '02';
+ if(/transp|flete|vehic|traslad/.test(t))return '07';
+ if(/residu|pulpa|miel|mucilag|vertid|desech|efluent/.test(t))return '03';
+ if(/fert|compost|abono|enmienda|urea|nitrat|gallinaza|bocashi/.test(t))return '04';
+ if(/plaguic|herbic|fungic|insectic|agroquim/.test(t))return '05';
+ return '10';
+}
+function clFeCarpetaDoc(d){
+ var L=sxLineas(), cuenta={}, mejor='', n=0;
+ (d.lineas||[]).forEach(function(id){ var x=L[id], c=clFeDeTexto(id+' '+((x&&x.l&&x.l.et)||'')); cuenta[c]=(cuenta[c]||0)+1; if(cuenta[c]>n){ n=cuenta[c]; mejor=c; } });
+ return mejor||clFeDeTexto((d.nombre||'')+' '+(d.referencia||''));
+}
+function clDelArchivo(c){
+ var L=sxLineas();
+ return arcDocs().filter(function(d){ var k=String(d.carpeta||''); return (k==='03'||(k==='09'&&(d.lineas||[]).length))&&d.estado!=='sustituido'&&clFeCarpetaDoc(d)===c; })
+  .map(function(d){ return {d:d,a:(d.adjuntos||[])[0]||null,url:driveUrl(d),fuentes:(d.lineas||[]).map(function(id){ var x=L[id]; return (x&&x.l&&x.l.et)||id; })}; });
+}
 function clLibres(){ S.archivo=S.archivo||{}; S.archivo.libres=S.archivo.libres||[]; return S.archivo.libres; }
 function clReg(id,crear){ var L=clLibres(); for(var i=0;i<L.length;i++)if(L[i].id===id)return L[i];
  if(!crear)return null; var p=id.split('-'), r={id:id,grupo:p[0],carpeta:p[1],adjuntos:[]}; L.push(r); return r; }
@@ -27522,7 +27549,7 @@ async function clDescargar(soloCarpeta){
  var arch=[], falta=0, G=CL_GRUPOS[CL.grupo];
  for(var i=0;i<G.c.length;i++){
   var c=G.c[i]; if(soloCarpeta&&c[0]!==soloCarpeta)continue;
-  var L=clArchivos(CL.grupo,c[0]);
+  var L=clArchivos(CL.grupo,c[0]).concat(CL.grupo==='fe'?clDelArchivo(c[0]).filter(function(x){return x.a;}).map(function(x){return x.a;}):[]);
   for(var j=0;j<L.length;j++){ var b=await cdsBlob(L[j]); if(!b){falta++;continue;}
    arch.push({nombre:cdsNomSeguro(G.t)+'/'+c[0]+'-'+cdsNomSeguro(c[1])+'/'+cdsNomSeguro(L[j].nombre.replace(/\.[^.]+$/,''))+(L[j].nombre.match(/\.[^.]+$/)||[''])[0],datos:await bytesDeBlob(b)}); }
  }
@@ -27534,7 +27561,7 @@ async function clDescargar(soloCarpeta){
 }
 function tarjetaCarpetasLibres(){
  var G=CL_GRUPOS[CL.grupo], ed=puedeEditar();
- var nCar=function(g,c){ return clArchivos(g,c).length+(g==='da'?clCapturados(c).length:0); };
+ var nCar=function(g,c){ return clArchivos(g,c).length+(g==='da'?clCapturados(c).length:clDelArchivo(c).length); };
  var tot=function(g){ return CL_GRUPOS[g].c.reduce(function(s,c){return s+nCar(g,c[0]);},0); };
  var h='<div class="tarjeta cfe"><h3>Carpetas de documentos</h3><div class="cuerpo">'+
   ('<div class="cl-tabs">'+['fe','da'].map(function(g){ return '<button type="button" data-cl="grupo" data-g="'+g+'" aria-pressed="'+(CL.grupo===g)+'">'+esc(CL_GRUPOS[g].t)+' <small>'+tot(g)+'</small></button>'; }).join('')+'</div>')+
@@ -27548,14 +27575,24 @@ function tarjetaCarpetasLibres(){
  h+='</div>';
  if(tot(CL.grupo))h+='<div class="acciones" style="margin-top:12px"><button type="button" data-cl="todo">Descargar todas las carpetas (ZIP)</button></div>';
  if(CL.abierta){
-  var c=G.c.filter(function(x){return x[0]===CL.abierta;})[0], L=clArchivos(CL.grupo,CL.abierta), K=CL.grupo==='da'?clCapturados(CL.abierta):[];
+  var c=G.c.filter(function(x){return x[0]===CL.abierta;})[0], L=clArchivos(CL.grupo,CL.abierta), K=CL.grupo==='da'?clCapturados(CL.abierta):[], A=CL.grupo==='fe'?clDelArchivo(CL.abierta):[];
   if(c){
    h+='<div class="cfe-det"><div class="cfe-det-cab"><b>'+c[2]+' '+esc(c[1])+' · '+esc(G.t)+'</b><span>'+
     (ed?'<label class="adj-boton primario"><input type="file" multiple data-cl-subir="1" hidden>Subir documentos</label> ':'')+
-    (L.length||K.length?'<button type="button" data-cl="bajar" data-c="'+c[0]+'">Descargar esta carpeta</button>':'')+'</span></div>';
+    (L.length||K.length||A.length?'<button type="button" data-cl="bajar" data-c="'+c[0]+'">Descargar esta carpeta</button>':'')+'</span></div>';
    var nm=Object.keys(CL.marcados||{}).length;
    if(ed&&(L.length||K.length))h+='<div class="cl-selbar"><span>'+(nm?(nm+' seleccionado'+(nm===1?'':'s')):'Marque las casillas para trabajar con varios documentos a la vez')+'</span>'+
     (nm?'<button type="button" class="peligro" data-cl="eliminar-sel">Eliminar seleccionados</button><button type="button" data-cl="limpiar-sel">Quitar selección</button>':'')+'</div>';
+   if(A.length){
+    h+='<p class="cl-sub"><b>Del Archivo de evidencias</b> · documentos de origen de los factores, vinculados a sus fuentes de emisión. Se administran en «Archivo de evidencias».</p>'+
+     '<div class="tabla-caja"><table class="hoja cds-tabla"><thead><tr><th>Documento</th><th>Fuentes que respalda</th><th>Archivo</th><th></th></tr></thead><tbody>'+
+     A.map(function(x){ return '<tr><td>'+esc(x.d.nombre||'documento')+'<div class="muted">'+esc((x.a&&x.a.nombre)||'')+(x.d.emisor?(' · '+esc(x.d.emisor)):'')+'</div></td>'+
+      '<td>'+(x.fuentes.length?esc(x.fuentes.join('; ')):'<span class="muted">sin fuente vinculada</span>')+'</td>'+
+      '<td>Carpeta '+esc(x.d.carpeta)+(x.a?('<div class="muted">'+kb(x.a.bytes||0)+'</div>'):'')+'</td>'+
+      '<td style="white-space:nowrap">'+(x.a||x.url?'<button type="button" class="mini" data-cl="vera" data-id="'+esc(x.d.id)+'">Ver</button>':'')+'</td></tr>'; }).join('')+
+     '</tbody></table></div>';
+    if(L.length)h+='<p class="cl-sub"><b>Otros documentos de la carpeta</b></p>';
+   }
    if(K.length){
     var sumas={}; K.forEach(function(x){ x.regs.forEach(function(r){ var k=r.lineaNom+'|'+r.unidadLinea+'|'+x.amb; sumas[k]=(sumas[k]||0)+r.cantidadLinea; }); });
     h+='<p class="cl-sub"><b>Facturas y registros confirmados</b> · vinculados a su dato de actividad: '+Object.keys(sumas).map(function(k){ var p=k.split('|'); return '<b>'+fmt(sumas[k],2)+' '+esc(p[1])+'</b> en '+esc(p[0])+' ('+esc(p[2])+')'; }).join('; ')+'</p>'+
@@ -27571,7 +27608,7 @@ function tarjetaCarpetasLibres(){
      L.slice().reverse().map(function(a){ return '<tr>'+(ed?'<td><input type="checkbox" data-cl-marca="'+esc(a.id)+'" data-libre="1"'+(CL.marcados&&CL.marcados[a.id]?' checked':'')+' aria-label="Seleccionar"></td>':'')+'<td>'+esc(a.nombre)+'<div class="muted">'+kb(a.bytes||0)+'</div></td><td>'+esc(String(a.fecha||'').slice(0,10))+'<div class="muted">'+esc(a.tecnico||'')+'</div></td>'+
       '<td>'+(a.sello?'<code title="'+esc(a.selloMet+' '+a.sello)+'">'+esc(a.sello.slice(0,10))+'</code>':'—')+'</td>'+
       '<td style="white-space:nowrap"><button type="button" class="mini" data-cl="ver" data-id="'+esc(a.id)+'">Ver</button>'+(ed?' <button type="button" class="mini" data-cl="quitar" data-id="'+esc(a.id)+'">Quitar</button>':'')+'</td></tr>'; }).join('')+
-     '</tbody></table></div>'):(K.length?'':'<div class="vacio">Carpeta vacía. Las facturas que confirme en «Subir facturas y registros» aparecen aquí solas; también puede subir documentos directamente.</div>');
+     '</tbody></table></div>'):(K.length||A.length?'':'<div class="vacio">Carpeta vacía. Las facturas que confirme en «Subir facturas y registros» aparecen aquí solas; también puede subir documentos directamente.</div>');
    h+='</div>';
   }
  }
@@ -27601,6 +27638,9 @@ document.addEventListener('click',function(ev){
  }
  else if(a==='verc'){ var mc=adjuntosTodos().filter(function(x){return x.a.id===b.dataset.id;})[0];
   if(mc)fuenteAdjunto(mc.a).then(function(u){ if(u)window.open(u,'_blank','noopener'); else msg('El archivo no está en este equipo ni en la base central'); }); }
+ else if(a==='vera'){ var xa=clDelArchivo(CL.abierta).filter(function(x){return x.d.id===b.dataset.id;})[0];
+  if(xa&&xa.a)fuenteAdjunto(xa.a).then(function(u){ if(u)window.open(u,'_blank','noopener'); else if(xa.url)window.open(xa.url,'_blank','noopener'); else msg('El archivo no está en este equipo ni en la base central'); });
+  else if(xa&&xa.url)window.open(xa.url,'_blank','noopener'); }
  else if(a==='ver'){ var m=clArchivos(CL.grupo,CL.abierta).filter(function(x){return x.id===b.dataset.id;})[0];
   if(m)fuenteAdjunto(m).then(function(u){ if(u)window.open(u,'_blank','noopener'); else msg('El archivo no está en este equipo ni en la base central'); }); }
 });
