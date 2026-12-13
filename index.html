@@ -7466,8 +7466,10 @@ var SYNC={conteo:null,error:null,subidas:0}, CAP_ENV={}, CAP_SRV={}, CAP_SRV_T='
 /* Firma corta de una factura: si no cambió desde la última vez que el servidor la confirmó, no se vuelve a enviar */
 function firmaReg(r){ var t=JSON.stringify(r), h=0; for(var i=0;i<t.length;i++){ h=((h<<5)-h+t.charCodeAt(i))|0; } return t.length+':'+h; }
 function capDelta(lista){
- lista=lista||[]; var cambia=lista.filter(function(r){ return r&&r.id&&CAP_ENV[r.id]!==firmaReg(r); });
- return {lista:cambia,confirmar:function(){ cambia.forEach(function(r){ CAP_ENV[r.id]=firmaReg(r); }); }};
+ /* La firma se toma al armar el envío, no al confirmarlo (13/12/2026): si mientras se sube la factura cambia (por
+    ejemplo, el respaldo de su foto termina en ese momento), el cambio queda como pendiente y sale en el siguiente envío. */
+ lista=lista||[]; var fir={}, cambia=lista.filter(function(r){ if(!r||!r.id)return false; var f=firmaReg(r); if(CAP_ENV[r.id]===f)return false; fir[r.id]=f; return true; });
+ return {lista:cambia.map(function(r){ return JSON.parse(JSON.stringify(r)); }),confirmar:function(){ cambia.forEach(function(r){ CAP_ENV[r.id]=fir[r.id]; }); }};
 }
 function capAnotarBorrados(regs){ S.capBorrados=S.capBorrados||[]; (regs||[]).forEach(function(r){ if(r&&r.id&&S.capBorrados.indexOf(r.id)<0)S.capBorrados.push(r.id); delete CAP_ENV[r&&r.id]; }); }
 function conteoLocal(){ var pm={}, v=0; registros().forEach(function(r){ if(!r||r.estado==='anulado')return; v++; var m=/^\d{4}-\d{2}/.test(r.fecha||'')?r.fecha.slice(0,7):'sin-fecha'; pm[m]=(pm[m]||0)+1; }); return {vigentes:v,porMes:pm}; }
@@ -7498,7 +7500,8 @@ async function sincronizarAhora(silencio){
    if(resp&&resp.parcela&&r.indexOf('parcelas/')===0){ var qn=(S.parcelas||[]).filter(function(x){ return x.id===resp.parcela.id; })[0];
     if(qn&&resp.parcela.codigo){ var cAnt=qn.codigo; qn.codigo=resp.parcela.codigo; delete qn.codProv; qn.codServidor=true; guardarLocal(); if(cAnt!==qn.codigo){ try{ anotar('dato','Número de parcela asignado por el servidor',cAnt,qn.codigo); }catch(e){} msg('La parcela '+cAnt+' quedó como '+qn.codigo); } SYNC.repintar=true; } }
    if(envio){ envio.confirmar(); ORIG_ESPERA={}; S.capBorrados=(S.capBorrados||[]).filter(function(x){ return cuerpo.borrados.indexOf(x)<0; }); if(resp&&resp.conteo)SYNC.conteo=resp.conteo; SYNC.subidas=(SYNC.subidas||0)+envio.lista.length;
-    if(resp&&resp.reinicio&&resp.reinicio!==S.reinicioVisto)setTimeout(function(){ cargarDeLaBase().then(function(){ pintar(); }); },300); }
+    if(resp&&resp.reinicio&&resp.reinicio!==S.reinicioVisto)setTimeout(function(){ cargarDeLaBase().then(function(){ pintar(); }); },300);
+    try{ if(capSinSubir()>0)pendientes['captura/registros']=true; }catch(e4){} /* lo que cambió mientras subía sale en el próximo envío */ }
    if(SYNC.error&&SYNC.error.ruta===r)SYNC.error=null; }
   catch(e){
    if(e&&e.code==='invalid_argument'){ negados++; rechazos[r]=true; delete pendientes[r];
