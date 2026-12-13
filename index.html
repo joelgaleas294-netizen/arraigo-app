@@ -30224,6 +30224,7 @@ function flaCambiar(id,k,v){ if(!flaEditable()||!FLA_CAMPOS[k])return; flaMarcas
  if(k==='etapa'&&FLA_ORDEN.indexOf(v)<0)return; if(k==='c'&&!FLA_LUGAR[v])return;
  u[k]=v; if(k==='c'&&v!=='der'){ u.de=''; }
  var texto=k!=='etapa'&&k!=='c'&&k!=='de'&&k!=='vuelve';
+ if(k==='n'){ try{ var cb=document.querySelector('[data-fla-ap="'+id+'"]'), sp=cb&&cb.parentNode.querySelector('span'); if(sp)sp.textContent=v; }catch(e){} }
  flaCambio('Unidad de la cadena «'+u.n+'»: '+FLA_CAMPOS[k],k==='etapa'?FLA_ETAPAS[antes]||antes:(k==='c'?FLA_LUGAR[antes]||antes:((k==='de'||k==='vuelve')?((flaU(antes)||{}).n||antes):antes)),
   k==='etapa'?FLA_ETAPAS[v]:(k==='c'?FLA_LUGAR[v]:((k==='de'||k==='vuelve')?((flaU(v)||{}).n||''):v)),'',texto); }
 function flaFuente(id,lin,agregar){ if(!flaEditable()||!lin)return; flaMarcasCompletas(); var L=flaPropia(), u=null, de=null;
