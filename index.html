@@ -7403,6 +7403,8 @@ function pintarSync(){ tocaEstado(); guardarPend();
  else {p.className='punto ok'; t.textContent='Al día · '+fct+' en el servidor';}
  if(t)t.title=cl.porMes?Object.keys(cl.porMes).sort().map(function(m){ return m+': '+cl.porMes[m]; }).join(' · '):'';
  if(p2)p2.className=p.className;
+ /* El punto del encabezado del teléfono se pinta con el mismo estado al terminar cada envío (13/12/2026) */
+ try{ var te=tbEstado(), tp=$('tb-punto'); if(tp)tp.className='tb-punto '+te.c; var tl=$('tb-logo-b'); if(tl)tl.title=te.t; }catch(e){}
 }
 function aplicarDoc(ruta,d){
  if(!d)return;
