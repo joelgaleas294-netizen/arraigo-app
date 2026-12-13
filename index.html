@@ -32051,9 +32051,9 @@ async function xlvEstilos(Z,est){
   return c.join(';'); });
  var rellenos=(bloque('fills').match(/<fill\b[\s\S]*?<\/fill>|<fill\b[^>]*\/>/g)||[]).map(function(f){
   var pf=(f.match(/<patternFill\b[^>]*>/)||[''])[0], tipo=xlvAt(pf,'patternType');
-  if(!tipo||tipo==='none'){ var g=(f.match(/<stop\b[\s\S]*?<color\b[^>]*>/)||[])[0], c=g?xlvColor((g.match(/<color\b[^>]*>/)||[])[0],tema):undefined; return c?'background:'+c:''; }
+  if(!tipo||tipo==='none'){ var g=(f.match(/<stop\b[\s\S]*?<color\b[^>]*>/)||[])[0], c=g?xlvColor((g.match(/<color\b[^>]*>/)||[])[0],tema):undefined; return c?'background:'+c+';border-color:'+c:''; }
   var c2=xlvColor((f.match(/<fgColor\b[^>]*>/)||[])[0],tema)||(tipo!=='solid'?xlvColor((f.match(/<bgColor\b[^>]*>/)||[])[0],tema):undefined);
-  return c2?'background:'+c2:''; });
+  return c2?'background:'+c2+';border-color:'+c2:''; });
  var bordes=(bloque('borders').match(/<border\b[\s\S]*?<\/border>|<border\b[^>]*\/>/g)||[]).map(function(b){
   return ['left','right','top','bottom'].map(function(l){ var t=(b.match(new RegExp('<'+l+'\\b[^>]*?(?:/>|>[\\s\\S]*?</'+l+'>)'))||[])[0], st=t&&xlvAt(t,'style');
    if(!st||!XLV.BORDE[st])return ''; return 'border-'+l+':'+XLV.BORDE[st]+' '+(xlvColor((t.match(/<color\b[^>]*>/)||[])[0],tema)||'#000'); }).filter(Boolean).join(';'); });
