@@ -3550,10 +3550,42 @@ var dbCentral={
  collection:function(col){ return consultaDb(col,null); },
  central:true
 };
+/* Conexión con la base central (13/12/2026): un solo intento fallido al abrir (señal débil, servidor lento) dejaba el
+   teléfono para siempre en la copia del equipo, con un estudio viejo abierto y la huella en 0,00. Ahora se intenta tres
+   veces, se guarda el motivo y, si no conecta, se sigue reintentando solo (cada 20 s, al volver la señal o la pantalla). */
+var CENTRAL_ERR=null, RECON={en:false,n:0};
 async function conectarCentral(){
- if(location.protocol==='file:'||(typeof navigator!=='undefined'&&navigator.onLine===false))return null;
- try{ var d=await llamarDb({op:'empresas'}); CENTRAL={empresas:d.empresas||[],superadmin:!!d.superadmin,empresaId:d.empresaId||null,operario:!!d.operario,nombre:d.nombre||'',rol:d.rol||null}; return dbCentral; }
- catch(e){ return null; }
+ if(location.protocol==='file:')return null;
+ if(typeof navigator!=='undefined'&&navigator.onLine===false){ CENTRAL_ERR={code:'offline',motivo:'sin señal',t:Date.now()}; return null; }
+ for(var i=0;i<3;i++){
+  try{ var d=await llamarDb({op:'empresas'}); CENTRAL={empresas:d.empresas||[],superadmin:!!d.superadmin,empresaId:d.empresaId||null,operario:!!d.operario,nombre:d.nombre||'',rol:d.rol||null}; CENTRAL_ERR=null; return dbCentral; }
+  catch(e){
+   var cod=(e&&e.code)||'unavailable';
+   CENTRAL_ERR={code:cod,motivo:cod==='unauthenticated'?'la sesión venció':(cod==='invalid_argument'?'la cuenta no tiene acceso':'el servidor no respondió'),t:Date.now()};
+   if(cod==='unauthenticated'||cod==='invalid_argument')break;
+   if(i<2)await new Promise(function(r){ setTimeout(r,1500*(i+1)); });
+  }
+ }
+ return null;
+}
+function centralPosible(){ return location.protocol!=='file:'&&!(window.claude&&window.claude.use); }
+function reintentarCentral(manual){
+ if(db||RECON.en||!centralPosible())return Promise.resolve(!!db);
+ if(!manual&&typeof navigator!=='undefined'&&navigator.onLine===false)return Promise.resolve(false);
+ RECON.en=true; RECON.n++; if(manual)avisoCentralPintar();
+ return conectarCentral().then(function(x){ RECON.en=false; if(x&&!db){ conectarBase(x); return true; } if(manual)avisoCentralPintar(); return !!db; },
+  function(){ RECON.en=false; if(manual)avisoCentralPintar(); return false; });
+}
+function avisoCentralPintar(){ try{ pintarNavMovil(); }catch(e){} try{ if(vista==='portada')pintar(); }catch(e){} }
+/* Aviso a la vista mientras el equipo no está conectado: las cifras que se ven son solo las guardadas en este equipo */
+function avisoSinCentralHTML(){
+ if(db||!centralPosible())return '';
+ var sinRed=typeof navigator!=='undefined'&&navigator.onLine===false, venc=!sinRed&&CENTRAL_ERR&&CENTRAL_ERR.code==='unauthenticated';
+ return '<div class="aviso mal aviso-sin-central" role="alert"><b>'+(sinRed?'Sin señal.':'Sin conexión con el servidor'+(CENTRAL_ERR&&CENTRAL_ERR.motivo?' ('+esc(CENTRAL_ERR.motivo)+')':'')+'.')+'</b> '+
+  'Las cifras que ve son solo las guardadas en este equipo, no las del estudio completo. '+
+  (venc?'Entre de nuevo para ver sus cifras.':(RECON.en?'Conectando…':'Se vuelve a intentar solo.'))+
+  '<span style="display:inline-flex;gap:6px;margin-left:6px;flex-wrap:wrap"><button type="button" class="mini primario" data-accion="reconectar"'+(RECON.en?' disabled':'')+'>Reintentar ahora</button>'+
+  (venc?'<a class="mini" href="'+esc(ARR_BASE+'/login.html?r='+encodeURIComponent(location.pathname+location.search))+'">Entrar de nuevo</a>':'')+'</span></div>';
 }
 function usarCap(n){
  if(n==='db'&&!(window.claude&&window.claude.use))return conectarCentral();
@@ -8765,7 +8797,7 @@ function vistaPortada(){
 
  /* ---- encabezado: quién, qué ciclo, y las tres cifras que se venden ---- */
  try{ equiposCargar(); }catch(e){}
- var h=avisoRespaldoHTML()+progSwitchHTML()+capRepAvisoHTML()+capSinEvidenciaHTML()+equiposHTML()+movilInicioHTML()+'<div class="hero hero-compacto">'+
+ var h=avisoSinCentralHTML()+avisoRespaldoHTML()+progSwitchHTML()+capRepAvisoHTML()+capSinEvidenciaHTML()+equiposHTML()+movilInicioHTML()+'<div class="hero hero-compacto">'+
   '<div class="hero-luz" aria-hidden="true"></div><img class="hero-sello" alt="" aria-hidden="true" src="'+INSIGNIA_ARRAIGO+'">'+
   '<div class="hero-izq">'+
    '<span class="hero-saludo">'+esc(saludoHora())+(SES&&SES.usuario?', '+esc(String(SES.usuario).split(' ')[0]):'')+' · JJ Global te da la bienvenida</span>'+
@@ -31810,7 +31842,9 @@ function movilInicioHTML(){
  if(centralArchivos()){ if(Date.now()-ORIG_LOCAL.t>60000)origContar().then(function(){ if(vista==='portada')pintar(); });
   if(ORIG_LOCAL.falta)h+='<div class="mv-orig'+(ORIG_LOCAL.falta?' mv-orig-rojo':'')+'"><span><b>'+(ORIG_LOCAL.falta?(fmt(ORIG_LOCAL.falta,0)+' archivos sin respaldar · no cierre ARRAIGO</b><small>Fotos en este equipo: '+fmt(ORIG_LOCAL.n,0)+'. Se envían solas; toque «Subir ahora» y espere a que este aviso desaparezca.</small></span>'):('Fotos de facturas en este equipo: '+(ORIG_LOCAL.n==null?'contando…':fmt(ORIG_LOCAL.n,0))+'</b><small>'+(ORIG_LOCAL.n==null?'':(ORIG_LOCAL.falta?(fmt(ORIG_LOCAL.falta,0)+' todavía no están en el servidor: se suben solas mientras ARRAIGO esté abierto'):(ORIG_LOCAL.n?'Todas están respaldadas en el servidor':'Este equipo no guarda fotos de facturas')))+'</small></span>'))+
    (ORIG_LOCAL.falta?'<button type="button" class="mini primario" data-accion="subir-evidencia">Subir ahora</button>':'')+'</div>'; }
- if(!esOperario())h+='<button type="button" class="mv-huella" data-vista="calc"><small>Huella hasta hoy</small><b>'+fmt(R.emisiones,2)+' <small>t CO₂e</small></b></button>'; h+='</div>';
+ if(!esOperario())h+=(!db&&centralPosible())
+  ?'<button type="button" class="mv-huella" data-accion="reconectar"><small>Huella hasta hoy</small><b>— <small>sin conexión con el servidor · toque para reintentar</small></b></button>'
+  :'<button type="button" class="mv-huella" data-vista="calc"><small>Huella hasta hoy</small><b>'+fmt(R.emisiones,2)+' <small>t CO₂e</small></b></button>'; h+='</div>';
  /* Actualizar desde el teléfono (08/12/2026): en la computadora el botón está en la barra lateral; en el teléfono quedaba
     escondido al fondo del Menú. Se muestra en Inicio, resaltado cuando ya hay una versión nueva lista. */
  h+=botonesActualizar();
@@ -31826,6 +31860,8 @@ function botonesActualizar(){
 /* Teléfono (13/12/2026): encabezado verde con menú, logo, estado de sincronización en un punto y el nombre de la pantalla */
 var TB_ICO={ini:'<path d="M12 3 2 12h3v8h5v-5h4v5h5v-8h3z" fill="currentColor" stroke="none"/>',fac:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',res:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',menu:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>'};
 function tbEstado(){ var ss=db?capSinSubir():0, sinRed=typeof navigator!=='undefined'&&navigator.onLine===false, cl=conteoLocal();
+ /* Sin base central el punto no puede decir «al día»: lo que se ve es solo la copia de este equipo (13/12/2026) */
+ if(!db&&!sinRed&&centralPosible())return {c:'mal',t:'Sin conexión con el servidor'+(CENTRAL_ERR&&CENTRAL_ERR.motivo?' ('+CENTRAL_ERR.motivo+')':'')+': se ve solo lo de este equipo. Toque para reintentar.'};
  if(SYNC.error)return {c:'mal',t:'No se pudo subir: '+SYNC.error.motivo};
  if(sinRed)return {c:'pend',t:'Sin señal'+(ss?(' · '+ss+' facturas esperan para subir'):'')};
  if(ss)return {c:'pend',t:ss+' de '+(SYNC.conteo>0?SYNC.conteo:cl.vigentes)+' facturas sin subir'};
@@ -31839,6 +31875,7 @@ function pintarTbMovil(g,bioE){
   var sr=$('tb-sinred'); if(sr)sr.hidden=!(typeof navigator!=='undefined'&&navigator.onLine===false); }catch(e){}
 }
 document.addEventListener('click',function(ev){ var b=ev.target&&ev.target.closest&&ev.target.closest('#tb-logo-b'); if(!b)return;
+ if(!db)reintentarCentral(true);
  var d=$('tb-det'); if(!d)return; if(!d.hidden){ d.hidden=true; return; } var e=tbEstado(); d.className='tb-det '+e.c; d.textContent=e.t; d.hidden=false; clearTimeout(d._t); d._t=setTimeout(function(){ d.hidden=true; },5000); });
 ['online','offline'].forEach(function(n){ window.addEventListener(n,function(){ try{ pintarNavMovil(); }catch(e){} }); });
 /* Deslizar hacia abajo para ver lo último (solo teléfono, desde el tope de la página) */
@@ -36192,6 +36229,7 @@ if(a==='pry-crear'){
    anotar('dato','Ecuación alométrica retirada',(vieja&&vieja.idint)||'','');
    ecuaciones().splice(kb,1); sel.ecu=null; marcar('org/perfil'); pintar();});
   return;}
+ if(a==='reconectar'){ reintentarCentral(true); return; }
  if(a==='subir-evidencia'){ Promise.resolve(subirPendientes(false)).then(function(){ ORIG_LOCAL.t=0; return origContar(); }).then(function(){ pintar(); }); return;}
  if(a==='imprimir'){
   var tp=(sel.repTipo||'ciclo');
@@ -36408,7 +36446,7 @@ function arrancar(){
   asistenteServidor().then(function(f){ if(f){ muestreo=f; if(vista==='asi')pintar(); } }); });
  usarCap('assets').then(function(x){ assets=x; if(assets)setTimeout(function(){subirPendientes(true);},2500); });
  usarCap('db').then(function(x){ if(!x)quitarArranque(); return conectarBase(x); },quitarArranque);
- window.addEventListener('online',function(){ if(!db)usarCap('db').then(conectarBase); else sincronizar(true); setTimeout(function(){ try{ capReanudarEspera(); }catch(e){} },2500); cadenaPintar(); });
+ window.addEventListener('online',function(){ if(!db)reintentarCentral(false); else sincronizar(true); setTimeout(function(){ try{ capReanudarEspera(); }catch(e){} },2500); cadenaPintar(); });
  window.addEventListener('offline',function(){ try{ cadenaPintar(); }catch(e){} });
  setTimeout(pausarSiHaceFalta,60);
  window.addEventListener('beforeunload',function(ev){
@@ -36416,6 +36454,8 @@ function arrancar(){
   if(enRiesgo){ev.preventDefault();ev.returnValue='';}
  });
  setInterval(function(){ if(Object.keys(pendientes).length&&db)sincronizar(true); },8000);
+ setInterval(function(){ if(!db&&document.visibilityState!=='hidden')reintentarCentral(false); },20000);
+ document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible'&&!db)reintentarCentral(false); });
  document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='hidden'&&Object.keys(pendientes).length&&db)sincronizar(true); });
 }
 function conectarBase(x){
@@ -36470,7 +36510,7 @@ function conectarBase(x){
    verificación aritmética independiente: esto es lo que la hace posible.   */
 /* Punto de comprobación de la base central (solo lectura, más las acciones que ya ofrece la interfaz) */
 window.__central={
- estado:function(){ return {conectada:!!db, central:!!(db&&db.central), modo:modo, pendientes:Object.keys(pendientes).length,
+ estado:function(){ return {conectada:!!db, central:!!(db&&db.central), error:CENTRAL_ERR, reintentos:RECON.n, modo:modo, pendientes:Object.keys(pendientes).length,
   empresas:CENTRAL?CENTRAL.empresas.map(function(e){return e.siglas||e.nombre;}):null, superadmin:CENTRAL?CENTRAL.superadmin:null,
   orgs:(ORGS||[]).map(function(o){return {codigo:o.codigo,nombre:o.nombre,sgd:o.sgdEmpresaId||''};}),
   proyectos:PROY.map(function(p){return {id:p.id,codigo:p.codigo,org:p.orgId||'',alcance:p.alcance||''};}),
