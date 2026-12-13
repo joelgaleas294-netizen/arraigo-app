@@ -2789,6 +2789,56 @@ main nav.subpest button[aria-current="page"]{background:#15513a!important;color:
 #v-arc .aic-fu label{display:inline-flex!important;flex-direction:row!important;gap:6px;align-items:center;text-transform:none!important;letter-spacing:0!important;font-size:14px!important;font-weight:400!important;margin:0!important}
 #v-arc .aic-fu input{width:16px!important;height:16px!important;min-height:0!important}
 .aic-datos{margin:6px 0}
+/* ── Barra superior ordenada (13/12/2026) ────────────────────────────────
+   Cuatro grupos de izquierda a derecha: contexto y búsqueda · filtros (programa y año,
+   cada etiqueta dentro de su control) · acciones principales · avisos y refresco.
+   Si no cabe en una línea, pasa a dos sin encimar ni cortar nada. Los apartados
+   ("Ir a la sección") se acomodan en varias líneas en vez de desplazarse de lado. */
+.tb-acciones,.tb-util{display:contents}
+@media (min-width:761px){
+ .topbar{flex-wrap:wrap;align-items:center;column-gap:14px;row-gap:10px;padding:10px 28px!important;overflow:visible;min-height:62px;background:var(--surface)!important;backdrop-filter:none}
+ .topbar .ctx{flex:0 1 auto;min-width:0;max-width:360px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .topbar .btn-buscar{flex:1 1 240px;min-width:220px;max-width:440px;height:42px;min-height:42px;padding:0 10px 0 14px;border-radius:10px;gap:10px;font-size:14px;color:var(--ink-3)}
+ .topbar .btn-buscar span{flex:1 1 auto;min-width:0}
+ .topbar .btn-buscar kbd{flex:none;margin-left:auto;white-space:nowrap;line-height:1.5;background:var(--surface-2,#f6f4ee)}
+ #sel-anio.sel-anio:not([hidden]){display:inline-flex;align-items:center;gap:10px;margin:0;flex:none}
+ #sel-anio .tb-campo{display:inline-flex;align-items:center;height:42px;border:1px solid var(--line);border-radius:10px;background:var(--surface);padding-left:12px;overflow:hidden}
+ #sel-anio .tb-campo:focus-within{border-color:#1F6E4E;box-shadow:0 0 0 3px rgba(31,110,78,.14)}
+ #sel-anio .tb-campo label{flex:none;font-size:10.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:#8a7a52;padding-right:8px;border-right:1px solid var(--line);line-height:22px;margin:0}
+ #sel-anio .tb-campo select{border:0!important;box-shadow:none!important;background-color:transparent;min-height:40px;height:40px;max-width:none!important;padding:0 30px 0 10px;font-size:14.5px;font-weight:700;cursor:pointer}
+ #sel-anio .tb-campo select:focus{outline:none}
+ #sel-anio .tb-campo-prog select{width:196px!important;min-width:0;color:#1F6E4E}
+ #sel-anio .tb-campo-anio select{width:112px!important;min-width:0}
+ .topbar .tb-acciones{display:inline-flex;align-items:center;gap:10px;flex:none;margin-left:auto}
+ .topbar .tb-util{display:inline-flex;align-items:center;gap:8px;flex:none}
+ .topbar .btn-factura,.topbar .btn-documento{margin:0;height:42px;min-height:42px;padding:0 16px;border-radius:10px;font-size:14px!important;font-weight:700;letter-spacing:.01em!important;text-transform:none!important;white-space:nowrap;box-sizing:border-box}
+ .topbar .btn-documento{border-width:1.5px}
+ .topbar .btn-factura .ico,.topbar .btn-documento svg{width:19px;height:19px;flex:none}
+ .topbar .chip-verificar{margin:0;height:42px;min-height:42px;padding:0 12px;border-radius:10px;font-size:14px;gap:6px}
+ .topbar .chip-verificar .cv-txt{display:none}
+ .topbar .btn-refrescar{height:42px;min-height:42px;width:42px;padding:0!important;justify-content:center;border-radius:10px}
+ .topbar .btn-refrescar span{display:none}
+ .topbar .btn-refrescar svg{width:18px;height:18px}
+ #apartados.apartados{top:var(--tb-alto,62px);flex-wrap:wrap;overflow:visible;row-gap:6px!important;padding:8px 28px!important}
+ #apartados .ap-b{max-width:280px;overflow:hidden;text-overflow:ellipsis}
+}
+/* Cuando no cabe todo en una línea (laptop, zoom, botón Regresar): dos líneas fijas.
+   Arriba contexto, búsqueda y avisos; abajo filtros y acciones. La clase tb-dos la pone medirBarra() */
+@media (min-width:761px){
+ .topbar.tb-dos{row-gap:5px}
+ .topbar.tb-dos .ctx,.topbar.tb-dos .tb-reg-esc{order:1}
+ .topbar.tb-dos .btn-buscar{order:2;max-width:520px}
+ .topbar.tb-dos .tb-util{order:3;margin-left:auto}
+ .topbar.tb-dos::after{content:"";order:4;flex:0 0 100%;height:0}
+ .topbar.tb-dos #sel-anio.sel-anio{order:5}
+ .topbar.tb-dos .tb-acciones{order:6}
+}
+@media (min-width:761px) and (max-width:1199px){
+ .topbar{column-gap:10px}
+ .topbar .ctx{max-width:240px}
+ .topbar .btn-buscar{flex:1 1 180px;min-width:150px}
+ .topbar .tb-acciones{margin-left:auto}
+}
 </style>
 </head>
 <body>
@@ -2832,15 +2882,16 @@ try{ if(navigator.onLine!==false)document.getElementById('arranque').hidden=fals
    <button type="button" class="marca-cmp" data-vista="portada"><img class="marca-ins-cmp" id="marca-ins-cmp" alt="" width="30" height="30"><b>ARRAIGO</b></button>
    <button type="button" class="btn-volver tb-reg-esc" id="tb-reg-esc" data-regresar="1" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>Regresar</button>
    <span class="ctx" id="ctx"></span>
-   <button type="button" class="btn-buscar" data-bus-abrir="1" title="Buscar facturas, originales, cálculo, factores y documentos (Ctrl K)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>Buscar</span><kbd>Ctrl K</kbd></button>
+   <button type="button" class="btn-buscar" data-bus-abrir="1" title="Buscar facturas, originales, cálculo, factores y documentos (Ctrl K)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>Buscar facturas, documentos…</span><kbd>Ctrl K</kbd></button>
    <span class="sel-anio" id="sel-anio" hidden></span>
-   <label class="btn-factura" id="btn-factura" hidden title="Abre la cámara: tome la foto de la factura y ARRAIGO la lee y la ubica en su fuente y su mes"><input type="file" accept="image/*,application/pdf" capture="environment" data-subir-factura="1" hidden><svg class="ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.6-2.2A1.5 1.5 0 0 1 9.8 5h4.4a1.5 1.5 0 0 1 1.2.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.6"/></svg><span class="bf-txt">Subir factura</span></label>
+   <div class="tb-acciones"><label class="btn-factura" id="btn-factura" hidden title="Abre la cámara: tome la foto de la factura y ARRAIGO la lee y la ubica en su fuente y su mes"><input type="file" accept="image/*,application/pdf" capture="environment" data-subir-factura="1" hidden><svg class="ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.6-2.2A1.5 1.5 0 0 1 9.8 5h4.4a1.5 1.5 0 0 1 1.2.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.6"/></svg><span class="bf-txt">Subir factura</span></label>
    <label class="btn-documento" id="btn-documento" hidden title="Suba cualquier documento de respaldo: la lectura propone la carpeta y sus datos, y usted da el OK"><input type="file" multiple data-aic-archivos="1" hidden><svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 18v-6M9.5 14.5 12 12l2.5 2.5"/></svg><span>Cargar documento</span></label>
-   <button type="button" class="chip-verificar" id="chip-verificar" data-chip-verificar="1" hidden></button>
-   <span class="barra-sep"></span>
+   </div>
+   <div class="tb-util"><button type="button" class="chip-verificar" id="chip-verificar" data-chip-verificar="1" hidden></button>
    <button type="button" class="mini btn-refrescar" data-accion="refrescar" title="Vuelve a leer la base y repinta la pantalla"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4.5V11h-6.5"/></svg><span>Refrescar</span></button>
    <span class="chip-modo chip-cmp" id="chip-modo-cmp">Comprobando</span>
    <span class="sync sync-cmp"><i class="punto" id="punto-cmp"></i></span>
+   </div>
   </div>
 
   <div class="tb-det" id="tb-det" hidden></div>
@@ -30815,12 +30866,12 @@ function pintarSelAnio(){
  e.hidden=false;
  /* Programa (09/12/2026): si la empresa tiene estudio de huella y de biomasa, se cambia entre ambos aquí, sin buscar */
  var otro=esOperario()?null:pryOtroPrograma(fp);
- e.innerHTML=(otro?'<label for="sel-prog-pry">Programa</label><select id="sel-prog-pry" data-sel-prog="1" class="sel-prog" title="Cambiar entre la huella de carbono y la biomasa de sombra de la empresa">'+
-   '<option value="'+esc(esEstudioBio(fp)?otro.id:fp.id)+'"'+(esEstudioBio(fp)?'':' selected')+'>Huella de carbono</option><option value="'+esc(esEstudioBio(fp)?fp.id:otro.id)+'"'+(esEstudioBio(fp)?' selected':'')+'>Biomasa de sombra</option></select>':'')+
-  '<label for="sel-anio-pry">Año</label><select id="sel-anio-pry" data-sel-anio="1" title="Año de referencia y de datos: abre el estudio de ese año">'+
+ e.innerHTML=(otro?'<span class="tb-campo tb-campo-prog"><label for="sel-prog-pry">Programa</label><select id="sel-prog-pry" data-sel-prog="1" class="sel-prog" title="Cambiar entre la huella de carbono y la biomasa de sombra de la empresa">'+
+   '<option value="'+esc(esEstudioBio(fp)?otro.id:fp.id)+'"'+(esEstudioBio(fp)?'':' selected')+'>Huella de carbono</option><option value="'+esc(esEstudioBio(fp)?fp.id:otro.id)+'"'+(esEstudioBio(fp)?' selected':'')+'>Biomasa de sombra</option></select></span>':'')+
+  '<span class="tb-campo tb-campo-anio"><label for="sel-anio-pry">Año</label><select id="sel-anio-pry" data-sel-anio="1" title="Año de referencia y de datos: abre el estudio de ese año">'+
   L.map(function(p){ var a=anioPry(p), rep=L.filter(function(q){ return anioPry(q)===a; }).length>1;
    return '<option value="'+esc(p.id)+'"'+(p.id===PRY?' selected':'')+' title="'+esc(p.codigo)+'">'+esc((a||'Sin año')+(rep||!a?' · '+p.codigo:''))+'</option>'; }).join('')+
-  (puedeEditar()?'<option value="__nuevo__">＋ Otro año</option>':'')+'</select>';
+  (puedeEditar()?'<option value="__nuevo__">＋ Otro año</option>':'')+'</select></span>';
 }
 /* Botón «Subir factura» con captura en cadena (02/12/2026). El operario solo toma las fotos: cada una se envía y la IA
    la lee en segundo plano (proveedor, número, fecha, mes, producto y cantidad) y la asigna a su fuente de emisión.
@@ -34345,6 +34396,22 @@ function pintarBase(){
    capítulo uno espera un índice. En la piel editorial, debajo de la barra
    superior aparece la lista de los apartados de lo que está abierto, y lleva
    a cada uno. En la piel de campo no sale: allí estorba más de lo que ayuda. */
+/* La barra superior ocupa una línea si cabe todo y dos si no; los apartados se pegan justo debajo (13/12/2026) */
+var medirBarra=(function(){
+ function visible(x){ return x.offsetWidth>0&&getComputedStyle(x).display!=='none'; }
+ function medir(){ var t=document.querySelector('.topbar'); if(!t)return;
+  if(window.innerWidth>760){
+   var cs=getComputedStyle(t), gap=parseFloat(cs.columnGap)||14, pad=(parseFloat(cs.paddingLeft)||0)+(parseFloat(cs.paddingRight)||0);
+   var K=[].slice.call(t.children).filter(visible), need=pad+gap*Math.max(0,K.length-1);
+   K.forEach(function(x){ need+=x.classList.contains('btn-buscar')?260:(x.classList.contains('ctx')?x.scrollWidth:x.offsetWidth); });
+   t.classList.toggle('tb-dos',need>t.clientWidth);
+  } else t.classList.remove('tb-dos');
+  document.documentElement.style.setProperty('--tb-alto',t.offsetHeight+'px'); }
+ try{ var t=document.querySelector('.topbar');
+  if(t&&window.ResizeObserver){ var ro=new ResizeObserver(function(){ medir(); }); ro.observe(t); [].slice.call(t.querySelectorAll('.ctx,.sel-anio,.tb-acciones,.tb-util,.tb-reg-esc,.chip-verificar,.btn-factura,.btn-documento')).forEach(function(x){ ro.observe(x); }); }
+  if(t&&window.MutationObserver)new MutationObserver(function(){ medir(); }).observe(t,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden']});
+ }catch(e){}
+ window.addEventListener('resize',medir); setTimeout(medir,0); return medir; })();
 function barraApartados(){
  var b=$('apartados'); if(!b)return;
  var sec=$('v-'+vista);
