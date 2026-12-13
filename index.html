@@ -31959,7 +31959,7 @@ function docvTabla(tsv,sep){
  var MAX=3000, filas=String(tsv||'').split(/\r?\n/), out=[], ancho=0;
  if(sep===','){ filas=leerCSVSimple(String(tsv||'')); } else filas=filas.map(function(l){ return l.split('\t'); });
  filas=filas.filter(function(f){ return f.some(function(c){ return String(c).trim(); }); });
- filas.forEach(function(f){ if(f.length>ancho)ancho=f.length; });
+ filas.forEach(function(f){ for(var k=f.length-1;k>=0;k--){ if(String(f[k]).trim()){ if(k+1>ancho)ancho=k+1; break; } } });
  if(!filas.length)return '<p class="vacio">Esta hoja no tiene datos.</p>';
  var h='<table class="dv-tabla"><tbody>';
  filas.slice(0,MAX).forEach(function(f,i){ var c=''; for(var j=0;j<ancho;j++)c+=docvCelda(f[j]); h+='<tr><th class="dv-num">'+(i+1)+'</th>'+c+'</tr>'; });
