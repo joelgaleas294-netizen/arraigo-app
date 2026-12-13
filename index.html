@@ -7462,7 +7462,7 @@ function sincronizar(silencio){
  return _subiendo;
 }
 /* Conteo y estado de la subida de facturas, visibles en pantalla */
-var SYNC={conteo:null,error:null,subidas:0}, CAP_ENV={};
+var SYNC={conteo:null,error:null,subidas:0}, CAP_ENV={}, CAP_SRV={}, CAP_SRV_T='';
 /* Firma corta de una factura: si no cambió desde la última vez que el servidor la confirmó, no se vuelve a enviar */
 function firmaReg(r){ var t=JSON.stringify(r), h=0; for(var i=0;i<t.length;i++){ h=((h<<5)-h+t.charCodeAt(i))|0; } return t.length+':'+h; }
 function capDelta(lista){
@@ -7652,7 +7652,7 @@ async function cargarDeLaBaseAhora(){
    if(crg&&crg.exists&&crg.data&&Array.isArray(crg.data.partes)&&crg.data.partes.length){ var todas=(crg.data.registros||[]).slice();
     for(var pi=0;pi<crg.data.partes.length;pi++){ try{ var pp=await db.doc(dbr('captura/registros')+'__'+crg.data.partes[pi]).get(); if(pp&&pp.exists&&pp.data&&pp.data.registros)todas=todas.concat(pp.data.registros); }catch(e2){} }
     crg.data.registros=todas; }
-   if(crg&&crg.exists&&crg.data){ setTimeout(function(){ try{ if(puedeEditar())capCorregirUnidades(); }catch(e){} },1500); CAP_ENV={}; (crg.data.registros||[]).forEach(function(r){ if(r&&r.id)CAP_ENV[r.id]=firmaReg(r); }); SYNC.conteo=crg.data.conteo||null; }
+   if(crg&&crg.exists&&crg.data){ setTimeout(function(){ try{ if(puedeEditar())capCorregirUnidades(); }catch(e){} },1500); CAP_ENV={}; CAP_SRV={}; CAP_SRV_T=new Date().toISOString(); (crg.data.registros||[]).forEach(function(r){ if(r&&r.id){ CAP_ENV[r.id]=firmaReg(r); CAP_SRV[r.id]=JSON.stringify(r); } }); SYNC.conteo=crg.data.conteo||null; }
    /* Nada se mezcla entre proyectos: de lo guardado en este equipo solo quedan los renglones de este proyecto.
       Si el proyecto todavía no tiene su documento, adopta el registro compartido anterior solo si era suyo. */
    S.registros=(S.registros||[]).filter(function(r){ return r&&r.pry===PRY; });
@@ -36530,6 +36530,12 @@ function conectarBase(x){
    verificación aritmética independiente: esto es lo que la hace posible.   */
 /* Punto de comprobación de la base central (solo lectura, más las acciones que ya ofrece la interfaz) */
 window.__central={
+ /* Diagnóstico de solo lectura (13/12/2026): qué facturas cuenta el punto como «sin subir» y en qué difieren de lo
+    último leído del servidor. No cambia nada. */
+ capDiag:function(){ var out=[]; registros().forEach(function(r){ if(!r||!r.id||CAP_ENV[r.id]===firmaReg(r))return; var o=null; try{ o=CAP_SRV[r.id]?JSON.parse(CAP_SRV[r.id]):null; }catch(e){}
+   var ks=o?Object.keys(Object.assign({},r,o)).filter(function(k){ return JSON.stringify(r[k])!==JSON.stringify(o[k]); }):['(no estaba en el servidor)'];
+   out.push({id:r.id,campos:ks.map(function(k){ return k+': equipo='+String(JSON.stringify(r[k])).slice(0,80)+' servidor='+String(o?JSON.stringify(o[k]):'').slice(0,80); }),orden:o&&!ks.length?[Object.keys(r).join(','),Object.keys(o).join(',')]:null}); });
+  return {pry:PRY,leido:CAP_SRV_T,enEnv:Object.keys(CAP_ENV).length,n:out.length,lista:out.slice(0,20)}; },
  estado:function(){ return {conectada:!!db, central:!!(db&&db.central), error:CENTRAL_ERR, reintentos:RECON.n, modo:modo, pendientes:Object.keys(pendientes).length,
   empresas:CENTRAL?CENTRAL.empresas.map(function(e){return e.siglas||e.nombre;}):null, superadmin:CENTRAL?CENTRAL.superadmin:null,
   orgs:(ORGS||[]).map(function(o){return {codigo:o.codigo,nombre:o.nombre,sgd:o.sgdEmpresaId||''};}),
