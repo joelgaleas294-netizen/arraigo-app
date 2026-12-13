@@ -7683,7 +7683,8 @@ async function cargarDeLaBaseAhora(){
   if(gv&&gv.exists&&gv.data){S.prod=gv.data.prod||S.prod; S.cred=gv.data.cred||S.cred; S.esq=gv.data.esq||S.esq; S.excl=gv.data.excl||S.excl; S.mit=gv.data.mit||S.mit;
    S.comp=gv.data.comp||S.comp; S.verif=gv.data.verif||S.verif; S.unidades=gv.data.unidades||S.unidades; S.contratos=gv.data.contratos||S.contratos;
    S.unidadesOp=gv.data.unidadesOp||S.unidadesOp; S.apart=gv.data.apart||S.apart; S.pron=gv.data.pron||S.pron;
-   S.publicaciones=gv.data.publicaciones||S.publicaciones; S.aui=gv.data.aui||S.aui; S.taller=gv.data.taller||S.taller||{};}
+   S.publicaciones=gv.data.publicaciones||S.publicaciones; S.aui=gv.data.aui||S.aui; S.taller=gv.data.taller||S.taller||{};
+   if(gv.data.migr>(S.migr||0))S.migr=gv.data.migr;}
   var GES=[['gestion/nivel3','n3'],['gestion/cultivo','cultivo'],['gestion/cohortes','cohortes'],
    ['gestion/control','control'],['gestion/instrumentos','instrumentos'],['gestion/medidores','medidores'],
    ['gestion/calidad','calidad'],['gestion/transporte','transporte'],['gestion/recalculo','recalculo'],
@@ -22415,6 +22416,12 @@ function nomCampoCtr(k){
 var MIGR_UNIDADES=1;
 function migrarUnidades(){
  if((S.migr||0)>=MIGR_UNIDADES)return;
+ /* Una sola vez y nunca sobre datos ya guardados (13/12/2026): un teléfono con una copia vieja del estudio sin la marca
+    volvió a multiplicar por 25 el gas licuado de CFC2025, que ya estaba en libras desde el 03/12, y lo subió (172 127 lb
+    pasaron a 4 303 163 lb, +5 600 t CO₂e). Lo que ya tiene sello de guardado viene de la base en las unidades nuevas:
+    solo se marca, no se convierte. */
+ var yaGuardado=!!(S.beneficio&&S.beneficio._m)||Object.keys(S.insumos||{}).some(function(k){ return S.insumos[k]&&S.insumos[k]._m; });
+ if(yaGuardado){ S.migr=MIGR_UNIDADES; return; }
  var tocado=[];
  function conv(est,ruta){
   if(!est||!est.valores)return;
