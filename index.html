@@ -36469,7 +36469,11 @@ function arrancar(){
   var enRiesgo=(Object.keys(pendientes).length&&db)||(!lsOk&&!db&&hayDatos()&&!S.demo);
   if(enRiesgo){ev.preventDefault();ev.returnValue='';}
  });
- setInterval(function(){ if(Object.keys(pendientes).length&&db)sincronizar(true); },8000);
+ /* Facturas cambiadas en el equipo que no quedaron marcadas como pendientes (13/12/2026): antes el punto se quedaba en
+    amarillo con buena señal porque nada las volvía a enviar. Una revisión por minuto las sube. */
+ var _capRev=0;
+ setInterval(function(){ if(!db)return; if(Object.keys(pendientes).length){ sincronizar(true); return; }
+  if(PRY&&db.central&&Date.now()-_capRev>60000){ _capRev=Date.now(); try{ if(capSinSubir()>0)sincronizar(true); }catch(e){} } },8000);
  setInterval(function(){ if(!db&&document.visibilityState!=='hidden')reintentarCentral(false); },20000);
  document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible'&&!db)reintentarCentral(false); });
  document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='hidden'&&Object.keys(pendientes).length&&db)sincronizar(true); });
