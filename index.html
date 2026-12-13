@@ -2820,7 +2820,7 @@ main nav.subpest button[aria-current="page"]{background:#15513a!important;color:
  .topbar .btn-refrescar span{display:none}
  .topbar .btn-refrescar svg{width:18px;height:18px}
  #apartados.apartados{top:var(--tb-alto,62px);flex-wrap:wrap;overflow:visible;row-gap:6px!important;padding:8px 28px!important}
- #apartados .ap-b{max-width:280px;overflow:hidden;text-overflow:ellipsis}
+ #apartados .ap-b{max-width:min(420px,100%);white-space:normal!important;overflow:visible;text-overflow:clip;text-align:left;line-height:1.3!important;border-radius:14px!important}
 }
 /* Cuando no cabe todo en una línea (laptop, zoom, botón Regresar): dos líneas fijas.
    Arriba contexto, búsqueda y avisos; abajo filtros y acciones. La clase tb-dos la pone medirBarra() */
@@ -2849,6 +2849,14 @@ main nav.subpest button[aria-current="page"]{background:#15513a!important;color:
  #apartados .ap-et{color:#6a5414!important;font-size:11.5px!important;font-weight:800}
  #apartados .ap-b{color:#22302a!important;font-weight:600!important;border-color:#cfc6ad!important}
  #apartados .ap-b:hover{color:#5e4005!important}
+}
+/* Textos completos (13/12/2026): nada se corta con puntos suspensivos ni se sale de su tarjeta.
+   Las celdas de texto de las tablas pasan a varias líneas; las cifras se quedan en una. */
+@media (min-width:761px){
+ main table.tabla td,main table.tabla th,main table.rep-tabla td,main table.rep-tabla th{white-space:normal;overflow-wrap:break-word}
+ main table.tabla td.n,main table.tabla th.n,main table.tabla td.num,main table.rep-tabla td.n,main table.rep-tabla td.num{white-space:nowrap}
+ table.hoja td.fue{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:break-word}
+ .graf-ley span{white-space:normal;overflow:visible;text-overflow:clip}
 }
 @media (min-width:761px) and (max-width:1199px){
  .topbar{column-gap:10px}
@@ -2899,7 +2907,7 @@ try{ if(navigator.onLine!==false)document.getElementById('arranque').hidden=fals
    <button type="button" class="marca-cmp" data-vista="portada"><img class="marca-ins-cmp" id="marca-ins-cmp" alt="" width="30" height="30"><b>ARRAIGO</b></button>
    <button type="button" class="btn-volver tb-reg-esc" id="tb-reg-esc" data-regresar="1" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>Regresar</button>
    <span class="ctx" id="ctx"></span>
-   <button type="button" class="btn-buscar" data-bus-abrir="1" title="Buscar facturas, originales, cálculo, factores y documentos (Ctrl K)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>Buscar facturas, documentos…</span><kbd>Ctrl K</kbd></button>
+   <button type="button" class="btn-buscar" data-bus-abrir="1" title="Buscar facturas, originales, cálculo, factores y documentos (Ctrl K)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>Buscar en ARRAIGO</span><kbd>Ctrl K</kbd></button>
    <span class="sel-anio" id="sel-anio" hidden></span>
    <div class="tb-acciones"><label class="btn-factura" id="btn-factura" hidden title="Abre la cámara: tome la foto de la factura y ARRAIGO la lee y la ubica en su fuente y su mes"><input type="file" accept="image/*,application/pdf" capture="environment" data-subir-factura="1" hidden><svg class="ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.6-2.2A1.5 1.5 0 0 1 9.8 5h4.4a1.5 1.5 0 0 1 1.2.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.6"/></svg><span class="bf-txt">Subir factura</span></label>
    <label class="btn-documento" id="btn-documento" hidden title="Suba cualquier documento de respaldo: la lectura propone la carpeta y sus datos, y usted da el OK"><input type="file" multiple data-aic-archivos="1" hidden><svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 18v-6M9.5 14.5 12 12l2.5 2.5"/></svg><span>Cargar documento</span></label>
@@ -34441,7 +34449,7 @@ function barraApartados(){
  var h='<span class="ap-et"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>Ir a la sección</span>';
  tit.forEach(function(x,i){
   var id='ap-'+vista+'-'+i; x.id=id;
-  h+='<button type="button" class="ap-b" data-apartado="'+id+'">'+esc(recorte(x.textContent.trim(),34))+'</button>';
+  h+='<button type="button" class="ap-b" data-apartado="'+id+'">'+esc(x.textContent.trim())+'</button>';
  });
  b.innerHTML=h; b.hidden=false;
 }
