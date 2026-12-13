@@ -2789,6 +2789,10 @@ main nav.subpest button[aria-current="page"]{background:#15513a!important;color:
 #v-arc .aic-fu label{display:inline-flex!important;flex-direction:row!important;gap:6px;align-items:center;text-transform:none!important;letter-spacing:0!important;font-size:14px!important;font-weight:400!important;margin:0!important}
 #v-arc .aic-fu input{width:16px!important;height:16px!important;min-height:0!important}
 .aic-datos{margin:6px 0}
+.aic-prod{margin:10px 0;padding:10px 12px;border:1px solid #e6dbb8;border-radius:8px;background:#fff}
+.aic-prod table{width:100%;margin:6px 0}
+.aic-prod td label{display:inline-flex;gap:6px;align-items:center;font-weight:400;text-transform:none;letter-spacing:0;font-size:14px;margin:0}
+#v-arc .aic-prod input[type=radio]{width:16px!important;height:16px!important;min-height:0!important}
 /* ── Barra superior ordenada (13/12/2026) ────────────────────────────────
    Cuatro grupos de izquierda a derecha: contexto y búsqueda · filtros (programa y año,
    cada etiqueta dentro de su control) · acciones principales · avisos y refresco.
@@ -15205,8 +15209,10 @@ function aicPrompt(nombreArchivo){
   CARPETAS_ARC.map(function(c){ return c[0]+' '+c[1]+(c[3]?' — '+c[3]:''); }).join('\n')+
   '\n\nY estas son las fuentes de emisión del estudio (identificador = nombre):\n'+fu.join('\n')+
   '\n\nDocumentos que el programa espera y su carpeta: informe estadístico anual del subsector eléctrico de Honduras (IEASEN) o cualquier publicación oficial de factores de emisión, del inventario nacional de gases (INGEI, NIR, BTR) o de las Directrices del IPCC → 03, y sostiene las fuentes de electricidad o de combustibles que correspondan; procedimientos operativos estándar (POE, códigos JJG-ARR-PRO-###), instructivos, formatos, el protocolo del programa, contratos de servicio y documentos administrativos del programa → 09; análisis de laboratorio de compost, suelo, pulpa o aguas mieles → 02.1 o 02.2.5; facturas de energía → 02.2.2; facturas de combustibles → 02.2.1.'+
-  '\n\nEl archivo se llama «'+String(nombreArchivo||'')+'».\n\nDevuelva SOLO un objeto JSON con esta forma exacta:\n'+
-  '{"carpeta":"","motivo":"","esFactura":false,"nombre":"","tipo":"","emisor":"","fecha":"","periodo":"","referencia":"","fuentes":[],"datos":[{"concepto":"","valor":"","unidad":""}],"confianza":"","observacion":""}\n\n'+
+  '\n\nEl archivo se llama «'+String(nombreArchivo||'')+'».'+
+  '\n\nEl período del estudio va del '+(aicPeriodo().desde||'(sin declarar)')+' al '+(aicPeriodo().hasta||'(sin declarar)')+'. La producción del estudio se registra en «'+pv('unidad','quintal de café oro')+'».'+
+  '\n\nDevuelva SOLO un objeto JSON con esta forma exacta:\n'+
+  '{"carpeta":"","motivo":"","esFactura":false,"nombre":"","tipo":"","emisor":"","fecha":"","periodo":"","referencia":"","fuentes":[],"datos":[{"concepto":"","valor":"","unidad":""}],"produccion":{"unidad":"","kgPorUnidad":"","totalPeriodo":"","exportacionPeriodo":"","nacionalPeriodo":"","totalDocumento":"","periodoDocumento":"","calculo":""},"confianza":"","observacion":""}\n\n'+
   'carpeta: el código de la carpeta que mejor le corresponde (por ejemplo 02.1 o 03).\nmotivo: una frase que explique por qué va en esa carpeta.\n'+
   'esFactura: true solo si es una factura o recibo de compra de un proveedor (combustible, electricidad, gas, sacos…).\n'+
   'nombre: qué es el documento, en pocas palabras (por ejemplo «Análisis de laboratorio del compost»).\ntipo: la clase de documento (informe de ensayo, registro, contrato, factura, certificado…).\n'+
@@ -15214,9 +15220,43 @@ function aicPrompt(nombreArchivo){
   'fuentes: los identificadores de las fuentes de emisión a las que este documento sirve de respaldo, solo de la lista anterior.\n'+
   'datos: los valores numéricos útiles para el inventario, copiados exactamente como están impresos, sin convertir unidades.\n'+
   'Si es un análisis de laboratorio (compost, abono orgánico, aguas mieles, pulpa, suelo o agua), en datos ponga cada resultado de cada muestra: en concepto el parámetro y la muestra (por ejemplo «Nitrógeno total · muestra 1»), en valor la cifra y en unidad la unidad o la base en que se expresa (por ejemplo «% base húmeda»). Incluya humedad, nitrógeno, carbono, materia orgánica, relación C/N, pH, DQO, DBO, sólidos y caudal cuando aparezcan.\n'+
+  'produccion: llénelo solo si el documento informa volúmenes de café o cacao producido, exportado, embarcado o vendido (reporte de producción, de exportaciones o de ventas); si no, déjelo con todos sus campos vacíos. '+
+  'unidad: la unidad en que el documento da los volúmenes (por ejemplo «qq oro»). kgPorUnidad: el factor de conversión a kilogramos si el documento lo declara. '+
+  'totalPeriodo, exportacionPeriodo y nacionalPeriodo: el volumen cuya fecha (de embarque, de venta o el año calendario) cae dentro del período del estudio, en esa unidad: el total, la parte exportada y la parte de venta nacional. '+
+  'Si el documento ya trae ese total por año calendario o por período, cópielo; si no, súmelo a partir de los registros por mes o por embarque, uno por uno, y explique en calculo en una frase de qué cuadro o registros sale cada cifra. '+
+  'totalDocumento y periodoDocumento: el total que declara el documento para todo su período, y ese período. Escriba las cifras como números simples, sin separador de miles y con punto decimal.\n'+
   'confianza: "alta", "media" o "baja".\nobservacion: una línea con lo que convenga advertir (por ejemplo rótulos dudosos).\n\n'+
   'REGLAS. No invente datos. Lo que no se lea con certeza queda vacío.';
 }
+function aicPeriodo(){ var P=S.prod||{}, d=String(P.per_inicio||'').slice(0,10), h=String(P.per_fin||'').slice(0,10);
+ if(!d||!h){ var I=periodoInv(); d=d||String(I.desde||'').slice(0,10); h=h||String(I.hasta||'').slice(0,10); }
+ return {desde:d,hasta:h}; }
+/* 13/12/2026: las hojas de cálculo y los documentos de Word no tienen páginas que fotografiar, de modo que la
+   lectura recibía el archivo vacío y caía en la propuesta por nombre. Se pasan como texto (cada hoja con su nombre),
+   con el mismo lector que usa la carga de datos. */
+var AIC_MAX_TXT=70000;
+function aicEsTexto(n){ return /\.(xlsx|xlsm|xltx|ods|fods|csv|tsv|txt|md|json|geojson|wkt|kml|gpx|xml|docx)$/i.test(String(n||'')); }
+async function aicTexto(f){
+ var n=String(f.name||'');
+ if(/\.(csv|tsv|txt|md|json|geojson|wkt|kml|gpx|xml)$/i.test(n)&&f.size<400000)return (await f.text()).slice(0,AIC_MAX_TXT);
+ var r;
+ if(/\.docx$/i.test(n)){
+  var b=await f.arrayBuffer(), Z=await leerZip(b), t=await sacarDelZip(Z,'word/document.xml'), d=t?xml(t):null, out=[];
+  if(d){ var ps=d.getElementsByTagName('w:p'); for(var i=0;i<ps.length;i++){ var x=(ps[i].textContent||'').trim(); if(x)out.push(x); } }
+  return out.join('\n').slice(0,AIC_MAX_TXT);
+ }
+ r=await leerArchivoCarga(f);
+ var hojas=(r&&r.hojas)||[], txt=hojas.map(function(h){
+  var tsv=String(h.tsv||'').split(/\r?\n/).map(function(l){ return l.replace(/\t+$/,''); }).filter(function(l){ return /\S/.test(l); }).join('\n');
+  return '### Hoja «'+String(h.nombre||'')+'»\n'+tsv; }).join('\n\n');
+ if(txt.length>AIC_MAX_TXT)txt=txt.slice(0,AIC_MAX_TXT)+'\n[… el resto del archivo no se envió por su tamaño]';
+ return txt;
+}
+function aicNum(x){ var t=String(x==null?'':x).trim().replace(/\s/g,''); if(!t)return NaN;
+ if(/^-?\d+(\.\d+)?$/.test(t))return +t; return numDe(t); }
+function aicUnidadCompatible(uDoc,uEst){ var a=capNormTx(uDoc||''), b=capNormTx(uEst||'');
+ var q=function(x){ return /\bqq\b|quintal/.test(x); }, k=function(x){ return /\bkg\b|kilo/.test(x)&&!q(x); };
+ return (q(a)&&q(b))||(k(a)&&k(b)); }
 function aicPorNombre(n){
  var t=capNormTx(n), R=[[/factura|recibo|fact\b/,'02.2.1'],[/fhia|laborator|analisis|ensayo|compost|abono|\bsol\.?\s*\d{4,}/,'02.1'],[/energia|enee|kwh|electric/,'02.2.2'],[/glp|gas/,'02.2.3'],
   [/agua|miel|pulpa|residu/,'02.2.5'],[/saco|yute|empaque|bolsa/,'02.3'],[/flete|bl\b|embarque|transporte|guia/,'02.4'],[/\bpoe\b|procedimiento|protocolo|prot-?01|instructivo|jjg-arr|manual del programa/,'09'],[/factor|ipcc|lluvia|clima|ieasen/,'03'],[/informe|reporte/,'05'],[/verific|auditor/,'06'],[/perfil|organigrama|politica|contrato/,'00']];
@@ -15232,8 +15272,9 @@ async function aicLeer(q){
  try{
   if(!lecDisponible()&&CAP.api!==true){ try{ await capComprobarApi(); }catch(e){} }
   var lector=capLector(), imgs=await aicImagenes(q.file), r=null, txt='';
-  if(lector&&!imgs.length&&/\.(csv|tsv|txt|md|json|geojson|wkt|kml|gpx|xml)$/i.test(String(q.file.name||''))&&q.file.size<400000){ try{ txt=(await q.file.text()).slice(0,60000); }catch(e){} }
-  if(!lector||(!imgs.length&&!txt)){ q.sug={carpeta:aicPorNombre(q.file.name),motivo:lector?'El archivo no es una imagen ni un PDF: la carpeta se propone por su nombre.':'No se pudo conectar con el servicio de lectura (revise la conexión y pulse «Leer de nuevo»): la carpeta se propone por el nombre del archivo.',nombre:String(q.file.name||'').replace(/\.[A-Za-z0-9]{1,5}$/,''),fuentes:[],datos:[]}; q.estado='listo'; pintar(); return; }
+  var errTxt='';
+  if(lector&&!imgs.length&&aicEsTexto(q.file.name)&&q.file.size<15000000){ try{ txt=await aicTexto(q.file); }catch(e){ errTxt=(e&&e.message)||'no se pudo abrir'; } }
+  if(!lector||(!imgs.length&&!txt)){ q.sug={carpeta:aicPorNombre(q.file.name),motivo:lector?(errTxt?('No se pudo abrir el archivo para leerlo ('+errTxt+'): la carpeta se propone por su nombre.'):'Este tipo de archivo no se puede leer (se leen fotos, PDF, Excel, LibreOffice, Word, CSV y texto): la carpeta se propone por su nombre.'):'No se pudo conectar con el servicio de lectura (revise la conexión y pulse «Leer de nuevo»): la carpeta se propone por el nombre del archivo.',nombre:String(q.file.name||'').replace(/\.[A-Za-z0-9]{1,5}$/,''),fuentes:[],datos:[]}; q.estado='listo'; pintar(); return; }
   if(lector==='claude')r=await LEC.fn.json(aicPrompt(q.file.name)+(txt?'\n\nCONTENIDO DEL ARCHIVO (texto):\n'+txt:''),{images:imgs,modelTier:'default',cache:false});
   else {
    var urls=[]; for(var i=0;i<imgs.length;i++)urls.push(await capDataURL(imgs[i]));
@@ -15247,10 +15288,15 @@ async function aicLeer(q){
    fecha:/^\d{4}-\d{2}-\d{2}$/.test(String(r.fecha||''))?String(r.fecha):'',periodo:String(r.periodo||''),referencia:String(r.referencia||''),
    fuentes:(r.fuentes instanceof Array?r.fuentes:[]).map(String).filter(function(id){ return !!L[id]; }).slice(0,8),
    datos:(r.datos instanceof Array?r.datos:[]).slice(0,12).map(function(x){ x=x||{}; return {concepto:String(x.concepto||''),valor:String(x.valor||''),unidad:String(x.unidad||'')}; }),
-   confianza:String(r.confianza||''),observacion:String(r.observacion||'')};
+   confianza:String(r.confianza||''),observacion:String(r.observacion||''),produccion:aicProduccion(r.produccion)};
   q.estado='listo';
  }catch(e){ q.estado='listo'; q.err=(e&&e.message)||'no se pudo leer'; q.sug={carpeta:aicPorNombre(q.file.name),motivo:'No se pudo leer el documento ('+q.err+'): la carpeta se propone por el nombre del archivo.',nombre:String(q.file.name||'').replace(/\.[A-Za-z0-9]{1,5}$/,''),fuentes:[],datos:[]}; }
  pintar();
+}
+function aicProduccion(p){
+ p=p||{}; var o={unidad:String(p.unidad||'').slice(0,40),kg:aicNum(p.kgPorUnidad),tot:aicNum(p.totalPeriodo),exp:aicNum(p.exportacionPeriodo),nac:aicNum(p.nacionalPeriodo),
+  totDoc:aicNum(p.totalDocumento),perDoc:String(p.periodoDocumento||'').slice(0,80),calculo:String(p.calculo||'').slice(0,400)};
+ return (o.tot>0||o.exp>0)?o:null;
 }
 async function aicAgregar(files){
  if(!puedeEditar()){ msg('Su cuenta no puede agregar documentos'); return; }
@@ -15275,9 +15321,10 @@ async function aicConfirmar(qid){
  arcDocs().push(d);
  try{ await adjuntarArchivo('arcdoc:'+d.id,'documento',q.file); }catch(e){ msg('No se pudo guardar el archivo: '+((e&&e.message)||'error')); return; }
  anotar('dato','Archivo · documento cargado con lectura asistida y confirmado',d.nombre,'carpeta '+d.carpeta+(d.carpeta!==q.sug.carpeta?(' (la lectura propuso '+q.sug.carpeta+')'):''),'');
+ var prodTx=aicAplicarProd(q); if(prodTx)d.nota=(d.nota?d.nota+' ':'')+'Se usó para la '+prodTx+' del estudio.';
  AIC.cola=AIC.cola.filter(function(x){ return x.id!==qid; });
  marcar('gestion/archivo'); guardarLocal(); sel.arcCarpeta=d.carpeta; sel.arcMes=null; sel.arcAbierto=d.id; pintar();
- msg('Guardado en '+d.carpeta+' · '+((carpetaArc(d.carpeta)||['',''])[1]));
+ msg('Guardado en '+d.carpeta+' · '+((carpetaArc(d.carpeta)||['',''])[1])+(prodTx?(' · '+prodTx+' cargada en el estudio'):''));
 }
 function aicPanel(){
  if(!AIC.cola.length)return '';
@@ -15294,10 +15341,43 @@ function aicPanel(){
   var cand=(s.fuentes||[]).slice();
   if(cand.length)h+='<div class="aic-fu"><b>Sostiene estas fuentes de emisión:</b>'+cand.map(function(id){ return '<label><input type="checkbox" data-aic-f="'+q.id+'" value="'+esc(id)+'" checked> '+esc(L[id]?L[id].l.et:id)+'</label>'; }).join('')+'</div>';
   if((s.datos||[]).length)h+='<details class="aic-datos" open><summary>Datos que leyó ('+s.datos.length+')</summary><ul>'+s.datos.map(function(x){ return '<li>'+esc(x.concepto)+': <b>'+esc(x.valor)+'</b> '+esc(x.unidad)+'</li>'; }).join('')+'</ul></details>';
+  if(s.produccion)h+=aicProdHTML(q);
   if(s.observacion)h+='<p class="pista">'+esc(s.observacion)+'</p>';
   h+='<div class="acciones"><button type="button" class="primario" data-aic-ok="'+q.id+'">OK, guardar en la carpeta</button>'+(q.sug&&!q.sug.ia?'<button type="button" class="mini" data-aic-re="'+q.id+'">Leer de nuevo</button>':'')+'<button type="button" class="mini" data-aic-no="'+q.id+'">Descartar</button></div></div>';
  });
  return h+'</section>';
+}
+function aicProdHTML(q){
+ var p=q.sug.produccion, per=aicPeriodo(), uEst=pv('unidad','quintal de café oro'), act=pv('produccion',''), kgAct=pv('kg','');
+ var ok=aicUnidadCompatible(p.unidad,uEst), ops=[];
+ if(p.exp>0)ops.push(['exp','Exportación del período',p.exp]);
+ if(p.tot>0&&p.tot!==p.exp)ops.push(['tot','Total del período (exportación y venta nacional)',p.tot]);
+ var h='<div class="aic-prod"><b>Producción para el estudio</b> <small>(período '+esc(per.desde||'?')+' a '+esc(per.hasta||'?')+')</small>'+
+  '<table class="rep-tabla"><tbody>'+
+  ops.map(function(o,i){ return '<tr><td><label><input type="radio" name="aicp-'+q.id+'" data-aic-pv="'+q.id+'" value="'+esc(String(o[2]))+'"'+(i===0?' checked':'')+'> '+esc(o[1])+'</label></td><td class="n"><b>'+fmt(o[2],o[2]%1?1:0)+'</b> '+esc(p.unidad||'')+'</td></tr>'; }).join('')+
+  (p.nac>0?'<tr><td>Venta nacional del período</td><td class="n">'+fmt(p.nac,p.nac%1?1:0)+' '+esc(p.unidad||'')+'</td></tr>':'')+
+  (p.totDoc>0?'<tr><td>Total del documento'+(p.perDoc?' ('+esc(p.perDoc)+')':'')+'</td><td class="n">'+fmt(p.totDoc,p.totDoc%1?1:0)+' '+esc(p.unidad||'')+'</td></tr>':'')+
+  '<tr><td>Valor actual del estudio («Producción exportada del período»)</td><td class="n">'+(String(act).trim()?fmt(nv(act),nv(act)%1?1:0)+' · '+esc(uEst):'sin dato')+'</td></tr>'+
+  (p.kg>0?'<tr><td>Kilogramos por unidad: el documento dice</td><td class="n">'+fmt(p.kg,2)+' (estudio: '+(String(kgAct).trim()?fmt(nv(kgAct),2):'45,36 por defecto')+')</td></tr>':'')+
+  '</tbody></table>';
+ if(p.calculo)h+='<p class="pista">Cómo se obtuvo: '+esc(p.calculo)+'</p>';
+ if(!ok)h+='<p class="aviso">La unidad del documento («'+esc(p.unidad||'sin unidad')+'») no coincide con la del estudio («'+esc(uEst)+'»). Revise antes de usar la cifra.</p>';
+ h+='<div class="aic-fu"><label><input type="checkbox" data-aic-prod="'+q.id+'"'+(ok&&puedeEditar()?' checked':'')+(puedeEditar()?'':' disabled')+'> Al dar OK, poner la cifra elegida como producción del estudio</label>'+
+  (p.kg>0&&Math.abs(p.kg-(nv(kgAct)||45.36))>0.001?'<label><input type="checkbox" data-aic-kg="'+q.id+'"'+(ok&&puedeEditar()?' checked':'')+(puedeEditar()?'':' disabled')+'> y usar '+fmt(p.kg,2)+' kg por unidad</label>':'')+'</div>';
+ return h+'</div>';
+}
+function aicAplicarProd(q){
+ var p=q.sug&&q.sug.produccion; if(!p||!puedeEditar())return '';
+ var cb=document.querySelector('[data-aic-prod="'+q.id+'"]'); if(!cb||!cb.checked)return '';
+ var r=document.querySelector('[data-aic-pv="'+q.id+'"]:checked'), v=r?+r.value:(p.exp||p.tot); if(!(v>0))return '';
+ S.prod=S.prod||{}; var antes=String(S.prod.produccion||''), nuevo=numTxt(v,3), dice='', per=aicPeriodo();
+ S.prod.produccion=nuevo;
+ anotar('dato','Estudio ISO 14067 · Producción exportada del período',antes,nuevo,'Tomada de «'+q.file.name+'» con lectura asistida, período '+per.desde+' a '+per.hasta+', confirmada por quien cargó el documento');
+ dice='producción '+fmt(v,v%1?1:0);
+ var ck=document.querySelector('[data-aic-kg="'+q.id+'"]');
+ if(ck&&ck.checked&&p.kg>0){ var ka=String(S.prod.kg||''); S.prod.kg=numTxt(p.kg,4); anotar('dato','Estudio ISO 14067 · Kilogramos por unidad',ka,S.prod.kg,'Tomado de «'+q.file.name+'»'); dice+=' y '+fmt(p.kg,2)+' kg por unidad'; }
+ marcar('gestion/declaraciones');
+ return dice;
 }
 document.addEventListener('change',function(ev){ var t=ev.target; if(t&&t.matches&&t.matches('input[data-aic-archivos]')){ var fs=[].slice.call(t.files||[]); t.value=''; if(fs.length)aicAgregar(fs); } });
 document.addEventListener('click',function(ev){
