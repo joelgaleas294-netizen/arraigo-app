@@ -7868,7 +7868,7 @@ async function refrescar(silencio){
 }
 
 /* Avance en vivo (08/12/2026): las facturas que otras personas cargan desde sus teléfonos aparecen solas. Con la
-   pantalla a la vista y sin nada a medio hacer, ARRAIGO vuelve a leer la base cada 2 minutos y al regresar a la
+   pantalla a la vista y sin nada a medio hacer, ARRAIGO vuelve a leer la base cada minuto (13/12/2026, antes cada 2) y al regresar a la
    aplicación; así el contador de facturas y las toneladas avanzan sin tocar nada. */
 function refrescoLibre(){
  try{
@@ -7880,7 +7880,7 @@ function refrescoLibre(){
   return true;
  }catch(e){ return false; }
 }
-setInterval(function(){ if(Date.now()-REFRESCO_T>110000&&refrescoLibre())refrescar(true); },120000);
+setInterval(function(){ if(Date.now()-REFRESCO_T>55000&&refrescoLibre())refrescar(true); },60000);
 document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible'&&Date.now()-REFRESCO_T>60000)setTimeout(function(){ if(refrescoLibre())refrescar(true); },1500); });
 
 /* ====== vaciar: por módulo y por proyecto ================================
