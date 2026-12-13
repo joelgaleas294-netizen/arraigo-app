@@ -2834,6 +2834,22 @@ main nav.subpest button[aria-current="page"]{background:#15513a!important;color:
  .topbar.tb-dos #sel-anio.sel-anio{order:5}
  .topbar.tb-dos .tb-acciones{order:6}
 }
+/* Textos del encabezado con más contraste (13/12/2026): mismos verdes y dorados, en tonos más oscuros y legibles */
+@media (min-width:761px){
+ .topbar .ctx{color:#3f4b45;font-size:13.5px}
+ .topbar .ctx b{color:#111815;font-weight:700;font-size:14.5px}
+ .topbar .ctx .etq{color:#0f3d2b;background:rgba(21,81,58,.16);font-weight:700}
+ .topbar .ctx .ctx-mp{color:#5e4a0b;border-color:#b8962f;background:#fff8e1;font-weight:600;font-size:11.5px}
+ #sel-anio .tb-campo{border-color:#cfc6ad}
+ #sel-anio .tb-campo label{color:#6a5414;font-size:11px}
+ #sel-anio .tb-campo-prog select{color:#15513a}
+ #sel-anio .tb-campo-anio select{color:#111815}
+ .topbar .btn-buscar{color:#44514a;border-color:#cfc6ad}
+ .topbar .btn-buscar kbd{color:#3f4b45;border-color:#cfc6ad}
+ #apartados .ap-et{color:#6a5414!important;font-size:11.5px!important;font-weight:800}
+ #apartados .ap-b{color:#22302a!important;font-weight:600!important;border-color:#cfc6ad!important}
+ #apartados .ap-b:hover{color:#5e4005!important}
+}
 @media (min-width:761px) and (max-width:1199px){
  .topbar{column-gap:10px}
  .topbar .ctx{max-width:240px}
@@ -8886,8 +8902,9 @@ function vistaPortada(){
  var ncA=ncAbiertas(), ncV=ncVencidas();
 
  /* ---- encabezado: quién, qué ciclo, y las tres cifras que se venden ---- */
- try{ equiposCargar(); }catch(e){}
- var h=avisoSinCentralHTML()+avisoRespaldoHTML()+progSwitchHTML()+capRepAvisoHTML()+capSinEvidenciaHTML()+equiposHTML()+movilInicioHTML()+'<div class="hero hero-compacto">'+
+ /* El aviso «equipos con datos sin subir» ya no se muestra en Inicio (13/12/2026, a pedido del usuario).
+    Cada equipo sigue informando al servidor y sincronizando igual; solo se quita el panel. */
+ var h=avisoSinCentralHTML()+avisoRespaldoHTML()+progSwitchHTML()+capRepAvisoHTML()+capSinEvidenciaHTML()+movilInicioHTML()+'<div class="hero hero-compacto">'+
   '<div class="hero-luz" aria-hidden="true"></div><img class="hero-sello" alt="" aria-hidden="true" src="'+INSIGNIA_ARRAIGO+'">'+
   '<div class="hero-izq">'+
    '<span class="hero-saludo">'+esc(saludoHora())+(SES&&SES.usuario?', '+esc(String(SES.usuario).split(' ')[0]):'')+' · JJ Global te da la bienvenida</span>'+
