@@ -1,0 +1,29 @@
+# ARRAIGO (arraigo-app) — reglas de programación
+
+## Cada informe sigue la estructura de la norma que aplica (14/12/2026, pedido de Joel Galeas)
+Todo informe que la plataforma emita recorre, punto por punto, el contenido que exige su norma y muestra al inicio la
+tabla de cumplimiento (contenido, estado, dónde está en el informe). Si falta un contenido obligatorio, el informe sale
+como borrador y no declara conformidad.
+
+| Estudio (selector «Estudio» de la barra superior) | Norma y cláusula del informe | Implementación |
+|---|---|---|
+| Huella de producto | ISO 14067:2018, cláusula 7.3, literales a) en adelante | `vistaInforme()`, informe ISO 14067 |
+| Inventario de la organización | ISO 14064-1:2018, cláusula 9.3.1, literales a) a t) | `contenido9311()`, `repInforme14064()` |
+| Biomasa de sombra | ISO 14064-2:2019, cláusula 6.13 b), contenidos 1 a 15 | `contenido613()`, `reporteBiomasa()` |
+
+- Al agregar o cambiar un informe, se actualiza su tabla de cumplimiento y su prueba en `pruebas/`.
+- PAS 2060 fue retirada por BSI el 30/11/2025; la sustituye ISO 14068-1:2023. Ningún informe declara neutralidad de
+  carbono: las remociones se informan aparte y nunca se restan de las emisiones.
+
+## Inventario ISO 14064-1 (control operacional)
+- Es un programa con panel y menú propios, como la biomasa, y usa la misma captura (facturas, fuentes, evidencias) de
+  la huella del mismo año. La elección queda en cada equipo (`normaEst()`, localStorage).
+- Las fincas de los productores no son de la organización: la aplicación de compost y todo lo que ocurre en ellas es
+  indirecto, categoría 4 (`catInv()`). Solo una finca propia o arrendada, declarada como unidad operativa con control
+  «Sí», pasa a la categoría 1. El compostaje en la compostera de la organización es directo, categoría 1.
+- Categorías 3 a 6 según la significancia justificada (cláusula 5.2.4); CO₂ biogénico aparte (anexo D).
+
+## Pruebas
+- `pruebas/inventario-14064.cjs`, `pruebas/biomasa-informe-14064-2.cjs`, `pruebas/yute-consolidado.cjs` y el resto de
+  `pruebas/` se corren con Playwright antes de publicar.
+- Cada publicación sube la versión de caché en `sw.js`.

@@ -33791,12 +33791,37 @@ document.addEventListener('change',function(ev){ var t=ev.target; if(!t||!t.getA
    Documento formal del estudio de biomasa: alcance, diseño de muestreo, método, existencia de la línea base por piso y del
    proyecto, remoción por parcela y por especie, ubicación, control de calidad, evidencia y observaciones. Redactado en
    tercera persona; sale con el membrete, el control del documento y el sello de trazabilidad de ARRAIGO. */
+function contenido613(R,P,org,fechas){
+ var F=firmas(), txt=function(v){ return !!String(v||'').trim(); }, hayRem=(R.nRem||0)>0||(R.remAnual||0)>0;
+ return [
+  {n:1,t:'Nombre del proponente del proyecto',ok:txt(org),donde:'Objeto y alcance'},
+  {n:2,t:'Descripción breve del proyecto: tamaño, ubicación, duración y tipo de actividad',ok:P.length>0,donde:'Objeto y alcance · Diseño de muestreo · Ubicación de las parcelas'},
+  {n:3,t:'Declaración de GEI con las remociones del período en CO₂e',ok:hayRem,donde:hayRem?'Remoción del período':'Pendiente: hace falta la remedición de las parcelas'},
+  {n:4,t:'Si la declaración fue verificada o validada, con el tipo y el nivel de aseguramiento',ok:true,donde:'Observaciones y limitaciones (medición propia, sin verificar)'},
+  {n:5,t:'Fuentes, sumideros y reservorios del proyecto y criterios para incluirlos',ok:true,donde:'Método de cálculo · Observaciones y limitaciones'},
+  {n:6,t:'Remociones agregadas del proyecto en el período, en CO₂e',ok:hayRem,donde:hayRem?'Remoción del período':'Pendiente: hace falta la remedición'},
+  {n:7,t:'Línea base agregada del período, en CO₂e',ok:(R.existencia1||0)>0||P.length>0,donde:'Existencia de la línea base'},
+  {n:8,t:'Descripción de la línea base y demostración de que no se sobrestima',ok:true,donde:'Existencia de la línea base · Análisis estadístico (descuento conservador)'},
+  {n:9,t:'Criterios, procedimientos o buenas prácticas usados para calcular',ok:true,donde:'Método de cálculo (Directrices del IPCC y ecuaciones alométricas)'},
+  {n:10,t:'Incertidumbre, su efecto en la declaración y cómo se trató',ok:true,donde:'Análisis estadístico'},
+  {n:11,t:'Fecha del informe y período que cubre',ok:fechas.length>0,donde:'Encabezado · Diseño de muestreo'},
+  {n:12,t:'Evaluación de la permanencia',ok:true,donde:'Permanencia y riesgo de reversión'},
+  {n:13,t:'Representante autorizado, si es distinto del proponente',ok:txt(F.apruebaN),na:!txt(F.apruebaN),donde:txt(F.apruebaN)?'Encabezado y firmas':'No aplica: firma el propio proponente'},
+  {n:14,t:'Programa de GEI al que se suscribe el proyecto',ok:true,donde:'Programa, uso previsto y declaraciones'},
+  {n:15,t:'Cambios del proyecto o del monitoreo frente al plan',ok:true,donde:'Programa, uso previsto y declaraciones'}];
+}
 function reporteBiomasa(){
  var f=pryActual()||{}, P=bioParcelasAnt(), R=bioResumen(), PR=bioProyecto(), C=bioCaptura(), org=S.perfil.organizacion||f.empresa||'la organización';
  var fechas=P.map(function(x){ return String(x.p.fecha||''); }).filter(Boolean).sort(), nF=bioFincas().length;
  var h=encabezadoRep('Informe de biomasa de sombra','Existencia de carbono en la sombra del cafetal y su cambio entre mediciones');
  /* las normas de la huella de producto no aplican a este informe */
  h=h.replace(/(<td>Normas de referencia<\/td><td colspan="3">)[\s\S]*?(<\/td>)/,'$1'+esc('Directrices del IPCC 2006 y Refinamiento 2019, volumen 4, capítulo 4 (tierras forestales y biomasa leñosa) · ISO 14064-2:2019 como referencia para la cuantificación de remociones')+'$2');
+ /* 14/12/2026: regla de la plataforma: el informe de biomasa sigue ISO 14064-2:2019, cláusula 6.13 b), punto por punto */
+ var C613=contenido613(R,P,org,fechas);
+ h+=secc('Contenido mínimo del informe · ISO 14064-2:2019, cláusula 6.13 b)');
+ h+=tabla(['N.º','Contenido que exige la norma','Estado','Dónde está en este informe'],C613.map(function(x){ return [String(x.n),x.t,x.ok?'Incluido':(x.na?'No aplica':'Pendiente'),x.donde]; }));
+ var c613f=C613.filter(function(x){ return !x.ok&&!x.na; });
+ h+='<p>'+(c613f.length?('Quedan '+plural(c613f.length,'contenido pendiente','contenidos pendientes')+' de la cláusula 6.13 b) (n.º '+c613f.map(function(x){return x.n;}).join(', ')+'). Mientras sigan pendientes, el informe no sostiene una declaración de conformidad con ISO 14064-2.'):'El informe reúne los quince contenidos mínimos de la cláusula 6.13 b) de ISO 14064-2:2019.')+'</p>';
  h+=secc('Objeto y alcance');
  h+='<p>El presente informe expone la existencia de carbono en la biomasa de los árboles de sombra de los cafetales de '+esc(org)+', medida en parcelas permanentes del estudio '+esc(f.codigo||'')+', y su cambio entre la medición de la línea base y la remedición. '+
   (f.bioEnAlcance?'La organización declaró que esta biomasa forma parte de su alcance organizacional; se informa como información complementaria.':'La organización declaró que esta biomasa queda fuera de su alcance organizacional; se informa de forma independiente.')+
@@ -33838,6 +33863,10 @@ function reporteBiomasa(){
  h+=secc('Evidencia fotográfica');
  var nFt=0, comp=0; P.forEach(function(x){ var q=bioQ(x); if(!q)return; var k=bioFotosDe(q).filter(function(z){ return z.m; }).length; nFt+=k; if(k>=3)comp++; });
  h+='<p>En cada visita se toman tres fotografías fijas desde el centro de la parcela (hacia el norte y hacia el dosel) y desde la esquina de la placa A01, con fecha, técnico y coordenada. A la fecha hay '+nFt+' fotografías y '+comp+' parcela'+(comp===1?'':'s')+' con las tres tomas. Los archivos se conservan en el archivo de evidencias del estudio con su sello de integridad. Las fotografías se presentan en el anexo fotográfico, parcela por parcela.</p>';
+ h+=secc('Permanencia y riesgo de reversión');
+ h+='<p>El carbono informado está en árboles de sombra de cafetales de productores, que pueden podarse, aprovecharse para leña o madera, perderse por plagas, enfermedades, incendios o tormentas, o eliminarse al renovar el cafetal. Por eso la permanencia no se da por asegurada: se sigue con la remedición de las mismas parcelas permanentes, cada árbol con placa, y toda pérdida observada se descuenta en la medición siguiente. Las cifras de este informe no se usan para compensar emisiones.</p>';
+ h+=secc('Programa, uso previsto y declaraciones');
+ h+='<p>El estudio se desarrolla dentro del Programa ARRAIGO de JJ Global. Su uso previsto es informar a la organización y a sus compradores sobre el carbono almacenado en la sombra del cafetal. No se ha cambiado el plan de monitoreo durante el período. Ninguna cifra de este informe constituye una declaración de neutralidad de carbono: la especificación PAS 2060 fue retirada por BSI el 30 de noviembre de 2025 y la sustituye ISO 14068-1:2023, que exige, entre otros requisitos, emisiones cuantificadas de todo el sujeto, plan de reducción y remociones o créditos verificados. Mientras esas condiciones no se cumplan y no haya verificación independiente, el resultado se presenta como medición propia de remociones.</p>';
  h+=secc('Observaciones y limitaciones');
  var obs=[];
  if(esLev())obs.push('La línea base de la Medición 2026 se levantó directamente en campo con ARRAIGO, en parcelas nuevas: circunferencia a 1,30 m, altura y nombre común de cada árbol de 10 cm de DAP o más, y la coordenada del centro de la parcela.');
