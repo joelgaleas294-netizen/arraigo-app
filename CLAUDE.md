@@ -43,6 +43,8 @@ como borrador y no declara conformidad.
   estrato, E composición de la sombra), Calidad (D estadística, F alertas, G trazabilidad) e Informe (tabla 6.13 b).
 - La cifra que se contabiliza es el límite inferior del intervalo al 90 % de las parcelas CERRADAS (`bioLevStats()`);
   la media es referencia. Una parcela abierta no entra en resultados, toneladas del proyecto ni informe.
+- «Panel» del menú lleva, en la Medición 2026, a la portada del estudio (`bioPanelHTML`, BIO.tab 'pan'): estado por
+  etapas, existencia por parcela, avance, calidad, pisos, especies y accesos a las secciones.
 - Meta de error del estudio por defecto ± 10 % (`bioMetaU()`). En el mapa, el color por existencias usa verdes; el rojo
   queda para las emisiones.
 

@@ -2486,6 +2486,42 @@ table.bio-levt{width:100%;font-size:14px}table.bio-levt th,table.bio-levt td{pad
 .m26-alr-h{display:flex;gap:10px;align-items:center}.m26-alr-h b{font-family:'IBM Plex Mono',monospace}.m26-alr-h span{flex:1;font-size:13px;color:var(--ink-2,#4C5B53)}
 .m26-alr ul{margin:6px 0 0;padding-left:18px}.m26-alr li{font-size:13px;margin:2px 0}.m26-alr li.r{color:#9e2a1f;font-weight:600}.m26-alr li.r::marker{color:#c0392b}.m26-alr li.a::marker{color:#d7a21a}
 .m26-rojo{color:#b3261e}
+/* Panel de la Medición 2026 (14/12/2026): sobrio, formal y técnico */
+.pan{display:grid;gap:14px}
+.pan-bloque{background:var(--surface,#fff);border:1px solid var(--line,#dfe3dd);border-radius:6px;padding:16px 18px;min-width:0}
+.pan-tit{display:flex;align-items:baseline;gap:10px;border-bottom:1px solid var(--line,#dfe3dd);padding-bottom:8px;margin-bottom:12px}
+.pan-tit span{font-family:'IBM Plex Mono',monospace;font-size:11px;color:#9a7b2e;letter-spacing:.08em}
+.pan-tit h3{margin:0;font-family:'IBM Plex Serif',Georgia,serif;font-size:17px;font-weight:600;color:#14382a}
+.pan-dos{display:grid;gap:14px}@media (min-width:1100px){.pan-dos{grid-template-columns:1.6fr 1fr}.pan-dos-iguales{grid-template-columns:1fr 1fr}}
+.pan-col{display:grid;gap:14px;align-content:start}
+.pan-etapas{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,1fr);gap:0;counter-reset:e}
+@media (max-width:900px){.pan-etapas{grid-template-columns:repeat(2,1fr);gap:10px}}
+.pan-etapas li{position:relative;display:grid;justify-items:center;text-align:center;gap:3px;padding:0 6px}
+.pan-etapas li::before{content:"";position:absolute;top:15px;left:-50%;width:100%;height:2px;background:var(--line,#dfe3dd);z-index:0}
+.pan-etapas li:first-child::before{display:none}@media (max-width:900px){.pan-etapas li::before{display:none}}
+.pan-etapas li.ok::before{background:#2f7d55}
+.pan-etapas i{position:relative;z-index:1;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:13px;background:var(--surface,#fff);border:2px solid var(--line,#cfd6cf);color:var(--ink-2,#4C5B53)}
+.pan-etapas li.ok i{background:#2f7d55;border-color:#2f7d55;color:#fff}.pan-etapas li.cur i{border-color:#b8902f;color:#8a6a1c;background:#fbf6e6}
+.pan-etapas b{font-size:13px;color:#14382a}.pan-etapas small{font-size:11.5px;color:var(--ink-2,#4C5B53);line-height:1.3}
+.pan-svg{width:100%;height:auto;color:var(--ink,#14211B)}
+.pan-ley{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--ink-2,#4C5B53);margin:0 0 8px}.pan-ley i{display:inline-block;width:12px;height:10px;border-radius:2px;margin-right:6px;vertical-align:middle}.pan-ley i.lin{width:18px;height:0;border-top:2px dashed;border-radius:0}
+.pan-nota{font-size:12px;color:var(--ink-3,#6f7a74);margin:8px 0 0;line-height:1.45}
+.pan-anillo{display:grid;justify-items:center;gap:4px}.pan-anillo svg{width:150px;height:150px;color:var(--ink,#14211B)}.pan-anillo small{font-size:12.5px;color:var(--ink-2,#4C5B53)}
+.pan-dl{margin:0;display:grid;gap:0}.pan-dl div{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dotted var(--line,#dfe3dd)}
+.pan-dl dt{font-size:13px;color:var(--ink-2,#4C5B53)}.pan-dl dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums}
+.pan-dl .r dd{color:#b3261e}.pan-dl .v dd{color:#1f6f4a}.pan-dl .a dd{color:#8a6a1c}
+#v-bio .pan-ir{margin-top:10px;background:transparent;border:1px solid #1b6b45;color:#1b6b45;border-radius:4px;padding:6px 12px;font-weight:600;cursor:pointer}
+.pan-t{width:100%;border-collapse:collapse;font-size:13px}.pan-t th{text-align:right;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-2,#4C5B53);border-bottom:1px solid #14382a;padding:6px 6px;font-weight:600}
+.pan-t th:first-child,.pan-t td:first-child{text-align:left}.pan-t td{text-align:right;padding:7px 6px;border-bottom:1px solid var(--line,#e6e9e4);font-variant-numeric:tabular-nums}
+.pan-esp{display:grid;grid-template-columns:minmax(90px,1.2fr) 2fr 52px;gap:10px;align-items:center;padding:5px 0;font-size:13px}
+.pan-esp i{height:8px;background:rgba(20,56,42,.08);border-radius:4px;overflow:hidden}.pan-esp i b{display:block;height:100%;background:#2f7d55}.pan-esp em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.pan-acc{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+#v-bio .pan-acc button{display:grid;grid-template-columns:34px 1fr;grid-template-areas:"i b" "i s";gap:2px 10px;text-align:left;background:var(--surface-2,#f3f5f1);border:1px solid var(--line,#dfe3dd);border-radius:6px;padding:10px 12px;cursor:pointer;transition:border-color .15s,background .15s}
+#v-bio .pan-acc button:hover{border-color:#1b6b45;background:#fff}
+.pan-acc-ic{grid-area:i;width:34px;height:34px;border-radius:6px;background:#14382a;color:#fff;display:grid;place-items:center}.pan-acc-ic svg{width:18px;height:18px}
+.pan-acc b{grid-area:b;font-size:14px;color:#14382a}.pan-acc small{grid-area:s;font-size:12px;color:var(--ink-2,#4C5B53);line-height:1.3}
+.pan-pie{font-size:12px;color:var(--ink-3,#6f7a74);border-top:1px solid var(--line,#dfe3dd);padding-top:10px;margin:0;text-align:justify}
+
 .sgd-cab h2{margin:0 0 4px}.sgd-carpeta h3{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.sgd-carpeta h3 small{margin-left:auto;font-size:12px;font-weight:500;opacity:.7}.sgd-ic{width:28px;height:28px;border-radius:8px;background:#1b6b45;color:#fff;display:inline-grid;place-items:center}.sgd-ic svg{width:17px;height:17px}
 .sgd-t td{vertical-align:top;white-space:normal}.sgd-t td small{opacity:.7}.sgd-otro{opacity:.6}.sgd-t td.sgd-acc{white-space:nowrap!important;width:1%;text-align:right}.sgd-prop{margin:0 0 10px;padding-left:18px}
 .m26-sec-tit{display:flex;align-items:center;gap:8px;margin:4px 0 12px;padding:0 0 8px;border-bottom:2px solid #1b6b45}.m26-sec-tit span{width:28px;height:28px;border-radius:8px;background:#1b6b45;color:#fff;display:grid;place-items:center}.m26-sec-tit svg{width:18px;height:18px}.m26-sec-tit b{font-size:18px;color:#14382a}
@@ -8905,7 +8941,7 @@ function ir(v,atras){
  /* Un enlace a un módulo que ya no existe lleva a la portada en lugar de dejar la pantalla en blanco */
  if(VISTAS.indexOf(v)<0)v='portada';
  if(!atras&&vista&&vista!==v&&VISTAS.indexOf(vista)>=0){ VISTA_HIST.push(vista); if(VISTA_HIST.length>30)VISTA_HIST.shift(); }
- if(v==='portada'&&esEstudioBio())v='bio';
+ if(v==='portada'&&esEstudioBio()){ v='bio'; if(esLev()){ try{ bioLevLimpiar(bioParcela()); }catch(e){} BIO.tab='pan'; BIO.pid=''; } }
  if(v==='portada'&&modoInv())v='inv';
  if(/^inv/.test(v)&&!modoInv())v='portada';
  vista=v;
@@ -31579,7 +31615,7 @@ var ODS_CAB=['Objetivo','Meta','Descripción de la meta','Indicador del estudio'
 function odsParrafo(S7){ var n=odshResumen(S7), L=ODSH.filter(function(f){return odshEstado(f,S7).est==='aplica';});
  return 'El estudio se vincula con '+n+' de '+ODSH.length+' metas de los Objetivos de Desarrollo Sostenible'+(L.length?(': '+L.map(function(f){return 'meta '+f.meta+' (ODS '+f.ods+')';}).join(', ')):'')+'. Una meta se vincula solo cuando su indicador tiene dato del período; las demás se declaran sin dato o como no aplicables, con su justificación. La vinculación es informativa: no cambia la huella ni constituye una declaración de impacto.'; }
 
-function pintar(){ try{ arcLista(); }catch(e){} /* La pantalla visible siempre es la de la vista activa: si un arranque o un inicio de sesión fijó la vista sin pasar por ir(), aquí se alinean, para que las pestañas (Campo, Parcelas, Mapa, Tablero) no repinten una sección oculta */ try{ if(vista==='portada'&&esEstudioBio())vista='bio'; if(vista==='portada'&&modoInv())vista='inv'; if(/^inv/.test(vista)&&!modoInv())vista='portada'; var _sv=$('v-'+vista); if(_sv&&_sv.hidden&&VISTAS.indexOf(vista)>=0){ VISTAS.forEach(function(x){ var e=$('v-'+x); if(e)e.hidden=(x!==vista); }); document.body.classList.toggle('vista-bio',vista==='bio'); try{ pintarNav(); }catch(e){} } }catch(e){} migrarLitros(); try{ periodoVigilar(); }catch(e){} pintarBase.apply(this,arguments); try{ if(vista==='portada'||vista==='dsh'||vista==='calc')setTimeout(function(){ evoFoto(false); },400); }catch(e){} try{ ponSubpestanas(); }catch(e){} try{ limpiarRemo(document.getElementById('v-'+vista)); }catch(e){} }
+function pintar(){ try{ arcLista(); }catch(e){} /* La pantalla visible siempre es la de la vista activa: si un arranque o un inicio de sesión fijó la vista sin pasar por ir(), aquí se alinean, para que las pestañas (Campo, Parcelas, Mapa, Tablero) no repinten una sección oculta */ try{ if(vista==='portada'&&esEstudioBio()){ vista='bio'; if(esLev()){ BIO.tab='pan'; BIO.pid=''; } } if(vista==='portada'&&modoInv())vista='inv'; if(/^inv/.test(vista)&&!modoInv())vista='portada'; var _sv=$('v-'+vista); if(_sv&&_sv.hidden&&VISTAS.indexOf(vista)>=0){ VISTAS.forEach(function(x){ var e=$('v-'+x); if(e)e.hidden=(x!==vista); }); document.body.classList.toggle('vista-bio',vista==='bio'); try{ pintarNav(); }catch(e){} } }catch(e){} migrarLitros(); try{ periodoVigilar(); }catch(e){} pintarBase.apply(this,arguments); try{ if(vista==='portada'||vista==='dsh'||vista==='calc')setTimeout(function(){ evoFoto(false); },400); }catch(e){} try{ ponSubpestanas(); }catch(e){} try{ limpiarRemo(document.getElementById('v-'+vista)); }catch(e){} }
 function ponSubpestanas(){
  var cv=document.getElementById('v-'+vista); if(!cv||vista==='portada')return;
  var html=subPestanas()+leyendaMedicion(); if(!html)return;
@@ -32190,7 +32226,7 @@ function navBioLev(){ var n={}; try{ var Q=bioLevParcelas(); n.lev=String(Q.leng
   return '<button type="button" data-biotab="'+x[0]+'" style="--mod:var(--s2)"'+(act?' aria-current="page"':'')+'><span class="nv-ico">'+svgIco(x[2])+'</span><span class="nv-txt">'+esc(x[1])+'</span><span class="nv-num'+(x[0]==='cal'&&n.cal?' nv-alerta':'')+'">'+esc(n[x[0]]||'')+'</span></button>'; }).join(''); }
 function pintarNavNuevo(){
  var n=$('nav'); if(!n)return;
- var h='<button type="button" class="nv-panel" data-vista="portada"'+((vista==='portada'||vista==='inv')?' aria-current="page"':'')+' style="--mod:var(--lat-marca)">'+
+ var h='<button type="button" class="nv-panel" data-vista="portada"'+((vista==='portada'||vista==='inv'||(vista==='bio'&&BIO.tab==='pan'&&esLev()))?' aria-current="page"':'')+' style="--mod:var(--lat-marca)">'+
   '<span class="nv-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICO_INICIO+'</svg></span>'+
   '<span class="nv-txt">'+(modoInv()&&!esEstudioBio()?'Panel del inventario':'Panel')+'</span></button>'+selectorComponente();
  navGrupos().forEach(function(g){
@@ -34906,6 +34942,7 @@ function bioLevVista(ed){
  var h='<div class="m26-cab"><div class="m26-tit"><small>Biomasa de sombra · ISO 14064-2</small><h2>Medición 2026</h2><p>Línea base en parcelas permanentes nuevas. Medición propia; no se suma a la huella. Solo las parcelas cerradas entran en los resultados.</p></div>'+bioLevKpis(K)+'</div>';
  if(q&&q.bioLev&&BIO.tab==='lev')return h+bioLevParcelaHTML(q,ed);
  h+=bioLevTitulo();
+ if(BIO.tab==='pan')return h+bioPanelHTML();
  if(BIO.tab==='lev')return h+bioLevListaHTML(ed);
  if(BIO.tab==='res')return h+'<div class="m26-cols">'+bioLevFichaHTML()+bioLevAvanceHTML(ed)+'</div>';
  if(BIO.tab==='cal')return h+bioLevEstadisticaHTML()+bioLevAlertasHTML()+bioLevTrazaHTML();
@@ -34939,6 +34976,63 @@ function bioLevKpis(K){ var E=bioLevStats(), S0=E.S, u=S0.u, cu=u==null?'':(u<=E
   kp('error de muestreo',u==null?'—':'± '+fmt(u,1)+' %',u==null?'meta ± '+fmt(E.meta,0)+' %':(E.faltan?'meta ± '+fmt(E.meta,0)+' % · faltan '+plural(E.faltan,'parcela','parcelas'):'cumple la meta de ± '+fmt(E.meta,0)+' %'),'k-err '+cu)+'</div>'; }
 function bioLevTabs(){ var t=[['res','Resumen'],['lev','Campo'],['par','Parcelas'],['map','Mapa'],['tab','Resultados'],['cal','Calidad'],['inf','Informe']];
  return '<nav class="m26-tabs m26-tabs7 bio-tabs" role="tablist">'+t.map(function(x){ return '<button type="button" role="tab" data-bio="tab" data-t="'+x[0]+'" aria-selected="'+(BIO.tab===x[0])+'"'+(BIO.tab===x[0]?' class="act"':'')+'><span>'+x[1]+'</span></button>'; }).join('')+'</nav>'; }
+/* Panel de la Medición 2026 (14/12/2026, pedido de Joel Galeas): la portada del estudio de biomasa. Diseño sobrio y
+   técnico: estado del estudio por etapas, existencia por parcela con la media y el valor contabilizable, avance de campo,
+   calidad de los datos, existencia por piso, especies principales y accesos a cada sección. */
+function bioPanelEtapas(E,A){
+ var f=pryActual()||{}, Q=bioLevParcelas(), plan=numDe(f.bioPlan)>0?numDe(f.bioPlan):0, nC=E.S.n, graves=A.filter(function(a){ return a.n==='r'; }).length;
+ var R=null, pend=1; try{ var P=bioParcelasAnt(); R=bioResumen(); pend=contenido613(R,P,'x',['x']).filter(function(x){ return !x.ok&&!x.na; }).length; }catch(e){}
+ var et=[
+  ['Diseño de muestreo',plan?'ok':'cur',plan?plan+' parcelas planificadas':'falta la meta de parcelas'],
+  ['Levantamiento',Q.length?(plan&&Q.length>=plan?'ok':'cur'):'pen',Q.length+' parcelas creadas'],
+  ['Cierre de parcelas',nC?(nC===Q.length?'ok':'cur'):'pen',nC+' de '+Q.length+' cerradas'],
+  ['Control de calidad',!Q.length?'pen':(graves?'cur':'ok'),graves?graves+' alertas graves':'sin alertas graves'],
+  ['Estadística',E.S.u==null?'pen':(E.S.u<=E.meta?'ok':'cur'),E.S.u==null?'hacen falta 2 cerradas':'error ± '+fmt(E.S.u,1)+' % (meta ± '+fmt(E.meta,0)+' %)'],
+  ['Informe ISO 14064-2',pend?'cur':'ok',pend?'borrador · '+pend+' pendientes':'completo']];
+ return '<ol class="pan-etapas">'+et.map(function(x,i){ return '<li class="'+x[1]+'"><i>'+(x[1]==='ok'?'✓':(i+1))+'</i><b>'+x[0]+'</b><small>'+esc(x[2])+'</small></li>'; }).join('')+'</ol>'; }
+function bioPanelBarras(E){
+ var Q=bioLevParcelas(), D=Q.map(function(q){ return {q:q,v:bioLevCifra(q),c:bioLevCerrada(q)}; }).filter(function(x){ return x.v!=null; }).sort(function(a,b){ return b.v-a.v; });
+ if(!D.length)return '<p class="m26-vacio">La gráfica aparece cuando las parcelas tienen árboles registrados.</p>';
+ var W=640, fila=26, top=12, izq=86, der=70, H=top+D.length*fila+28, mx=Math.max.apply(null,D.map(function(x){ return x.v; }))*1.08, X=function(v){ return izq+(W-izq-der)*v/mx; };
+ var g='<svg viewBox="0 0 '+W+' '+H+'" class="pan-svg" role="img" aria-label="Existencia por parcela en t CO₂e por hectárea">';
+ for(var k=0;k<=4;k++){ var vv=mx*k/4, x=X(vv); g+='<line x1="'+x+'" x2="'+x+'" y1="'+(top-6)+'" y2="'+(H-24)+'" stroke="currentColor" stroke-opacity=".08"/><text x="'+x+'" y="'+(H-8)+'" text-anchor="middle" font-size="10" fill="currentColor" opacity=".6">'+fmt(vv,0)+'</text>'; }
+ D.forEach(function(d,i){ var y=top+i*fila, w=X(d.v)-izq;
+  g+='<text x="'+(izq-8)+'" y="'+(y+15)+'" text-anchor="end" font-size="11.5" font-family="IBM Plex Mono,monospace" fill="currentColor">'+esc(d.q.codigo)+'</text>'+
+   '<rect x="'+izq+'" y="'+(y+4)+'" width="'+Math.max(1,w)+'" height="15" rx="3" fill="'+(d.c?'#2f7d55':'#c7cec9')+'"'+(d.c?'':' stroke="#9aa39d" stroke-dasharray="3 2"')+'/>'+
+   '<text x="'+(izq+w+6)+'" y="'+(y+15)+'" font-size="11" fill="currentColor">'+fmt(d.v,1)+(d.c?'':' · abierta')+'</text>'; });
+ var lin=function(v,col,et,dy){ if(v==null)return ''; var x=X(v); return '<line x1="'+x+'" x2="'+x+'" y1="'+(top-8)+'" y2="'+(H-24)+'" stroke="'+col+'" stroke-width="1.6" stroke-dasharray="5 3"><title>'+et+'</title></line>'; };
+ g+=lin(E.S.m,'#9a7b2e','Media '+fmt(E.S.m||0,1),0)+lin(E.S.li,'#14532d','Contabilizable '+fmt(E.S.li||0,1),12)+'</svg>';
+ g='<div class="pan-ley"><span><i style="background:#2f7d55"></i>Cerrada</span><span><i style="background:#c7cec9"></i>Abierta</span>'+(E.S.m!=null?'<span><i class="lin" style="border-color:#9a7b2e"></i>Media '+fmt(E.S.m,1)+'</span>':'')+(E.S.li!=null?'<span><i class="lin" style="border-color:#14532d"></i>Contabilizable '+fmt(E.S.li,1)+'</span>':'')+'</div>'+g;
+ return g+'<p class="pan-nota">t CO₂e por hectárea de cada parcela. En verde las cerradas, que son las únicas que cuentan; en gris punteado las abiertas. Las líneas punteadas marcan la media y el valor contabilizable (límite inferior del intervalo al 90 %).</p>'; }
+function bioPanelAnillo(p,txt,sub){ var r=46, c=2*Math.PI*r, v=Math.max(0,Math.min(1,p));
+ return '<div class="pan-anillo"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="'+r+'" fill="none" stroke="currentColor" stroke-opacity=".1" stroke-width="10"/><circle cx="60" cy="60" r="'+r+'" fill="none" stroke="#2f7d55" stroke-width="10" stroke-linecap="round" stroke-dasharray="'+(c*v)+' '+c+'" transform="rotate(-90 60 60)"/><text x="60" y="58" text-anchor="middle" font-size="22" font-weight="700" fill="currentColor">'+fmt(v*100,0)+' %</text><text x="60" y="76" text-anchor="middle" font-size="10" fill="currentColor" opacity=".65">'+esc(txt)+'</text></svg><small>'+esc(sub)+'</small></div>'; }
+function bioPanelHTML(){
+ var f=pryActual()||{}, Q=bioLevParcelas(), E=bioLevStats(), A=bioLevAlertas(), plan=numDe(f.bioPlan)>0?numDe(f.bioPlan):Q.length, graves=A.filter(function(a){ return a.n==='r'; }).length;
+ var h='<section class="pan">';
+ h+='<div class="pan-bloque"><div class="pan-tit"><span>01</span><h3>Estado del estudio</h3></div>'+bioPanelEtapas(E,A)+'</div>';
+ h+='<div class="pan-dos"><div class="pan-bloque"><div class="pan-tit"><span>02</span><h3>Existencia por parcela</h3></div>'+bioPanelBarras(E)+'</div>';
+ h+='<div class="pan-col"><div class="pan-bloque"><div class="pan-tit"><span>03</span><h3>Avance de campo</h3></div>'+bioPanelAnillo(plan?E.S.n/plan:0,'cerradas',E.S.n+' de '+plan+' parcelas '+(numDe(f.bioPlan)>0?'planificadas':'creadas'))+'</div>';
+ h+='<div class="pan-bloque"><div class="pan-tit"><span>04</span><h3>Calidad de los datos</h3></div><dl class="pan-dl">'+
+  '<div class="'+(graves?'r':'v')+'"><dt>Alertas graves</dt><dd>'+graves+'</dd></div><div class="a"><dt>Puntos a revisar</dt><dd>'+(A.length-graves)+'</dd></div>'+
+  '<div><dt>Coeficiente de variación</dt><dd>'+bioF(E.S.cv,1)+' %</dd></div><div><dt>Parcelas atípicas</dt><dd>'+E.atip.length+'</dd></div>'+
+  '<div><dt>Parcelas para ± '+fmt(E.meta,0)+' %</dt><dd>'+(E.nReq==null?'—':E.nReq)+'</dd></div></dl>'+
+  '<button type="button" class="pan-ir" data-biotab="cal">Ver el control de calidad</button></div></div></div>';
+ /* pisos y especies */
+ var G={}; E.Q.forEach(function(q,i){ var va=q.visita||{}, al=va.altDem!=null?va.altDem:va.altGps, k=String((al>0?bioPisoDe(al):q.estrato)||'Sin piso').replace(/\s*\(.*\)\s*$/,''); (G[k]=G[k]||[]).push(E.V[i]); });
+ var ks=Object.keys(G).sort(function(a,b){ return bioRk(a)-bioRk(b); });
+ var es={}, tT=0; E.Q.forEach(function(q){ bioParcelaCalc(q).A.forEach(function(a){ var k=a.t.nombre||a.t.especie||'Sin nombre'; es[k]=(es[k]||0)+a.c.t; tT+=a.c.t; }); });
+ var top=Object.keys(es).sort(function(a,b){ return es[b]-es[a]; }).slice(0,6);
+ h+='<div class="pan-dos pan-dos-iguales"><div class="pan-bloque"><div class="pan-tit"><span>05</span><h3>Existencia por piso altitudinal</h3></div>'+
+  (ks.length?'<table class="pan-t"><thead><tr><th>Piso</th><th>Parcelas</th><th>Media</th><th>Contabilizable</th><th>Error</th></tr></thead><tbody>'+ks.map(function(k){ var s=bioLevEst(G[k]); return '<tr><td>'+esc(k)+'</td><td>'+s.n+'</td><td>'+bioF(s.m,1)+'</td><td><b>'+bioF(s.li,1)+'</b></td><td>'+(s.u==null?'—':'± '+fmt(s.u,0)+' %')+'</td></tr>'; }).join('')+'</tbody></table><p class="pan-nota">t CO₂e por hectárea, parcelas cerradas. Con una sola parcela en el piso no hay intervalo.</p>':'<p class="m26-vacio">Aparece con las parcelas cerradas.</p>')+'</div>';
+ h+='<div class="pan-bloque"><div class="pan-tit"><span>06</span><h3>Especies que más carbono guardan</h3></div>'+
+  (top.length?top.map(function(k){ var p=tT>0?es[k]/tT*100:0; return '<div class="pan-esp"><span>'+esc(k)+'</span><i><b style="width:'+p+'%"></b></i><em>'+fmt(p,1)+' %</em></div>'; }).join('')+'<p class="pan-nota">Parte del carbono en pie de las parcelas cerradas.</p>':'<p class="m26-vacio">Aparece con las parcelas cerradas.</p>')+'</div></div>';
+ /* accesos */
+ var acc=[['res','Resumen del estudio','Ficha técnica, método y avance por técnico'],['lev','Campo','Levantar y cerrar parcelas'],['tab','Resultados','Estratos, composición y existencias del proyecto'],['cal','Calidad','Estadística, alertas y trazabilidad'],['inf','Informe ISO 14064-2','Contenido de la cláusula 6.13 b), PDF y Excel']];
+ h+='<div class="pan-bloque"><div class="pan-tit"><span>07</span><h3>Secciones del estudio</h3></div><div class="pan-acc">'+acc.map(function(a){ var it=NAV_BIO_LEV.filter(function(x){ return x[0]===a[0]; })[0];
+  return '<button type="button" data-biotab="'+a[0]+'"><span class="pan-acc-ic">'+svgIco(it?it[2]:'inf')+'</span><b>'+a[1]+'</b><small>'+a[2]+'</small></button>'; }).join('')+'</div></div>';
+ h+='<p class="pan-pie">Medición propia de '+esc(S.perfil.organizacion||f.empresa||'la organización')+', sin verificación de un organismo independiente. Las existencias en pie no son remoción ni crédito de carbono y no se suman ni se restan de la huella. Cifras al '+fmt(new Date().getDate(),0)+'/'+String(new Date().getMonth()+1).padStart(2,'0')+'/'+new Date().getFullYear()+'.</p>';
+ return h+'</section>';
+}
 function bioLevTitulo(){ var x=null; for(var i=0;i<NAV_BIO_LEV.length;i++)if(NAV_BIO_LEV[i][0]===BIO.tab)x=NAV_BIO_LEV[i]; return x?'<div class="m26-sec-tit"><span>'+svgIco(x[2])+'</span><b>'+esc(x[1])+'</b></div>':''; }
 function bioLevVacio(t){ return '<div class="m26-card m26-vac"><b>Todavía sin datos</b><p>'+t+'</p></div>'; }
 function bioEsNum(c){ return /^[−\-±+]?\s?[\d.,]+(\s?%)?$|^—$/.test(String(c).replace(/<[^>]+>/g,'').trim()); }
