@@ -36,7 +36,7 @@ const B='pry-i'; const fic=(id,cod,m)=>({id,codigo:cod,empresa:'Cafes Finos',cic
  await N(()=>window.__nucleo.unidadFinca()); const i3=await N(()=>window.__nucleo.invCaso());
  // volver a la huella de producto
  await N(()=>{ const s=document.querySelector('#sel-prog-pry'); s.value=[...s.options].find(o=>/ISO 14067/.test(o.textContent)).value; s.dispatchEvent(new Event('change',{bubbles:true})); }); await p.waitForTimeout(2000);
- const h1=await N(()=>window.__nucleo.invCaso());
+ const h1=await N(()=>window.__nucleo.invCaso()); await N(()=>window.__nucleo.ir('rep')); await p.waitForTimeout(1500); const repHue=await N(()=>[...document.querySelectorAll('#v-rep [data-rep]')].map(b=>b.dataset.rep)); await p.selectOption('#sel-prog-pry',{label:'Inventario · ISO 14064-1'}); await p.waitForTimeout(1500); await N(()=>window.__nucleo.ir('rep')); await p.waitForTimeout(1500); const repInv=await N(()=>({ops:[...document.querySelectorAll('#v-rep [data-rep]')].map(b=>b.dataset.rep),act:(document.querySelector('#v-rep .rep-op.activo')||{}).dataset, tit:document.querySelector('#v-rep h3').textContent})); await p.screenshot({path:'/home/claude/capturas/6-reportes-inventario.png'});
  const near=(a,b)=>Math.abs(a-b)<1e-9;
  const ch={opciones:opts.length===2&&/ISO 14067/.test(opts[0])&&/ISO 14064-1/.test(opts[1]),
   huella:h0.modo==='i14067'&&!h0.esq&&h0.T[1]>0&&h0.T[4]===0,
@@ -45,7 +45,9 @@ const B='pry-i'; const fic=(id,cod,m)=>({id,codigo:cod,empresa:'Cafes Finos',cic
   signif:near(i2.total,i1.total-i1.T[3])&&near(i2.fuera,i1.T[3])&&i1.T[3]>0,
   informe:/cláusula 9 de ISO 14064-1:2018/.test(rep)&&!/ISO 14067:2018, cláusula 7/.test(rep)&&/Total de emisiones informadas/.test(rep)&&/No, no significativa/.test(rep),
   fincaPropia:i3.fincasFuera===0&&near(i3.T[4],0)&&near(i3.T[1],h0.T[1]),
+  reportesInv:repInv.ops[0]==='informe14064'&&repInv.ops.indexOf('declaracion')<0&&repInv.ops.indexOf('cfp-pres')<0&&repInv.act&&repInv.act.rep==='informe14064'&&/ISO 14064-1/.test(repInv.tit),
+  reportesHuella:repHue.indexOf('informe14064')<0&&repHue.indexOf('declaracion')>=0,
   volver:h1.modo==='i14067'&&near(h1.T[1],h0.T[1])&&!h1.esq};
- console.log(JSON.stringify({h0,i1,i2,i3})); console.log(JSON.stringify(ch));
+ console.log(JSON.stringify({h0,i1,i2,i3,repInv,repHue})); console.log(JSON.stringify(ch));
  const ok=Object.values(ch).every(Boolean)&&!errs.length;
  console.log(ok?'OK: huella de producto o inventario ISO 14064-1 con control operacional, significancia e informe':'FALLA'); console.log('errores',errs.slice(0,3)); await b.close(); process.exit(ok?0:1); })();

@@ -20388,9 +20388,12 @@ function repGEI(){
  return h+pieRep();
 }
 
+/* Reportes que se muestran según el estudio elegido en la barra superior */
+var REP_INV={informe14064:1,memoria:1,evidencia:1,biblioteca:1,mitigacion:1,muestreo:1,auditoria:1,entrega:1};
+function repDelEstudio(t){ if(modoInv())return !!REP_INV[t]; return t!=='informe14064'; }
 var REPORTES=[
- ['ciclo','Reporte del ciclo','Todo el período de la organización, con balance, cobertura, mapa y objetivos'],
  ['informe14064','Informe del inventario de la organización, ISO 14064-1','Control operacional, seis categorías de fuente, significancia de las indirectas, gases por separado y CO₂ biogénico aparte (cláusula 9)'],
+ ['ciclo','Reporte del ciclo','Todo el período de la organización, con balance, cobertura, mapa y objetivos'],
  ['finca','Reporte por finca','Ficha, parcelas, existencias, insumos, podas y evidencia de una unidad productiva'],
  ['evidencia','Reporte de evidencia','Todos los archivos con su fecha, su autor y su coordenada'],
  ['memoria','Memoria de cálculo','De dónde salió cada dato y por qué se aplicó cada factor, renglón por renglón'],
@@ -21077,10 +21080,13 @@ function armarReporte(tipo,id){
 function vistaReportes(){
  var h=cabModulo('rep','<p class="vista-sub">Cada reporte se compone con lo capturado y se abre listo para imprimir o guardar como PDF. Los reportes de parcela y de poda reproducen la estructura de los formatos FOR-11 y FOR-51 del protocolo.</p>');
  var tipo=sel.repTipo||'ciclo', id=sel.repId||'';
- h+='<div class="tarjeta no-imprimir"><h3>Elegir el reporte</h3><div class="cuerpo">';
+ /* 14/12/2026: informes separados por estudio, como la biomasa. Con el inventario ISO 14064-1 elegido solo se ven sus
+    informes y los de respaldo comunes; con la huella de producto, los de ISO 14067. */
+ if(!repDelEstudio(tipo)){ tipo=modoInv()?'informe14064':'ciclo'; sel.repTipo=tipo; }
+ h+='<div class="tarjeta no-imprimir"><h3>'+(modoInv()?'Informes del inventario de la organización · ISO 14064-1':'Informes de la huella de producto · ISO 14067')+'</h3><div class="cuerpo">';
  h+='<div class="rep-opciones">';
  REPORTES.forEach(function(r){
-  if(r[0]==='informe14064'&&!modoInv())return;
+  if(!repDelEstudio(r[0]))return;
   h+='<button type="button" class="rep-op'+(tipo===r[0]?' activo':'')+'" data-rep="'+r[0]+'">'+
    '<b>'+esc(r[1])+'</b><span>'+esc(r[2])+'</span></button>';
  });
