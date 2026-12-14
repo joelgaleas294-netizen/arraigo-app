@@ -4821,6 +4821,14 @@ function resumenEstratoRaw(){
 
 /* ====== exclusiones declaradas y materialidad ====== */
 function umbralMaterialidad(){ var v=numDe(S.perfil.materialidad); return isFinite(v)&&v>0?v:5; }
+/* Contra qué se mide la materialidad (14/12/2026). Exclusiones y omisiones: el total del período del estudio activo
+   (en el inventario ISO 14064-1, el total con las categorías incluidas). Recálculo: el total del año base; en el
+   inventario, el del inventario del año base declarado, y si aún no se declara, el del período, con aviso. */
+function matBasePeriodo(){ try{ if(modoInv()&&!esEstudioBio())return inventario14064().total; }catch(e){} return resumenGlobal().emisiones; }
+function matBaseRecalculo(){
+ try{ if(modoInv()&&!esEstudioBio()){ var ab=abTotal(); if(ab>0)return {t:ab,que:'inventario del año base declarado',ab:true}; return {t:inventario14064().total,que:'inventario del período, porque el año base aún no está declarado',ab:false}; } }catch(e){}
+ return {t:resumenGlobal().emisiones,que:'total del período',ab:false};
+}
 function umbralSignificancia(){ var v=numDe(S.perfil.significancia); return isFinite(v)&&v>0?v:1; }
 function exclusionesSobreSignif(){
  return exclusiones().filter(function(x){ var v=numDe(x.peso);
@@ -5983,7 +5991,8 @@ function tarjetaRecalculo(){
   '<p>El apartado M3.12 obliga a recalcular cuando el efecto acumulado de un cambio supera la materialidad declarada, que hoy es el '+fmt(mat,1)+' por ciento del total del año base. No procede recálculo por cambios en el nivel de producción ni por variaciones de rendimiento atribuibles al clima o a la bienalidad: eso se declara y se explica, no se rehace.</p>'+
   '<div class="tabla-caja"><table><thead><tr><th>Causa</th><th>Se conoció</th><th>Efecto, t CO₂e</th><th>¿Supera la materialidad?</th><th>Decisión</th><th></th></tr></thead><tbody>';
  if(!L.length)h+='<tr><td colspan="6"><p class="vacio">Sin recálculos registrados.</p></td></tr>';
- var G=resumenGlobal(), base=G.emisiones;
+ var MB=matBaseRecalculo(), base=MB.t;
+ if(base>0)h=h.replace('<div class="tabla-caja">','<p class="pista">Se compara contra el '+esc(MB.que)+': '+fmt(base,2)+' t CO₂e, de modo que la materialidad equivale a '+fmt(base*mat/100,2)+' t CO₂e.</p><div class="tabla-caja">');
  L.forEach(function(r,i){
   var ef=numDe(r.efecto), pct=base>0?(Math.abs(ef)/base*100):0;
   h+='<tr><td>'+esc(r.causa)+'</td><td>'+esc(r.conocido||'')+'</td><td class="n">'+fmt(ef,2)+'</td>'+
@@ -9264,8 +9273,38 @@ function vistaInvAb(){
   campo('Umbral de significancia de las indirectas, en por ciento','perfil.significancia','number',(S.perfil.significancia==null?1:S.perfil.significancia))+
   campo('Umbral de materialidad, en por ciento','perfil.materialidad','number',(S.perfil.materialidad==null?5:S.perfil.materialidad))+
   '</div></div></div>';
+ h+=matTarjetaHTML();
  h+=abTarjetaHTML();
  return h;
+}
+/* ====== Materialidad del inventario ISO 14064-1 (14/12/2026). Procedimiento JJG-ARR-POE-002 ======
+   Una cifra: el umbral en por ciento (perfil.materialidad, 5 por defecto). Tres usos:
+   1) omisiones: la suma de las exclusiones declaradas, en por ciento del total del período, no pasa el umbral;
+   2) recálculo: un cambio cuyo efecto acumulado pasa el umbral del inventario del año base obliga a rehacerlo;
+   3) verificación: es el nivel de error que se acuerda con el verificador (ISO 14064-3).
+   Las categorías no significativas que se informan aparte también se comparan, para que el lector sepa cuánto
+   queda fuera del total. */
+function matInvEstado(){
+ var mat=umbralMaterialidad(), sig=umbralSignificancia(), IV=inventario14064(), base=IV.total, ex=pesoExclusiones(), MB=matBaseRecalculo();
+ var fueraPct=IV.bruto>0?IV.fuera/IV.bruto*100:0, RC=recalculos(), sobre=0, sinDec=0;
+ RC.forEach(function(r){ var p=MB.t>0?Math.abs(numDe(r.efecto))/MB.t*100:0; if(p>mat){ sobre++; if(!/recalcul|rehace/i.test(String(r.decision||'')))sinDec++; } });
+ return {mat:mat,sig:sig,base:base,tMat:base*mat/100,ex:ex,fuera:IV.fuera,fueraPct:fueraPct,MB:MB,tMatAB:MB.t*mat/100,nRec:RC.length,recSobre:sobre,recSinDec:sinDec,
+  coherente:sig<mat, ok:!ex.supera&&!sinDec&&sig<mat};
+}
+function matTarjetaHTML(){
+ var M=matInvEstado(), est=function(ok,t){ return '<span class="est est-'+(ok?'ok':'falta')+'">'+t+'</span>'; };
+ var h='<div class="tarjeta mat-inv"><h3>Materialidad del inventario <small>procedimiento JJG-ARR-POE-002</small></h3><div class="cuerpo">';
+ h+='<p class="pista">La materialidad es el tamaño de error u omisión a partir del cual el inventario podría cambiar la decisión de quien lo lee. Se declara en por ciento y se mide en toneladas contra el total. Sirve para tres cosas: limitar lo que se deja fuera, decidir cuándo se rehace el año base y acordar con el verificador el nivel de error aceptable. Procedimiento: <a href="'+esc(sgUrl('sg/JJG-ARR-POE-002.pdf'))+'" target="_blank" rel="noopener">JJG-ARR-POE-002</a>.</p>';
+ h+='<div class="cx-tabla"><table class="tg" style="width:100%"><thead><tr><th>Control</th><th>Cómo se calcula</th><th class="n">Resultado</th><th>Estado</th></tr></thead><tbody>';
+ h+='<tr><td><b>Umbral en toneladas</b></td><td>'+fmt(M.mat,1)+' por ciento del total del período ('+fmt(M.base,2)+' t CO₂e, solo las categorías incluidas)</td><td class="n">'+fmt(M.tMat,2)+' t</td><td>'+est(true,'Referencia')+'</td></tr>';
+ h+='<tr><td><b>Fuentes excluidas</b></td><td>Suma del peso estimado de cada exclusión declarada, frente al umbral</td><td class="n">'+fmt(M.ex.pct,2)+' %<br><small>'+fmt(M.ex.t,2)+' t</small></td><td>'+est(!M.ex.supera,M.ex.supera?'Supera el umbral':'Dentro del umbral')+'</td></tr>';
+ h+='<tr><td><b>Categorías no significativas</b></td><td>Lo que se informa aparte y no se suma, en por ciento del inventario bruto</td><td class="n">'+fmt(M.fueraPct,2)+' %<br><small>'+fmt(M.fuera,2)+' t</small></td><td>'+est(M.fueraPct<=M.mat,M.fueraPct>M.mat?'Revisar la significancia':'Dentro del umbral')+'</td></tr>';
+ h+='<tr><td><b>Recálculo del año base</b></td><td>Efecto de cada cambio frente al '+esc(M.MB.que)+' ('+fmt(M.MB.t,2)+' t)</td><td class="n">'+'Superan el umbral: '+M.recSobre+' de '+M.nRec+'<br><small>umbral '+fmt(M.tMatAB,2)+' t</small></td><td>'+est(!M.recSinDec&&M.MB.ab,M.recSinDec?'Falta decidir el recálculo':(M.MB.ab?'Al día':'Sin año base declarado'))+'</td></tr>';
+ h+='<tr><td><b>Coherencia de umbrales</b></td><td>La significancia por fuente ('+fmt(M.sig,1)+' %) debe quedar por debajo de la materialidad ('+fmt(M.mat,1)+' %)</td><td class="n">'+(M.coherente?'Sí':'No')+'</td><td>'+est(M.coherente,M.coherente?'Correcto':'Corregir los umbrales')+'</td></tr>';
+ h+='</tbody></table></div>';
+ if(M.ex.supera)h+='<div class="aviso" style="margin-top:10px"><b>Lo excluido suma más que la materialidad.</b> Hay que medir alguna de esas fuentes o reducir el alcance declarado; mientras tanto, el inventario no puede declararse completo.</div>';
+ if(M.fueraPct>M.mat)h+='<div class="aviso" style="margin-top:10px"><b>Lo que queda fuera del total por no ser significativo pesa más que la materialidad.</b> Conviene revisar la matriz de significancia o incluir esa categoría, porque un lector podría considerar que el total está incompleto.</div>';
+ return h+'<p class="pista" style="margin-top:8px">El umbral se cambia arriba, en «Umbral de materialidad». Si se usa un valor mayor al del protocolo, que es 5 %, el cambio queda registrado como apartamiento y debe justificarse.</p></div></div>';
 }
 /* Dashboard del inventario ISO 14064-1 (14/12/2026): las mismas cajas del tablero de la huella, con las cifras del inventario */
 function vistaDashboardInv(){
@@ -13058,10 +13097,11 @@ function exclusionesIncompletas(){
  });
 }
 function pesoExclusiones(){
- var t=0; exclusiones().forEach(function(x){ var v=numDe(x.peso); if(isFinite(v))t+=v; });
- var G=resumenGlobal(), base=G.emisiones;
- var pct=base>0?(t*100/base):0;
- return {t:t,pct:pct,mat:umbralMaterialidad(),supera:pct>umbralMaterialidad()};
+ /* El peso de cada exclusión se declara en por ciento del total: el acumulado es la suma de esos por cientos y las
+    toneladas salen de aplicarlo al total del período. Antes se sumaban como toneladas y se volvían a dividir. */
+ var pct=0; exclusiones().forEach(function(x){ var v=numDe(x.peso); if(isFinite(v))pct+=v; });
+ var base=matBasePeriodo(), t=base>0?pct*base/100:0;
+ return {t:t,pct:pct,base:base,mat:umbralMaterialidad(),supera:pct>umbralMaterialidad()};
 }
 /* Pronunciamiento por renglón: la norma pide decir de cada categoría si se
    cuantificó, si se excluyó o si no aplica. Antes el silencio valía por un
@@ -15353,7 +15393,8 @@ var CARPETAS_ARC_BASE=[
 /* Dirección absoluta de un documento del Sistema de Gestión: dentro de Origen (/arraigo-app) un enlace relativo apuntaría fuera de ARRAIGO */
 function sgUrl(r){ return ARR_BASE+'/'+String(r).replace(/^\/+/,''); }
 var SG_DOCS=[
- {cod:'JJG-ARR-POE-001',tit:'Evaluación de la significancia de las emisiones indirectas del inventario de la organización',norma:'ISO 14064-1:2018, cláusula 5.2.4',ver:'1',fecha:'2026-12-14',aplica:['inv'],pdf:'sg/JJG-ARR-POE-001.pdf',docx:'sg/JJG-ARR-POE-001.docx'}
+ {cod:'JJG-ARR-POE-001',tit:'Evaluación de la significancia de las emisiones indirectas del inventario de la organización',norma:'ISO 14064-1:2018, cláusula 5.2.4',ver:'1',fecha:'2026-12-14',aplica:['inv'],pdf:'sg/JJG-ARR-POE-001.pdf',docx:'sg/JJG-ARR-POE-001.docx'},
+ {cod:'JJG-ARR-POE-002',tit:'Determinación y uso de la materialidad del inventario de gases de efecto invernadero',norma:'ISO 14064-1:2018, cláusulas 5.2, 6.4 y 9.3.1; ISO 14064-3:2019',ver:'1',fecha:'2026-12-14',aplica:['inv'],pdf:'sg/JJG-ARR-POE-002.pdf',docx:'sg/JJG-ARR-POE-002.docx'}
 ];
 var SG_ESTUDIO={huella:'Huella de producto · ISO 14067',inv:'Inventario de la organización · ISO 14064-1',bio:'Biomasa de sombra · ISO 14064-2'};
 function sgTipoEstudio(){ try{ if(esEstudioBio())return 'bio'; if(modoInv())return 'inv'; }catch(e){} return 'huella'; }
@@ -18791,7 +18832,7 @@ var REV_PUNTOS=[
      recálculos como sin ellos. Ahora mira lo que hay: si falta la política de
      recálculo declarada, si algún registro supera la materialidad sin decisión
      escrita, o si le falta la causa, la fecha en que se conoció o el efecto. */
-  var RC=recalculos(), matR=umbralMaterialidad(), baseR=resumenGlobal().emisiones, malos=[], mayores=0;
+  var RC=recalculos(), matR=umbralMaterialidad(), baseR=matBaseRecalculo().t, malos=[], mayores=0;
   RC.forEach(function(r,i){
    var f=[];
    if(!String(r.causa||'').trim())f.push('causa');
@@ -20010,7 +20051,11 @@ function repInforme14064(){
   ['Justificación del año base',S.perfil.anioBaseJustif||'sin justificar'],
   ['Política de recálculo',S.perfil.politicaRecalculo||'sin declarar'],
   ['Umbral de materialidad',fmt(umbralMaterialidad(),1)+' por ciento'],
-  ['Umbral de significancia de indirectas',fmt(numDe(S.perfil.significancia)||1,1)+' por ciento']]);
+  ['Umbral de significancia de indirectas',fmt(numDe(S.perfil.significancia)||1,1)+' por ciento']].concat(modoInv()?(function(){ var M=matInvEstado(); return [
+  ['Materialidad en toneladas',fmt(M.tMat,2)+' t CO₂e, sobre un total del período de '+fmt(M.base,2)+' t CO₂e'],
+  ['Base del recálculo',fmt(M.MB.t,2)+' t CO₂e del '+M.MB.que+'; un cambio de más de '+fmt(M.tMatAB,2)+' t CO₂e obliga a rehacer el año base'],
+  ['Categorías no significativas fuera del total',fmt(M.fuera,2)+' t CO₂e, '+fmt(M.fueraPct,2)+' por ciento del inventario bruto'],
+  ['Procedimiento','JJG-ARR-POE-002, determinación y uso de la materialidad']]; })():[]));
  var ABr=abDatos(), tAB=abTotal(ABr), IVb=inventario14064();
  h+='<h2 class="rep-h2">9.3 · Inventario del año base</h2>';
  if(tAB>0){ h+=tabla(['Categoría','Año base '+(ABr.anio||S.perfil.anioBase||''),'Período actual','Variación'],CATS.map(function(c){ var b=numDe(ABr.cats[c.n]), a=IVb.T[c.n]||0; return [c.n+' · '+c.t,b>0?fmt(b,2):'—',fmt(a,2),b>0?((a>=b?'+':'')+fmt((a-b)/b*100,1)+' %'):'—']; }).concat([['Total',fmt(tAB,2),fmt(IVb.bruto,2),((IVb.bruto>=tAB?'+':'')+fmt((IVb.bruto-tAB)/tAB*100,1)+' %')]]));
@@ -20021,7 +20066,7 @@ function repInforme14064(){
  h+='<h3 class="rep-h3">Recálculos del período</h3>';
  h+=tabla(['Causa','Se conoció','Efecto, t CO₂e','Frente a la materialidad','Decisión'],
   RC.length?RC.map(function(r){
-   var ef=numDe(r.efecto), pct=R.emisiones>0?(Math.abs(ef)/R.emisiones*100):0;
+   var ef=numDe(r.efecto), bR=matBaseRecalculo().t, pct=bR>0?(Math.abs(ef)/bR*100):0;
    return [r.causa||'',r.conocido||'',fmt(ef,2),fmt(pct,2)+' por ciento',r.decision||''];
   }):[['Sin recálculos en el período','','','','']]);
  h+='<h3 class="rep-h3">Fuentes excluidas</h3>';
@@ -38501,6 +38546,7 @@ window.__nucleo=(function(){ var O={
  sigCaso:function(){ limpiarMemo(); tocaEstado(); return sigFuentes().map(function(x){ return {key:x.key,cat:x.cat,sig:x.sig,pts:x.pts,p:x.p}; }); },
  sigRev:function(){ limpiarMemo(); return sigRevisadas(); },
  abDatos:function(){ return JSON.parse(JSON.stringify(abDatos())); },
+ matCaso:function(ex,ab,rec){ (S.excl=[]); (ex||[]).forEach(function(p,i){ nuevaExclusion({fuente:'Exclusión '+(i+1),razon:'prueba',peso:String(p)}); }); if(ab)S.perfil.anioBaseInv={anio:'2024',cats:{1:String(ab)},fuentes:[],origen:'manual'}; if(rec)S.recalculo=rec; limpiarMemo(); tocaEstado(); var M=matInvEstado(); return {mat:M.mat,base:M.base,tMat:M.tMat,exPct:M.ex.pct,exT:M.ex.t,supera:M.ex.supera,mb:M.MB.t,ab:M.MB.ab,recSobre:M.recSobre,recSinDec:M.recSinDec}; },
  invCaso:function(){ limpiarMemo(); tocaEstado(); var IV=inventario14064(); return {modo:normaEst(),T:IV.T.slice(),total:IV.total,fuera:IV.fuera,bruto:IV.bruto,cons:consolidacion(),fincasFuera:IV.fincasFuera,esq:esqActivo('i14064')}; },
  compostCaso:function(){ var v=S.beneficio.valores, a=v.n_compost_fincas, b=v.fincas_c1; v.n_compost_fincas='1000'; v.fincas_c1='10'; limpiarMemo(); tocaEstado(); var T=porCategoria().slice(); var lc=capLinea('org','n_compost_fincas'), lf=capLinea('org','fincas_c1'); var o={T:T,tc:tco2Linea(lc,'org',null),tf:tco2Linea(lf,'org',null)}; if(a==null)delete v.n_compost_fincas; else v.n_compost_fincas=a; if(b==null)delete v.fincas_c1; else v.fincas_c1=b; limpiarMemo(); tocaEstado(); return o; },
  unidadAsociada:function(){ nuevaUnidadOp({nombre:'La Esperanza',tipo:'Unidad productiva asociada',control:'Sí',incluida:'Sí',razon:'prueba'}); limpiarMemo(); tocaEstado(); return coherenciaConsolidacion(); },

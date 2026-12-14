@@ -60,4 +60,7 @@ como borrador y no declara conformidad.
   que aplican (huella, inv, bio). La carpeta 10 «Archivos del Sistema de Gestión» aparece en todo proyecto y muestra
   primero los del estudio elegido; los informes los citan en «Sustentos metodológicos» (`sgSeccionRep`).
 - `sg/` está protegido por la sesión (middleware). Un POE nuevo: archivo en `sg/`, entrada en `SG_DOCS` y su prueba.
+- JJG-ARR-POE-002: materialidad del inventario (umbral 5 % del protocolo). Omisiones contra el total del período
+  (`matBasePeriodo`); recálculo contra el inventario del año base (`matBaseRecalculo`); el peso de cada exclusión se declara
+  en por ciento y el acumulado es la suma de esos por cientos (`pesoExclusiones`); tarjeta `matTarjetaHTML`.
 - JJG-ARR-POE-001: evaluación de la significancia de las emisiones indirectas (ISO 14064-1, 5.2.4).
