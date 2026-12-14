@@ -9078,6 +9078,39 @@ function vistaInvAb(){
   '</div></div></div>';
  return h;
 }
+/* Dashboard del inventario ISO 14064-1 (14/12/2026): las mismas cajas del tablero de la huella, con las cifras del inventario */
+function vistaDashboardInv(){
+ var IV=inventario14064(), R=invRequisitos(), nOk=R.filter(function(r){ return r.ok; }).length, F=invFuentesPorCat(), D=desgloseGases(), fpo=pryActual(), PI=periodoInv(), C=consolidacionNom(consolidacion());
+ var ind=0; for(var c=3;c<=6;c++)if(IV.inc[c])ind+=IV.T[c]||0;
+ var h=cabModulo('dsh','')+'<div class="dsh">';
+ h+='<div class="dsh-cab"><div><span class="dsh-org">'+esc((fpo&&fpo.empresa)||S.perfil.organizacion||'')+'</span><b>Inventario de la organización · ISO 14064-1</b><small>'+esc(PI.completo?('Período '+PI.desde+' a '+PI.hasta):periodoTxt())+' · '+esc(C?C[1]:'enfoque sin declarar')+' · '+esc(serieDeclarada())+'</small></div>'+
+  '<div class="dsh-acc no-imprimir"><button type="button" class="mini" data-dsh-imp="1">Imprimir</button><button type="button" class="mini" data-abrir-rep="informe14064">Informe ISO 14064-1</button></div></div>';
+ h+='<div class="dsh-ks">'+
+  dshTile('Emisiones informadas',fmt(IV.total,1),'t CO₂e del período','dsh-k-ok','invcat')+
+  dshTile('Categoría 1 · directas',fmt(IV.T[1]||0,1),'t CO₂e','','invcat')+
+  dshTile('Categoría 2 · energía',fmt(IV.T[2]||0,1),'t CO₂e','','invcat')+
+  dshTile('Indirectas significativas',fmt(ind,1),'t CO₂e, categorías 3 a 6','','invcat')+
+  dshTile('Fuera del total',fmt(IV.fuera,1),'t CO₂e no significativas, declaradas',IV.fuera>0?'dsh-k-av':'','invcat')+
+  dshTile('CO₂ biogénico',fmt(IV.bio,1),'t CO₂, se informa aparte','dsh-k-bio','invcat')+
+  dshTile('Requisitos de la norma',nOk+' de '+R.length,'cumplidos',nOk===R.length?'dsh-k-ok':'dsh-k-av','inv')+
+  dshTile('Fichas de finca en cat. 4',fmt(IV.fincasFuera,0),'sin control operacional','','invlim')+
+ '</div><div class="dsh-g">';
+ var colC=['','#1f5f86','#a2521f','#1c6b43','#856310','#8e3a5c','#3e6b22'];
+ var cats=CATS.filter(function(c){ return IV.inc[c.n]&&(IV.T[c.n]||0)>0; });
+ h+=dshCaja('Emisiones informadas por categoría',cats.length?svgDona(cats.map(function(c){ var t=IV.T[c.n]; return {et:'Cat. '+c.n+' · '+c.t,v:t,lab:fmt(t,1)+' t · '+fmt(IV.total>0?t/IV.total*100:0,1)+' %',color:colC[c.n]}; }),{titulo:'Emisiones por categoría'}):'<p class="dsh-vacio">Sin emisiones capturadas.</p>',
+  IV.fuera>0?(fmt(IV.fuera,1)+' t CO₂e de categorías no significativas quedan fuera del total.'):'Categorías 1 y 2 obligatorias; 3 a 6 según su significancia.');
+ var gi=[{et:'CO₂',v:D.decl.co2,c:'#5f6b66'},{et:'CH₄',v:D.decl.ch4,c:'#3b8e6b'},{et:'N₂O',v:D.decl.n2o,c:'#c9993d'},{et:'Gases fluorados',v:D.decl.otros,c:'#8e3a5c'}].filter(function(x){ return x.v>0.005; });
+ var tg=gi.reduce(function(a,x){ return a+x.v; },0);
+ h+=dshCaja('Emisiones por gas',gi.length?svgDona(gi.map(function(x){ return {et:x.et,v:x.v,lab:fmt(x.v,1)+' t · '+fmt(tg>0?x.v/tg*100:0,1)+' %',color:x.c}; }),{titulo:'Emisiones por gas'}):'<p class="dsh-vacio">Sin desglose por gas.</p>','Cláusula 9.3.1: cada gas por separado, en t CO₂e con la serie '+esc(D.serieDecl)+'.');
+ var todas=[]; Object.keys(F).forEach(function(k){ if(!IV.inc[k])return; F[k].forEach(function(x){ todas.push({et:x.et,t:x.t,cat:k}); }); });
+ todas.sort(function(a,b){ return b.t-a.t; }); var ac=0, tt=todas.reduce(function(a,x){ return a+x.t; },0);
+ todas.forEach(function(x){ x.pct=tt>0?x.t/tt*100:0; ac+=x.pct; x.acum=ac; });
+ var n80=todas.filter(function(r){ return r.acum-r.pct<80; }).length;
+ h+=dshCaja('Fuentes que más pesan (Pareto)',todas.length?svgPareto(todas.slice(0,10)):'<p class="dsh-vacio">Sin fuentes con emisiones.</p>',todas.length?(n80+(n80===1?' fuente explica':' fuentes explican')+' el 80 % de las emisiones informadas.'):'',true);
+ try{ var M=dshMensual(); if(M.series.length)h+=dshCaja('Emisiones con registro mensual, por mes',svgMeses(M.meses,M.series)+dshTablaMeses(M.meses,M.series),'Solo fuentes con facturas en tres meses o más.',true); }catch(e){}
+ h+=dshCaja('Requisitos de ISO 14064-1','<table class="tg"><tbody>'+R.map(function(r){ return '<tr><td>'+esc(r.cl)+'</td><td>'+esc(r.t)+'</td><td>'+pastillaEstado(r.ok?'ok':'falta')+'</td></tr>'; }).join('')+'</tbody></table>',nOk<R.length?'Mientras falte un requisito, el informe sale como borrador.':'Listo para informar.',true);
+ return h+'</div></div>';
+}
 function invFuentesPorCat(){
  var o={1:[],2:[],3:[],4:[],5:[],6:[]};
  function add(l,cat,fid){ var t=(l.tipo!=='r')?tco2Linea(l,cat,fid):0, t2=tco2Linea2(l,cat,fid)||0;
@@ -30287,7 +30320,7 @@ function vistaDashboard(){
  var porPres={}; if(C&&C.res)C.res.forEach(function(x){ var k=x.pres.nom; (porPres[k]=porPres[k]||[]).push(x.porU); });
  var h=cabModulo('dsh','');
  /* En el inventario ISO 14064-1 el tablero es el del inventario; los indicadores por kilogramo son de la huella de producto */
- if(modoInv())return h+tarjetaInv14064()+'<div class="acciones" style="margin-top:14px"><button type="button" data-vista="calc">Detalle por fuente en la Calculadora</button></div>';
+ if(modoInv())return vistaDashboardInv();
  h+='<div class="dsh">';
  /* encabezado */
  var fpo=pryActual();
@@ -31602,6 +31635,7 @@ var NAV_GRUPOS_INV=[
   ['ben','Fuentes de emisión',['ben','fincas','ins']],
   ['arc','Archivo de evidencias',['arc','fot','flu']]]],
  ['Resultados',[
+  ['dsh','Dashboard',['dsh']],
   ['invcat','Inventario por categoría',['invcat']],
   ['rep14','Informe ISO 14064-1',['rep']],
   ['ver','Verificación externa',['ver','con']]]]
