@@ -84,4 +84,7 @@ como borrador y no declara conformidad.
 - JJG-ARR-POE-006: descuentos por intervención de la sombra (GRUPOS A a F, CLASES I0 a I5, tabla DESC, `descuento()`), con
   figuras. En la biomasa (porTier) el nivel de la ecuación se declara y no se descuenta; POE-005 va en versión 02 por eso.
 - La vista Sistema de gestión muestra solo los documentos del estudio abierto.
+- JJG-ARR-POE-007: selección del factor de emisión por origen (dato propio, N1 nacional, N2 regional, N3 IPCC con descuento
+  conservador) y por Tier; modo estricto de país (`admisibleFactor`, `derivadaKm`, `proxyAut`). Si cambia esa lógica, se
+  actualiza este POE. Antes de numerar un POE nuevo, revisar `SG_DOCS` en origin/main: varias sesiones publican POE.
 - JJG-ARR-POE-001: evaluación de la significancia de las emisiones indirectas (ISO 14064-1, 5.2.4).
