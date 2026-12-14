@@ -2486,6 +2486,22 @@ table.bio-levt{width:100%;font-size:14px}table.bio-levt th,table.bio-levt td{pad
 .m26-alr-h{display:flex;gap:10px;align-items:center}.m26-alr-h b{font-family:'IBM Plex Mono',monospace}.m26-alr-h span{flex:1;font-size:13px;color:var(--ink-2,#4C5B53)}
 .m26-alr ul{margin:6px 0 0;padding-left:18px}.m26-alr li{font-size:13px;margin:2px 0}.m26-alr li.r{color:#9e2a1f;font-weight:600}.m26-alr li.r::marker{color:#c0392b}.m26-alr li.a::marker{color:#d7a21a}
 .m26-rojo{color:#b3261e}
+/* Tabla de parcelas de la Medición 2026 (14/12/2026) */
+#v-bio table.plv{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px}
+#v-bio table.plv th{text-transform:none;letter-spacing:0;font-size:12.5px;font-weight:600;color:var(--ink-2,#4C5B53);padding:6px 8px;vertical-align:bottom;white-space:normal;line-height:1.25;border-bottom:1px solid var(--line,#dfe3dd);background:transparent}
+#v-bio table.plv th small{display:block;font-weight:400;font-size:11.5px;opacity:.8}
+#v-bio table.plv tr.plv-grupos th{font-family:'IBM Plex Serif',Georgia,serif;font-size:13px;color:#14382a;border-bottom:2px solid #14382a;text-align:left}
+#v-bio table.plv th.n,#v-bio table.plv td.n{text-align:right}
+#v-bio table.plv td{padding:9px 8px;border-bottom:1px solid var(--line,#e6e9e4);vertical-align:middle;font-variant-numeric:tabular-nums}
+#v-bio table.plv tbody tr:nth-child(even){background:rgba(20,56,42,.025)}
+#v-bio table.plv tbody tr[data-bio]{cursor:pointer}#v-bio table.plv tbody tr[data-bio]:hover{background:rgba(27,107,69,.07)}
+#v-bio table.plv .plv-g1{border-left:1px solid var(--line,#dfe3dd)}
+#v-bio table.plv .plv-cod{font-family:'IBM Plex Mono',monospace;font-weight:600;white-space:nowrap}
+#v-bio table.plv .plv-quien b{display:block;font-weight:600;overflow-wrap:anywhere}#v-bio table.plv .plv-quien small{display:block;font-size:12.5px;color:var(--ink-2,#4C5B53);margin-top:1px}
+#v-bio table.plv .plv-ha b{color:#1b6b45}
+#v-bio table.plv tr.plv-abierta td{color:var(--ink-3,#7a857f)}#v-bio table.plv tr.plv-abierta .plv-ha b{color:inherit}
+#v-bio table.plv .plv-est .bio-e{white-space:normal;display:inline-block;line-height:1.2}
+#v-bio table.plv tfoot td{font-weight:700;border-top:2px solid #14382a;border-bottom:0;padding-top:10px}
 /* Panel de la Medición 2026 (14/12/2026): sobrio, formal y técnico */
 .pan{display:grid;gap:14px}
 .pan-bloque{background:var(--surface,#fff);border:1px solid var(--line,#dfe3dd);border-radius:6px;padding:16px 18px;min-width:0}
@@ -35227,12 +35243,26 @@ function bioLevParCardsHTML(P,ed,Tt){
    (ed?'<button type="button" class="mini" data-bio="lev-abrir" data-id="'+esc(x.p.id)+'">Abrir la parcela</button>':'')+'</div>'; }).join('')+
   '<div class="m26-pc m26-tot"><div class="m26-pch"><b>Total · '+P.length+' parcela'+(P.length===1?'':'s')+'</b></div><div class="m26-mg">'+m('Árboles',Tt.n)+m('Biomasa aérea',fmt(Tt.agb/1000,3)+' t')+m('Subterránea',fmt(Tt.bgb/1000,3)+' t')+m('Biomasa total',fmt(Tt.tot/1000,3)+' t')+m('CO₂e contabilizado',fmt(Tt.t,3)+' t','v')+'</div></div></div>'; }
 function bioLevTablaHTML(ed){
+ /* 14/12/2026: tabla legible. Encabezados agrupados (parcela, biomasa, carbono) con la unidad aparte y en minúscula, sin
+    mayúsculas forzadas que cambiaban «t» por «T»; productor y lugar en una sola columna; estado como etiqueta. */
  var P=bioParcelasAnt().slice().sort(function(a,b){ return String(a.p.codigo).localeCompare(String(b.p.codigo),'es',{numeric:true}); });
- var Tt={agb:0,bgb:0,tot:0,t:0,n:0};
- return '<div class="tarjeta"><h3>Parcelas de la Medición 2026</h3><div class="cuerpo"><div class="bio-acc"><button type="button" class="primario" data-bio="excel-bio">Descargar Excel de biomasa</button><span class="pista">Una hoja por parcela con el cálculo de cada árbol y sus fórmulas, resumen, ecuaciones y parámetros.</span></div><div class="tabla-scroll m26-solo-pc"><table class="tabla bio-levt"><thead><tr><th>Parcela</th><th>Productor</th><th>Aldea y municipio</th><th>Piso</th><th class="n">Árboles</th><th class="n">Biomasa aérea t</th><th class="n">Biomasa subterránea t</th><th class="n">Biomasa total t</th><th class="n">t CO₂e contabilizada</th><th class="n">t CO₂e/ha contabilizada</th><th>Estado</th><th></th></tr></thead><tbody>'+
-  P.map(function(x){ var C=bioParcelaCalc(x.p).T, F=bioFincaPartes(x.f), E=bioEstado(x.p); Tt.agb+=C.agb; Tt.bgb+=C.bgb; Tt.tot+=C.tot; Tt.t+=C.t; Tt.n+=C.n;
-   return '<tr><td class="bt-cod">'+esc(x.p.codigo)+'</td><td>'+esc(F.productor||'—')+'</td><td>'+esc([F.aldea,F.municipio].filter(Boolean).join(', ')||'—')+'</td><td>'+esc(String(x.p.estrato||'—').replace(/\s*\(.*\)\s*$/,''))+'</td><td class="n">'+C.n+'</td><td class="n">'+fmt(C.agb/1000,3)+'</td><td class="n">'+fmt(C.bgb/1000,3)+'</td><td class="n">'+fmt(C.tot/1000,3)+'</td><td class="n">'+fmt(C.t,3)+'</td><td class="n"><b>'+fmt(C.t*C.fha,2)+'</b></td><td><span class="bio-e '+E.k+'">'+esc(E.txt)+'</span></td><td>'+(ed?'<button type="button" class="mini" data-bio="lev-abrir" data-id="'+esc(x.p.id)+'">Abrir</button>':'')+'</td></tr>'; }).join('')+
-  '</tbody><tfoot><tr><td colspan="4"><b>Total · '+P.length+' parcela'+(P.length===1?'':'s')+'</b></td><td class="n"><b>'+Tt.n+'</b></td><td class="n"><b>'+fmt(Tt.agb/1000,3)+'</b></td><td class="n"><b>'+fmt(Tt.bgb/1000,3)+'</b></td><td class="n"><b>'+fmt(Tt.tot/1000,3)+'</b></td><td class="n"><b>'+fmt(Tt.t,3)+'</b></td><td colspan="3"></td></tr></tfoot></table></div>'+bioLevParCardsHTML(P,ed,Tt)+'<p class="pista">Biomasa en toneladas de materia seca. La subterránea se calcula con la relación raíz/tallo y el CO₂e con la fracción de carbono y 44/12. Abra una parcela para ver el cálculo árbol por árbol.</p>'+bioPorPiso()+'</div></div>';
+ var Tt={agb:0,bgb:0,tot:0,t:0,n:0}, nC=0;
+ var filas=P.map(function(x){ var C=bioParcelaCalc(x.p).T, F=bioFincaPartes(x.f), E=bioEstado(x.p), cer=E.k==='ok'; if(cer){ Tt.agb+=C.agb; Tt.bgb+=C.bgb; Tt.tot+=C.tot; Tt.t+=C.t; Tt.n+=C.n; nC++; }
+  var pz=String(x.p.estrato||'').replace(/\s*\(.*\)\s*$/,'');
+  return '<tr class="'+(cer?'':'plv-abierta')+'"'+(ed?' data-bio="lev-abrir" data-id="'+esc(x.p.id)+'" title="Abrir la parcela"':'')+'>'+
+   '<td class="plv-cod">'+esc(x.p.codigo)+'</td>'+
+   '<td class="plv-quien"><b>'+esc(F.productor||'Sin productor')+'</b><small>'+esc([F.aldea,F.municipio].filter(Boolean).join(', ')||'—')+(pz?' · '+esc(pz):'')+'</small></td>'+
+   '<td class="n">'+C.n+'</td>'+
+   '<td class="n plv-g1">'+fmt(C.agb/1000,3)+'</td><td class="n">'+fmt(C.bgb/1000,3)+'</td><td class="n">'+fmt(C.tot/1000,3)+'</td>'+
+   '<td class="n plv-g1">'+fmt(C.t,3)+'</td><td class="n plv-ha"><b>'+fmt(C.t*C.fha,2)+'</b></td>'+
+   '<td class="plv-est"><span class="bio-e '+E.k+'">'+esc(cer?'Cerrada':(E.k==='cur'?'En levantamiento':'Sin árboles'))+'</span></td></tr>'; }).join('');
+ var h='<div class="tarjeta"><h3>Parcelas de la Medición 2026</h3><div class="cuerpo"><div class="bio-acc"><button type="button" class="primario" data-bio="excel-bio">Descargar Excel de biomasa</button><span class="pista">Una hoja por parcela con el cálculo de cada árbol y sus fórmulas, resumen, ecuaciones y parámetros.</span></div>'+
+  '<div class="tabla-scroll m26-solo-pc"><table class="plv"><colgroup><col style="width:9%"><col style="width:27%"><col style="width:7%"><col style="width:9%"><col style="width:9%"><col style="width:9%"><col style="width:9%"><col style="width:9%"><col style="width:12%"></colgroup>'+
+  '<thead><tr class="plv-grupos"><th colspan="3">Parcela</th><th colspan="3" class="plv-g1">Biomasa en materia seca</th><th colspan="2" class="plv-g1">CO₂ equivalente contabilizado</th><th></th></tr>'+
+  '<tr><th>Código</th><th>Productor, lugar y piso</th><th class="n">Árboles</th><th class="n plv-g1">Aérea<small>t</small></th><th class="n">Raíces<small>t</small></th><th class="n">Total<small>t</small></th><th class="n plv-g1">En la parcela<small>t CO₂e</small></th><th class="n">Por hectárea<small>t CO₂e/ha</small></th><th>Estado</th></tr></thead>'+
+  '<tbody>'+filas+'</tbody><tfoot><tr><td colspan="2">Total de las '+plural(nC,'parcela cerrada','parcelas cerradas')+'</td><td class="n">'+Tt.n+'</td><td class="n plv-g1">'+fmt(Tt.agb/1000,3)+'</td><td class="n">'+fmt(Tt.bgb/1000,3)+'</td><td class="n">'+fmt(Tt.tot/1000,3)+'</td><td class="n plv-g1">'+fmt(Tt.t,3)+'</td><td colspan="2"></td></tr></tfoot></table></div>'+
+  bioLevParCardsHTML(P,ed,Tt)+'<p class="pista">'+(ed?'Toque una fila para abrir la parcela. ':'')+'Las parcelas abiertas se muestran en gris y no entran en el total. La biomasa de raíces se calcula con la relación raíz:tallo y el CO₂e con la fracción de carbono y 44/12. El total por hectárea no se suma: el valor del estudio está en Resultados y en Calidad.</p>'+bioPorPiso()+'</div></div>';
+ return h;
 }
 function bioLevParcelaHTML(q,ed){
  var U=bioLevUbic(q), L=q.individuos||[], ok=L.filter(function(t){ return !t.pendiente; }), v=q.visita||{}, nf=bioFotosDe(q).filter(function(z){ return z.m; }).length, P=bioParcelaCalc(q), T=P.T;
