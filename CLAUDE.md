@@ -60,6 +60,15 @@ como borrador y no declara conformidad.
   `pruebas/` se corren con Playwright antes de publicar.
 - Cada publicación sube la versión de caché en `sw.js`.
 
+## Informe interno de control (vista `ici`, 14/12/2026, pedido de Joel Galeas)
+- Existe en los tres estudios, como el informe interno de Origen para Fairtrade u orgánico: criterio por criterio de la
+  norma, con guía, borrador escrito con los datos («Actualizar con los datos»), redacción editable, documento de soporte,
+  flujo borrador, revisión y aprobación, dictamen y acta. Secciones: huella `ICI_SEC` (ISO 14067), inventario
+  `ICI_SEC_INV` (ISO 14064-1, 9.3.1), biomasa `ICI_SEC_BIO` (ISO 14064-2, 6.13 b). `iciTipo()` decide por el estudio.
+- Cada informe se guarda aparte: huella y biomasa en `S.ici` (cada uno en su proyecto), inventario en `S.iciInv`
+  (documento gestion/ici). Códigos INF-CI-, INF-CI-INV- e INF-CI-BIO-. Prueba: `pruebas/informe-interno-normas.cjs`.
+- Al cambiar los contenidos de una norma (contenido9311, contenido613), se revisan también sus secciones aquí.
+
 ## Sistema de gestión (vista `sgd`, menú lateral, 14/12/2026)
 - Grupo «Sistema de gestión» en el menú de todos los estudios: POE (`SG_DOCS` con tipo 'poe'), manuales (tipo 'man') y
   documentos vinculantes (`SG_VINCULANTES`, solo la cita: el texto de las normas ISO no se distribuye; el protocolo
