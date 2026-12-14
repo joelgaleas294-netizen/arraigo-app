@@ -29576,15 +29576,15 @@ function vistaCalculadora(){
  presAsegura(); try{ capRepararMesesPorArchivo(); }catch(e){}
  var D=calcDatos(), HP=huellaProducto(), P=S.prod||{}, X=cxFuentes(), LIM=emisionesEnLimite(P.limites);
  var h=cabModulo('calc','<p class="vista-sub">Cómo se llega a las emisiones del período y a la huella del café: fuente por fuente, con su cantidad, su factor de emisión, por qué se usa ese factor y de dónde sale la cantidad.</p>');
- if(modoInv())h+=tarjetaInv14064()+'<h3 class="rep-h3" style="margin-top:22px">Detalle por fuente <small>los mismos datos de la huella; abajo, la referencia de producto</small></h3>';
+ if(modoInv())h+=tarjetaInv14064()+'<h3 class="rep-h3" style="margin-top:22px">Detalle por fuente <small>cantidad, factor y respaldo de cada fuente</small></h3>';
  h+='<div class="calc cx">';
  /* 1 · resultado */
  var totLim=LIM.total, sinT=0, repT=0, conFact=0, totF=0;
  X.filas.forEach(function(x){ if(!(x.tLim>0))return; sinT+=x.tSin*(x.tLim/(x.t+x.t2||1)); repT+=x.tRep*(x.tLim/(x.t+x.t2||1)); totF+=x.tLim; });
  var resp=totF>0?Math.max(0,100-(sinT+repT)/totF*100):0;
  h+='<div class="cx-res">'+
-  '<div class="cx-tile"><span>Emisiones dentro del límite</span><b>'+fmt(totLim,2)+'</b><small>t CO₂e · '+esc(LIM.limite)+'</small></div>'+
-  '<div class="cx-tile"><span>Huella del café oro</span><b>'+(HP.prod>0?fmt(HP.porKg,3):'—')+'</b><small>'+(HP.prod>0?'kg CO₂e por kg':'falta la producción del período')+'</small></div>'+
+  (modoInv()?'':'<div class="cx-tile"><span>Emisiones dentro del límite</span><b>'+fmt(totLim,2)+'</b><small>t CO₂e · '+esc(LIM.limite)+'</small></div>')+
+  (modoInv()?'':  '<div class="cx-tile"><span>Huella del café oro</span><b>'+(HP.prod>0?fmt(HP.porKg,3):'—')+'</b><small>'+(HP.prod>0?'kg CO₂e por kg':'falta la producción del período')+'</small></div>')+
   '<div class="cx-tile'+(resp<90?' cx-tile-mal':'')+'"><span>Emisión respaldada por facturas</span><b>'+fmt(resp,0)+' %</b><small>'+(sinT+repT>0.005?(fmt(sinT+repT,2)+' t CO₂e sin respaldo o repetidas'):'todo lo calculado tiene su factura')+'</small></div></div>';
  /* 1b · por gas */
  try{ var GC=gasesCalcTabla(X.filas.filter(function(x){ return x.tLim>0; })); h+='<div class="cx-gases" style="margin:18px 0"><h3>Emisiones por gas <small>masa de cada gas y su equivalente</small></h3>'+GC.html+'</div>'; }catch(e){}
@@ -30199,7 +30199,8 @@ function vistaDashboard(){
  var regs=registros().filter(function(r){return r.estado!=='anulado';}), ahora=Date.now(), r48=regs.filter(function(r){ var c=Date.parse(r.cuando||''); return c&&ahora-c<2*864e5; }).length;
  var porPres={}; if(C&&C.res)C.res.forEach(function(x){ var k=x.pres.nom; (porPres[k]=porPres[k]||[]).push(x.porU); });
  var h=cabModulo('dsh','');
- if(modoInv())h+=tarjetaInv14064();
+ /* En el inventario ISO 14064-1 el tablero es el del inventario; los indicadores por kilogramo son de la huella de producto */
+ if(modoInv())return h+tarjetaInv14064()+'<div class="acciones" style="margin-top:14px"><button type="button" data-vista="calc">Detalle por fuente en la Calculadora</button></div>';
  h+='<div class="dsh">';
  /* encabezado */
  var fpo=pryActual();
@@ -31495,12 +31496,20 @@ var NAV_GRUPOS=[
   ['sig','Intensidad y significancia',['sig']],
   ['ici','Informe interno de control',['ici']],
   ['inf','Informe ISO 14067',['inf']],
+  ['rep14','Informe ISO 14064-1',['rep']],
   ['ver','Verificación externa',['ver','con']]]]
 ];
 var NAV_MAS=[['usu','Usuarios y mi cuenta'],['ods','Vinculación con los ODS'],['rep','Otros reportes'],['aju','Ajustes']];
 var SUBPEST_NOM={dsh:'Dashboard',evo:'Evolución del estudio',rvm:'Revisión del mes',exc:'Exclusiones y criterio de corte',hcp:'Estudio',per:'Perfil de la organización',cfg:'Configuración del cálculo',cap:'Subir facturas',cds:'Conciliar sustentos',
  arc:'Documentos',fot:'Evidencia fotográfica',flu:'Diagrama del proceso',fla:'Flujograma de emisiones',ben:'Beneficio y planta',fincas:'Fincas y productores',ins:'Emisiones de la finca',ver:'Verificación',con:'Control de la medición'};
+/* 14/12/2026: menú separado por estudio. Con el inventario ISO 14064-1 elegido no aparece lo propio de la huella de
+   producto (estudio por unidad funcional, flujograma, intensidad por kilogramo, informe interno e informe ISO 14067);
+   aparece el informe ISO 14064-1. Los datos son los mismos: una sola captura. */
+var NAV_SOLO_HUELLA={fla:1,sig:1,ici:1,inf:1};
+function navItemVisible(it){ if(it[0]==='rep14')return modoInv()&&!esEstudioBio(); if(modoInv()&&NAV_SOLO_HUELLA[it[0]])return false; return true; }
+function navEtiqueta(it){ if(modoInv()&&it[0]==='hcp')return 'Inventario ISO 14064-1'; return it[1]; }
 function navMiembroVisible(id){
+ if(modoInv()&&id==='hcp')return false;
  if(esEstudioBio())return id==='bio'||id==='arc'||id==='fot'||id==='flu';
  if(id==='bio')return bioActivo()||bioFincas().length>0||puedeEditar()||estudiosBioDeEmpresa().length>0;
  if(id==='fincas'||id==='ins')return moduloVisible(id)&&(S.fincas||[]).length>0;
@@ -31510,7 +31519,7 @@ function navMiembroVisible(id){
  return moduloVisible(id);
 }
 function navItemDe(v){
- for(var g=0;g<NAV_GRUPOS.length;g++)for(var i=0;i<NAV_GRUPOS[g][1].length;i++){ var it=NAV_GRUPOS[g][1][i]; if(it[2].indexOf(v)>=0)return it; }
+ for(var g=0;g<NAV_GRUPOS.length;g++)for(var i=0;i<NAV_GRUPOS[g][1].length;i++){ var it=NAV_GRUPOS[g][1][i]; if(!navItemVisible(it))continue; if(it[2].indexOf(v)>=0)return it; }
  return null;
 }
 function subPestanas(){
@@ -31530,7 +31539,7 @@ function pintarNavNuevo(){
   '<span class="nv-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICO_INICIO+'</svg></span>'+
   '<span class="nv-txt">Panel</span></button>'+selectorComponente();
  NAV_GRUPOS.forEach(function(g){
-  var items=g[1].filter(function(it){ return it[2].some(navMiembroVisible); });
+  var items=g[1].filter(function(it){ return navItemVisible(it)&&it[2].some(navMiembroVisible); });
   if(!items.length)return;
   h+='<div class="nv-bloque"><span class="nv-grupo">'+esc(g[0])+'</span>';
   items.forEach(function(it){
@@ -31542,7 +31551,7 @@ function pintarNavNuevo(){
         else if(m){ var d=datoModulo(m); num=(it[0]==='cfg')?'':String(d[0]||''); } }catch(e){ num=''; }
    var act=it[2].indexOf(vista)>=0;
    h+='<button type="button" data-vista="'+dest+'" style="--mod:var(--'+((m&&m.scol)||'s6')+')"'+(act?' aria-current="page"':'')+'>'+
-    '<span class="nv-ico">'+svgIco(it[0])+'</span><span class="nv-txt">'+esc(it[1])+'</span><span class="nv-num">'+esc(num)+'</span></button>';
+    '<span class="nv-ico">'+svgIco(it[0]==='rep14'?'inf':it[0])+'</span><span class="nv-txt">'+esc(navEtiqueta(it))+'</span><span class="nv-num">'+esc(num)+'</span></button>';
   });
   h+='</div>';
  });

@@ -23,7 +23,7 @@ const B='pry-i'; const fic=(id,cod,m)=>({id,codigo:cod,empresa:'Cafes Finos',cic
  const h0=await N(()=>window.__nucleo.invCaso());
  await p.selectOption('#sel-prog-pry',{label:'Inventario · ISO 14064-1'}); await p.waitForTimeout(2500);
  const i1=await N(()=>window.__nucleo.invCaso());
- const calc=await N(()=>document.body.innerText);
+ const calc=await N(()=>document.body.innerText); const navInv=await N(()=>document.getElementById('nav').innerText);
  const sel=await N(()=>document.querySelector('#sel-prog-pry').selectedOptions[0].textContent);
  // categoría 3 no significativa
  await p.selectOption('select[data-signif="3"]','No'); await p.waitForTimeout(1500);
@@ -36,7 +36,7 @@ const B='pry-i'; const fic=(id,cod,m)=>({id,codigo:cod,empresa:'Cafes Finos',cic
  await N(()=>window.__nucleo.unidadFinca()); const i3=await N(()=>window.__nucleo.invCaso());
  // volver a la huella de producto
  await N(()=>{ const s=document.querySelector('#sel-prog-pry'); s.value=[...s.options].find(o=>/ISO 14067/.test(o.textContent)).value; s.dispatchEvent(new Event('change',{bubbles:true})); }); await p.waitForTimeout(2000);
- const h1=await N(()=>window.__nucleo.invCaso()); await N(()=>window.__nucleo.ir('rep')); await p.waitForTimeout(1500); const repHue=await N(()=>[...document.querySelectorAll('#v-rep [data-rep]')].map(b=>b.dataset.rep)); await p.selectOption('#sel-prog-pry',{label:'Inventario · ISO 14064-1'}); await p.waitForTimeout(1500); await N(()=>window.__nucleo.ir('rep')); await p.waitForTimeout(1500); const repInv=await N(()=>({ops:[...document.querySelectorAll('#v-rep [data-rep]')].map(b=>b.dataset.rep),act:(document.querySelector('#v-rep .rep-op.activo')||{}).dataset, tit:document.querySelector('#v-rep h3').textContent})); await p.screenshot({path:'/home/claude/capturas/6-reportes-inventario.png'});
+ const h1=await N(()=>window.__nucleo.invCaso()); await N(()=>window.__nucleo.ir('rep')); await p.waitForTimeout(1500); const navHue=await N(()=>document.getElementById('nav').innerText); const repHue=await N(()=>[...document.querySelectorAll('#v-rep [data-rep]')].map(b=>b.dataset.rep)); await p.selectOption('#sel-prog-pry',{label:'Inventario · ISO 14064-1'}); await p.waitForTimeout(1500); await N(()=>window.__nucleo.ir('rep')); await p.waitForTimeout(1500); const repInv=await N(()=>({ops:[...document.querySelectorAll('#v-rep [data-rep]')].map(b=>b.dataset.rep),act:(document.querySelector('#v-rep .rep-op.activo')||{}).dataset, tit:document.querySelector('#v-rep h3').textContent})); await p.screenshot({path:'/home/claude/capturas/6-reportes-inventario.png'});
  const near=(a,b)=>Math.abs(a-b)<1e-9;
  const ch={opciones:opts.length===2&&/ISO 14067/.test(opts[0])&&/ISO 14064-1/.test(opts[1]),
   huella:h0.modo==='i14067'&&!h0.esq&&h0.T[1]>0&&h0.T[4]===0,
@@ -47,6 +47,8 @@ const B='pry-i'; const fic=(id,cod,m)=>({id,codigo:cod,empresa:'Cafes Finos',cic
   fincaPropia:i3.fincasFuera===0&&near(i3.T[4],0)&&near(i3.T[1],h0.T[1]),
   reportesInv:repInv.ops[0]==='informe14064'&&repInv.ops.indexOf('declaracion')<0&&repInv.ops.indexOf('cfp-pres')<0&&repInv.act&&repInv.act.rep==='informe14064'&&/ISO 14064-1/.test(repInv.tit),
   reportesHuella:repHue.indexOf('informe14064')<0&&repHue.indexOf('declaracion')>=0,
+  menuInv:/Informe ISO 14064-1/.test(navInv)&&/Inventario ISO 14064-1/.test(navInv)&&!/Informe ISO 14067/.test(navInv)&&!/Intensidad y significancia/.test(navInv)&&!/Huella del café oro/.test(calc),
+  menuHuella:/Informe ISO 14067/.test(navHue)&&!/Informe ISO 14064-1/.test(navHue)&&/Estudio ISO 14067/.test(navHue),
   volver:h1.modo==='i14067'&&near(h1.T[1],h0.T[1])&&!h1.esq};
  console.log(JSON.stringify({h0,i1,i2,i3,repInv,repHue})); console.log(JSON.stringify(ch));
  const ok=Object.values(ch).every(Boolean)&&!errs.length;
