@@ -9051,9 +9051,10 @@ function vistaInvPanel(){
   '<div class="cx-tile"><span>Emisiones informadas</span><b>'+fmt(IV.total,2)+'</b><small>t CO₂e del período</small></div>'+
   '<div class="cx-tile"><span>Requisitos cumplidos</span><b>'+nOk+' de '+R.length+'</b><small>'+(nOk<R.length?'el informe sale como borrador':'listo para informar')+'</small></div>'+
   '<div class="cx-tile"><span>CO₂ biogénico, aparte</span><b>'+fmt(IV.bio,2)+'</b><small>t CO₂ · no se suma</small></div></div></div>';
- h+='<div class="tarjeta"><h3>Reparto por categoría <small>el detalle y la significancia están en Inventario por categoría</small></h3><div class="cuerpo">'+
+ var mxT=Math.max.apply(null,CATS.map(function(c){ return IV.T[c.n]||0; }));
+ h+='<div class="tarjeta"><h3>Reparto por categoría <small>el color marca la intensidad: rojo la que más emite, verde la que menos</small></h3><div class="cuerpo">'+
   CATS.map(function(c){ var t=IV.T[c.n]||0, pc=IV.bruto>0?t/IV.bruto*100:0;
-   return '<div style="display:flex;align-items:center;gap:10px;margin:6px 0"><span style="width:290px">'+c.n+' · '+esc(c.t)+(IV.inc[c.n]?'':' <small>(fuera del total)</small>')+'</span><span style="flex:1;background:#e8eee9;border-radius:4px;height:12px"><span style="display:block;height:12px;border-radius:4px;background:#1f6f4a;width:'+Math.min(100,pc).toFixed(1)+'%"></span></span><b style="width:110px;text-align:right">'+fmt(t,2)+' t</b></div>'; }).join('')+
+   return '<div style="display:flex;align-items:center;gap:10px;margin:6px 0"><span style="width:290px">'+c.n+' · '+esc(c.t)+(IV.inc[c.n]?'':' <small>(fuera del total)</small>')+'</span><span style="flex:1;background:#e8eee9;border-radius:4px;height:12px"><span style="display:block;height:12px;border-radius:4px;background:'+colorIntensidad(t,mxT)+';width:'+Math.min(100,pc).toFixed(1)+'%"></span></span><b style="width:110px;text-align:right">'+fmt(t,2)+' t</b></div>'; }).join('')+
   '<div class="acciones"><button type="button" data-vista="invcat">Inventario por categoría</button><button type="button" data-abrir-rep="informe14064">Informe ISO 14064-1</button></div></div></div>';
  h+='<div class="tarjeta"><h3>Requisitos de la norma <small>'+nOk+' de '+R.length+' cumplidos</small></h3><div class="cuerpo"><table class="tg"><thead><tr><th>Cláusula</th><th>Requisito</th><th>Estado</th><th>Detalle</th><th></th></tr></thead><tbody>'+
   R.map(function(r){ return '<tr><td>'+esc(r.cl)+'</td><td>'+esc(r.t)+'</td><td>'+pastillaEstado(r.ok?'ok':'falta')+'</td><td>'+esc(r.d)+'</td><td><button type="button" class="mini" data-vista="'+r.v+'">Abrir</button></td></tr>'; }).join('')+
@@ -9105,7 +9106,9 @@ function vistaDashboardInv(){
  '</div><div class="dsh-g">';
  var colC=['','#1f5f86','#a2521f','#1c6b43','#856310','#8e3a5c','#3e6b22'];
  var cats=CATS.filter(function(c){ return IV.inc[c.n]&&(IV.T[c.n]||0)>0; });
- h+=dshCaja('Emisiones informadas por categoría',cats.length?svgDona(cats.map(function(c){ var t=IV.T[c.n]; return {et:'Cat. '+c.n+' · '+c.t,v:t,lab:fmt(t,1)+' t · '+fmt(IV.total>0?t/IV.total*100:0,1)+' %',color:colC[c.n]}; }),{titulo:'Emisiones por categoría'}):'<p class="dsh-vacio">Sin emisiones capturadas.</p>',
+ var mxC=Math.max.apply(null,cats.map(function(c){ return IV.T[c.n]||0; }).concat([0]));
+ cats=cats.slice().sort(function(a,b){ return (IV.T[b.n]||0)-(IV.T[a.n]||0); });
+ h+=dshCaja('Emisiones informadas por categoría',cats.length?svgDona(cats.map(function(c){ var t=IV.T[c.n]; return {et:'Cat. '+c.n+' · '+c.t,v:t,lab:fmt(t,1)+' t · '+fmt(IV.total>0?t/IV.total*100:0,1)+' %',color:colorIntensidad(t,mxC)}; }),{titulo:'Emisiones por categoría'}):'<p class="dsh-vacio">Sin emisiones capturadas.</p>',
   IV.fuera>0?(fmt(IV.fuera,1)+' t CO₂e de categorías no significativas quedan fuera del total.'):'Categorías 1 y 2 obligatorias; 3 a 6 según su significancia.');
  var gi=[{et:'CO₂',v:D.decl.co2,c:'#5f6b66'},{et:'CH₄',v:D.decl.ch4,c:'#3b8e6b'},{et:'N₂O',v:D.decl.n2o,c:'#c9993d'},{et:'Gases fluorados',v:D.decl.otros,c:'#8e3a5c'}].filter(function(x){ return x.v>0.005; });
  var tg=gi.reduce(function(a,x){ return a+x.v; },0);
@@ -9139,6 +9142,9 @@ function vistaInvCat(){
    L.map(function(x){ return '<tr><td>'+esc(x.et)+'</td><td class="n">'+fmt(x.t,2)+'</td></tr>'; }).join('')+'</tbody></table>'; });
  return h+'</div></div>';
 }
+/* 14/12/2026: en las gráficas del inventario el color marca la intensidad: rojo la categoría o fuente que más
+   emite, luego naranja, ámbar y verde la que menos; gris si no emite. */
+function colorIntensidad(v,max){ if(!(v>0)||!(max>0))return '#c7cdc9'; var r=v/max; return r>=0.75?'#b3261e':(r>=0.4?'#d9822b':(r>=0.15?'#c9a227':'#2e7d4f')); }
 function contenido9311(){
  var P=S.perfil||{}, PI=periodoInv(), C=consolidacionNom(consolidacion()), F=firmas(), sinJ=[3,4,5,6].filter(function(c){ return !signifCat(c).just.trim(); });
  var IV=inventario14064(), EX=exclusiones(), exSin=EX.filter(function(x){ return !String(x.razon||'').trim(); });
@@ -30389,7 +30395,8 @@ function vistaDashboard(){
  /* categorías */
  var cat=porCategoria(), totCat=cat.slice(1).reduce(function(a,b){return a+b;},0);
  var colC=['','#1f5f86','#a2521f','#1c6b43','#856310','#8e3a5c','#3e6b22'];
- h+=dshCaja('Emisiones por categoría ISO 14064-1',totCat>0?svgDona(CATS.filter(function(c){return cat[c.n]>0;}).map(function(c){ return {et:'Cat. '+c.n+' · '+c.t,v:cat[c.n],lab:fmt(cat[c.n],1)+' t · '+fmt(cat[c.n]/totCat*100,1)+' %',color:colC[c.n]}; }),{titulo:'Emisiones por categoría'}):'<p class="dsh-vacio">Sin emisiones capturadas.</p>');
+ var mxH=Math.max.apply(null,cat.slice(1));
+ h+=dshCaja('Emisiones por categoría ISO 14064-1',totCat>0?svgDona(CATS.filter(function(c){return cat[c.n]>0;}).sort(function(x,y){ return cat[y.n]-cat[x.n]; }).map(function(c){ return {et:'Cat. '+c.n+' · '+c.t,v:cat[c.n],lab:fmt(cat[c.n],1)+' t · '+fmt(cat[c.n]/totCat*100,1)+' %',color:colorIntensidad(cat[c.n],mxH)}; }),{titulo:'Emisiones por categoría'}):'<p class="dsh-vacio">Sin emisiones capturadas.</p>');
  /* etapas */
  var et=(D&&D.etapas||[]).filter(function(e){return e.kg>0;});
  h+=dshCaja('Emisiones por etapa del ciclo de vida',et.length?svgBarras(et.map(function(e){ return {et:e.t,v:e.kg,lab:fmt(e.kg,4)+' kg/kg · '+fmt(e.pct,1)+' %',color:CALC_COL[e.t]||'#5f6b66'}; }),{ancho:460,et:150,val:130,fila:28,titulo:'Etapas'}):'<p class="dsh-vacio">Falta la producción del período.</p>','kg CO₂e por kg de café oro'+(D&&D.pr?(' · '+esc(D.pr.nom)+' a '+esc(D.de.nom)):''));
