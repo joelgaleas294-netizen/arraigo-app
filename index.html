@@ -3015,6 +3015,10 @@ try{ if(navigator.onLine!==false)document.getElementById('arranque').hidden=fals
    <section id="v-usu" hidden></section>
    <section id="v-evo" hidden></section>
    <section id="v-bio" hidden></section>
+   <section id="v-inv" hidden></section>
+   <section id="v-invlim" hidden></section>
+   <section id="v-invab" hidden></section>
+   <section id="v-invcat" hidden></section>
    <section id="v-cds" hidden></section>
    <section id="v-ins" hidden></section>
    <section id="v-ben" hidden></section>
@@ -7095,7 +7099,11 @@ function datoModulo(m){
 var HERR={aju:{codigo:'AJUSTES Y AYUDA',nom:'Ajustes y ayuda',col:'mE'},
  map:{codigo:'HERRAMIENTA',nom:'Mapa y trazabilidad',col:'mE'},
  rep:{codigo:'HERRAMIENTA',nom:'Reportes',col:'mE'},
- asi:{codigo:'HERRAMIENTA',nom:'Asistente',col:'mE'}};
+ asi:{codigo:'HERRAMIENTA',nom:'Asistente',col:'mE'},
+ inv:{codigo:'ISO 14064-1:2018',nom:'Panel del inventario',col:'m6'},
+ invlim:{codigo:'ISO 14064-1 · cláusula 5',nom:'Límites de la organización',col:'m6'},
+ invab:{codigo:'ISO 14064-1 · cláusulas 6.4 y 9',nom:'Período, año base y recálculo',col:'m6'},
+ invcat:{codigo:'ISO 14064-1 · cláusulas 5.2 y 6',nom:'Inventario por categoría',col:'m6'}};
 var REP_DE_MODULO={apr:'',tal:'memoria',ver:'',car:'',con:'',mit:'mitigacion',dia:'diagnostico',org:'ciclo',pai:'paises',fincas:'finca',pod:'',ins:'memoria',ben:'memoria',
  cal:'hoja',evi:'evidencia',ods:'ciclo',res:'ciclo',cfg:'ciclo',pry:'ciclo',map:'evidencia',bib:'biblioteca'};
 function botonRep(id){
@@ -7290,9 +7298,9 @@ function vistaLibFac(){
 }
 function pintarNav(){ if(typeof pintarNavNuevo==='function')return pintarNavNuevo();
  var n=$('nav');
- var h='<button type="button" class="nv-panel" data-vista="portada"'+(vista==='portada'?' aria-current="page"':'')+' style="--mod:var(--lat-marca)">'+
+ var h='<button type="button" class="nv-panel" data-vista="portada"'+((vista==='portada'||vista==='inv')?' aria-current="page"':'')+' style="--mod:var(--lat-marca)">'+
   '<span class="nv-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICO_INICIO+'</svg></span>'+
-  '<span class="nv-txt">Panel</span></button>'+selectorComponente();
+  '<span class="nv-txt">'+(modoInv()&&!esEstudioBio()?'Panel del inventario':'Panel')+'</span></button>'+selectorComponente();
  ETAPAS.forEach(function(e){
   var ms=MODULOS.filter(function(m){return m.etapa===e[0]&&moduloVisible(m.id);});
   if(!ms.length)return;
@@ -8818,7 +8826,7 @@ function repCFPPresentaciones(){
 }
 
 /* ====== navegación ====== */
-var VISTAS=['bio','evo','fla','usu','rvm','calc','dsh','flu','exc','sig','ici','fot','ing','per','hcp','inf','portada','cap','cds','pre','asi','aju','map','rep','apr','org','pry','pai','bib','cfg','tal','fincas','pod','ins','ben','cal','ods','car','con','evi','arc','dia','res','mit','ver','aui','iai','vqr'];
+var VISTAS=['bio','inv','invlim','invab','invcat','evo','fla','usu','rvm','calc','dsh','flu','exc','sig','ici','fot','ing','per','hcp','inf','portada','cap','cds','pre','asi','aju','map','rep','apr','org','pry','pai','bib','cfg','tal','fincas','pod','ins','ben','cal','ods','car','con','evi','arc','dia','res','mit','ver','aui','iai','vqr'];
 var VISTA_HIST=[];
 /* Botón «Regresar» en la barra superior (13/12/2026, pedido de Joel Galeas): en toda pantalla que no es Inicio vuelve a la
    pantalla anterior; si no hay anterior, a Inicio. */
@@ -8828,6 +8836,8 @@ function ir(v,atras){
  if(VISTAS.indexOf(v)<0)v='portada';
  if(!atras&&vista&&vista!==v&&VISTAS.indexOf(vista)>=0){ VISTA_HIST.push(vista); if(VISTA_HIST.length>30)VISTA_HIST.shift(); }
  if(v==='portada'&&esEstudioBio())v='bio';
+ if(v==='portada'&&modoInv())v='inv';
+ if(/^inv/.test(v)&&!modoInv())v='portada';
  vista=v;
  VISTAS.forEach(function(x){ $('v-'+x).hidden=(x!==v); });
  tbRegresarPintar();
@@ -9008,8 +9018,85 @@ function tarjetaInv14064(){
  if(inc.length)av.push('Consolidación: '+inc.join('; ')+'.');
  if(IV.fincasFuera)av.push(IV.fincasFuera+' ficha'+(IV.fincasFuera===1?'':'s')+' de finca sin control operacional declarado: sus emisiones se clasifican en la categoría 4. Si una finca es de la organización, declárela como unidad operativa con el mismo nombre o código y control «Sí».');
  h+='<ul class="pista">'+av.map(function(x){ return '<li>'+esc(x)+'</li>'; }).join('')+'</ul>';
- h+='<div class="acciones"><button type="button" data-vista="pry">Enfoque y unidades operativas</button><button type="button" data-abrir-rep="informe14064">Informe ISO 14064-1</button></div>';
+ h+='<div class="acciones"><button type="button" data-vista="invlim">Enfoque y unidades operativas</button><button type="button" data-abrir-rep="informe14064">Informe ISO 14064-1</button></div>';
  return h+'</div></div></div>';
+}
+/* ====== Pantallas propias del inventario ISO 14064-1 (14/12/2026) ======================================== */
+function invRequisitos(){
+ var C=consolidacionNom(consolidacion()), inc=coherenciaConsolidacion(), UO=unidadesOp(), PI=periodoInv(), P=S.perfil||{};
+ var sinJ=[3,4,5,6].filter(function(c){ return !signifCat(c).just.trim(); });
+ var X=cxFuentes(), sinT=0, tot=0; X.filas.forEach(function(x){ var t=(x.t||0)+(x.t2||0); if(!(t>0))return; tot+=t; sinT+=(x.tSin||0)+(x.tRep||0); });
+ var resp=tot>0?Math.max(0,100-sinT/tot*100):0;
+ return [
+  {cl:'5.1',t:'Enfoque de consolidación declarado y justificado',ok:!!C&&!!String(P.consolidacionJustif||'').trim(),d:(C?C[1]:'sin declarar')+(String(P.consolidacionJustif||'').trim()?'':' · falta la justificación'),v:'invlim'},
+  {cl:'5.1',t:'Unidades operativas declaradas y coherentes',ok:UO.length>0&&!inc.length,d:UO.length+' unidades'+(inc.length?' · '+inc.length+' inconsistencias':''),v:'invlim'},
+  {cl:'9.3.1',t:'Período del inventario con fechas',ok:!!PI.completo,d:PI.completo?(PI.desde+' a '+PI.hasta):'fechas sin declarar',v:'invab'},
+  {cl:'6.4',t:'Año base y política de recálculo',ok:!!String(P.anioBase||'').trim()&&!!String(P.politicaRecalculo||'').trim(),d:(P.anioBase||'año base sin declarar')+(String(P.politicaRecalculo||'').trim()?'':' · falta la política de recálculo'),v:'invab'},
+  {cl:'5.2.4',t:'Significancia de las categorías 3 a 6 justificada',ok:!sinJ.length,d:sinJ.length?('sin justificar: categoría '+sinJ.join(', ')):'las cuatro justificadas',v:'invcat'},
+  {cl:'8.1',t:'Datos de actividad con respaldo',ok:resp>=95,d:fmt(resp,0)+' % de las emisiones con factura o documento',v:'cap'},
+  {cl:'Anexo D',t:'CO₂ biogénico informado aparte',ok:true,d:'se calcula y no se suma al total',v:'invcat'}];
+}
+function vistaInvPanel(){
+ var IV=inventario14064(), R=invRequisitos(), nOk=R.filter(function(r){ return r.ok; }).length, fp=pryActual();
+ var h=cabModulo('inv','<p class="vista-sub">Inventario de gases de efecto invernadero de '+esc((fp&&fp.empresa)||S.perfil.organizacion||'la organización')+' conforme a ISO 14064-1:2018, con enfoque de control operacional. Usa las mismas facturas, fuentes y evidencias que la huella de producto del mismo año; cambian el límite y la forma de informar.</p>');
+ h+='<div class="calc cx"><div class="cx-res">'+
+  '<div class="cx-tile"><span>Emisiones informadas</span><b>'+fmt(IV.total,2)+'</b><small>t CO₂e del período</small></div>'+
+  '<div class="cx-tile"><span>Requisitos cumplidos</span><b>'+nOk+' de '+R.length+'</b><small>'+(nOk<R.length?'el informe sale como borrador':'listo para informar')+'</small></div>'+
+  '<div class="cx-tile"><span>CO₂ biogénico, aparte</span><b>'+fmt(IV.bio,2)+'</b><small>t CO₂ · no se suma</small></div></div></div>';
+ h+='<div class="tarjeta"><h3>Reparto por categoría <small>el detalle y la significancia están en Inventario por categoría</small></h3><div class="cuerpo">'+
+  CATS.map(function(c){ var t=IV.T[c.n]||0, pc=IV.bruto>0?t/IV.bruto*100:0;
+   return '<div style="display:flex;align-items:center;gap:10px;margin:6px 0"><span style="width:290px">'+c.n+' · '+esc(c.t)+(IV.inc[c.n]?'':' <small>(fuera del total)</small>')+'</span><span style="flex:1;background:#e8eee9;border-radius:4px;height:12px"><span style="display:block;height:12px;border-radius:4px;background:#1f6f4a;width:'+Math.min(100,pc).toFixed(1)+'%"></span></span><b style="width:110px;text-align:right">'+fmt(t,2)+' t</b></div>'; }).join('')+
+  '<div class="acciones"><button type="button" data-vista="invcat">Inventario por categoría</button><button type="button" data-abrir-rep="informe14064">Informe ISO 14064-1</button></div></div></div>';
+ h+='<div class="tarjeta"><h3>Requisitos de la norma <small>'+nOk+' de '+R.length+' cumplidos</small></h3><div class="cuerpo"><table class="tg"><thead><tr><th>Cláusula</th><th>Requisito</th><th>Estado</th><th>Detalle</th><th></th></tr></thead><tbody>'+
+  R.map(function(r){ return '<tr><td>'+esc(r.cl)+'</td><td>'+esc(r.t)+'</td><td>'+pastillaEstado(r.ok?'ok':'falta')+'</td><td>'+esc(r.d)+'</td><td><button type="button" class="mini" data-vista="'+r.v+'">Abrir</button></td></tr>'; }).join('')+
+  '</tbody></table>'+(nOk<R.length?'<p class="pista">Mientras falte un requisito, el informe ISO 14064-1 sale como borrador.</p>':'')+'</div></div>';
+ return h;
+}
+function vistaInvLim(){
+ var h=cabModulo('invlim','<p class="vista-sub">Qué entra al inventario. Con control operacional entra el cien por ciento de las instalaciones y actividades que la organización opera; lo que ocurre en fincas de productores que no controla se informa en la categoría 4.</p>');
+ h+='<div class="tarjeta"><h3>Enfoque de consolidación</h3><div class="cuerpo"><div class="campos">'+
+  campoSel('Enfoque de consolidación','perfil.consolidacion',[''].concat(CONSOLIDACIONES.map(function(x){return x[1];})),(consolidacionNom(consolidacion())||['',''])[1])+
+  campoArea('Por qué este enfoque y no otro','perfil.consolidacionJustif',S.perfil.consolidacionJustif)+
+  '</div></div></div>';
+ h+=tarjetaUnidadesOp();
+ var F=S.fincas||[];
+ if(F.length)h+='<div class="tarjeta"><h3>Fichas de finca y su categoría</h3><div class="cuerpo"><table class="tg"><thead><tr><th>Finca</th><th>¿Bajo control operacional?</th><th>Categoría de sus emisiones</th></tr></thead><tbody>'+
+  F.map(function(f){ var c=fincaControlada(f.id); return '<tr><td>'+esc((f.codigo||'')+(f.nombre?' · '+f.nombre:''))+'</td><td>'+(c?'Sí, declarada como unidad operativa':'No')+'</td><td>'+(c?'1 · directas':'4 · bienes comprados')+'</td></tr>'; }).join('')+
+  '</tbody></table><p class="pista">Para que una finca cuente como propia, declárela arriba como unidad operativa con el mismo nombre o código y control «Sí».</p></div></div>';
+ return h;
+}
+function vistaInvAb(){
+ var h=cabModulo('invab','<p class="vista-sub">El período que cubre el inventario, el año contra el que se comparan los siguientes y qué obliga a recalcularlo.</p>');
+ h+='<div class="tarjeta"><h3>Período y año base</h3><div class="cuerpo"><div class="campos">'+
+  campo('Período del inventario, desde','perfil.periodoDesde','date',S.perfil.periodoDesde)+
+  campo('Período del inventario, hasta','perfil.periodoHasta','date',S.perfil.periodoHasta)+
+  campo('Año base del inventario','perfil.anioBase','text',S.perfil.anioBase)+
+  campoArea('Por qué ese año base y con qué datos','perfil.anioBaseJustif',S.perfil.anioBaseJustif)+
+  campoArea('Política de recálculo: qué dispara rehacer el año base','perfil.politicaRecalculo',S.perfil.politicaRecalculo)+
+  campo('Umbral de significancia de las indirectas, en por ciento','perfil.significancia','number',(S.perfil.significancia==null?1:S.perfil.significancia))+
+  campo('Umbral de materialidad, en por ciento','perfil.materialidad','number',(S.perfil.materialidad==null?5:S.perfil.materialidad))+
+  '</div></div></div>';
+ return h;
+}
+function invFuentesPorCat(){
+ var o={1:[],2:[],3:[],4:[],5:[],6:[]};
+ function add(l,cat,fid){ var t=(l.tipo!=='r')?tco2Linea(l,cat,fid):0, t2=tco2Linea2(l,cat,fid)||0;
+  if(t>0){ var c=catInv(l,cat,fid,l.cat); o[c].push({et:l.et+(cat==='finca'?' · finca':''),t:t}); }
+  if(t2>0&&l.cat2){ var c2=catInv(l,cat,fid,l.cat2); o[c2].push({et:l.et+' · fabricación',t:t2}); } }
+ (S.fincas||[]).forEach(function(f){ lineasDe('finca').forEach(function(l){ add(l,'finca',f.id); }); });
+ lineasDe('org').forEach(function(l){ add(l,'org',null); });
+ Object.keys(o).forEach(function(k){ var m={}; o[k].forEach(function(x){ m[x.et]=(m[x.et]||0)+x.t; }); o[k]=Object.keys(m).map(function(e){ return {et:e,t:m[e]}; }).sort(function(a,b){ return b.t-a.t; }); });
+ return o;
+}
+function vistaInvCat(){
+ var h=cabModulo('invcat','<p class="vista-sub">Las emisiones del período en las seis categorías de fuente de ISO 14064-1, con la decisión de significancia de las indirectas y las fuentes que componen cada categoría.</p>');
+ h+=tarjetaInv14064();
+ var F=invFuentesPorCat(), IV=inventario14064();
+ h+='<div class="tarjeta"><h3>Fuentes de cada categoría</h3><div class="cuerpo">';
+ CATS.forEach(function(c){ var L=F[c.n]||[]; if(!L.length)return;
+  h+='<h4 style="margin:14px 0 6px">Categoría '+c.n+' · '+esc(c.t)+(IV.inc[c.n]?'':' <small>(no significativa, fuera del total)</small>')+'</h4><table class="tg"><thead><tr><th>Fuente</th><th class="n">t CO₂e</th></tr></thead><tbody>'+
+   L.map(function(x){ return '<tr><td>'+esc(x.et)+'</td><td class="n">'+fmt(x.t,2)+'</td></tr>'; }).join('')+'</tbody></table>'; });
+ return h+'</div></div>';
 }
 function inventario14064(){
  var T=porCategoria(), inc={}, total=0, fuera=0, bruto=0;
@@ -16316,7 +16403,7 @@ function tarjetaUsuarios(){
 function tarjetaUnidadesOp(){
  var L=unidadesOp(), inc=coherenciaConsolidacion(), C=consolidacionNom(consolidacion());
  var h='<div class="tarjeta"><h3>Unidades operativas dentro del límite</h3><div class="cuerpo">'+
-  '<p>ISO 14067 pide en su apartado 5.1 decir con qué enfoque se consolida y, en el 5.2, qué instalaciones y operaciones entran por ese enfoque y cuáles no. El listado de fincas no basta: una organización tiene además beneficio, bodega, oficina, transporte propio y operaciones asociadas, y cada una entra o no entra por una razón que se escribe.</p>';
+  '<p>ISO 14064-1 pide en su cláusula 5.1 decir con qué enfoque se consolida y, en la 5.2, qué instalaciones y operaciones entran por ese enfoque y cuáles no. El listado de fincas no basta: una organización tiene además beneficio, bodega, oficina, transporte propio y operaciones asociadas, y cada una entra o no entra por una razón que se escribe.</p>';
  h+='<p><b>Enfoque declarado:</b> '+(C?esc(C[1])+'. '+esc(C[2]):'ninguno todavía. Decláralo arriba, en las declaraciones que exige la norma')+'</p>';
  h+='<div class="tabla-caja"><table><thead><tr><th>Unidad</th><th>Tipo</th><th>País</th><th>Control</th><th>Participación</th><th>¿Entra?</th><th>Razón</th></tr></thead><tbody>';
  if(!L.length)h+='<tr><td colspan="7">Sin unidades declaradas. Mientras esté vacío, el enfoque de consolidación es una palabra sin consecuencia en el cálculo.</td></tr>';
@@ -30972,7 +31059,7 @@ var ODS_CAB=['Objetivo','Meta','Descripción de la meta','Indicador del estudio'
 function odsParrafo(S7){ var n=odshResumen(S7), L=ODSH.filter(function(f){return odshEstado(f,S7).est==='aplica';});
  return 'El estudio se vincula con '+n+' de '+ODSH.length+' metas de los Objetivos de Desarrollo Sostenible'+(L.length?(': '+L.map(function(f){return 'meta '+f.meta+' (ODS '+f.ods+')';}).join(', ')):'')+'. Una meta se vincula solo cuando su indicador tiene dato del período; las demás se declaran sin dato o como no aplicables, con su justificación. La vinculación es informativa: no cambia la huella ni constituye una declaración de impacto.'; }
 
-function pintar(){ try{ arcLista(); }catch(e){} /* La pantalla visible siempre es la de la vista activa: si un arranque o un inicio de sesión fijó la vista sin pasar por ir(), aquí se alinean, para que las pestañas (Campo, Parcelas, Mapa, Tablero) no repinten una sección oculta */ try{ if(vista==='portada'&&esEstudioBio())vista='bio'; var _sv=$('v-'+vista); if(_sv&&_sv.hidden&&VISTAS.indexOf(vista)>=0){ VISTAS.forEach(function(x){ var e=$('v-'+x); if(e)e.hidden=(x!==vista); }); document.body.classList.toggle('vista-bio',vista==='bio'); try{ pintarNav(); }catch(e){} } }catch(e){} migrarLitros(); try{ periodoVigilar(); }catch(e){} pintarBase.apply(this,arguments); try{ if(vista==='portada'||vista==='dsh'||vista==='calc')setTimeout(function(){ evoFoto(false); },400); }catch(e){} try{ ponSubpestanas(); }catch(e){} try{ limpiarRemo(document.getElementById('v-'+vista)); }catch(e){} }
+function pintar(){ try{ arcLista(); }catch(e){} /* La pantalla visible siempre es la de la vista activa: si un arranque o un inicio de sesión fijó la vista sin pasar por ir(), aquí se alinean, para que las pestañas (Campo, Parcelas, Mapa, Tablero) no repinten una sección oculta */ try{ if(vista==='portada'&&esEstudioBio())vista='bio'; if(vista==='portada'&&modoInv())vista='inv'; if(/^inv/.test(vista)&&!modoInv())vista='portada'; var _sv=$('v-'+vista); if(_sv&&_sv.hidden&&VISTAS.indexOf(vista)>=0){ VISTAS.forEach(function(x){ var e=$('v-'+x); if(e)e.hidden=(x!==vista); }); document.body.classList.toggle('vista-bio',vista==='bio'); try{ pintarNav(); }catch(e){} } }catch(e){} migrarLitros(); try{ periodoVigilar(); }catch(e){} pintarBase.apply(this,arguments); try{ if(vista==='portada'||vista==='dsh'||vista==='calc')setTimeout(function(){ evoFoto(false); },400); }catch(e){} try{ ponSubpestanas(); }catch(e){} try{ limpiarRemo(document.getElementById('v-'+vista)); }catch(e){} }
 function ponSubpestanas(){
  var cv=document.getElementById('v-'+vista); if(!cv||vista==='portada')return;
  var html=subPestanas()+leyendaMedicion(); if(!html)return;
@@ -31476,6 +31563,10 @@ document.addEventListener('change',function(ev){
 });
 
 ICO.exc='<circle cx="12" cy="12" r="9"/><path d="M8 12h8"/>';
+ICO.invlim='<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/>';
+ICO.invab='<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>';
+ICO.invcat='<path d="M4 20h16"/><path d="M6 16V9"/><path d="M10 16V5"/><path d="M14 16v-6"/><path d="M18 16v-3"/>';
+ICO.inv='<path d="M3 12l9-8 9 8"/><path d="M5 10v10h14V10"/>';
 ICO.flu='<rect x="8" y="2" width="8" height="5" rx="1"/><rect x="8" y="17" width="8" height="5" rx="1"/><path d="M12 7v3M12 14v3"/><path d="M12 10l3 2-3 2-3-2z"/>';
 ICO.dsh='<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>';
 ICO.sig='<path d="M4 20h16"/><path d="M7 16v-4"/><path d="M12 16V8"/><path d="M17 16V5"/>';
@@ -31499,6 +31590,23 @@ var NAV_GRUPOS=[
   ['rep14','Informe ISO 14064-1',['rep']],
   ['ver','Verificación externa',['ver','con']]]]
 ];
+/* 14/12/2026: el inventario ISO 14064-1 es un programa con su propio panel y su propio menú, como la biomasa. Los
+   datos de captura (facturas, fuentes y evidencias) son los mismos de la huella del mismo año. */
+var NAV_GRUPOS_INV=[
+ ['Definir el inventario',[
+  ['invlim','Límites de la organización',['invlim']],
+  ['invab','Período, año base y recálculo',['invab']],
+  ['pai','Factores de emisión',['pai']]]],
+ ['Capturar datos',[
+  ['cap','Facturas y registros',['cap','rvm','cds']],
+  ['ben','Fuentes de emisión',['ben','fincas','ins']],
+  ['arc','Archivo de evidencias',['arc','fot','flu']]]],
+ ['Resultados',[
+  ['invcat','Inventario por categoría',['invcat']],
+  ['rep14','Informe ISO 14064-1',['rep']],
+  ['ver','Verificación externa',['ver','con']]]]
+];
+function navGrupos(){ return (modoInv()&&!esEstudioBio())?NAV_GRUPOS_INV:NAV_GRUPOS; }
 var NAV_MAS=[['usu','Usuarios y mi cuenta'],['ods','Vinculación con los ODS'],['rep','Otros reportes'],['aju','Ajustes']];
 var SUBPEST_NOM={dsh:'Dashboard',evo:'Evolución del estudio',rvm:'Revisión del mes',exc:'Exclusiones y criterio de corte',hcp:'Estudio',per:'Perfil de la organización',cfg:'Configuración del cálculo',cap:'Subir facturas',cds:'Conciliar sustentos',
  arc:'Documentos',fot:'Evidencia fotográfica',flu:'Diagrama del proceso',fla:'Flujograma de emisiones',ben:'Beneficio y planta',fincas:'Fincas y productores',ins:'Emisiones de la finca',ver:'Verificación',con:'Control de la medición'};
@@ -31506,9 +31614,10 @@ var SUBPEST_NOM={dsh:'Dashboard',evo:'Evolución del estudio',rvm:'Revisión del
    producto (estudio por unidad funcional, flujograma, intensidad por kilogramo, informe interno e informe ISO 14067);
    aparece el informe ISO 14064-1. Los datos son los mismos: una sola captura. */
 var NAV_SOLO_HUELLA={fla:1,sig:1,ici:1,inf:1};
-function navItemVisible(it){ if(it[0]==='rep14')return modoInv()&&!esEstudioBio(); if(modoInv()&&NAV_SOLO_HUELLA[it[0]])return false; return true; }
+function navItemVisible(it){ if(it[0]==='rep14'||/^inv/.test(it[0]))return modoInv()&&!esEstudioBio(); if(modoInv()&&NAV_SOLO_HUELLA[it[0]])return false; return true; }
 function navEtiqueta(it){ if(modoInv()&&it[0]==='hcp')return 'Inventario ISO 14064-1'; return it[1]; }
 function navMiembroVisible(id){
+ if(/^inv/.test(id))return modoInv();
  if(modoInv()&&id==='hcp')return false;
  if(esEstudioBio())return id==='bio'||id==='arc'||id==='fot'||id==='flu';
  if(id==='bio')return bioActivo()||bioFincas().length>0||puedeEditar()||estudiosBioDeEmpresa().length>0;
@@ -31519,7 +31628,7 @@ function navMiembroVisible(id){
  return moduloVisible(id);
 }
 function navItemDe(v){
- for(var g=0;g<NAV_GRUPOS.length;g++)for(var i=0;i<NAV_GRUPOS[g][1].length;i++){ var it=NAV_GRUPOS[g][1][i]; if(!navItemVisible(it))continue; if(it[2].indexOf(v)>=0)return it; }
+ var GR=navGrupos(); for(var g=0;g<GR.length;g++)for(var i=0;i<GR[g][1].length;i++){ var it=GR[g][1][i]; if(!navItemVisible(it))continue; if(it[2].indexOf(v)>=0)return it; }
  return null;
 }
 function subPestanas(){
@@ -31535,10 +31644,10 @@ function leyendaMedicion(){
 }
 function pintarNavNuevo(){
  var n=$('nav'); if(!n)return;
- var h='<button type="button" class="nv-panel" data-vista="portada"'+(vista==='portada'?' aria-current="page"':'')+' style="--mod:var(--lat-marca)">'+
+ var h='<button type="button" class="nv-panel" data-vista="portada"'+((vista==='portada'||vista==='inv')?' aria-current="page"':'')+' style="--mod:var(--lat-marca)">'+
   '<span class="nv-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICO_INICIO+'</svg></span>'+
-  '<span class="nv-txt">Panel</span></button>'+selectorComponente();
- NAV_GRUPOS.forEach(function(g){
+  '<span class="nv-txt">'+(modoInv()&&!esEstudioBio()?'Panel del inventario':'Panel')+'</span></button>'+selectorComponente();
+ navGrupos().forEach(function(g){
   var items=g[1].filter(function(it){ return navItemVisible(it)&&it[2].some(navMiembroVisible); });
   if(!items.length)return;
   h+='<div class="nv-bloque"><span class="nv-grupo">'+esc(g[0])+'</span>';
@@ -34491,7 +34600,7 @@ function irPrograma(v){ if(!v)return; var pz=String(v).split('|'), id=pz[0], nor
  if(id!==PRY)abrirProyecto(id);
  var f=pryActual(); BIO.pid='';
  if(nor&&!esEstudioBio(f))ponerNorma(nor);
- ir(esEstudioBio(f)?'bio':(nor==='i14064'?'calc':'portada')); if(typeof pintarNav==='function')pintarNav(); try{ pintarSelAnio(); }catch(e){} window.scrollTo(0,0);
+ ir(esEstudioBio(f)?'bio':(nor==='i14064'?'inv':'portada')); if(typeof pintarNav==='function')pintarNav(); try{ pintarSelAnio(); }catch(e){} window.scrollTo(0,0);
  msg((esEstudioBio(f)?'Biomasa de sombra':(modoInv()?'Inventario de la organización · ISO 14064-1':'Huella de producto · ISO 14067'))+' · '+(f?f.codigo:'')); }
 document.addEventListener('click',function(ev){ var b=ev.target.closest&&ev.target.closest('[data-prog]'); if(!b)return; ev.preventDefault(); irPrograma(b.getAttribute('data-prog')); });
 function vistaBiomasa(){ var h=progSwitchHTML()+vistaBiomasaCuerpo(); return (BIO.tab==='rem'&&BIO.pid)?h:h+'<div class="bio-act">'+botonesActualizar()+'</div>'; }
@@ -35430,6 +35539,10 @@ function pintarBase(){
  else if(vista==='usu')$('v-usu').innerHTML=vistaUsuarios();
  else if(vista==='evo')$('v-evo').innerHTML=vistaEvolucion();
  else if(vista==='bio')$('v-bio').innerHTML=vistaBiomasa();
+ else if(vista==='inv')$('v-inv').innerHTML=vistaInvPanel();
+ else if(vista==='invlim')$('v-invlim').innerHTML=vistaInvLim();
+ else if(vista==='invab')$('v-invab').innerHTML=vistaInvAb();
+ else if(vista==='invcat')$('v-invcat').innerHTML=vistaInvCat();
  else if(vista==='cds')$('v-cds').innerHTML=vistaCentroDatos();
  else if(vista==='ins')$('v-ins').innerHTML=vistaLineas('finca');
  else if(vista==='ben')$('v-ben').innerHTML=vistaLineas('org');
@@ -37735,7 +37848,7 @@ window.__nucleo=(function(){ var O={
   ['big_bag','bolsa_hermetica'].forEach(function(id){ var l=capLinea('org',id); if(!l)return; var antes=proxyAut()[l.id]; proxyAut()[l.id]={fecha:'2026-12-14',razon:'prueba'}; limpiarMemo(); tocaEstado(); o[id].tAut=tco2Linea(l,'org',null); o[id].esperadaAut=o[id].q*3.0908/1000*ajusteCons(l)*ajusteDato(l,'org',null); if(antes)proxyAut()[l.id]=antes; else delete proxyAut()[l.id]; limpiarMemo(); tocaEstado(); });
   return o; },
  invCaso:function(){ limpiarMemo(); tocaEstado(); var IV=inventario14064(); return {modo:normaEst(),T:IV.T.slice(),total:IV.total,fuera:IV.fuera,bruto:IV.bruto,cons:consolidacion(),fincasFuera:IV.fincasFuera,esq:esqActivo('i14064')}; },
- prepararInv:function(){ S.fincas.push({id:'fx1',codigo:'F01',nombre:'La Esperanza',superficie:'2'}); S.insumos=S.insumos||{}; S.insumos.fx1={uLitros:true,valores:{diesel_finca:'100'},conversiones:{}}; proxyAut().km_personal={fecha:'2026-12-14',razon:'prueba'}; S.beneficio.valores.diesel_org='1000'; S.beneficio.valores.elec_org='50000'; S.beneficio.valores.km_personal='20000'; limpiarMemo(); tocaEstado(); return true; },
+ prepararInv:function(){ S.fincas.push({id:'fx1',codigo:'F01',nombre:'La Esperanza',superficie:'2'}); S.insumos=S.insumos||{}; S.insumos.fx1={uLitros:true,valores:{diesel_finca:'100'},conversiones:{}}; proxyAut().km_personal={fecha:'2026-12-14',razon:'prueba'}; S.beneficio.valores.diesel_org='1000'; S.beneficio.valores.elec_org='50000'; S.beneficio.valores.km_personal='20000'; marcar('fincas/fx1'); marcar('insumos/fx1'); marcar('beneficio/actual'); marcar('org/perfil'); guardarLocal(); limpiarMemo(); tocaEstado(); return true; },
  unidadFinca:function(){ nuevaUnidadOp({nombre:'La Esperanza',tipo:'Finca propia',control:'Sí',incluida:'Sí',razon:'prueba'}); limpiarMemo(); tocaEstado(); return true; },
  yuteCaso:function(){ var l=capLinea('org','yute'), o={}, lim=(S.prod||{}).limites;
   var tot=function(){ limpiarMemo(); tocaEstado(); return emisionesEnLimite(lim).total; };
