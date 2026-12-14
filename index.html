@@ -7520,6 +7520,7 @@ function pintarSync(){ tocaEstado(); guardarPend();
  var cl=PRY?conteoLocal():{vigentes:0}, ss=PRY&&db?capSinSubir():0, fct=cl.vigentes===1?'1 factura':(cl.vigentes+' facturas');
  if(_lsFallo){p.className='punto mal'; t.textContent='Sin guardar en este equipo';}
  else if(!db){p.className='punto mal'; t.textContent='Solo en este equipo · '+fct;}
+ else if(SYNC.error&&SYNC.error.venc){p.className='punto mal'; t.textContent='Sesión vencida · entre de nuevo para subir lo de este equipo';}
  else if(SYNC.error&&!SYNC.error.sinRed){p.className='punto mal'; t.textContent='No se pudo subir: '+ss+' de '+fct+' · se reintenta';}
  else if(ss>0||n>0){p.className='punto pend'; t.textContent=(ss>0?(ss+' de '+fct+' sin subir'):(n+' cambios sin subir'))+(SYNC.error&&SYNC.error.sinRed?' · sin señal':'');}
  else {p.className='punto ok'; t.textContent='Al día · '+fct+' en el servidor';}
@@ -7632,7 +7633,7 @@ async function sincronizarAhora(silencio){
     /* Facturas rechazadas por permiso (07/12/2026): se avisa a JJ Global con el estudio, para no quedar en silencio */
     if(r==='captura/registros'){ SYNC.error={ruta:r,motivo:'el servidor no acepta este estudio ('+((pryActual()||{}).codigo||PRY)+')',cuando:new Date().toISOString(),n:envio?envio.lista.length:0};
      alertarJJ('Facturas rechazadas por el servidor','Estudio abierto en el equipo: '+((pryActual()||{}).codigo||'')+' ('+PRY+'). '+capSinSubir()+' facturas solo en el equipo de '+quienEdita()+'.'); } }
-   else { fallo++; SYNC.error={ruta:r,motivo:(e&&e.message)||'sin respuesta',sinRed:!!(e&&/conexi/i.test(e.message||'')),cuando:new Date().toISOString(),n:envio?envio.lista.length:0}; }
+   else { fallo++; SYNC.error={ruta:r,motivo:(e&&e.code==='unauthenticated')?'la sesión venció, entre de nuevo':((e&&e.message)||'sin respuesta'),venc:!!(e&&e.code==='unauthenticated'),sinRed:!!(e&&/conexi/i.test(e.message||'')),cuando:new Date().toISOString(),n:envio?envio.lista.length:0}; }
   }
  }
  pintarSync(); if(SYNC.repintar){ SYNC.repintar=false; try{ pintar(); }catch(e){} }
@@ -15299,18 +15300,42 @@ async function aicImagenes(f){
  if(/pdf/.test(t)||/\.pdf$/.test(n))return await lecPdfAImagenes(f,3);
  return [];
 }
+/* 14/12/2026: un PDF del laboratorio se volvió a cargar con otro nombre mientras la sesión estaba vencida. La lectura
+   no llegó a la IA (el servicio respondió 401), el aviso decía «revise la conexión» y el documento quedó con datos
+   escritos a mano, distintos de los del mismo archivo ya archivado. Ahora: (1) si el archivo es idéntico a uno del
+   archivo, se avisa y se proponen los datos de ese documento; (2) si la sesión venció, se dice así y se ofrece entrar. */
+async function aicHash(b){ try{ var d=await crypto.subtle.digest('SHA-256',await b.arrayBuffer()); return Array.prototype.map.call(new Uint8Array(d),function(x){ return ('0'+x.toString(16)).slice(-2); }).join(''); }catch(e){ return ''; } }
+async function aicDuplicado(f){
+ var cand=[]; arcDocs().forEach(function(d){ if(d.estado==='anulado'||d.borrado)return; (d.adjuntos||[]).forEach(function(a){ if(a&&a.bytes===f.size&&f.size>0)cand.push({d:d,a:a}); }); });
+ if(!cand.length)return null;
+ var h=await aicHash(f), posible=null;
+ for(var i=0;i<cand.length;i++){
+  var o=null; try{ o=await archivoLeer(cand[i].a.id); }catch(e){}
+  if(o&&o.blob){ if(h&&(await aicHash(o.blob))===h)return {d:cand[i].d,seguro:true}; }
+  else if(!posible)posible={d:cand[i].d,seguro:false};
+ }
+ return posible;
+}
+function aicSesionVencida(){ return CAP.venc===true||(CENTRAL_ERR&&CENTRAL_ERR.code==='unauthenticated'); }
+var AIC_VENC='Su sesión de ARRAIGO venció y la IA no pudo leer el documento. Entre de nuevo y pulse «Leer de nuevo»: los datos de abajo salen solo del nombre del archivo.';
 async function aicLeer(q){
  q.estado='leyendo'; pintar();
  try{
+  if(!q.noDup){ var dup=null; try{ dup=await aicDuplicado(q.file); }catch(e){}
+   if(dup){ var D=dup.d, Lx=sxLineas();
+    q.sug={dup:{id:D.id,nombre:D.nombre,carpeta:D.carpeta,fecha:D.fecha,seguro:dup.seguro},carpeta:D.carpeta,motivo:(dup.seguro?'Este mismo archivo':'Un archivo del mismo tamaño exacto')+' ya está en el archivo como «'+D.nombre+'» (carpeta '+D.carpeta+(D.fecha?', '+D.fecha:'')+'). Se proponen los datos de ese documento.',
+     nombre:D.nombre||'',tipo:D.tipo||'',emisor:D.emisor||'',fecha:D.fecha||'',periodo:D.periodo||'',referencia:D.referencia||'',fuentes:(D.lineas||[]).filter(function(id){ return !!Lx[id]; }),datos:[],observacion:''};
+    q.estado='listo'; pintar(); return; } }
   if(!lecDisponible()&&CAP.api!==true){ try{ await capComprobarApi(); }catch(e){} }
   var lector=capLector(), imgs=await aicImagenes(q.file), r=null, txt='';
   var errTxt='';
   if(lector&&!imgs.length&&aicEsTexto(q.file.name)&&q.file.size<15000000){ try{ txt=await aicTexto(q.file); }catch(e){ errTxt=(e&&e.message)||'no se pudo abrir'; } }
-  if(!lector||(!imgs.length&&!txt)){ q.sug={carpeta:aicPorNombre(q.file.name),motivo:lector?(errTxt?('No se pudo abrir el archivo para leerlo ('+errTxt+'): la carpeta se propone por su nombre.'):'Este tipo de archivo no se puede leer (se leen fotos, PDF, Excel, LibreOffice, Word, CSV y texto): la carpeta se propone por su nombre.'):'No se pudo conectar con el servicio de lectura (revise la conexión y pulse «Leer de nuevo»): la carpeta se propone por el nombre del archivo.',nombre:String(q.file.name||'').replace(/\.[A-Za-z0-9]{1,5}$/,''),fuentes:[],datos:[]}; q.estado='listo'; pintar(); return; }
+  if(!lector||(!imgs.length&&!txt)){ q.sug={carpeta:aicPorNombre(q.file.name),motivo:lector?(errTxt?('No se pudo abrir el archivo para leerlo ('+errTxt+'): la carpeta se propone por su nombre.'):'Este tipo de archivo no se puede leer (se leen fotos, PDF, Excel, LibreOffice, Word, CSV y texto): la carpeta se propone por su nombre.'):(aicSesionVencida()?AIC_VENC:'No se pudo conectar con el servicio de lectura (revise la conexión y pulse «Leer de nuevo»): la carpeta se propone por el nombre del archivo.'),venc:!lector&&aicSesionVencida(),nombre:String(q.file.name||'').replace(/\.[A-Za-z0-9]{1,5}$/,''),fuentes:[],datos:[]}; q.estado='listo'; pintar(); return; }
   if(lector==='claude')r=await LEC.fn.json(aicPrompt(q.file.name)+(txt?'\n\nCONTENIDO DEL ARCHIVO (texto):\n'+txt:''),{images:imgs,modelTier:'default',cache:false});
   else {
    var urls=[]; for(var i=0;i<imgs.length;i++)urls.push(await capDataURL(imgs[i]));
    var resp, o; for(var k=0;k<4;k++){ resp=await fetch(ARR_BASE+'/api/leer-factura',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({imagenes:urls,texto:txt,instruccion:aicPrompt(q.file.name),calidad:'alta'})}); o=await resp.json().catch(function(){ return null; }); if(resp.status!==429)break; await capEspera(12000*(k+1)); }
+   if(resp.status===401){ CAP.venc=true; var ev=new Error('sesión vencida'); ev.venc=true; throw ev; }
    if(!resp.ok||!o||!o.ok)throw new Error((o&&o.text)||('el servicio respondió '+resp.status));
    r=o.datos;
   }
@@ -15322,7 +15347,7 @@ async function aicLeer(q){
    datos:(r.datos instanceof Array?r.datos:[]).slice(0,12).map(function(x){ x=x||{}; return {concepto:String(x.concepto||''),valor:String(x.valor||''),unidad:String(x.unidad||'')}; }),
    confianza:String(r.confianza||''),observacion:String(r.observacion||''),produccion:aicProduccion(r.produccion)};
   q.estado='listo';
- }catch(e){ q.estado='listo'; q.err=(e&&e.message)||'no se pudo leer'; q.sug={carpeta:aicPorNombre(q.file.name),motivo:'No se pudo leer el documento ('+q.err+'): la carpeta se propone por el nombre del archivo.',nombre:String(q.file.name||'').replace(/\.[A-Za-z0-9]{1,5}$/,''),fuentes:[],datos:[]}; }
+ }catch(e){ q.estado='listo'; q.err=(e&&e.message)||'no se pudo leer'; q.sug={carpeta:aicPorNombre(q.file.name),motivo:(e&&e.venc)?AIC_VENC:('No se pudo leer el documento ('+q.err+'): la carpeta se propone por el nombre del archivo.'),venc:!!(e&&e.venc),nombre:String(q.file.name||'').replace(/\.[A-Za-z0-9]{1,5}$/,''),fuentes:[],datos:[]}; }
  pintar();
 }
 function aicProduccion(p){
@@ -15350,6 +15375,9 @@ async function aicConfirmar(qid){
  var datos=(q.sug.datos||[]).filter(function(x){ return x.concepto||x.valor; }).map(function(x){ return x.concepto+': '+x.valor+(x.unidad?' '+x.unidad:''); });
  d.nota=[q.sug.ia&&q.sug.motivo?('Clasificación propuesta por la lectura asistida: '+q.sug.motivo):'',datos.length?('Datos leídos: '+datos.join('; ')):'',q.sug.observacion||''].filter(Boolean).join(' ');
  d.clasificacion={cuando:new Date().toISOString(),por:quienEdita(),confirmado:true,carpetaPropuesta:q.sug.carpeta,confianza:q.sug.confianza||''};
+ if(q.sug.dup){ d.clasificacion.duplicadoDe=q.sug.dup.id; d.nota=(d.nota?d.nota+' ':'')+'Mismo archivo que «'+q.sug.dup.nombre+'» ('+q.sug.dup.id+').';
+  if(!d.lineas.length){ var D0=arcDocs().filter(function(x){ return x.id===q.sug.dup.id; })[0]; if(D0&&D0.lineas)d.lineas=D0.lineas.slice(); } }
+ else if(!q.sug.ia){ d.nota=(d.nota?d.nota+' ':'')+'La IA no leyó este documento: los datos los escribió quien lo cargó.'; }
  arcDocs().push(d);
  try{ await adjuntarArchivo('arcdoc:'+d.id,'documento',q.file); }catch(e){ msg('No se pudo guardar el archivo: '+((e&&e.message)||'error')); return; }
  anotar('dato','Archivo · documento cargado con lectura asistida y confirmado',d.nombre,'carpeta '+d.carpeta+(d.carpeta!==q.sug.carpeta?(' (la lectura propuso '+q.sug.carpeta+')'):''),'');
@@ -15366,7 +15394,9 @@ function aicPanel(){
   if(q.estado!=='listo'){ h+='<p class="aic-lee"><span class="aic-gira"></span>'+(q.estado==='leyendo'?'Leyendo el documento…':'En espera de lectura…')+'</p></div>'; return; }
   var s=q.sug||{};
   if(s.esFactura)h+='<p class="aviso">Parece una <b>factura de compra</b>. Para que su cantidad entre al cálculo, súbala por «Subir factura»; aquí quedaría solo como documento. <button type="button" class="mini" data-vista="cap">Ir a Subir factura</button></p>';
-  h+='<p class="aic-mot"><b>Propuesta:</b> carpeta <b>'+esc(s.carpeta)+' '+esc((carpetaArc(s.carpeta)||['',''])[1])+'</b>'+(s.motivo?' · '+esc(s.motivo):'')+(s.confianza?' <small>(confianza '+esc(s.confianza)+')</small>':'')+'</p>';
+  if(s.dup)h+='<p class="aviso"><b>Este archivo ya está archivado.</b> '+esc(s.motivo)+' No hace falta guardarlo otra vez: pulse «Descartar», o «Leer con IA» si quiere una lectura nueva.</p>';
+  else if(!s.ia)h+='<p class="aviso mal"><b>La IA no leyó este documento.</b> '+esc(s.motivo||'')+(s.venc?' <a class="mini" href="'+esc(ARR_BASE+'/login.html?r='+encodeURIComponent(location.pathname+location.search))+'" target="_blank" rel="noopener">Entrar de nuevo</a>':'')+'</p>';
+  h+='<p class="aic-mot"><b>Propuesta:</b> carpeta <b>'+esc(s.carpeta)+' '+esc((carpetaArc(s.carpeta)||['',''])[1])+'</b>'+(s.motivo&&s.ia?' · '+esc(s.motivo):'')+(s.confianza?' <small>(confianza '+esc(s.confianza)+')</small>':'')+'</p>';
   h+='<div class="campos aic-campos"><div class="campo"><label>Carpeta</label><select data-aic-c="'+q.id+'" data-campo="carpeta">'+CARPETAS_ARC.map(function(c){ return '<option value="'+esc(c[0])+'"'+(c[0]===s.carpeta?' selected':'')+'>'+esc(c[0]+' '+c[1])+'</option>'; }).join('')+'</select></div>'+
    [['nombre','Nombre del documento'],['tipo','Tipo'],['emisor','Emisor'],['fecha','Fecha'],['periodo','Período'],['referencia','Referencia']].map(function(k){
     return '<div class="campo'+(k[0]==='nombre'?' ancho':'')+'"><label>'+k[1]+'</label><input type="'+(k[0]==='fecha'?'date':'text')+'" data-aic-c="'+q.id+'" data-campo="'+k[0]+'" value="'+esc(s[k[0]]||'')+'"></div>'; }).join('')+'</div>';
@@ -15375,7 +15405,7 @@ function aicPanel(){
   if((s.datos||[]).length)h+='<details class="aic-datos" open><summary>Datos que leyó ('+s.datos.length+')</summary><ul>'+s.datos.map(function(x){ return '<li>'+esc(x.concepto)+': <b>'+esc(x.valor)+'</b> '+esc(x.unidad)+'</li>'; }).join('')+'</ul></details>';
   if(s.produccion)h+=aicProdHTML(q);
   if(s.observacion)h+='<p class="pista">'+esc(s.observacion)+'</p>';
-  h+='<div class="acciones"><button type="button" class="primario" data-aic-ok="'+q.id+'">OK, guardar en la carpeta</button>'+(q.sug&&!q.sug.ia?'<button type="button" class="mini" data-aic-re="'+q.id+'">Leer de nuevo</button>':'')+'<button type="button" class="mini" data-aic-no="'+q.id+'">Descartar</button></div></div>';
+  h+='<div class="acciones"><button type="button" class="primario" data-aic-ok="'+q.id+'">OK, guardar en la carpeta</button>'+(q.sug&&!q.sug.ia?'<button type="button" class="mini" data-aic-re="'+q.id+'">'+(q.sug.dup?'Leer con IA':'Leer de nuevo')+'</button>':'')+'<button type="button" class="mini" data-aic-no="'+q.id+'">Descartar</button></div></div>';
  });
  return h+'</section>';
 }
@@ -15416,7 +15446,7 @@ function aicAplicarProd(q){
 document.addEventListener('change',function(ev){ var t=ev.target; if(t&&t.matches&&t.matches('input[data-aic-archivos]')){ var fs=[].slice.call(t.files||[]); t.value=''; if(fs.length)aicAgregar(fs); } });
 document.addEventListener('click',function(ev){
  var b=ev.target.closest&&ev.target.closest('[data-aic-ok],[data-aic-no],[data-aic-re]'); if(!b)return;
- if(b.hasAttribute('data-aic-re')){ var qr=AIC.cola.filter(function(x){return x.id===b.getAttribute('data-aic-re');})[0]; if(qr){ CAP_PROM=null; if(CAP.api===false)CAP.api=null; aicLeer(qr); } return; }
+ if(b.hasAttribute('data-aic-re')){ var qr=AIC.cola.filter(function(x){return x.id===b.getAttribute('data-aic-re');})[0]; if(qr){ CAP_PROM=null; if(CAP.api===false)CAP.api=null; CAP.venc=false; qr.noDup=true; aicLeer(qr); } return; }
  if(b.hasAttribute('data-aic-ok')){ b.disabled=true; b.textContent='Guardando…'; aicConfirmar(b.getAttribute('data-aic-ok')); }
  else { var id=b.getAttribute('data-aic-no'); AIC.cola=AIC.cola.filter(function(x){ return x.id!==id; }); pintar(); }
 });
@@ -25660,7 +25690,7 @@ function capComprobarApi(){
  if(CAP_PROM)return CAP_PROM;
  if(CAP.api===null)CAP.api=false;
  try{
-  CAP_PROM=fetch(ARR_BASE+'/api/leer-factura',{cache:'no-store'}).then(function(r){return r.ok?r.json():null;})
+  CAP_PROM=fetch(ARR_BASE+'/api/leer-factura',{cache:'no-store'}).then(function(r){ CAP.venc=r.status===401; return r.ok?r.json():null;})
    .then(function(o){ CAP.api=!!(o&&o.disponible); CAP_PROM=CAP.api?CAP_PROM:null; if(vista==='cap'||vista==='per')pintar(); return CAP.api; })
    .catch(function(){ CAP_PROM=null; return false; });
  }catch(e){ CAP_PROM=null; return Promise.resolve(false); }
