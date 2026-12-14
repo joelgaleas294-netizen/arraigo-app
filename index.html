@@ -10018,7 +10018,7 @@ function abrirModal(tipo,id){
   '<div class="modal-cab"><span class="modal-tit">'+esc(nombreReporte(tipo))+'</span>'+
    '<span class="etq">'+esc(SELLO_ACTUAL.codigo)+'</span>'+
    '<button type="button" class="mini cerrar" data-accion="modal-cerrar">Cerrar</button></div>'+
-  '<div class="modal-cuerpo"><div class="reporte">'+cuerpo+bloqueMetodo()+bloqueQRSello(tipo,SELLO_ACTUAL)+'</div>'+bloqueSello(SELLO_ACTUAL)+'</div>'+
+  '<div class="modal-cuerpo"><div class="reporte rep-membrete"><style>'+isoCSS()+'.rep-membrete .iso-cab{margin-bottom:18px;border-collapse:collapse}.rep-membrete .iso-cab td{border:1pt solid #000!important}.rep-membrete .iso-pie{margin-top:22px}</style>'+membreteCab(tipo)+cuerpo+bloqueMetodo()+bloqueQRSello(tipo,SELLO_ACTUAL)+membretePie(tipo)+'</div>'+bloqueSello(SELLO_ACTUAL)+'</div>'+
   '<div class="modal-acc">'+
    '<button type="button" class="primario" data-accion="modal-imprimir">Imprimir o guardar en PDF</button>'+
    '<button type="button" data-accion="modal-correo">Enviar por correo</button>'+
@@ -21031,9 +21031,9 @@ function encabezadoRep(titulo,sub,extra){
     quien presta el método y no a quien declara la cifra.                 */
  var nomOrg=S.perfil.organizacion||(pryActual()&&pryActual().empresa)||'sin declarar';
  var lg=logoOrg();
+ /* 14/12/2026: todo documento sale con la hoja membretada de JJ Global (JJG-SGC-FOR-001); la organización que
+    reporta queda en la tabla de datos del informe, sin logotipo propio en el encabezado. */
  return '<div class="rep-cab">'+
-  (lg?('<img class="rep-logo" src="'+esc(lg)+'" alt="'+esc(nomOrg)+'">'):'')+
-  '<div class="rep-marca">'+esc(nomOrg)+'</div>'+
   '<h1 class="rep-tit">'+esc(titulo)+'</h1>'+
   '<div class="rep-sub">'+esc(sub||'')+'</div>'+
   '<table class="rep-meta"><tr><td>Organización</td><td>'+esc(S.perfil.organizacion||(pryActual()&&pryActual().empresa)||'sin declarar')+'</td>'+
