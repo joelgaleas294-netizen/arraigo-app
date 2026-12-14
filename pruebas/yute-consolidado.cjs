@@ -1,5 +1,5 @@
 // 14/12/2026: los sacos de yute exportados (reporte de exportaciones, por presentación) se consolidan en el renglón
-// «Sacos de yute» de la categoría 4; la cantidad propia (facturas o dato anotado) manda; sin doble conteo en la huella por presentación
+// «Sacos de yute» de la categoría 4 (y big bag y bolsa hermética en kg); la cantidad propia (facturas o dato anotado) manda; sin doble conteo en la huella por presentación
 const {chromium}=require('playwright'); const fs=require('fs'); const html=fs.readFileSync('/home/claude/arraigo-app/index.html','utf8');
 const B='pry-y'; const fic=(id,cod,m)=>({id,codigo:cod,empresa:'Cafes Finos',ciclo:'2026',pais:'HN',orgId:'o',estado:'activo',_m:m});
 const adj=n=>({adjuntos:[{id:'ev-'+n,tipo:'documento',nombre:'Reporte de exportaciones.xlsx',fecha:'2026-12-13'}]});
@@ -19,7 +19,7 @@ const pres=[{id:'saco69',nom:'Saco de yute de 69 kg',kg:69,uds:'60000',udsOrigen
   return r.fulfill({status:404,body:''}); });
  await p.addInitScript(([B,fb])=>{ localStorage.setItem('arraigo-proyectos-v1',JSON.stringify({proy:[fb],actual:B})); },[B,fic(B,'CFC2026',1000)]);
  await p.goto('http://localhost/arraigo-app/'); await p.waitForTimeout(9000);
- const r=await p.evaluate(()=>window.__nucleo.yuteCaso());
+ const r=await p.evaluate(()=>window.__nucleo.yuteCaso()); const e=await p.evaluate(()=>window.__nucleo.empCaso());
  await p.evaluate(()=>{ const x=document.querySelector('[data-vista="ben"]'); if(x)x.click(); }); await p.waitForTimeout(2500);
  const ben=await p.evaluate(()=>{ const i=document.querySelector('input[data-linea="yute"]'); return {txt:document.body.innerText, val:i&&i.value, dis:i&&i.disabled}; });
  await p.evaluate(()=>{ const x=document.querySelector('[data-vista="hcp"]'); if(x)x.click(); }); await p.waitForTimeout(2500);
@@ -28,7 +28,10 @@ const pres=[{id:'saco69',nom:'Saco de yute de 69 kg',kg:69,uds:'60000',udsOrigen
   manda:r.qManual===1000&&Math.abs(r.cvManual-0.9)<1e-9&&Math.abs(r.difManual-1000*0.9*r.t/(60000*0.784))<1e-6, sinUds:r.q0===0,
   sinDoble:Math.abs(r.base1-r.base2)<1e-12, resp:r.resp&&r.sinFact===0,
   pantalla:/Consolidado del reporte de exportaciones/.test(ben.txt)&&ben.dis===true&&/60000/.test(String(ben.val).replace(/\D/g,'')),
-  tarjeta:/Empaque consolidado en el inventario/.test(hcp)&&/60[ .,]?000 sacos de yute/.test(hcp)};
- console.log(JSON.stringify(r)); console.log(JSON.stringify(ch));
+  bigbag:!!e.big_bag&&Math.abs(e.big_bag.q-2100)<1e-9&&e.big_bag.cv===1, hermetica:!!e.bolsa_hermetica&&Math.abs(e.bolsa_hermetica.q-9000)<1e-9,
+  autorizado:e.big_bag.tAut>0&&Math.abs(e.big_bag.tAut-e.big_bag.esperadaAut)<1e-9&&e.bolsa_hermetica.tAut>0&&Math.abs(e.bolsa_hermetica.tAut-e.bolsa_hermetica.esperadaAut)<1e-9,
+  pantallaBB:/Bolsas herméticas de exportación/.test(ben.txt)&&/9[.,]?000[.,]0 kg/.test(ben.txt),
+  tarjeta:/Empaque consolidado en el inventario/.test(hcp)&&/47[ .,]?040 kg de yute/.test(hcp)&&/2[ .,]?100 kg de polipropileno/.test(hcp)};
+ console.log(JSON.stringify(r)); console.log(JSON.stringify(e)); console.log(JSON.stringify(ch));
  const ok=Object.values(ch).every(Boolean)&&!errs.length;
  console.log(ok?'OK: los sacos de yute exportados se consolidan en la categoría 4, la cantidad propia manda y la huella por presentación no los duplica':'FALLA'); console.log('errores',errs.slice(0,3)); await b.close(); process.exit(ok?0:1); })();
