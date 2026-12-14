@@ -1,0 +1,51 @@
+// 14/12/2026: el estudio se elige en la barra superior como huella de producto (ISO 14067) o inventario de la
+// organización (ISO 14064-1, control operacional): fincas sin control pasan a la categoría 4, la significancia de las
+// categorías 3 a 6 decide qué se suma, la tarjeta y el informe salen con la norma correcta
+const {chromium}=require('playwright'); const fs=require('fs'); const html=fs.readFileSync('/home/claude/arraigo-app/index.html','utf8');
+const B='pry-i'; const fic=(id,cod,m)=>({id,codigo:cod,empresa:'Cafes Finos',ciclo:'2025',pais:'HN',orgId:'o',estado:'activo',_m:m});
+(async()=>{ const b=await chromium.launch(); const p=await (await b.newContext({viewport:{width:1300,height:900}})).newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
+ const DB={[`proyectos/${B}`]:{proyecto:fic(B,'CFC2026',1000)},
+  [`beneficio/${B}`]:{proyecto_id:B,beneficio:{uLitros:true,valores:{},conversiones:{}}},
+  [`gestion/${B}`]:{proyecto_id:B,prod:{produccion:'106812',kg:'46',limites:'De la cuna al puerto de destino'}},
+  [`captura/registros__${B}`]:{proyecto_id:B,registros:[],capBase:{}}};
+ await p.route('**/arraigo-app/**', async r=>{ const path=new URL(r.request().url()).pathname;
+  if(path==='/arraigo-app/')return r.fulfill({contentType:'text/html',body:html});
+  if(path.endsWith('/api/db')){ const q=JSON.parse(r.request().postData()||'{}'); const get=x=>DB[x]?{ok:true,exists:true,data:JSON.parse(JSON.stringify(DB[x]))}:{ok:true,exists:false}; const list=(c,w)=>({ok:true,docs:Object.keys(DB).filter(k=>k.startsWith(c+'/')&&(!w||(DB[k]||{})[w.campo]===w.valor)).map(k=>({id:k.split('/')[1],data:DB[k]}))});
+   let o={ok:true}; if(q.op==='empresas')o={ok:true,empresas:[],superadmin:true,nombre:'Joel'}; else if(q.op==='get')o=get(q.ruta); else if(q.op==='list')o=list(q.col,q.where); else if(q.op==='varios')o={ok:true,respuestas:q.pedidos.map(x=>x.op==='get'?get(x.ruta):list(x.col,x.where))}; else if(q.op==='set'){ DB[q.ruta]=q.data; }
+   return r.fulfill({contentType:'application/json',body:JSON.stringify(o)}); }
+  if(path.includes('/api/'))return r.fulfill({contentType:'application/json',body:'{"ok":true,"archivos":[]}'});
+  return r.fulfill({status:404,body:''}); });
+ await p.addInitScript(([B,fb])=>{ localStorage.setItem('arraigo-proyectos-v1',JSON.stringify({proy:[fb],actual:B})); },[B,fic(B,'CFC2026',1000)]);
+ await p.goto('http://localhost/arraigo-app/'); await p.waitForTimeout(9000);
+ const N=f=>p.evaluate(f);
+ await N(()=>window.__nucleo.prepararInv());
+ const opts=await N(()=>{ const s=document.querySelector('#sel-prog-pry'); return s?[...s.options].map(o=>o.textContent+'='+o.value):[]; });
+ const h0=await N(()=>window.__nucleo.invCaso());
+ await p.selectOption('#sel-prog-pry',{label:'Inventario · ISO 14064-1'}); await p.waitForTimeout(2500);
+ const i1=await N(()=>window.__nucleo.invCaso());
+ const calc=await N(()=>document.body.innerText);
+ const sel=await N(()=>document.querySelector('#sel-prog-pry').selectedOptions[0].textContent);
+ // categoría 3 no significativa
+ await p.selectOption('select[data-signif="3"]','No'); await p.waitForTimeout(1500);
+ const i2=await N(()=>window.__nucleo.invCaso());
+ // informe
+ await p.click('[data-abrir-rep="informe14064"]'); await p.waitForTimeout(2500);
+ const rep=await N(()=>{ const m=document.getElementById("modal"); return (m?m.innerText:"")+(m&&m.hidden?" [OCULTO]":""); }); console.log("REP", /Total de emisiones informadas/.test(rep), /No, no significativa/.test(rep), (rep.match(/9.3 · Emisiones[^|]{0,900}/)||[""])[0].replace(/\n/g," | ").slice(0,900));
+ await p.keyboard.press('Escape'); await p.waitForTimeout(500);
+ // finca propia bajo control
+ await N(()=>window.__nucleo.unidadFinca()); const i3=await N(()=>window.__nucleo.invCaso());
+ // volver a la huella de producto
+ await N(()=>{ const s=document.querySelector('#sel-prog-pry'); s.value=[...s.options].find(o=>/ISO 14067/.test(o.textContent)).value; s.dispatchEvent(new Event('change',{bubbles:true})); }); await p.waitForTimeout(2000);
+ const h1=await N(()=>window.__nucleo.invCaso());
+ const near=(a,b)=>Math.abs(a-b)<1e-9;
+ const ch={opciones:opts.length===2&&/ISO 14067/.test(opts[0])&&/ISO 14064-1/.test(opts[1]),
+  huella:h0.modo==='i14067'&&!h0.esq&&h0.T[1]>0&&h0.T[4]===0,
+  inventario:i1.modo==='i14064'&&i1.esq&&i1.cons==='control_operacional'&&near(i1.T[1]+i1.T[4],h0.T[1]+h0.T[4])&&i1.T[4]>0&&i1.fincasFuera===1&&near(i1.total,i1.bruto),
+  seleccion:/ISO 14064-1/.test(sel), tarjeta:/Inventario de la organización · ISO 14064-1:2018/.test(calc)&&/Control operacional/.test(calc),
+  signif:near(i2.total,i1.total-i1.T[3])&&near(i2.fuera,i1.T[3])&&i1.T[3]>0,
+  informe:/cláusula 9 de ISO 14064-1:2018/.test(rep)&&!/ISO 14067:2018, cláusula 7/.test(rep)&&/Total de emisiones informadas/.test(rep)&&/No, no significativa/.test(rep),
+  fincaPropia:i3.fincasFuera===0&&near(i3.T[4],0)&&near(i3.T[1],h0.T[1]),
+  volver:h1.modo==='i14067'&&near(h1.T[1],h0.T[1])&&!h1.esq};
+ console.log(JSON.stringify({h0,i1,i2,i3})); console.log(JSON.stringify(ch));
+ const ok=Object.values(ch).every(Boolean)&&!errs.length;
+ console.log(ok?'OK: huella de producto o inventario ISO 14064-1 con control operacional, significancia e informe':'FALLA'); console.log('errores',errs.slice(0,3)); await b.close(); process.exit(ok?0:1); })();
