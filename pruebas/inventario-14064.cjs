@@ -25,9 +25,20 @@ const B='pry-i'; const fic=(id,cod,m)=>({id,codigo:cod,empresa:'Cafes Finos',cic
  const i1=await N(()=>window.__nucleo.invCaso());
  const calc=await N(()=>document.body.innerText); const navInv=await N(()=>document.getElementById('nav').innerText); const pInv={}; for(const [k,v] of [['lim','invlim'],['ab','invab'],['cat','invcat'],['dsh','dsh']]){ await p.evaluate(v=>window.__nucleo.ir(v),v); await p.waitForTimeout(800); pInv[k]=await p.evaluate(v=>document.getElementById('v-'+v).innerText,v); if(k==='lim')await p.screenshot({path:'/home/claude/capturas/9-limites.png'}); if(k==='cat')await p.screenshot({path:'/home/claude/capturas/10-categorias.png'}); if(k==='dsh')await p.screenshot({path:'/home/claude/capturas/11-dashboard-inventario.png',fullPage:true}); } await N(()=>window.__nucleo.ir('inv')); await p.waitForTimeout(800); await p.screenshot({path:'/home/claude/capturas/8-panel-inventario.png'}); await N(()=>window.__nucleo.ir('invcat')); await p.waitForTimeout(800);
  const sel=await N(()=>document.querySelector('#sel-prog-pry').selectedOptions[0].textContent);
- // categoría 3 no significativa
- await p.selectOption('#v-invcat select[data-signif="3"]','No'); await p.waitForTimeout(1500);
+ // matriz de significancia: la categoría 4 (1,4 %, finca de productor) no es significativa; se incluye por decisión conservadora
+ await N(()=>window.__nucleo.ir('invsig')); await p.waitForTimeout(1000);
+ const sigTxt=await N(()=>document.getElementById('v-invsig').innerText); await p.screenshot({path:'/home/claude/capturas/12-matriz-significancia.png',fullPage:true});
+ const sigF=await N(()=>window.__nucleo.sigCaso());
+ await p.selectOption('#v-invsig select[data-sigforzar="4"]','Sí'); await p.waitForTimeout(1500);
  const i2=await N(()=>window.__nucleo.invCaso());
+ // subir influencia y riesgo de la fuente de la finca la vuelve significativa por puntos
+ const kF=sigF.filter(x=>x.cat===4)[0].key;
+ await p.selectOption('#v-invsig select[data-sigf="'+kF+'"][data-c="inf"]','3'); await p.waitForTimeout(800);
+ await p.selectOption('#v-invsig select[data-sigf="'+kF+'"][data-c="rie"]','3'); await p.waitForTimeout(800);
+ const sigF2=await N(()=>window.__nucleo.sigCaso());
+ for(let i=0;i<10;i++){ const quedan=await N(()=>{ const c=[...document.querySelectorAll('#v-invsig input[data-sigrev]')].find(x=>!x.checked); if(!c)return false; c.checked=true; c.dispatchEvent(new Event('change',{bubbles:true})); return true; }); if(!quedan)break; await p.waitForTimeout(500); }
+ const rev=await N(()=>window.__nucleo.sigRev());
+ await N(()=>window.__nucleo.ir('invcat')); await p.waitForTimeout(800);
  // informe
  await p.click('#v-invcat [data-abrir-rep="informe14064"]'); await p.waitForTimeout(2500);
  const rep=await N(()=>{ const m=document.getElementById("modal"); return (m?m.innerText:"")+(m&&m.hidden?" [OCULTO]":""); }); console.log("REP", /Total de emisiones informadas/.test(rep), /No, no significativa/.test(rep), (rep.match(/9.3 · Emisiones[^|]{0,900}/)||[""])[0].replace(/\n/g," | ").slice(0,900));
@@ -41,10 +52,10 @@ const B='pry-i'; const fic=(id,cod,m)=>({id,codigo:cod,empresa:'Cafes Finos',cic
  const near=(a,b)=>Math.abs(a-b)<1e-9;
  const ch={opciones:opts.length===2&&/ISO 14067/.test(opts[0])&&/ISO 14064-1/.test(opts[1]),
   huella:h0.modo==='i14067'&&!h0.esq&&h0.T[1]>0&&h0.T[4]===0,
-  inventario:i1.modo==='i14064'&&i1.esq&&i1.cons==='control_operacional'&&near(i1.T[1]+i1.T[4],h0.T[1]+h0.T[4])&&i1.T[4]>0&&i1.fincasFuera===1&&near(i1.total,i1.bruto),
+  inventario:i1.modo==='i14064'&&i1.esq&&i1.cons==='control_operacional'&&near(i1.T[1]+i1.T[4],h0.T[1]+h0.T[4])&&i1.T[4]>0&&i1.fincasFuera===1&&near(i1.fuera,i1.T[4])&&near(i1.total,i1.bruto-i1.T[4]),
   seleccion:/ISO 14064-1/.test(sel), tarjeta:/Inventario de la organización · ISO 14064-1:2018/.test(pInv.cat)&&/Control operacional/.test(pInv.cat)&&/Panel del inventario/.test(calc),
-  signif:near(i2.total,i1.total-i1.T[3])&&near(i2.fuera,i1.T[3])&&i1.T[3]>0,
-  informe:/Contenido obligatorio del informe · ISO 14064-1:2018, cláusula 9.3.1/i.test(rep)&&/Declaración de conformidad/i.test(rep)&&/cláusula 9 de ISO 14064-1:2018/.test(rep)&&!/ISO 14067:2018, cláusula 7/.test(rep)&&/Total de emisiones informadas/.test(rep)&&/No, no significativa/.test(rep),
+  signif:near(i2.total,i2.bruto)&&near(i2.fuera,0)&&sigF.some(x=>x.cat===3&&x.sig&&x.p.mag===3)&&sigF.some(x=>x.cat===4&&!x.sig&&x.pts===10)&&sigF2.some(x=>x.cat===4&&x.sig&&x.pts===13)&&rev.rev===rev.n&&rev.n>0&&/Matriz magnitud × influencia/i.test(sigTxt)&&/Criterios y escala/i.test(sigTxt),
+  informe:/Contenido obligatorio del informe · ISO 14064-1:2018, cláusula 9.3.1/i.test(rep)&&/Declaración de conformidad/i.test(rep)&&/cláusula 9 de ISO 14064-1:2018/.test(rep)&&!/ISO 14067:2018, cláusula 7/.test(rep)&&/Total de emisiones informadas/.test(rep)&&/5.2.4 · Evaluación de significancia de las emisiones indirectas/i.test(rep),
   fincaPropia:i3.fincasFuera===0&&near(i3.T[4],0)&&near(i3.T[1],h0.T[1]),
   reportesInv:repInv.ops[0]==='informe14064'&&repInv.ops.indexOf('declaracion')<0&&repInv.ops.indexOf('cfp-pres')<0&&repInv.act&&repInv.act.rep==='informe14064'&&/ISO 14064-1/.test(repInv.tit),
   reportesHuella:repHue.indexOf('informe14064')<0&&repHue.indexOf('declaracion')>=0,

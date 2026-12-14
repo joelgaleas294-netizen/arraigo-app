@@ -2066,6 +2066,7 @@ body.con-camara,body.con-vt{overflow:hidden}
 @media (max-width:760px){#btn-factura{display:none!important}
  .btn-factura-flot:not([hidden]){display:inline-flex;position:fixed;right:14px;bottom:86px;z-index:60;margin:0;min-height:52px;padding:10px 18px;border-radius:28px;font-size:16px;box-shadow:0 4px 14px rgba(0,0,0,.28)}
  .sel-anio select{width:auto!important;max-width:96px!important;padding-right:20px}}
+.sig-tab select{min-width:60px;padding:4px 6px;font-size:14px}.sig-tab td{vertical-align:middle}.sig-tab tr.sig-just td{padding-top:0;border-top:0}
 .sel-anio select.sel-prog{max-width:300px;font-weight:700;color:var(--acento,#1f6f4a)}
 @media (max-width:760px){.sel-anio select.sel-prog,.sel-anio label[for="sel-prog-pry"]{display:none}}
 .prog-switch{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin:0 0 14px;border:1px solid var(--line,#cfd6cf);border-radius:14px;background:var(--surface,#fff)}
@@ -3019,6 +3020,7 @@ try{ if(navigator.onLine!==false)document.getElementById('arranque').hidden=fals
    <section id="v-invlim" hidden></section>
    <section id="v-invab" hidden></section>
    <section id="v-invcat" hidden></section>
+   <section id="v-invsig" hidden></section>
    <section id="v-cds" hidden></section>
    <section id="v-ins" hidden></section>
    <section id="v-ben" hidden></section>
@@ -7103,7 +7105,8 @@ var HERR={aju:{codigo:'AJUSTES Y AYUDA',nom:'Ajustes y ayuda',col:'mE'},
  inv:{codigo:'ISO 14064-1:2018',nom:'Panel del inventario',col:'m6'},
  invlim:{codigo:'ISO 14064-1 · cláusula 5',nom:'Límites de la organización',col:'m6'},
  invab:{codigo:'ISO 14064-1 · cláusulas 6.4 y 9',nom:'Período, año base y recálculo',col:'m6'},
- invcat:{codigo:'ISO 14064-1 · cláusulas 5.2 y 6',nom:'Inventario por categoría',col:'m6'}};
+ invcat:{codigo:'ISO 14064-1 · cláusulas 5.2 y 6',nom:'Inventario por categoría',col:'m6'},
+ invsig:{codigo:'ISO 14064-1 · cláusula 5.2.4',nom:'Matriz de significancia',col:'m6'}};
 var REP_DE_MODULO={apr:'',tal:'memoria',ver:'',car:'',con:'',mit:'mitigacion',dia:'diagnostico',org:'ciclo',pai:'paises',fincas:'finca',pod:'',ins:'memoria',ben:'memoria',
  cal:'hoja',evi:'evidencia',ods:'ciclo',res:'ciclo',cfg:'ciclo',pry:'ciclo',map:'evidencia',bib:'biblioteca'};
 function botonRep(id){
@@ -8826,7 +8829,7 @@ function repCFPPresentaciones(){
 }
 
 /* ====== navegación ====== */
-var VISTAS=['bio','inv','invlim','invab','invcat','evo','fla','usu','rvm','calc','dsh','flu','exc','sig','ici','fot','ing','per','hcp','inf','portada','cap','cds','pre','asi','aju','map','rep','apr','org','pry','pai','bib','cfg','tal','fincas','pod','ins','ben','cal','ods','car','con','evi','arc','dia','res','mit','ver','aui','iai','vqr'];
+var VISTAS=['bio','inv','invlim','invab','invcat','invsig','evo','fla','usu','rvm','calc','dsh','flu','exc','sig','ici','fot','ing','per','hcp','inf','portada','cap','cds','pre','asi','aju','map','rep','apr','org','pry','pai','bib','cfg','tal','fincas','pod','ins','ben','cal','ods','car','con','evi','arc','dia','res','mit','ver','aui','iai','vqr'];
 var VISTA_HIST=[];
 /* Botón «Regresar» en la barra superior (13/12/2026, pedido de Joel Galeas): en toda pantalla que no es Inicio vuelve a la
    pantalla anterior; si no hay anterior, a Inicio. */
@@ -9008,7 +9011,62 @@ function hayFincaPropia(){ return (S.fincas||[]).some(function(f){ return fincaC
 var LINEAS_FINCA_ORG={fincas_c1:1,n_compost_fincas:1};
 function catInv(l,cat,fid,c){ if(!c||!modoInv())return c; if(cat==='finca'&&!fincaControlada(fid))return 4; if(cat==='org'&&l&&LINEAS_FINCA_ORG[l.id]&&!hayFincaPropia())return 4; return c; }
 var SIGNIF_CRIT='Magnitud frente al umbral de significancia, nivel de influencia de la organización, riesgo u oportunidad, y exigencia de clientes, compradores o del sector';
-function signifCat(c){ var o=((S.perfil||{}).signif14064||{})[String(c)]||{}; return {inc:o.inc==='No'?'No':'Sí',just:String(o.just||'')}; }
+/* ====== Matriz de significancia de las emisiones indirectas · ISO 14064-1:2018, cláusula 5.2.4 (14/12/2026) =====
+   Cada fuente indirecta (categorías 3 a 6) se califica de 1 a 3 en los seis criterios que la norma propone. La
+   magnitud la calcula la aplicación; los otros cinco los propone la aplicación según el tipo de fuente y los confirma
+   el responsable. Regla: es significativa si su magnitud es alta o si suma el umbral de puntos (12 de 18 por
+   defecto). Una categoría se informa si tiene al menos una fuente significativa, o si el responsable decide incluirla
+   aunque no lo sea (decisión conservadora). Lo no significativo se declara y no se suma.                         */
+var SIG_CRIT=[
+ {k:'mag',t:'Magnitud',d:['Menos del umbral de significancia del total','Entre el umbral de significancia y el umbral alto','Igual o mayor al umbral alto del total'],auto:true},
+ {k:'inf',t:'Nivel de influencia',d:['La organización no la controla ni la decide (p. ej., fincas de productores)','La organización la influye en parte (acuerdos, proveedores habituales)','La organización la decide o la contrata directamente']},
+ {k:'rie',t:'Riesgo u oportunidad',d:['Sin riesgo ni oportunidad relevante','Riesgo u oportunidad moderados (costo, regulación, reputación)','Riesgo u oportunidad altos para el negocio o la reputación']},
+ {k:'sec',t:'Guía sectorial',d:['La guía del sector no la menciona','La guía del sector la recomienda','La guía del sector o el cliente la exige']},
+ {k:'ter',t:'Tercerización',d:['No es una actividad tercerizada','Tercerizada en parte','Actividad propia del negocio que se contrata a terceros']},
+ {k:'per',t:'Participación del personal',d:['El personal no interviene','El personal interviene en parte','Depende de la conducta del personal (traslados, viajes)']}];
+var SIG_FLETE={flete_puerto:1,km_puerto:1,tm_maritimo:1,mar_teu_na:1,mar_teu_eu:1,mar_teu_as:1,km_nacional:1,km_interno:1,km_planta:1};
+var SIG_EMPAQUE={yute:1,polipropileno:1,big_bag:1,bolsa_hermetica:1,bulk_liner:1,empaque_exp:1};
+function sigUmbralPuntos(){ var v=numDe((S.perfil||{}).sigPuntos); return (v>=6&&v<=18)?v:12; }
+function sigUmbrales(){ var P=S.perfil||{}, b=numDe(P.significancia), a=numDe(P.sigAlta); return {baja:(b>0?b:1),alta:(a>0?a:5)}; }
+/* Valores propuestos por tipo de fuente: el responsable los confirma o los cambia */
+function sigPropuesta(x){
+ var o={inf:2,rie:2,sec:2,ter:1,per:1}, id=x.id;
+ if(x.amb==='finca'||id==='n_compost_fincas'||id==='fincas_c1'||id==='podas'||id==='cultivo'){ o.inf=1; o.sec=3; o.rie=2; }
+ if(SIG_FLETE[id]){ o.inf=3; o.ter=3; o.sec=3; }
+ if(SIG_EMPAQUE[id]){ o.inf=3; o.sec=2; o.rie=2; }
+ if(id==='km_personal'||id==='km_viajes'){ o.per=3; o.inf=2; o.sec=1; }
+ if(id==='residuos_terceros'||id==='maquila'){ o.ter=3; }
+ if(id==='producto_term'){ o.inf=1; o.sec=1; }
+ return o;
+}
+/* Fuentes indirectas del inventario, agregadas por renglón y ámbito */
+function sigFuentesRaw(){
+ var m={}, T=porCategoria(), bruto=0; for(var c=1;c<=6;c++)bruto+=T[c]||0;
+ function put(key,id,et,cat,amb,t){ if(!(t>0)||cat<3)return; var k=key+'|'+cat; if(!m[k])m[k]={key:k,id:id,et:et,cat:cat,amb:amb,t:0}; m[k].t+=t; }
+ (S.fincas||[]).forEach(function(f){ lineasDe('finca').forEach(function(l){ var t=(l.tipo!=='r')?tco2Linea(l,'finca',f.id):0, t2=tco2Linea2(l,'finca',f.id)||0;
+   put(l.id+'|finca',l.id,l.et+' · fincas',catInv(l,'finca',f.id,l.cat),'finca',t); if(l.cat2)put(l.id+'|finca|fab',l.id,l.et+' · fabricación',catInv(l,'finca',f.id,l.cat2),'finca',t2); });
+  put('podas|finca','podas','Podas y residuos de poda · fincas',catInv(null,'finca',f.id,1),'finca',emisPodasDe(f.id)); });
+ put('cultivo|finca','cultivo','Manejo del cultivo · fincas',(modoInv()&&!hayFincaPropia())?4:1,'finca',emisCultivoTotal());
+ lineasDe('org').forEach(function(l){ var t=(l.tipo!=='r')?tco2Linea(l,'org',null):0, t2=tco2Linea2(l,'org',null)||0;
+  put(l.id+'|org',l.id,l.et,catInv(l,'org',null,l.cat),'org',t); if(l.cat2)put(l.id+'|org|fab',l.id,l.et+' · fabricación',catInv(l,'org',null,l.cat2),'org',t2); });
+ var U=sigUmbrales(), umb=sigUmbralPuntos(), G=((S.perfil||{}).signifFuentes)||{};
+ return Object.keys(m).map(function(k){ var x=m[k]; x.pct=bruto>0?x.t/bruto*100:0;
+  x.p={mag:x.pct>=U.alta?3:(x.pct>=U.baja?2:1)}; var pr=sigPropuesta(x), g=G[k]||{};
+  ['inf','rie','sec','ter','per'].forEach(function(c){ var v=numDe(g[c]); x.p[c]=(v>=1&&v<=3)?v:pr[c]; });
+  x.prop=pr; x.rev=!!g.rev; x.justUsr=String(g.just||'');
+  x.pts=x.p.mag+x.p.inf+x.p.rie+x.p.sec+x.p.ter+x.p.per;
+  x.sig=x.p.mag===3||x.pts>=umb;
+  x.justAuto='Magnitud '+fmt(x.pct,1)+' % del inventario ('+['','baja','media','alta'][x.p.mag]+'); influencia '+['','baja','media','alta'][x.p.inf]+'; riesgo u oportunidad '+['','bajo','moderado','alto'][x.p.rie]+'; guía sectorial '+['','no la menciona','la recomienda','la exige'][x.p.sec]+'; '+x.pts+' de 18 puntos: '+(x.sig?'significativa':'no significativa')+(x.p.mag===3?' por su magnitud':'')+'.';
+  x.just=x.justUsr||x.justAuto; return x; }).sort(function(a,b){ return b.t-a.t; });
+}
+function sigFuentes(){ return memo('sigf',function(){ return sigFuentesRaw(); }); }
+function signifCat(c){
+ var o=((S.perfil||{}).signif14064||{})[String(c)]||{}, F=sigFuentes().filter(function(x){ return x.cat===c; }), nS=F.filter(function(x){ return x.sig; }).length;
+ var forz=o.forzar==='Sí', inc=nS>0||forz;
+ var just=nS?(plural(nS,'fuente significativa','fuentes significativas')+' según la matriz de significancia'):(F.length?(forz?'Ninguna fuente supera los criterios; se incluye por decisión conservadora del responsable':'Ninguna fuente supera los criterios de significancia: se declara y no se suma'):'Sin emisiones en el período');
+ return {inc:inc?'Sí':'No',just:just,nS:nS,n:F.length,forzar:forz};
+}
+function sigRevisadas(){ var F=sigFuentes(); return {n:F.length,rev:F.filter(function(x){ return x.rev; }).length}; }
 function tarjetaInv14064(){
  var IV=inventario14064(), C=consolidacionNom(consolidacion()), inc=coherenciaConsolidacion(), ed=puedeEditar();
  var h='<div class="tarjeta inv14064"><h3>Inventario de la organización · ISO 14064-1:2018 <small>'+esc(C?C[1]:'enfoque sin declarar')+' · '+esc(periodoTxt())+'</small></h3><div class="cuerpo">';
@@ -9018,8 +9076,8 @@ function tarjetaInv14064(){
   '<div class="cx-tile"><span>CO₂ biogénico, aparte</span><b>'+fmt(IV.bio,2)+'</b><small>t CO₂ · anexo D, no se suma</small></div></div>';
  h+='<table class="tg"><thead><tr><th>Cat.</th><th>Categoría de fuente</th><th class="n">t CO₂e</th><th class="n">%</th><th>¿Se informa?</th><th>Justificación de la significancia</th></tr></thead><tbody>'+
   CATS.map(function(c){ var t=IV.T[c.n]||0, sg=signifCat(c.n), pc=IV.bruto>0?t/IV.bruto*100:0;
-   var sel=c.n<=2?'Sí, obligatoria':(ed?'<select data-signif="'+c.n+'"><option'+(sg.inc==='Sí'?' selected':'')+'>Sí</option><option'+(sg.inc==='No'?' selected':'')+'>No</option></select>':sg.inc);
-   var ju=c.n<=2?'Cláusulas 5.2.2 y 5.2.3':(ed?'<input type="text" data-signif-j="'+c.n+'" value="'+esc(sg.just)+'" placeholder="Magnitud, influencia, riesgo o exigencia del cliente">':esc(sg.just||'sin justificación'));
+   var sel=c.n<=2?'Sí, obligatoria':(sg.inc==='Sí'?('<b>Sí</b>'+(sg.forzar&&!sg.nS?' (decisión conservadora)':'')):(sg.n?'No, no significativa':'Sin emisiones'));
+   var ju=c.n<=2?'Cláusulas 5.2.2 y 5.2.3':(esc(sg.just)+(sg.n?' · <a href="#" data-vista="invsig">ver matriz</a>':''));
    return '<tr><td>'+c.n+'</td><td>'+esc(c.t)+'</td><td class="n">'+fmt(t,2)+'</td><td class="n">'+fmt(pc,1)+'</td><td>'+sel+'</td><td>'+ju+'</td></tr>'; }).join('')+
   '<tr class="tot"><td></td><td><b>Total informado</b></td><td class="n"><b>'+fmt(IV.total,2)+'</b></td><td></td><td></td><td>'+(IV.fuera>0?fmt(IV.fuera,2)+' t CO₂e no significativas quedan fuera del total y se declaran':'')+'</td></tr></tbody></table>';
  var av=[];
@@ -9040,13 +9098,14 @@ function invRequisitos(){
   {cl:'5.1',t:'Unidades operativas declaradas y coherentes',ok:UO.length>0&&!inc.length,d:UO.length+' unidades'+(inc.length?' · '+inc.length+' inconsistencias':''),v:'invlim'},
   {cl:'9.3.1',t:'Período del inventario con fechas',ok:!!PI.completo,d:PI.completo?(PI.desde+' a '+PI.hasta):'fechas sin declarar',v:'invab'},
   {cl:'6.4',t:'Año base y política de recálculo',ok:!!String(P.anioBase||'').trim()&&!!String(P.politicaRecalculo||'').trim(),d:(P.anioBase||'año base sin declarar')+(String(P.politicaRecalculo||'').trim()?'':' · falta la política de recálculo'),v:'invab'},
-  {cl:'5.2.4',t:'Significancia de las categorías 3 a 6 justificada',ok:!sinJ.length,d:sinJ.length?('sin justificar: categoría '+sinJ.join(', ')):'las cuatro justificadas',v:'invcat'},
+  {cl:'5.2.4',t:'Matriz de significancia de las indirectas revisada',ok:(function(){ var r=sigRevisadas(); return r.rev===r.n; })(),d:(function(){ var r=sigRevisadas(); return r.rev+' de '+r.n+' fuentes indirectas revisadas'; })(),v:'invsig'},
   {cl:'8.1',t:'Datos de actividad con respaldo',ok:resp>=95,d:fmt(resp,0)+' % de las emisiones con factura o documento',v:'cap'},
   {cl:'Anexo D',t:'CO₂ biogénico informado aparte',ok:true,d:'se calcula y no se suma al total',v:'invcat'}];
 }
 function vistaInvPanel(){
  var IV=inventario14064(), R=invRequisitos(), nOk=R.filter(function(r){ return r.ok; }).length, fp=pryActual();
  var h=cabModulo('inv','<p class="vista-sub">Inventario de gases de efecto invernadero de '+esc((fp&&fp.empresa)||S.perfil.organizacion||'la organización')+' conforme a ISO 14064-1:2018, con enfoque de control operacional. Usa las mismas facturas, fuentes y evidencias que la huella de producto del mismo año; cambian el límite y la forma de informar.</p>');
+ h+=invPestanas('inv');
  h+='<div class="calc cx"><div class="cx-res">'+
   '<div class="cx-tile"><span>Emisiones informadas</span><b>'+fmt(IV.total,2)+'</b><small>t CO₂e del período</small></div>'+
   '<div class="cx-tile"><span>Requisitos cumplidos</span><b>'+nOk+' de '+R.length+'</b><small>'+(nOk<R.length?'el informe sale como borrador':'listo para informar')+'</small></div>'+
@@ -9119,8 +9178,55 @@ function vistaDashboardInv(){
  var n80=todas.filter(function(r){ return r.acum-r.pct<80; }).length;
  h+=dshCaja('Fuentes que más pesan (Pareto)',todas.length?svgPareto(todas.slice(0,10)):'<p class="dsh-vacio">Sin fuentes con emisiones.</p>',todas.length?(n80+(n80===1?' fuente explica':' fuentes explican')+' el 80 % de las emisiones informadas.'):'',true);
  try{ var M=dshMensual(); if(M.series.length)h+=dshCaja('Emisiones con registro mensual, por mes',svgMeses(M.meses,M.series)+dshTablaMeses(M.meses,M.series),'Solo fuentes con facturas en tres meses o más.',true); }catch(e){}
+ var SF=sigFuentes();
+ h+=dshCaja('Matriz de significancia de las indirectas',SF.length?('<table class="tg"><thead><tr><th>Fuente</th><th class="n">%</th><th class="n">Puntos</th><th>Resultado</th></tr></thead><tbody>'+SF.slice(0,8).map(function(x){ return '<tr><td>'+esc(x.et)+'</td><td class="n">'+fmt(x.pct,1)+'</td><td class="n"><b style="color:'+sigColorPts(x.pts)+'">'+x.pts+'</b></td><td>'+(x.sig?'Significativa':'No significativa')+'</td></tr>'; }).join('')+'</tbody></table>'):'<p class="dsh-vacio">Sin emisiones indirectas.</p>','<a href="#" data-vista="invsig">Abrir la matriz completa</a>',true);
  h+=dshCaja('Requisitos de ISO 14064-1','<table class="tg"><tbody>'+R.map(function(r){ return '<tr><td>'+esc(r.cl)+'</td><td>'+esc(r.t)+'</td><td>'+pastillaEstado(r.ok?'ok':'falta')+'</td></tr>'; }).join('')+'</tbody></table>',nOk<R.length?'Mientras falte un requisito, el informe sale como borrador.':'Listo para informar.',true);
  return h+'</div></div>';
+}
+function invPestanas(act){
+ var T=[['inv','Resumen'],['invsig','Matriz de significancia'],['invcat','Inventario por categoría']];
+ return '<nav class="subpest no-imprimir" aria-label="Pestañas del panel del inventario">'+T.map(function(t){ return '<button type="button" data-vista="'+t[0]+'"'+(act===t[0]?' aria-current="page"':'')+'>'+svgIco(t[0])+'<span>'+t[1]+'</span></button>'; }).join('')+'</nav>';
+}
+function sigColorPts(p){ return p>=15?'#b3261e':(p>=12?'#d9822b':(p>=9?'#c9a227':'#2e7d4f')); }
+function vistaInvSig(){
+ var ed=puedeEditar(), F=sigFuentes(), U=sigUmbrales(), umb=sigUmbralPuntos(), R=sigRevisadas(), IV=inventario14064();
+ var h=cabModulo('invsig','<p class="vista-sub">Qué emisiones indirectas (categorías 3 a 6) son significativas y por qué, conforme a la cláusula 5.2.4 de ISO 14064-1:2018. La aplicación calcula la magnitud y propone los demás criterios según el tipo de fuente; el responsable los confirma o los corrige, y marca cada fuente como revisada.</p>');
+ h+=invPestanas('invsig');
+ var nS=F.filter(function(x){ return x.sig; }).length, tS=F.filter(function(x){ return x.sig; }).reduce(function(a,x){ return a+x.t; },0), tN=F.filter(function(x){ return !x.sig; }).reduce(function(a,x){ return a+x.t; },0);
+ h+='<div class="calc cx"><div class="cx-res">'+
+  '<div class="cx-tile"><span>Fuentes significativas</span><b>'+nS+' de '+F.length+'</b><small>'+fmt(tS,2)+' t CO₂e</small></div>'+
+  '<div class="cx-tile"><span>No significativas</span><b>'+fmt(tN,2)+'</b><small>t CO₂e, se declaran y no se suman'+(IV.fuera>0?'':' (su categoría se incluye)')+'</small></div>'+
+  '<div class="cx-tile'+(R.rev<R.n?' cx-tile-mal':'')+'"><span>Revisadas por el responsable</span><b>'+R.rev+' de '+R.n+'</b><small>'+(R.rev<R.n?'el informe sale como borrador':'matriz completa')+'</small></div></div></div>';
+ /* criterios y escala */
+ h+='<div class="tarjeta"><h3>Criterios y escala <small>cláusula 5.2.4 de ISO 14064-1:2018</small></h3><div class="cuerpo"><table class="tg"><thead><tr><th>Criterio</th><th>1 · bajo</th><th>2 · medio</th><th>3 · alto</th></tr></thead><tbody>'+
+  SIG_CRIT.map(function(c){ return '<tr><td><b>'+esc(c.t)+'</b>'+(c.auto?'<br><small>la calcula la aplicación</small>':'')+'</td><td>'+esc(c.d[0])+'</td><td>'+esc(c.d[1])+'</td><td>'+esc(c.d[2])+'</td></tr>'; }).join('')+
+  '</tbody></table><p class="pista">Regla de decisión: una fuente es significativa si su magnitud es alta o si suma '+umb+' puntos o más de 18. Una categoría se informa si tiene al menos una fuente significativa; si no, se declara con su cifra y no se suma, salvo que el responsable decida incluirla.</p>'+
+  '<div class="campos">'+campo('Umbral de significancia, % del inventario (magnitud media desde aquí)','perfil.significancia','number',U.baja)+campo('Umbral alto, % del inventario (magnitud alta)','perfil.sigAlta','number',U.alta)+campo('Puntos para ser significativa, de 6 a 18','perfil.sigPuntos','number',umb)+'</div></div></div>';
+ /* matriz por fuente */
+ var opt=function(k,c,v){ return ed?'<select data-sigf="'+esc(k)+'" data-c="'+c+'">'+[1,2,3].map(function(n){ return '<option'+(n===v?' selected':'')+'>'+n+'</option>'; }).join('')+'</select>':String(v); };
+ h+='<div class="tarjeta"><h3>Evaluación por fuente <small>'+F.length+' fuentes indirectas con emisiones en el período</small></h3><div class="cuerpo"><div class="cx-tabla"><table class="tg sig-tab"><thead><tr><th>Fuente</th><th>Cat.</th><th class="n">t CO₂e</th><th class="n">%</th><th>Mag.</th><th>Infl.</th><th>Riesgo</th><th>Guía</th><th>Terc.</th><th>Pers.</th><th class="n">Puntos</th><th>Resultado</th><th>Revisada</th></tr></thead><tbody>';
+ if(!F.length)h+='<tr><td colspan="13">No hay emisiones indirectas en el período.</td></tr>';
+ F.forEach(function(x){
+  h+='<tr><td>'+esc(x.et)+'</td><td>'+x.cat+'</td><td class="n">'+fmt(x.t,2)+'</td><td class="n">'+fmt(x.pct,1)+'</td><td><b>'+x.p.mag+'</b></td>'+
+   '<td>'+opt(x.key,'inf',x.p.inf)+'</td><td>'+opt(x.key,'rie',x.p.rie)+'</td><td>'+opt(x.key,'sec',x.p.sec)+'</td><td>'+opt(x.key,'ter',x.p.ter)+'</td><td>'+opt(x.key,'per',x.p.per)+'</td>'+
+   '<td class="n"><b style="color:'+sigColorPts(x.pts)+'">'+x.pts+'</b></td><td><span style="display:inline-block;padding:2px 8px;border-radius:10px;color:#fff;background:'+(x.sig?'#b3261e':'#2e7d4f')+'">'+(x.sig?'Significativa':'No significativa')+'</span></td>'+
+   '<td>'+(ed?'<input type="checkbox" data-sigrev="'+esc(x.key)+'"'+(x.rev?' checked':'')+'>':(x.rev?'Sí':'No'))+'</td></tr>'+
+   '<tr class="sig-just"><td colspan="13">'+(ed?'<input type="text" style="width:100%" data-sigj="'+esc(x.key)+'" value="'+esc(x.justUsr)+'" placeholder="'+esc(x.justAuto)+'">':esc(x.just))+'</td></tr>';
+ });
+ h+='</tbody></table></div><p class="pista">La justificación se escribe sola con la calificación; si escribe otra, esa es la que va al informe. Marque «Revisada» cuando confirme los puntos de cada fuente.</p></div></div>';
+ /* matriz gráfica magnitud × influencia */
+ var cel={}; F.forEach(function(x){ (cel[x.p.mag+'|'+x.p.inf]=cel[x.p.mag+'|'+x.p.inf]||[]).push(x); });
+ var lect={'3|3':'Significativa: gestionar y reducir','3|2':'Significativa: trabajar con proveedores','3|1':'Significativa: informar y comprometer a terceros','2|3':'Revisar: la organización puede actuar','2|2':'Revisar en el ciclo','2|1':'Seguimiento','1|3':'Baja magnitud, fácil de reducir','1|2':'Vigilar','1|1':'Declarar'};
+ h+='<div class="tarjeta"><h3>Matriz magnitud × influencia <small>el color marca la prioridad: rojo lo más significativo</small></h3><div class="cuerpo"><table class="tg sig-mat" style="table-layout:fixed"><thead><tr><th style="width:120px"></th><th>Influencia baja (1)</th><th>Influencia media (2)</th><th>Influencia alta (3)</th></tr></thead><tbody>';
+ [3,2,1].forEach(function(m){ h+='<tr><th>Magnitud '+['','baja','media','alta'][m]+' ('+m+')</th>'; [1,2,3].forEach(function(i){ var L=cel[m+'|'+i]||[], col=m===3?(i>=2?'#f6d5d2':'#fbe3cf'):(m===2?(i===3?'#fbe3cf':'#fbf0cc'):'#e3f1e7');
+  h+='<td style="vertical-align:top;background:'+col+'"><small><b>'+esc(lect[m+'|'+i])+'</b></small>'+(L.length?'<ul style="margin:6px 0 0 16px;padding:0">'+L.map(function(x){ return '<li>'+esc(x.et)+' · '+fmt(x.t,1)+' t'+(x.sig?' ★':'')+'</li>'; }).join('')+'</ul>':'')+'</td>'; }); h+='</tr>'; });
+ h+='</tbody></table><p class="pista">★ fuente significativa.</p></div></div>';
+ /* decisión por categoría */
+ h+='<div class="tarjeta"><h3>Decisión por categoría</h3><div class="cuerpo"><table class="tg"><thead><tr><th>Categoría</th><th class="n">t CO₂e</th><th>Fuentes significativas</th><th>¿Se informa?</th><th>Incluir aunque no sea significativa</th></tr></thead><tbody>'+
+  CATS.filter(function(c){ return c.n>=3; }).map(function(c){ var sg=signifCat(c.n), t=IV.T[c.n]||0;
+   return '<tr><td>'+c.n+' · '+esc(c.t)+'</td><td class="n">'+fmt(t,2)+'</td><td>'+sg.nS+' de '+sg.n+'</td><td>'+(sg.inc==='Sí'?'<b>Sí</b>':(sg.n?'No, se declara':'Sin emisiones'))+'</td><td>'+(sg.nS?'—':(ed&&sg.n?'<select data-sigforzar="'+c.n+'"><option'+(sg.forzar?'':' selected')+'>No</option><option'+(sg.forzar?' selected':'')+'>Sí</option></select>':(sg.forzar?'Sí':'No')))+'</td></tr>'; }).join('')+
+  '</tbody></table></div></div>';
+ return h;
 }
 function invFuentesPorCat(){
  var o={1:[],2:[],3:[],4:[],5:[],6:[]};
@@ -9134,6 +9240,7 @@ function invFuentesPorCat(){
 }
 function vistaInvCat(){
  var h=cabModulo('invcat','<p class="vista-sub">Las emisiones del período en las seis categorías de fuente de ISO 14064-1, con la decisión de significancia de las indirectas y las fuentes que componen cada categoría.</p>');
+ h+=invPestanas('invcat');
  h+=tarjetaInv14064();
  var F=invFuentesPorCat(), IV=inventario14064();
  h+='<div class="tarjeta"><h3>Fuentes de cada categoría</h3><div class="cuerpo">';
@@ -9155,7 +9262,7 @@ function contenido9311(){
   {l:'b',t:'Persona o entidad responsable del informe',ok:txt(F.apruebaN),donde:'9.3 · La organización informante'},
   {l:'c',t:'Período que cubre el informe',ok:!!PI.completo,donde:'9.3 · Período del inventario'},
   {l:'d',t:'Documentación de los límites de la organización',ok:!!C&&txt(P.consolidacionJustif)&&unidadesOp().length>0,donde:'9.3 · Enfoque de consolidación y límites'},
-  {l:'e',t:'Límites de informe y criterios de significancia de las indirectas',ok:!sinJ.length,donde:'9.3 · Emisiones por categoría de fuente'},
+  {l:'e',t:'Límites de informe y criterios de significancia de las indirectas',ok:(function(){ var r=sigRevisadas(); return r.rev===r.n; })(),donde:'5.2.4 · Evaluación de significancia de las emisiones indirectas'},
   {l:'f',t:'Emisiones directas por gas (CO₂, CH₄, N₂O, NF₃, SF₆ y otros fluorados), en t CO₂e',ok:true,donde:'9.3 · Emisiones por gas'},
   {l:'g',t:'Tratamiento del CO₂ biogénico y su cifra por separado',ok:true,donde:'9.3 · Dióxido de carbono biogénico'},
   {l:'h',t:'Absorciones directas, si se cuantifican',ok:false,na:!IV.hayCtrl,donde:IV.hayCtrl?'Pendiente de informe aparte':'No se cuantifican: no hay fincas propias bajo control operacional'},
@@ -19705,6 +19812,10 @@ function repInforme14064(){
  h+=tabla(['Categoría','Descripción','t CO₂e','¿Se informa?','Justificación'],
   CATS.map(function(c){ var sg=signifCat(c.n); return [String(c.n),c.t,fmt(T[c.n]||0,2),IV.inc[c.n]?'Sí':'No, no significativa',c.n<=2?'Obligatoria (cláusula 5.2.2 y 5.2.3)':(sg.just||'Sin justificación escrita')]; })
   .concat([['','Total de emisiones informadas',fmt(IV.total,2),'',''],['','Emisiones indirectas no significativas, fuera del total',fmt(IV.fuera,2),'','Se declaran y no se suman']]));
+ var SF=sigFuentes(), SR=sigRevisadas();
+ h+='<h2 class="rep-h2">5.2.4 · Evaluación de significancia de las emisiones indirectas</h2>';
+ h+='<p class="rep-p">Cada fuente indirecta se calificó de 1 a 3 en seis criterios: magnitud, nivel de influencia, riesgo u oportunidad, guía sectorial, tercerización y participación del personal. Una fuente es significativa si su magnitud es alta (igual o mayor al '+fmt(sigUmbrales().alta,1)+' % del inventario) o si suma '+sigUmbralPuntos()+' puntos o más de 18. Una categoría se informa si tiene al menos una fuente significativa. Fuentes revisadas por el responsable: '+SR.rev+' de '+SR.n+'.</p>';
+ h+=tabla(['Fuente','Cat.','t CO₂e','%','Mag.','Infl.','Riesgo','Guía','Terc.','Pers.','Puntos','Resultado','Justificación'],SF.map(function(x){ return [x.et,String(x.cat),fmt(x.t,2),fmt(x.pct,1),String(x.p.mag),String(x.p.inf),String(x.p.rie),String(x.p.sec),String(x.p.ter),String(x.p.per),String(x.pts),x.sig?'Significativa':'No significativa',x.just+(x.rev?'':' (pendiente de revisión)')]; }));
  h+='<p class="rep-p">Enfoque de control operacional: las fincas de los productores proveedores no son de la organización, de modo que la aplicación de compost y las demás emisiones que ocurren en ellas se informan como indirectas, en la categoría 4, bienes comprados'+(IV.fincasFuera?(' ('+plural(IV.fincasFuera,'ficha de finca','fichas de finca')+')'):'')+'. El compostaje en la compostera de la organización sí es directo, categoría 1. Criterios de significancia aplicados a las categorías 3 a 6: '+esc(SIGNIF_CRIT.toLowerCase())+'.</p>';
  h+=figCaja(figBarras(CATS.map(function(c){ return {et:'Categoría '+c.n,v:T[c.n]||0,txt:fmt(T[c.n]||0,2)+' t'}; }),
    {tit:'Emisiones por categoría de fuente (clasificación ISO 14064-1), en toneladas de CO₂ equivalente'}),
@@ -31653,6 +31764,7 @@ ICO.exc='<circle cx="12" cy="12" r="9"/><path d="M8 12h8"/>';
 ICO.invlim='<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/>';
 ICO.invab='<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>';
 ICO.invcat='<path d="M4 20h16"/><path d="M6 16V9"/><path d="M10 16V5"/><path d="M14 16v-6"/><path d="M18 16v-3"/>';
+ICO.invsig='<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>';
 ICO.inv='<path d="M3 12l9-8 9 8"/><path d="M5 10v10h14V10"/>';
 ICO.flu='<rect x="8" y="2" width="8" height="5" rx="1"/><rect x="8" y="17" width="8" height="5" rx="1"/><path d="M12 7v3M12 14v3"/><path d="M12 10l3 2-3 2-3-2z"/>';
 ICO.dsh='<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>';
@@ -31690,6 +31802,7 @@ var NAV_GRUPOS_INV=[
   ['arc','Archivo de evidencias',['arc','fot','flu']]]],
  ['Resultados',[
   ['dsh','Dashboard',['dsh']],
+  ['invsig','Matriz de significancia',['invsig']],
   ['invcat','Inventario por categoría',['invcat']],
   ['rep14','Informe ISO 14064-1',['rep']],
   ['ver','Verificación externa',['ver','con']]]]
@@ -35244,6 +35357,14 @@ document.addEventListener('click',function(ev){ var b=ev.target&&ev.target.close
  try{ if(pryActual()&&puedeSubirFacturas()){ clearInterval(t); if(!CADENA.activo){ CADENA.activo=true; cadenaPintar(); } try{ if(camSoportada())setTimeout(camAbrir,300); }catch(e2){} return; } }catch(e){}
  if(n>=30)clearInterval(t); },1000); })();
 document.addEventListener('change',function(ev){ var t=ev.target; if(!t||!t.dataset||!t.dataset.selProg)return; irPrograma(t.value); });
+document.addEventListener('change',function(ev){ var t=ev.target; if(!t||!t.dataset)return; var k=t.dataset.sigf||t.dataset.sigrev||t.dataset.sigj, fc=t.dataset.sigforzar; if(!k&&!fc)return; if(!puedeEditar())return;
+ S.perfil.signifFuentes=S.perfil.signifFuentes||{}; var antes='', despues='', que='';
+ if(fc){ S.perfil.signif14064=S.perfil.signif14064||{}; var o=S.perfil.signif14064[fc]=S.perfil.signif14064[fc]||{}; antes=o.forzar||'No'; o.forzar=t.value==='Sí'?'Sí':'No'; despues=o.forzar; que='incluir la categoría '+fc+' aunque no sea significativa'; }
+ else { var g=S.perfil.signifFuentes[k]=S.perfil.signifFuentes[k]||{};
+  if(t.dataset.sigf){ var c=t.dataset.c; antes=String(g[c]||''); g[c]=String(t.value); despues=g[c]; que=c+' · '+k; }
+  else if(t.dataset.sigrev){ antes=g.rev?'revisada':'pendiente'; g.rev=!!t.checked; despues=g.rev?'revisada':'pendiente'; que='revisión · '+k; }
+  else { antes=g.just||''; g.just=String(t.value||'').slice(0,600); despues=g.just; que='justificación · '+k; } }
+ marcar('org/perfil'); anotar('dato','ISO 14064-1 · matriz de significancia · '+que,antes,despues,''); try{ limpiarMemo(); tocaEstado(); }catch(e){} guardarLocal(); pintar(); });
 document.addEventListener('click',function(ev){ var b=ev.target.closest&&ev.target.closest('[data-abrir-rep]'); if(!b)return; ev.preventDefault(); try{ abrirModal(b.getAttribute('data-abrir-rep')); }catch(e){ msg('No se pudo abrir el informe: '+((e&&e.message)||e)); } });
 document.addEventListener('change',function(ev){ var t=ev.target; if(!t||!t.dataset)return; var c=t.dataset.signif||t.dataset.signifJ; if(!c||!puedeEditar())return;
  S.perfil.signif14064=S.perfil.signif14064||{}; var o=S.perfil.signif14064[c]=S.perfil.signif14064[c]||{}; var antes=t.dataset.signif?(o.inc||'Sí'):(o.just||'');
@@ -35660,6 +35781,7 @@ function pintarBase(){
  else if(vista==='invlim')$('v-invlim').innerHTML=vistaInvLim();
  else if(vista==='invab')$('v-invab').innerHTML=vistaInvAb();
  else if(vista==='invcat')$('v-invcat').innerHTML=vistaInvCat();
+ else if(vista==='invsig')$('v-invsig').innerHTML=vistaInvSig();
  else if(vista==='cds')$('v-cds').innerHTML=vistaCentroDatos();
  else if(vista==='ins')$('v-ins').innerHTML=vistaLineas('finca');
  else if(vista==='ben')$('v-ben').innerHTML=vistaLineas('org');
@@ -37964,6 +38086,8 @@ window.__nucleo=(function(){ var O={
  empCaso:function(){ var o={}; ['yute','big_bag','bolsa_hermetica'].forEach(function(id){ var l=capLinea('org',id); o[id]=l?{q:cantidad(l,'org',null),cv:conver(l,'org',null),t:tco2Linea(l,'org',null),f:factor(l,'org',null)}:null; }); o.base=presentacionesCalc().base;
   ['big_bag','bolsa_hermetica'].forEach(function(id){ var l=capLinea('org',id); if(!l)return; var antes=proxyAut()[l.id]; proxyAut()[l.id]={fecha:'2026-12-14',razon:'prueba'}; limpiarMemo(); tocaEstado(); o[id].tAut=tco2Linea(l,'org',null); o[id].esperadaAut=o[id].q*3.0908/1000*ajusteCons(l)*ajusteDato(l,'org',null); if(antes)proxyAut()[l.id]=antes; else delete proxyAut()[l.id]; limpiarMemo(); tocaEstado(); });
   return o; },
+ sigCaso:function(){ limpiarMemo(); tocaEstado(); return sigFuentes().map(function(x){ return {key:x.key,cat:x.cat,sig:x.sig,pts:x.pts,p:x.p}; }); },
+ sigRev:function(){ limpiarMemo(); return sigRevisadas(); },
  invCaso:function(){ limpiarMemo(); tocaEstado(); var IV=inventario14064(); return {modo:normaEst(),T:IV.T.slice(),total:IV.total,fuera:IV.fuera,bruto:IV.bruto,cons:consolidacion(),fincasFuera:IV.fincasFuera,esq:esqActivo('i14064')}; },
  compostCaso:function(){ var v=S.beneficio.valores, a=v.n_compost_fincas, b=v.fincas_c1; v.n_compost_fincas='1000'; v.fincas_c1='10'; limpiarMemo(); tocaEstado(); var T=porCategoria().slice(); var lc=capLinea('org','n_compost_fincas'), lf=capLinea('org','fincas_c1'); var o={T:T,tc:tco2Linea(lc,'org',null),tf:tco2Linea(lf,'org',null)}; if(a==null)delete v.n_compost_fincas; else v.n_compost_fincas=a; if(b==null)delete v.fincas_c1; else v.fincas_c1=b; limpiarMemo(); tocaEstado(); return o; },
  unidadAsociada:function(){ nuevaUnidadOp({nombre:'La Esperanza',tipo:'Unidad productiva asociada',control:'Sí',incluida:'Sí',razon:'prueba'}); limpiarMemo(); tocaEstado(); return coherenciaConsolidacion(); },
