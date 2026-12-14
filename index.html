@@ -5137,10 +5137,12 @@ function lineasPorDefecto(){
  return n;
 }
 function cantidad(l,cat,fid){
+ if(l&&l.id==='yute'){ var YA=yuteAuto(l,cat); if(YA)return YA.sacos; }
  var st=(cat==='org')?S.beneficio:(S.insumos[fid]||{});
  return nv((st.valores||{})[l.id]);
 }
 function conver(l,cat,fid){
+ if(l&&l.id==='yute'){ var YA=yuteAuto(l,cat); if(YA)return YA.kgSaco; }
  var st=(cat==='org')?S.beneficio:(S.insumos[fid]||{});
  var v=numDe((st.conversiones||{})[l.id]);
  return isFinite(v)&&v>0?v:(l.conv==null?1:l.conv);
@@ -8374,6 +8376,46 @@ function fleteDest(d){
 function presLista(){ var P=S.prod||{}; return (P.pres instanceof Array&&P.pres.length)?P.pres:presDefecto(); }
 function destLista(){ var P=S.prod||{}; return (P.dest instanceof Array&&P.dest.length)?P.dest:destDefecto(); }
 function presAsegura(){ S.prod=S.prod||{}; if(!(S.prod.pres instanceof Array)||!S.prod.pres.length)S.prod.pres=presDefecto(); if(!(S.prod.dest instanceof Array)||!S.prod.dest.length)S.prod.dest=destDefecto(); }
+/* 14/12/2026: consolidación del saco de yute en el inventario. Los sacos exportados en el período, por presentación
+   (reporte de exportaciones), alimentan el renglón «Sacos de yute» de la categoría 4 cuando ese renglón no tiene una
+   cantidad propia (anotada o sumada de facturas de compra, que es dato primario y manda). La masa de yute por saco es
+   la de la lista de materiales de la presentación, de modo que el inventario y la huella por presentación usan la
+   misma cifra. La presentación por presentación no se duplica: su tramo común ya deja fuera el renglón de yute.     */
+function yuteConsolidado(){
+ var P=(typeof S!=='undefined'&&S&&S.prod)||{}; if(!(P.pres instanceof Array))return null;
+ var sacos=0, kg=0, det=[];
+ P.pres.forEach(function(pr){ var u=numDe(pr&&pr.uds); if(!(u>0))return; var ky=0;
+  (pr.mat||[]).forEach(function(m){ if(m&&m.m==='yute')ky+=numDe(m.kg)||0; });
+  if(!(ky>0))return; sacos+=u; kg+=u*ky; det.push({nom:pr.nom||'',uds:u,kg:ky,origen:String(pr.udsOrigen||'')}); });
+ return sacos>0?{sacos:sacos,kgSaco:kg/sacos,det:det}:null;
+}
+function yuteAuto(l,cat){
+ if(!l||l.id!=='yute'||cat!=='org')return null;
+ var v=numDe(((S.beneficio||{}).valores||{}).yute); if(isFinite(v)&&v>0)return null;
+ return yuteConsolidado();
+}
+/* Cuadre de las unidades exportadas con la producción del estudio: masa de café de las presentaciones frente a la
+   producción declarada. Solo informa; no cambia ninguna cifra. */
+function conciliaEmpaqueHTML(pres){
+ var HP=huellaProducto(), kgProd=HP.prod*HP.kgU, kgPres=0, hay=false;
+ pres.forEach(function(pr){ var u=numDe(pr.uds), k=numDe(pr.kg); if(u>0&&k>0){ kgPres+=u*k; hay=true; } });
+ var Y=yuteConsolidado(), h='<div class="aviso" style="margin-top:10px"><b>Empaque consolidado en el inventario.</b> ';
+ if(!Y)h+='Anote las unidades exportadas en el período de cada presentación (del reporte de exportaciones). Con ellas, los sacos de yute pasan al renglón «Sacos de yute» de la categoría 4 y se suman a las emisiones del estudio.';
+ else h+=fmt(Y.sacos,0)+' sacos de yute × '+fmt(Y.kgSaco,3)+' kg = '+fmt(Y.sacos*Y.kgSaco/1000,2)+' t de yute, que pasan al renglón «Sacos de yute» de la categoría 4'+(yuteAuto({id:'yute'},'org')?'.':', pero ese renglón ya tiene su propia cantidad (facturas o dato anotado), que es la que se usa.');
+ if(hay&&kgProd>0){ var dif=(kgPres-kgProd)/kgProd*100;
+  h+=' Café oro en las presentaciones: '+fmt(kgPres/1000,1)+' t; producción del estudio: '+fmt(kgProd/1000,1)+' t ('+(dif>=0?'+':'')+fmt(dif,1)+' %).'+(Math.abs(dif)>2?' La diferencia pasa del 2 %: revise las unidades o la producción.':''); }
+ return h+'</div>';
+}
+function yuteRespaldado(){
+ try{ var lY=capLinea('org','yute'); if(lY&&nEvidenciaLinea(lY,'org',null)>0)return true;
+  if(arcDocsDeLinea('yute').length)return true;
+  return Object.keys(LINEAS_EXPORTA).some(function(id){ var x=capLinea('org',id); return x&&nEvidenciaLinea(x,'org',null)>0; });
+ }catch(e){ return false; }
+}
+function yuteAutoTexto(A){
+ return 'Consolidado del reporte de exportaciones: '+A.det.map(function(d){ return fmt(d.uds,0)+' '+String(d.nom||'presentación').toLowerCase()+' × '+fmt(d.kg,3)+' kg de yute'; }).join('; ')+
+  '. Para anotar otra cifra (por ejemplo, la de las facturas de compra), súbalas o borre las unidades exportadas en la tarjeta de presentaciones.';
+}
 function factorMat(m,escTejido){
  var M=MAT_EMP[m]; if(!M)return 0;
  var esc_=(escTejido==null)?1:escTejido;
@@ -8416,7 +8458,7 @@ function revisionPresentaciones(C){
  var kmDef=dest.filter(function(d){return /aproximada/i.test(String(d.origen||''));});
  r('6.3.5','Distancia marítima documentada por ruta',kmDef.length?'aviso':'ok',kmDef.length?('Distancias aproximadas en: '+kmDef.map(function(d){return d.nom;}).join(', ')+'. Usar la del conocimiento de embarque o de la naviera.'):'Distancias con respaldo.');
  r('6.4.6','Regla de asignación declarada',P.asignacion?'ok':'aviso','Regla: '+(P.asignacion||'Por masa (valor por defecto, confirmar)')+'; '+fmt(C.asig,0)+' % al café oro.');
- r('6.4.9.4','Sin doble conteo del empaque',C.generico>0?'aviso':'ok',C.generico>0?('Los renglones genéricos de sacos de exportación y de sacos de yute ('+fmt(C.generico,2)+' t CO₂e) se reemplazan aquí por la lista de materiales de cada presentación y no se suman dos veces. Los sacos quintaleros de polipropileno del acopio siguen en el tramo común porque no son empaque de exportación.'):'No hay renglón genérico de sacos que pueda duplicarse.');
+ r('6.4.9.4','Sin doble conteo del empaque',C.generico>0?'aviso':'ok',C.generico>0?('Los renglones de sacos de exportación y de sacos de yute ('+fmt(C.generico,2)+' t CO₂e'+(yuteAuto({id:'yute'},'org')?', con los sacos de yute consolidados del reporte de exportaciones':'')+') cuentan en el inventario del período; en la huella por presentación se reemplazan por la lista de materiales de cada presentación y no se suman dos veces. Los sacos quintaleros de polipropileno del acopio siguen en el tramo común porque no son empaque de exportación.'):'No hay renglón genérico de sacos que pueda duplicarse.');
  r('6.6','Análisis de sensibilidad','ok','Rango con el factor de tejido del yute en cero y al doble, y la distancia marítima ±15 %.');
  if(C.kgTot>0){ var KI=incCfg(), II=C.res.map(function(x){return incertidumbreCaso(x,C);}).filter(Boolean);
   var umax=II.reduce(function(a,i){return Math.max(a,i.u);},0);
@@ -8435,6 +8477,8 @@ function tarjetaPresentaciones(){
   h+='<div class="campos" style="margin-top:10px;align-items:end">'+
    '<div class="campo ancho"><label>Presentación</label><input type="text" data-pres="'+i+'" data-pc="nom" value="'+esc(pr.nom||'')+'"'+dis+'></div>'+
    '<div class="campo"><label>Kilogramos de café oro por unidad</label><input type="text" inputmode="decimal" data-num="1" data-pres="'+i+'" data-pc="kg" value="'+esc(pr.kg)+'"'+dis+'></div>'+
+   '<div class="campo"><label>Unidades exportadas en el período</label><input type="text" inputmode="decimal" data-num="1" data-pres="'+i+'" data-pc="uds" value="'+esc(pr.uds==null?'':pr.uds)+'"'+dis+'></div>'+
+   '<div class="campo ancho"><label>Respaldo de las unidades</label><input type="text" data-pres="'+i+'" data-pc="udsOrigen" value="'+esc(pr.udsOrigen||'')+'" placeholder="Reporte de exportaciones del período"'+dis+'></div>'+
    (ed&&pres.length>1?'<div class="campo"><button type="button" class="mini peligro" data-accion="pres-del" data-pres="'+i+'">Quitar presentación</button></div>':'')+'</div>'+
    '<div class="tabla-caja"><table><thead><tr><th>Material de empaque</th><th>kg por unidad</th><th>Factor kg CO₂e/kg</th><th>Respaldo de la masa</th>'+(ed?'<th></th>':'')+'</tr></thead><tbody>';
   (pr.mat||[]).forEach(function(m,j){
@@ -8447,6 +8491,7 @@ function tarjetaPresentaciones(){
   h+='</tbody></table></div>'+(ed?'<div class="acciones"><button type="button" class="mini" data-accion="pres-mat-add" data-pres="'+i+'">Agregar material</button></div>':'');
  });
  if(ed)h+='<div class="acciones" style="margin-top:10px"><button type="button" data-accion="pres-add">Agregar presentación</button></div>';
+ h+=conciliaEmpaqueHTML(pres);
  /* rutas */
  h+='<h4 style="margin-top:16px">Rutas marítimas</h4><div class="tabla-caja"><table><thead><tr><th>Destino</th><th>Ruta</th><th>Kilómetros por mar</th><th>Respaldo de la distancia</th></tr></thead><tbody>';
  dest.forEach(function(d,k){
@@ -15389,7 +15434,7 @@ function aicPrompt(nombreArchivo){
   '\n\nEl archivo se llama «'+String(nombreArchivo||'')+'».'+
   '\n\nEl período del estudio va del '+(aicPeriodo().desde||'(sin declarar)')+' al '+(aicPeriodo().hasta||'(sin declarar)')+'. La producción del estudio se registra en «'+pv('unidad','quintal de café oro')+'».'+
   '\n\nDevuelva SOLO un objeto JSON con esta forma exacta:\n'+
-  '{"carpeta":"","motivo":"","esFactura":false,"nombre":"","tipo":"","emisor":"","fecha":"","periodo":"","referencia":"","fuentes":[],"datos":[{"concepto":"","valor":"","unidad":""}],"produccion":{"unidad":"","kgPorUnidad":"","totalPeriodo":"","exportacionPeriodo":"","nacionalPeriodo":"","totalDocumento":"","periodoDocumento":"","calculo":""},"confianza":"","observacion":""}\n\n'+
+  '{"carpeta":"","motivo":"","esFactura":false,"nombre":"","tipo":"","emisor":"","fecha":"","periodo":"","referencia":"","fuentes":[],"datos":[{"concepto":"","valor":"","unidad":""}],"produccion":{"unidad":"","kgPorUnidad":"","totalPeriodo":"","exportacionPeriodo":"","nacionalPeriodo":"","totalDocumento":"","periodoDocumento":"","calculo":""},"empaque":{"sacosYute":"","bigBags":"","calculo":""},"confianza":"","observacion":""}\n\n'+
   'carpeta: el código de la carpeta que mejor le corresponde (por ejemplo 02.1 o 03).\nmotivo: una frase que explique por qué va en esa carpeta.\n'+
   'esFactura: true solo si es una factura o recibo de compra de un proveedor (combustible, electricidad, gas, sacos…).\n'+
   'nombre: qué es el documento, en pocas palabras (por ejemplo «Análisis de laboratorio del compost»).\ntipo: la clase de documento (informe de ensayo, registro, contrato, factura, certificado…).\n'+
@@ -15402,6 +15447,7 @@ function aicPrompt(nombreArchivo){
   'totalPeriodo, exportacionPeriodo y nacionalPeriodo: el volumen cuya fecha (de embarque, de venta o el año calendario) cae dentro del período del estudio, en esa unidad: el total, la parte exportada y la parte de venta nacional. '+
   'Si el documento ya trae ese total por año calendario o por período, cópielo; si no, súmelo a partir de los registros por mes o por embarque, uno por uno, y explique en calculo en una frase de qué cuadro o registros sale cada cifra. '+
   'totalDocumento y periodoDocumento: el total que declara el documento para todo su período, y ese período. Escriba las cifras como números simples, sin separador de miles y con punto decimal.\n'+
+  'empaque: llénelo solo si el documento informa el empaque del café exportado (sacos de yute, big bags) con fecha dentro del período del estudio. sacosYute: el número de sacos de yute exportados; bigBags: el número de big bags. Cópielos si están impresos o súmelos registro por registro; si el documento solo da volúmenes en quintales o kilogramos sin decir la presentación, déjelos vacíos. Explique en calculo de dónde sale cada cifra. Números simples, sin separador de miles.\n'+
   'confianza: "alta", "media" o "baja".\nobservacion: una línea con lo que convenga advertir (por ejemplo rótulos dudosos).\n\n'+
   'REGLAS. No invente datos. Lo que no se lea con certeza queda vacío.';
 }
@@ -15490,10 +15536,34 @@ async function aicLeer(q){
    fecha:/^\d{4}-\d{2}-\d{2}$/.test(String(r.fecha||''))?String(r.fecha):'',periodo:String(r.periodo||''),referencia:String(r.referencia||''),
    fuentes:(r.fuentes instanceof Array?r.fuentes:[]).map(String).filter(function(id){ return !!L[id]; }).slice(0,8),
    datos:(r.datos instanceof Array?r.datos:[]).slice(0,12).map(function(x){ x=x||{}; return {concepto:String(x.concepto||''),valor:String(x.valor||''),unidad:String(x.unidad||'')}; }),
-   confianza:String(r.confianza||''),observacion:String(r.observacion||''),produccion:aicProduccion(r.produccion)};
+   confianza:String(r.confianza||''),observacion:String(r.observacion||''),produccion:aicProduccion(r.produccion),empaque:aicEmpaque(r.empaque)};
   q.estado='listo';
  }catch(e){ q.estado='listo'; q.err=(e&&e.message)||'no se pudo leer'; q.sug={carpeta:aicPorNombre(q.file.name),motivo:(e&&e.venc)?AIC_VENC:('No se pudo leer el documento ('+q.err+'): la carpeta se propone por el nombre del archivo.'),venc:!!(e&&e.venc),nombre:String(q.file.name||'').replace(/\.[A-Za-z0-9]{1,5}$/,''),fuentes:[],datos:[]}; }
  pintar();
+}
+function aicEmpaque(p){
+ p=p||{}; var o={yute:aicNum(p.sacosYute),bb:aicNum(p.bigBags),calculo:String(p.calculo||'').slice(0,400)};
+ return (o.yute>0||o.bb>0)?o:null;
+}
+/* Presentación a la que van las unidades leídas: la que lleva yute (sacos) o polipropileno (big bag). */
+function aicPresDe(mat){ presAsegura(); var r=-1; S.prod.pres.forEach(function(pr,i){ if(r<0&&(pr.mat||[]).some(function(m){ return m&&m.m===mat; }))r=i; }); return r; }
+function aicEmpHTML(q){
+ var e=q.sug.empaque, ed=puedeEditar(), h='<div class="aic-prod"><b>Empaque exportado en el período</b><table class="rep-tabla"><tbody>';
+ [['yute','yute','Sacos de yute'],['bb','pp','Big bags']].forEach(function(k){ if(!(e[k[0]]>0))return; var i=aicPresDe(k[1]), pr=i>=0?S.prod.pres[i]:null;
+  h+='<tr><td>'+k[2]+(pr?' → presentación «'+esc(pr.nom)+'»'+(String(pr.uds||'').trim()?' (hoy '+fmt(numDe(pr.uds),0)+')':''):' (no hay presentación con ese material)')+'</td><td class="n"><b>'+fmt(e[k[0]],0)+'</b></td></tr>'; });
+ h+='</tbody></table>'+(e.calculo?'<p class="pista">Cómo se obtuvo: '+esc(e.calculo)+'</p>':'');
+ return h+'<div class="aic-fu"><label><input type="checkbox" data-aic-emp="'+q.id+'"'+(ed?' checked':' disabled')+'> Al dar OK, anotar estas unidades en las presentaciones; los sacos de yute pasan al renglón «Sacos de yute» del inventario</label></div></div>';
+}
+function aicAplicarEmp(q){
+ var e=q.sug&&q.sug.empaque; if(!e||!puedeEditar())return '';
+ var cb=document.querySelector('[data-aic-emp="'+q.id+'"]'); if(!cb||!cb.checked)return '';
+ var per=aicPeriodo(), dice=[];
+ [['yute','yute','sacos de yute'],['bb','pp','big bags']].forEach(function(k){ if(!(e[k[0]]>0))return; var i=aicPresDe(k[1]); if(i<0)return; var pr=S.prod.pres[i], antes=String(pr.uds==null?'':pr.uds);
+  pr.uds=numTxt(e[k[0]],0); pr.udsOrigen='Reporte «'+q.file.name+'», período '+per.desde+' a '+per.hasta+', lectura asistida confirmada';
+  anotar('dato','Estudio ISO 14067 · Unidades exportadas · '+pr.nom,antes,pr.uds,'Tomadas de «'+q.file.name+'» con lectura asistida, confirmadas por quien cargó el documento');
+  dice.push(fmt(e[k[0]],0)+' '+k[2]); });
+ if(dice.length){ marcar('gestion/declaraciones'); try{ limpiarMemo(); }catch(x){} }
+ return dice.join(' y ');
 }
 function aicProduccion(p){
  p=p||{}; var o={unidad:String(p.unidad||'').slice(0,40),kg:aicNum(p.kgPorUnidad),tot:aicNum(p.totalPeriodo),exp:aicNum(p.exportacionPeriodo),nac:aicNum(p.nacionalPeriodo),
@@ -15527,6 +15597,7 @@ async function aicConfirmar(qid){
  try{ await adjuntarArchivo('arcdoc:'+d.id,'documento',q.file); }catch(e){ msg('No se pudo guardar el archivo: '+((e&&e.message)||'error')); return; }
  anotar('dato','Archivo · documento cargado con lectura asistida y confirmado',d.nombre,'carpeta '+d.carpeta+(d.carpeta!==q.sug.carpeta?(' (la lectura propuso '+q.sug.carpeta+')'):''),'');
  var prodTx=aicAplicarProd(q); if(prodTx)d.nota=(d.nota?d.nota+' ':'')+'Se usó para la '+prodTx+' del estudio.';
+ var empTx=aicAplicarEmp(q); if(empTx){ d.nota=(d.nota?d.nota+' ':'')+'Se usó para las unidades exportadas: '+empTx+'.'; if(d.lineas.indexOf('yute')<0&&q.sug.empaque.yute>0)d.lineas.push('yute'); }
  AIC.cola=AIC.cola.filter(function(x){ return x.id!==qid; });
  marcar('gestion/archivo'); guardarLocal(); sel.arcCarpeta=d.carpeta; sel.arcMes=null; sel.arcAbierto=d.id; pintar();
  msg('Guardado en '+d.carpeta+' · '+((carpetaArc(d.carpeta)||['',''])[1])+(prodTx?(' · '+prodTx+' cargada en el estudio'):''));
@@ -15549,6 +15620,7 @@ function aicPanel(){
   if(cand.length)h+='<div class="aic-fu"><b>Sostiene estas fuentes de emisión:</b>'+cand.map(function(id){ return '<label><input type="checkbox" data-aic-f="'+q.id+'" value="'+esc(id)+'" checked> '+esc(L[id]?L[id].l.et:id)+'</label>'; }).join('')+'</div>';
   if((s.datos||[]).length)h+='<details class="aic-datos" open><summary>Datos que leyó ('+s.datos.length+')</summary><ul>'+s.datos.map(function(x){ return '<li>'+esc(x.concepto)+': <b>'+esc(x.valor)+'</b> '+esc(x.unidad)+'</li>'; }).join('')+'</ul></details>';
   if(s.produccion)h+=aicProdHTML(q);
+  if(s.empaque)h+=aicEmpHTML(q);
   if(s.observacion)h+='<p class="pista">'+esc(s.observacion)+'</p>';
   h+='<div class="acciones"><button type="button" class="primario" data-aic-ok="'+q.id+'">OK, guardar en la carpeta</button>'+(q.sug&&!q.sug.ia?'<button type="button" class="mini" data-aic-re="'+q.id+'">'+(q.sug.dup?'Leer con IA':'Leer de nuevo')+'</button>':'')+'<button type="button" class="mini" data-aic-no="'+q.id+'">Descartar</button></div></div>';
  });
@@ -17801,18 +17873,19 @@ function bloqueCategorias(cat,fid,desde,hasta,esOrg){
    '<span></span><span class="res'+(fab<1e-9?' cero':'')+'" data-fab="'+c.n+'">'+fmt(fab)+'</span></div>';
   ls.forEach(function(l){
    var t=tco2Linea(l,cat,fid), q=cantidad(l,cat,fid);
-   var cv=conver(l,cat,fid), t2=tco2Linea2(l,cat,fid);
+   var cv=conver(l,cat,fid), t2=tco2Linea2(l,cat,fid), YA=yuteAuto(l,cat);
    h+='<div class="renglon"><span class="et">'+
     '<b>'+esc(l.et)+(l.tipo==='r'?' · remoción':'')+'</b>'+
     '<span class="un">Unidad: '+esc(l.un)+'</span>'+
     (l.med?'<span class="ayuda">'+esc(l.med)+'</span>':'')+
+    (YA?'<span class="ayuda"><b>'+esc(yuteAutoTexto(YA))+'</b></span>':'')+
     (esDirecta(l)?'':
-      (cv!==1?('<span class="conv">1 '+esc(singular(l.un))+' = <input type="text" inputmode="decimal" data-num="1" step="any" min="0" data-conv="'+esc(l.id)+'" value="'+cv+'" aria-label="Conversión de '+esc(l.et)+'"'+((esOrg&&!puedeEditar())?' disabled':'')+'> '+esc(l.unTec)+'</span>'):''))+
+      (cv!==1?('<span class="conv">1 '+esc(singular(l.un))+' = <input type="text" inputmode="decimal" data-num="1" step="any" min="0" data-conv="'+esc(l.id)+'" value="'+(YA?numTxt(cv,4):cv)+'" aria-label="Conversión de '+esc(l.et)+'"'+(((esOrg&&!puedeEditar())||YA)?' disabled':'')+(YA?' title="Masa de yute por saco de la lista de materiales de la presentación"':'')+'> '+esc(l.unTec)+'</span>'):''))+
     '<span class="fac">× '+factor(l,cat,fid)+' kg CO₂e por '+esc(unidadFactor(unTecDe(l,cat,fid)))+' · '+esc(fuenteDe(l))+(anioDe(l)?(', '+esc(anioDe(l))):'')+'</span>'+
     (l.cat2?('<span class="fac2">Su fabricación suma aparte en la categoría '+l.cat2+', × '+factor2(l)+' kg CO₂e por '+esc(unidadFactor(l.unTec))+(t2>0?(' = <b>'+fmt(t2)+' t CO₂e</b>'):'')+'</span>'):'')+
     accionesLinea(l,cat,fid,q)+
     '</span>'+
-    '<input type="text" inputmode="decimal" data-num="1" step="any" min="0" data-linea="'+esc(l.id)+'" value="'+(q?q:'')+'" aria-label="'+esc(l.et)+'"'+(((esOrg&&!puedeEditar())||trDe(l,cat,fid))?' disabled':'')+(trDe(l,cat,fid)?' title="Lo calcula la ruta de transporte declarada"':'')+'>'+
+    '<input type="text" inputmode="decimal" data-num="1" step="any" min="0" data-linea="'+esc(l.id)+'" value="'+(q?(YA?numTxt(q,2):q):'')+'" aria-label="'+esc(l.et)+'"'+(((esOrg&&!puedeEditar())||trDe(l,cat,fid)||YA)?' disabled':'')+(trDe(l,cat,fid)?' title="Lo calcula la ruta de transporte declarada"':(YA?' title="Sacos exportados según el reporte de exportaciones, por presentación"':''))+'>'+
     '<span class="res'+(Math.abs(t)<1e-9?' cero':'')+'">'+fmt(t)+'</span></div>'+
     panelLinea(l,cat,fid);
   });
@@ -29354,6 +29427,10 @@ function cxFuentes(){
   /* 13/12/2026: en el flete de exportación el documento válido es el reporte de exportaciones o el conocimiento de
      embarque, no una factura de compra. Con un documento adjunto a la línea, la cantidad queda respaldada. */
   var respDoc=(cat==='org'&&!!LINEAS_EXPORTA[l.id]&&nEvidenciaLinea(l,cat,null)>0);
+  /* 14/12/2026: los sacos de yute consolidados salen del mismo reporte de exportaciones; quedan respaldados si ese
+     reporte está adjunto al renglón de yute, a un renglón de flete de exportación o vinculado en el archivo. */
+  var yAuto=yuteAuto(l,cat);
+  if(yAuto&&!respDoc)respDoc=yuteRespaldado();
   out.push({l:l,cat:cat,amb:amb,fids:usados,q:q,conv:conv,f:fac,aj:aj,t:t,t2:t2,dir:esDirecta(l),
    enLim:pasa&&G.cats.indexOf(l.cat)>=0, enLim2:pasa&&!!l.cat2&&G.cats.indexOf(l.cat2)>=0,
    F:F, respDoc:respDoc, sinFact:respDoc?0:Math.max(0,q-F.suma), adm:adm, porque:cxPorQue(l,adm)});
@@ -29385,6 +29462,7 @@ function cxTarjeta(x,tot){
  var dato=[];
  if(x.dir)dato.push('<li>Valor anotado directamente en t CO₂e.</li>');
  else if(F.n)dato.push('<li><b>'+F.n+'</b> factura'+(F.n===1?'':'s')+' registrada'+(F.n===1?'':'s')+' suman <b>'+fmt(F.suma,2)+'</b> '+esc(un)+'.</li>');
+ else if(x.respDoc)dato.push('<li>'+(l.id==='yute'?'Cantidad consolidada del reporte de exportaciones: sacos exportados por presentación, con la masa de yute de su lista de materiales.':'Respaldada por el documento de embarque adjunto (reporte de exportaciones o conocimiento de embarque).')+'</li>');
  else dato.push('<li class="mal"><b>Sin facturas registradas:</b> toda la cantidad está anotada a mano.</li>');
  if(!x.dir&&x.sinFact>0.005&&F.n)dato.push('<li class="mal"><b>'+fmt(x.sinFact,2)+'</b> '+esc(un)+' anotados sin factura ('+fmt(x.sinFact/x.q*100,1)+' % de la cantidad, '+fmt(x.tSin,2)+' t CO₂e).</li>');
  if(F.rep)dato.push('<li class="mal"><b>'+F.rep+'</b> factura'+(F.rep===1?'':'s')+' repetida'+(F.rep===1?'':'s')+' (mismo proveedor y número): '+fmt(F.qRep,2)+' '+esc(un)+' contados dos veces.</li>');
@@ -29830,7 +29908,7 @@ function cxSubFacturas(x,rep,PE){
    '<td><span class="tg-chip '+e[1]+'">'+e[0]+'</span></td></tr>'; });
  if(F.lista.length>400)h+='<tr><td colspan="8" class="tg-nota">Se muestran 400 de '+F.lista.length+'. Todas están en «Datos cargados» y en el Excel para el auditor.</td></tr>';
  if(!x.dir&&x.sinFact>0.005)h+='<tr class="tg-fila-mal"><td colspan="3"><b>Anotado sin factura</b></td><td class="n">—</td><td class="n">'+fmt(x.sinFact,3)+'</td><td class="n">'+fmt(x.tSin,4)+'</td><td>—</td><td><span class="tg-chip tg-e-mal">sin respaldo</span></td></tr>';
- if(!F.lista.length&&!(x.sinFact>0.005))h+='<tr><td colspan="8" class="tg-nota">'+(x.dir?'Valor anotado directamente en t CO₂e.':(x.respDoc?'Respaldado por el documento de embarque adjunto a la línea (reporte de exportaciones o conocimiento de embarque).':'Sin facturas registradas.'))+'</td></tr>';
+ if(!F.lista.length&&!(x.sinFact>0.005))h+='<tr><td colspan="8" class="tg-nota">'+(x.dir?'Valor anotado directamente en t CO₂e.':(x.respDoc?(x.l.id==='yute'?'Respaldado por el reporte de exportaciones: sacos exportados por presentación.':'Respaldado por el documento de embarque adjunto a la línea (reporte de exportaciones o conocimiento de embarque).'):'Sin facturas registradas.'))+'</td></tr>';
  h+='<tr class="tg-pie"><td colspan="4">Factor: '+esc(x.adm.fuente||x.l.or||'sin fuente declarada')+(x.adm.anio?(' · '+esc(String(x.adm.anio))):'')+'</td><td colspan="4" style="text-align:right"><button type="button" class="mini" data-vista="pai">Cambiar el factor</button> <button type="button" class="mini" data-vista="cap">Subir facturas</button></td></tr>';
  return h+'</tbody></table></div></td></tr>';
 }
@@ -37539,6 +37617,15 @@ window.__nucleo=(function(){ var O={
  ir:function(v){return ir(v);}, pryActual:function(){return pryActual();}, capPosibleRepetida:function(r){return capPosibleRepetida(r);}, capRepPendientes:function(){return capRepPendientes();}, capRepResolver:function(id,si){return capRepResolver(id,si);}, capSinEvidencia:function(){return capSinEvidencia();}, bioNReq:function(c,m){return bioNReq(c,m);}, fincasN:function(){ return (S.fincas||[]).length+'/bio'+bioFincas().length+'/mod'+!!(S.perfil&&S.perfil.modBio); }, abrirProyecto:function(id){ abrirProyecto(id); pintarNav(); }, cds:function(){return CDS;}, cdsConciliacion:function(){return cdsConciliacion();}, cdsSustentos:function(){return cdsSustentos();}, cdsVerificar:function(){return cdsVerificar();}, cap:function(){return CAP;}, capSubir:function(f){return capSubir(f);}, capConfirmar:function(){return capConfirmar();}, capAnular:function(i,m){return capAnular(i,m);},
  capNormalizar:function(r,c){return capNormalizar(r,c);}, capPasos:function(l,c,f,q){return capPasos(capLinea(c,l),c,f,q);}, capUniLinea:function(c,l){return capUniLinea(capLinea(c,l));},
  presentacionesCalc:function(){return presentacionesCalc();},
+ yuteCaso:function(){ var l=capLinea('org','yute'), o={}, lim=(S.prod||{}).limites;
+  var tot=function(){ limpiarMemo(); tocaEstado(); return emisionesEnLimite(lim).total; };
+  o.q=cantidad(l,'org',null); o.cv=conver(l,'org',null); o.t=tco2Linea(l,'org',null);
+  o.esperada=o.q*o.cv*factor(l,'org',null)/1000*ajusteCons(l)*ajusteDato(l,'org',null);
+  var L1=tot(); o.base1=presentacionesCalc().base;
+  var X=cxFuentes().filas.filter(function(x){ return x.l.id==='yute'; })[0]; o.resp=!!(X&&X.respDoc); o.sinFact=X?X.sinFact:-1;
+  S.beneficio.valores=S.beneficio.valores||{}; S.beneficio.valores.yute='1000'; var L2=tot(); o.qManual=cantidad(l,'org',null); o.cvManual=conver(l,'org',null); o.base2=presentacionesCalc().base;
+  delete S.beneficio.valores.yute; var u=S.prod.pres[0].uds; S.prod.pres[0].uds=''; var L0=tot(); o.q0=cantidad(l,'org',null); S.prod.pres[0].uds=u; tot();
+  o.dif=L1-L0; o.difManual=L2-L0; return o; },
  revisionPresentaciones:function(C){return revisionPresentaciones(C);},
  tarjetaPresentaciones:function(){return tarjetaPresentaciones();},
  repCFPPresentaciones:function(){return repCFPPresentaciones();},
