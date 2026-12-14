@@ -58,6 +58,13 @@ como borrador y no declara conformidad.
   `pruebas/` se corren con Playwright antes de publicar.
 - Cada publicación sube la versión de caché en `sw.js`.
 
+## Sistema de gestión (vista `sgd`, menú lateral, 14/12/2026)
+- Grupo «Sistema de gestión» en el menú de todos los estudios: POE (`SG_DOCS` con tipo 'poe'), manuales (tipo 'man') y
+  documentos vinculantes (`SG_VINCULANTES`, solo la cita: el texto de las normas ISO no se distribuye; el protocolo
+  confidencial no se lista). Abajo, los documentos propios del proyecto (carpeta 10 del Archivo de evidencias).
+- En la biomasa no aparece el Archivo de evidencias de la huella ni el aviso «medición propia» de la vista (lo declara
+  el encabezado). En computadora el interruptor Huella/Biomasa se oculta: el estudio se elige en la barra superior.
+
 ## Archivos del Sistema de Gestión (carpeta 10)
 - Los procedimientos (POE) del programa viven en `sg/` (Word y PDF) y se registran en `SG_DOCS` con el tipo de estudio al
   que aplican (huella, inv, bio). La carpeta 10 «Archivos del Sistema de Gestión» aparece en todo proyecto y muestra

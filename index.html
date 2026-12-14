@@ -2069,6 +2069,8 @@ body.con-camara,body.con-vt{overflow:hidden}
 .sig-tab{width:100%;min-width:0!important;table-layout:auto}.ab-inv .tg{width:100%!important;display:table}.tg.sig-tab select{width:100%;min-width:5.6em;box-sizing:border-box;padding:3px 4px}.tg.sig-tab thead th{white-space:normal;line-height:1.2;font-size:10px;letter-spacing:.02em}.tg.sig-tab th,.tg.sig-tab td{padding:6px 5px}.tg.sig-mat thead th{white-space:normal}.sig-tab td{font-size:14px}.sig-tab select{width:56px;min-width:0;padding:3px 2px;font-size:14px}.sig-tab input[type=text]{width:100%;box-sizing:border-box}.sig-mat td,.sig-mat th{white-space:normal}.sig-tab td{vertical-align:middle}.sig-tab tr.sig-just td{padding-top:0;border-top:0}
 .sel-anio select.sel-prog{max-width:300px;font-weight:700;color:var(--acento,#1f6f4a)}
 @media (max-width:760px){.sel-anio select.sel-prog,.sel-anio label[for="sel-prog-pry"]{display:none}}
+/* 14/12/2026: en computadora el estudio se elige en la barra superior; el interruptor Huella/Biomasa queda solo en el teléfono, donde ese selector no se muestra */
+@media (min-width:761px){.prog-switch{display:none!important}}
 .prog-switch{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin:0 0 14px;border:1px solid var(--line,#cfd6cf);border-radius:14px;background:var(--surface,#fff)}
 .prog-switch button{border:0;background:transparent;border-radius:10px;padding:10px 8px;font:inherit;font-weight:700;font-size:15px;color:var(--ink-2,#4a5a50);cursor:pointer;min-height:44px}
 .prog-switch button.act{background:var(--acento,#1f6f4a)!important;color:#fff!important;border-color:var(--acento,#1f6f4a)!important}
@@ -2484,6 +2486,8 @@ table.bio-levt{width:100%;font-size:14px}table.bio-levt th,table.bio-levt td{pad
 .m26-alr-h{display:flex;gap:10px;align-items:center}.m26-alr-h b{font-family:'IBM Plex Mono',monospace}.m26-alr-h span{flex:1;font-size:13px;color:var(--ink-2,#4C5B53)}
 .m26-alr ul{margin:6px 0 0;padding-left:18px}.m26-alr li{font-size:13px;margin:2px 0}.m26-alr li.r{color:#9e2a1f;font-weight:600}.m26-alr li.r::marker{color:#c0392b}.m26-alr li.a::marker{color:#d7a21a}
 .m26-rojo{color:#b3261e}
+.sgd-cab h2{margin:0 0 4px}.sgd-carpeta h3{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.sgd-carpeta h3 small{margin-left:auto;font-size:12px;font-weight:500;opacity:.7}.sgd-ic{width:28px;height:28px;border-radius:8px;background:#1b6b45;color:#fff;display:inline-grid;place-items:center}.sgd-ic svg{width:17px;height:17px}
+.sgd-t td{vertical-align:top;white-space:normal}.sgd-t td small{opacity:.7}.sgd-otro{opacity:.6}.sgd-t td.sgd-acc{white-space:nowrap!important;width:1%;text-align:right}.sgd-prop{margin:0 0 10px;padding-left:18px}
 .m26-sec-tit{display:flex;align-items:center;gap:8px;margin:4px 0 12px;padding:0 0 8px;border-bottom:2px solid #1b6b45}.m26-sec-tit span{width:28px;height:28px;border-radius:8px;background:#1b6b45;color:#fff;display:grid;place-items:center}.m26-sec-tit svg{width:18px;height:18px}.m26-sec-tit b{font-size:18px;color:#14382a}
 .nv-num.nv-alerta{background:#c0392b!important;color:#fff!important}
 .blm-ley-ex{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;font-size:12px;margin:6px 0}.blm-ley-ex i{display:inline-block;width:22px;height:10px;border-radius:2px;vertical-align:middle}
@@ -3046,6 +3050,7 @@ try{ if(navigator.onLine!==false)document.getElementById('arranque').hidden=fals
    <section id="v-dsh" hidden></section>
    <section id="v-flu" hidden></section>
    <section id="v-fla" hidden></section>
+   <section id="v-sgd" hidden></section>
    <section id="v-exc" hidden></section>
    <section id="v-sig" hidden></section>
    <section id="v-ici" hidden></section>
@@ -8891,7 +8896,7 @@ function repCFPPresentaciones(){
 }
 
 /* ====== navegación ====== */
-var VISTAS=['bio','inv','invlim','invab','invcat','invsig','sigm','evo','fla','usu','rvm','calc','dsh','flu','exc','sig','ici','fot','ing','per','hcp','inf','portada','cap','cds','pre','asi','aju','map','rep','apr','org','pry','pai','bib','cfg','tal','fincas','pod','ins','ben','cal','ods','car','con','evi','arc','dia','res','mit','ver','aui','iai','vqr'];
+var VISTAS=['bio','sgd','inv','invlim','invab','invcat','invsig','sigm','evo','fla','usu','rvm','calc','dsh','flu','exc','sig','ici','fot','ing','per','hcp','inf','portada','cap','cds','pre','asi','aju','map','rep','apr','org','pry','pai','bib','cfg','tal','fincas','pod','ins','ben','cal','ods','car','con','evi','arc','dia','res','mit','ver','aui','iai','vqr'];
 var VISTA_HIST=[];
 /* Botón «Regresar» en la barra superior (13/12/2026, pedido de Joel Galeas): en toda pantalla que no es Inicio vuelve a la
    pantalla anterior; si no hay anterior, a Inicio. */
@@ -15465,9 +15470,20 @@ var CARPETAS_ARC_BASE=[
 /* Dirección absoluta de un documento del Sistema de Gestión: dentro de Origen (/arraigo-app) un enlace relativo apuntaría fuera de ARRAIGO */
 function sgUrl(r){ return ARR_BASE+'/'+String(r).replace(/^\/+/,''); }
 var SG_DOCS=[
- {cod:'JJG-ARR-POE-001',tit:'Evaluación de la significancia de las emisiones indirectas del inventario de la organización',norma:'ISO 14064-1:2018, cláusula 5.2.4',ver:'1',fecha:'2026-12-14',aplica:['inv'],pdf:'sg/JJG-ARR-POE-001.pdf',docx:'sg/JJG-ARR-POE-001.docx'},
- {cod:'JJG-ARR-POE-002',tit:'Determinación y uso de la materialidad del inventario de gases de efecto invernadero',norma:'ISO 14064-1:2018, cláusulas 5.2, 6.4 y 9.3.1; ISO 14064-3:2019',ver:'1',fecha:'2026-12-14',aplica:['inv'],pdf:'sg/JJG-ARR-POE-002.pdf',docx:'sg/JJG-ARR-POE-002.docx'}
+ {cod:'JJG-ARR-POE-001',tipo:'poe',tit:'Evaluación de la significancia de las emisiones indirectas del inventario de la organización',norma:'ISO 14064-1:2018, cláusula 5.2.4',ver:'1',fecha:'2026-12-14',aplica:['inv'],pdf:'sg/JJG-ARR-POE-001.pdf',docx:'sg/JJG-ARR-POE-001.docx'},
+ {cod:'JJG-ARR-POE-002',tipo:'poe',tit:'Determinación y uso de la materialidad del inventario de gases de efecto invernadero',norma:'ISO 14064-1:2018, cláusulas 5.2, 6.4 y 9.3.1; ISO 14064-3:2019',ver:'1',fecha:'2026-12-14',aplica:['inv'],pdf:'sg/JJG-ARR-POE-002.pdf',docx:'sg/JJG-ARR-POE-002.docx'}
 ];
+/* Clases de documento del Sistema de Gestión (14/12/2026): procedimientos, manuales y documentos vinculantes */
+var SG_TIPOS=[['poe','Procedimientos operativos estándar (POE)','Cómo se hace cada tarea del programa, paso a paso, con responsables y registros.'],
+ ['man','Manuales','Guías de uso de la plataforma y del trabajo de campo.'],
+ ['vin','Documentos vinculantes','Normas, directrices y protocolos que el estudio está obligado a seguir. Se citan como referencia; el texto de las normas ISO no se distribuye.']];
+/* Referencias vinculantes por tipo de estudio. Solo la cita: el texto de las normas pertenece a sus editores. */
+var SG_VINCULANTES=[
+ {cod:'ISO 14064-2:2019',tit:'Gases de efecto invernadero. Parte 2: especificación para la cuantificación, el seguimiento y el informe de las reducciones de emisiones o los aumentos en las remociones a nivel de proyecto',aplica:['bio']},
+ {cod:'IPCC 2006 · Refinamiento 2019',tit:'Directrices para los inventarios nacionales de gases de efecto invernadero, volumen 4 (Agricultura, silvicultura y otros usos de la tierra), capítulo 4: tierras forestales y biomasa leñosa',aplica:['bio','inv','huella']},
+ {cod:'ISO 14064-1:2018',tit:'Gases de efecto invernadero. Parte 1: especificación para la cuantificación y el informe de las emisiones y remociones a nivel de organización',aplica:['inv']},
+ {cod:'ISO 14067:2018',tit:'Gases de efecto invernadero. Huella de carbono de productos: requisitos y directrices para la cuantificación',aplica:['huella']},
+ {cod:'IPCC AR6',tit:'Potenciales de calentamiento global (GWP a 100 años) del Sexto Informe de Evaluación',aplica:['huella','inv']}];
 var SG_ESTUDIO={huella:'Huella de producto · ISO 14067',inv:'Inventario de la organización · ISO 14064-1',bio:'Biomasa de sombra · ISO 14064-2'};
 function sgTipoEstudio(){ try{ if(esEstudioBio())return 'bio'; if(modoInv())return 'inv'; }catch(e){} return 'huella'; }
 /* Sustentos metodológicos del estudio: los del programa y los que el usuario cargue en la carpeta 10 */
@@ -15481,6 +15497,22 @@ function sgSeccionRep(tipo){
  var L=sgSustentos(tipo); if(!L.length)return '';
  return '<h2 class="rep-h2">Sustentos metodológicos · Archivos del Sistema de Gestión</h2>'+tabla(['Código','Documento','Norma que desarrolla','Versión y fecha'],L.map(function(x){ return [x.cod||'—',x.tit,x.norma||'—',(x.ver?('v'+x.ver+' · '):'')+(x.fecha||'')]; }))+
   '<p class="rep-p">Estos documentos describen cómo se hace el cálculo de este estudio y se conservan en la carpeta 10 «Archivos del Sistema de Gestión» del Archivo de evidencias.</p>';
+}
+function vistaSistemaGestion(){
+ var t=sgTipoEstudio(), ed=puedeEditar();
+ var h='<div class="sgd-cab"><h2>Sistema de gestión</h2><p class="vista-sub">Procedimientos, manuales y documentos vinculantes del programa ARRAIGO. Primero aparecen los que aplican al estudio abierto ('+esc(SG_ESTUDIO[t])+').</p></div>';
+ var fila=function(d){ var en=d.aplica.indexOf(t)>=0;
+  return '<tr'+(en?'':' class="sgd-otro"')+'><td><b>'+esc(d.cod)+'</b></td><td>'+esc(d.tit)+(d.norma||d.ver?'<br><small>'+[d.norma,d.ver?'versión '+d.ver:'',d.fecha].filter(Boolean).map(esc).join(' · ')+'</small>':'')+'</td><td>'+esc(d.aplica.map(function(a){ return SG_ESTUDIO[a]; }).join(', '))+'</td><td class="sgd-acc">'+
+   (d.pdf?'<a class="mini" href="'+esc(sgUrl(d.pdf))+'" target="_blank" rel="noopener">Ver PDF</a> ':'')+(d.docx?'<a class="mini" href="'+esc(sgUrl(d.docx))+'" download>Word</a>':'')+(!d.pdf&&!d.docx?'<span class="pista">Referencia</span>':'')+'</td></tr>'; };
+ var orden=function(L){ return L.slice().sort(function(a,b){ return (b.aplica.indexOf(t)>=0)-(a.aplica.indexOf(t)>=0); }); };
+ SG_TIPOS.forEach(function(T){ var L=T[0]==='vin'?SG_VINCULANTES:SG_DOCS.filter(function(d){ return (d.tipo||'poe')===T[0]; }), n=L.filter(function(d){ return d.aplica.indexOf(t)>=0; }).length;
+  h+='<div class="tarjeta sgd-carpeta"><h3><span class="sgd-ic">'+svgIco(T[0]==='vin'?'vin':(T[0]==='man'?'bib':'arc'))+'</span>'+esc(T[1])+'</h3><div class="cuerpo"><p class="pista">'+esc(T[2])+' <b>'+n+' de este estudio, '+L.length+' en total.</b></p>'+
+   (L.length?'<div class="tabla-scroll"><table class="tabla sgd-t"><thead><tr><th>Código</th><th>Documento</th><th>Aplica a</th><th></th></tr></thead><tbody>'+orden(L).map(fila).join('')+'</tbody></table></div>':'<p class="m26-vacio">Todavía no hay documentos en esta carpeta.</p>')+'</div></div>'; });
+ var P=[]; try{ P=arcDocs().filter(function(d){ return String(d.carpeta)==='10'&&d.estado!=='sustituido'; }); }catch(e){}
+ h+='<div class="tarjeta sgd-carpeta"><h3><span class="sgd-ic">'+svgIco('arc')+'</span>Documentos propios del proyecto</h3><div class="cuerpo"><p class="pista">Los que la organización agrega a su propio sistema (procedimientos internos, registros controlados). Se guardan en la carpeta 10 del Archivo de evidencias del proyecto.</p>'+
+  (P.length?'<ul class="sgd-prop">'+P.map(function(d){ return '<li><b>'+esc(d.referencia||'')+'</b> '+esc(d.nombre||'Documento')+(d.fecha?' <small>'+esc(d.fecha)+'</small>':'')+'</li>'; }).join('')+'</ul>':'<p class="m26-vacio">Sin documentos propios todavía.</p>')+
+  (ed?'<button type="button" class="mini" data-vista="arc">Agregar en el Archivo de evidencias</button>':'')+'</div></div>';
+ return h;
 }
 function sgTarjetaHTML(){
  var t=sgTipoEstudio(), ap=SG_DOCS.filter(function(d){ return d.aplica.indexOf(t)>=0; }), otros=SG_DOCS.filter(function(d){ return d.aplica.indexOf(t)<0; });
@@ -32079,7 +32111,9 @@ var NAV_GRUPOS=[
   ['ici','Informe interno de control',['ici']],
   ['inf','Informe ISO 14067',['inf']],
   ['rep14','Informe ISO 14064-1',['rep']],
-  ['ver','Verificación externa',['ver','con']]]]
+  ['ver','Verificación externa',['ver','con']]]],
+ ['Sistema de gestión',[
+  ['sgd','POE, manuales y vinculantes',['sgd']]]]
 ];
 /* 14/12/2026: el inventario ISO 14064-1 es un programa con su propio panel y su propio menú, como la biomasa. Los
    datos de captura (facturas, fuentes y evidencias) son los mismos de la huella del mismo año. */
@@ -32098,7 +32132,9 @@ var NAV_GRUPOS_INV=[
   ['dsh','Dashboard',['dsh']],
   ['invcat','Inventario por categoría',['invcat']],
   ['rep14','Informe ISO 14064-1',['rep']],
-  ['ver','Verificación externa',['ver','con']]]]
+  ['ver','Verificación externa',['ver','con']]]],
+ ['Sistema de gestión',[
+  ['sgd','POE, manuales y vinculantes',['sgd']]]]
 ];
 function navGrupos(){ return (modoInv()&&!esEstudioBio())?NAV_GRUPOS_INV:NAV_GRUPOS; }
 var NAV_MAS=[['usu','Usuarios y mi cuenta'],['ods','Vinculación con los ODS'],['rep','Otros reportes'],['aju','Ajustes']];
@@ -32111,10 +32147,11 @@ var NAV_SOLO_HUELLA={sig:1,ici:1,inf:1};
 function navItemVisible(it){ if(it[0]==='sigm')return !modoInv()&&!esEstudioBio(); if(it[0]==='rep14'||/^inv/.test(it[0]))return modoInv()&&!esEstudioBio(); if(modoInv()&&NAV_SOLO_HUELLA[it[0]])return false; return true; }
 function navEtiqueta(it){ if(modoInv()&&it[0]==='hcp')return 'Inventario ISO 14064-1'; return it[1]; }
 function navMiembroVisible(id){
+ if(id==='sgd')return true;
  if(id==='sigm')return !modoInv()&&!esEstudioBio();
  if(/^inv/.test(id))return modoInv();
  if(modoInv()&&id==='hcp')return false;
- if(esEstudioBio())return id==='bio'||id==='arc'||id==='fot'||id==='flu';
+ if(esEstudioBio())return id==='bio'; /* 14/12/2026: el Archivo de evidencias de la huella no aplica a la biomasa */
  if(id==='bio')return bioActivo()||bioFincas().length>0||puedeEditar()||estudiosBioDeEmpresa().length>0;
  if(id==='fincas'||id==='ins')return moduloVisible(id)&&(S.fincas||[]).length>0;
  if(id==='sig'||id==='ici'||id==='fot'||id==='dsh'||id==='flu'||id==='fla'||id==='exc')return true;
@@ -32135,8 +32172,12 @@ function subPestanas(){
 }
 function leyendaMedicion(){
  if(S.perfil&&S.perfil.verificado)return '';
+ /* En la biomasa el encabezado del estudio ya lo declara y la barra superior lleva «medición propia» */
+ if(vista==='bio'||vista==='sgd')return '';
  return '<p class="leyenda-mp">Medición propia de la organización, sin verificación de un organismo independiente. No es una declaración de neutralidad.</p>';
 }
+ICO.sgd='<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 13l2 2 4-4"/>';
+ICO.vin='<path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12h6M12 9v6"/>';
 var NAV_BIO_LEV=[['res','Resumen del estudio','b_res'],['lev','Campo','b_lev'],['par','Parcelas','b_par'],['map','Mapa','b_map'],['tab','Resultados','b_tab'],['cal','Calidad','b_cal'],['inf','Informe ISO 14064-2','inf']];
 ICO.b_res='<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>';
 ICO.b_lev='<path d="M12 22V12"/><path d="M12 12c0-4 3-7 7-7 0 4-3 7-7 7z"/><path d="M12 15c0-3-2-5-6-5 0 3 2 5 6 5z"/>';
@@ -36319,6 +36360,7 @@ function pintarBase(){
  else if(vista==='dsh')$('v-dsh').innerHTML=vistaDashboard();
  else if(vista==='flu')$('v-flu').innerHTML=vistaFlujoEmisiones();
  else if(vista==='fla')$('v-fla').innerHTML=vistaFlujoAlcance();
+ else if(vista==='sgd')$('v-sgd').innerHTML=vistaSistemaGestion();
  else if(vista==='exc')$('v-exc').innerHTML=vistaExclusiones();
  else if(vista==='sig')$('v-sig').innerHTML=vistaSignificancia();
  else if(vista==='ici')$('v-ici').innerHTML=vistaInformeInterno();

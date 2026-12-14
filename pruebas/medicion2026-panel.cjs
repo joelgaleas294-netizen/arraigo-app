@@ -74,9 +74,14 @@ const tesela=fs.existsSync('/tmp/claude-0/-home-claude/50bc9491-bd0b-522c-bcdd-3
  const sgu=await p.evaluate(()=>window.__nucleo.sgUrl('sg/JJG-ARR-POE-001.pdf'));
  const kpi=await p.evaluate(()=>document.querySelector('.m26-kpis').innerText.replace(/\n/g,' | '));
  const E=await p.evaluate(()=>{ const N=window.__nucleo; return N.bioLevStats?null:null; });
+ await p.evaluate(()=>window.scrollTo(0,0));
  // splash
  await p.evaluate(()=>{ const v=document.getElementById('arranque'); v.hidden=false; v.classList.remove('sale'); }); await p.waitForTimeout(1600); await p.screenshot({path:SAL2+'/arranque.png'});
  const navBio=await p.evaluate(()=>document.querySelectorAll('#nav [data-biotab]').length===7&&!document.querySelector('#v-bio .m26-tabs7'));
- const ok=/t CO₂e\/ha contabilizable/.test(kpi)&&/9 cerradas/.test(kpi)&&/A\. Ficha del estudio/.test(R.res1366)&&/B\. Avance de campo/.test(R.res1366)&&/C\. Resultados por estrato/.test(R.tab1366)&&/E\. Composición/.test(R.tab1366)&&/Musáceas/.test(R.tab1366)&&/D\. Calidad estadística/.test(R.cal1366)&&/F\. Control de calidad/.test(R.cal1366)&&/G\. Trazabilidad/.test(R.cal1366)&&/Parcela abierta/.test(R.cal1366)&&/6\.13 b/.test(R.inf1366)&&/t CO₂e\/ha/.test(ley)&&/\/arraigo-app\/sg\/JJG-ARR-POE-001\.pdf$/.test(sgu)&&!!navBio;
+ await p.setViewportSize({width:1366,height:900}); await p.waitForTimeout(300);
+ const limpio=await p.evaluate(()=>{ const v=document.getElementById('v-bio'); const sw=v.querySelector('.prog-switch'); return !v.querySelector('.leyenda-mp')&&(!sw||getComputedStyle(sw).display==='none'); });
+ const sgd=await p.evaluate(async()=>{ document.getElementById('arranque').hidden=true; const sinArc=!document.querySelector('#nav [data-vista="arc"]'); const b=document.querySelector('#nav [data-vista="sgd"]'); if(!b)return 'sin botón'; b.click(); await new Promise(r=>setTimeout(r,500)); const v=document.getElementById('v-sgd'); return (sinArc?'':'archivo visible · ')+(v&&!v.hidden?v.innerText.replace(/\n/g,' | '):'oculta'); });
+ await p.screenshot({path:SAL2+'/sgd.png',fullPage:true}); console.log('sgd',sgd.slice(0,400));
+ const ok=/^Sistema de gestión/.test(sgd)&&/Procedimientos operativos/.test(sgd)&&/Documentos vinculantes/.test(sgd)&&/ISO 14064-2:2019/.test(sgd)&&limpio&&/t CO₂e\/ha contabilizable/.test(kpi)&&/9 cerradas/.test(kpi)&&/A\. Ficha del estudio/.test(R.res1366)&&/B\. Avance de campo/.test(R.res1366)&&/C\. Resultados por estrato/.test(R.tab1366)&&/E\. Composición/.test(R.tab1366)&&/Musáceas/.test(R.tab1366)&&/D\. Calidad estadística/.test(R.cal1366)&&/F\. Control de calidad/.test(R.cal1366)&&/G\. Trazabilidad/.test(R.cal1366)&&/Parcela abierta/.test(R.cal1366)&&/6\.13 b/.test(R.inf1366)&&/t CO₂e\/ha/.test(ley)&&/\/arraigo-app\/sg\/JJG-ARR-POE-001\.pdf$/.test(sgu)&&!!navBio;
  console.log(JSON.stringify({kpi,ley,res:R.res1366.slice(0,900),cal:R.cal1366.slice(0,1500),tab:R.tab1366.slice(0,1200)}));
  console.log(ok?'OK: panel de la Medición 2026':'FALLA'); console.log('errores',errs.slice(0,5)); await b.close(); process.exit(ok?0:1); })();
