@@ -2066,7 +2066,7 @@ body.con-camara,body.con-vt{overflow:hidden}
 @media (max-width:760px){#btn-factura{display:none!important}
  .btn-factura-flot:not([hidden]){display:inline-flex;position:fixed;right:14px;bottom:86px;z-index:60;margin:0;min-height:52px;padding:10px 18px;border-radius:28px;font-size:16px;box-shadow:0 4px 14px rgba(0,0,0,.28)}
  .sel-anio select{width:auto!important;max-width:96px!important;padding-right:20px}}
-.sig-tab select{min-width:60px;padding:4px 6px;font-size:14px}.sig-tab td{vertical-align:middle}.sig-tab tr.sig-just td{padding-top:0;border-top:0}
+.sig-tab{width:100%;min-width:0!important;table-layout:auto}.ab-inv .tg{width:100%!important;display:table}.tg.sig-tab thead th{white-space:normal;line-height:1.2;font-size:10px;letter-spacing:.02em}.tg.sig-tab th,.tg.sig-tab td{padding:6px 5px}.tg.sig-mat thead th{white-space:normal}.sig-tab td{font-size:14px}.sig-tab select{width:56px;min-width:0;padding:3px 2px;font-size:14px}.sig-tab input[type=text]{width:100%;box-sizing:border-box}.sig-mat td,.sig-mat th{white-space:normal}.sig-tab td{vertical-align:middle}.sig-tab tr.sig-just td{padding-top:0;border-top:0}
 .sel-anio select.sel-prog{max-width:300px;font-weight:700;color:var(--acento,#1f6f4a)}
 @media (max-width:760px){.sel-anio select.sel-prog,.sel-anio label[for="sel-prog-pry"]{display:none}}
 .prog-switch{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin:0 0 14px;border:1px solid var(--line,#cfd6cf);border-radius:14px;background:var(--surface,#fff)}
@@ -8475,7 +8475,7 @@ function conciliaEmpaqueHTML(pres){
  pres.forEach(function(pr){ var u=numDe(pr.uds), k=numDe(pr.kg); if(u>0&&k>0){ kgPres+=u*k; hay=true; } });
  var h='<div class="aviso" style="margin-top:10px"><b>Empaque consolidado en el inventario.</b> ', partes=[];
  Object.keys(EMP_LINEA).forEach(function(m){ var lid=EMP_LINEA[m], A=empConsolidado(lid); if(!A)return; var l=capLinea('org',lid);
-  partes.push(fmt(A.kg,0)+' kg de '+EMP_NOM[m]+' → «'+(l?l.et:lid)+'»'+(l?(empAuto(l,'org')?'':' (ese renglón ya tiene su propia cantidad, que es la que se usa)'):' (renglón no disponible en el alcance del estudio)')); });
+  partes.push(fmt(A.kg,0)+' kg de '+EMP_NOM[m]+' van a «'+(l?l.et:lid)+'»'+(l?(empAuto(l,'org')?'':' (ese renglón ya tiene su propia cantidad, que es la que se usa)'):' (renglón no disponible en el alcance del estudio)')); });
  if(!partes.length)h+='Anote las unidades exportadas en el período de cada presentación (del reporte de exportaciones). Con ellas, el yute, el big bag y la bolsa hermética pasan a sus renglones de la categoría 4 y se suman a las emisiones del estudio.';
  else h+='Pasan a la categoría 4: '+partes.join('; ')+'.';
  if(hay&&kgProd>0){ var dif=(kgPres-kgProd)/kgProd*100;
@@ -9147,7 +9147,7 @@ function invRequisitos(){
   {cl:'5.1',t:'Enfoque de consolidación declarado y justificado',ok:!!C&&!!String(P.consolidacionJustif||'').trim(),d:(C?C[1]:'sin declarar')+(String(P.consolidacionJustif||'').trim()?'':' · falta la justificación'),v:'invlim'},
   {cl:'5.1',t:'Unidades operativas declaradas y coherentes',ok:UO.length>0&&!inc.length,d:UO.length+' unidades'+(inc.length?' · '+inc.length+' inconsistencias':''),v:'invlim'},
   {cl:'9.3.1',t:'Período del inventario con fechas',ok:!!PI.completo,d:PI.completo?(PI.desde+' a '+PI.hasta):'fechas sin declarar',v:'invab'},
-  {cl:'6.4',t:'Año base y política de recálculo',ok:!!String(P.anioBase||'').trim()&&!!String(P.politicaRecalculo||'').trim(),d:(P.anioBase||'año base sin declarar')+(String(P.politicaRecalculo||'').trim()?'':' · falta la política de recálculo'),v:'invab'},
+  {cl:'6.4',t:'Año base con su inventario y política de recálculo',ok:!!String(P.anioBase||'').trim()&&!!String(P.politicaRecalculo||'').trim()&&abTotal()>0,d:(P.anioBase||'año base sin declarar')+(abTotal()>0?(', '+fmt(abTotal(),2)+' t CO₂e declaradas'):', falta el inventario del año base')+(String(P.politicaRecalculo||'').trim()?'':', falta la política de recálculo'),v:'invab'},
   {cl:'5.2.4',t:'Matriz de significancia de las indirectas revisada',ok:(function(){ var r=sigRevisadas(); return r.rev===r.n; })(),d:(function(){ var r=sigRevisadas(); return r.rev+' de '+r.n+' fuentes indirectas revisadas'; })(),v:'invsig'},
   {cl:'8.1',t:'Datos de actividad con respaldo',ok:resp>=95,d:fmt(resp,0)+' % de las emisiones con factura o documento',v:'cap'},
   {cl:'Anexo D',t:'CO₂ biogénico informado aparte',ok:true,d:'se calcula y no se suma al total',v:'invcat'}];
@@ -9183,6 +9183,73 @@ function vistaInvLim(){
   '</tbody></table><p class="pista">Las fincas de los productores no son de la organización: la aplicación de compost y todo lo que ocurre en ellas se informa como indirecto, en la categoría 4. Solo una finca propia o arrendada, declarada arriba con el mismo nombre o código, tipo «Finca propia» y control «Sí», pasa a la categoría 1.</p></div></div>';
  return h;
 }
+/* ====== Inventario del año base (ciclo anterior), 14/12/2026 ===========================================
+   Las emisiones consolidadas del ciclo anterior, por categoría y por fuente, se declaran a mano o las lee la IA de un
+   reporte o documento interno; el responsable confirma antes de guardar. Sirven de año base (ISO 14064-1, 6.4 y 9.3.1
+   literal k) y para comparar el período actual. Cada cambio queda en la bitácora.                                 */
+var AB_IA=null;
+function abDatos(){ S.perfil=S.perfil||{}; var A=S.perfil.anioBaseInv=S.perfil.anioBaseInv||{}; A.cats=A.cats||{}; A.fuentes=A.fuentes||[]; return A; }
+function abTotal(A){ A=A||abDatos(); var t=0; for(var c=1;c<=6;c++){ var v=numDe(A.cats[c]); if(v>0)t+=v; } return t; }
+function abGuardar(que,antes,despues){ marcar('org/perfil'); anotar('dato','Año base del inventario · '+que,antes==null?'':String(antes),despues==null?'':String(despues),''); try{ limpiarMemo(); tocaEstado(); }catch(e){} guardarLocal(); }
+function abTarjetaHTML(){
+ var A=abDatos(), ed=puedeEditar(), IV=inventario14064(), tB=abTotal(A), tF=A.fuentes.reduce(function(a,x){ var v=numDe(x.t); return a+(v>0?v:0); },0);
+ var var_=function(b,a){ return b>0?((a-b)/b*100):null; };
+ var h='<div class="tarjeta ab-inv"><h3>Inventario del año base <small>emisiones consolidadas del ciclo anterior, por categoría y por fuente</small></h3><div class="cuerpo">';
+ h+='<p>Se declaran las emisiones del ciclo con el que se compara este inventario. Pueden escribirse a mano o tomarse de un reporte o documento interno que la IA lee; en ese caso las cifras se revisan antes de guardarlas.</p>';
+ h+='<div class="campos"><div class="campo"><label for="ab-anio">Ciclo del año base</label><input id="ab-anio" type="text" data-ab-anio="1" value="'+esc(A.anio||S.perfil.anioBase||'')+'"'+(ed?'':' disabled')+'></div>'+
+  '<div class="campo ancho"><label>Origen de las cifras</label><p style="margin:6px 0">'+(A.origen==='ia'?('Leídas por la IA de «'+esc(A.doc||'')+'» el '+esc(A.fecha||'')+(A.quien?', confirmadas por '+esc(A.quien):'')):(tB>0?'Escritas a mano'+(A.quien?' por '+esc(A.quien):''):'Todavía no se han declarado'))+'</p></div></div>';
+ if(ed)h+='<div class="acciones"><button type="button" class="primario" data-ab-elegir="1">Leer con IA un reporte o documento interno</button><button type="button" class="mini" data-ab-add="1">Agregar fuente a mano</button><input type="file" id="ab-file" data-ab-file="1" accept=".pdf,.xlsx,.xls,.csv,.docx,.txt,.png,.jpg,.jpeg" hidden></div>';
+ if(AB_IA)h+=abVistaPrevia();
+ /* por categoría */
+ h+='<h4 style="margin:16px 0 6px">Por categoría</h4><table class="tg"><thead><tr><th>Categoría</th><th class="n">Año base, t CO₂e</th><th class="n">Período actual, t CO₂e</th><th class="n">Variación</th></tr></thead><tbody>'+
+  CATS.map(function(c){ var b=numDe(A.cats[c.n]), a=IV.T[c.n]||0, v=var_(b,a);
+   return '<tr><td>'+c.n+' · '+esc(c.t)+'</td><td class="n">'+(ed?'<input type="text" inputmode="decimal" style="width:120px;text-align:right" data-ab-cat="'+c.n+'" value="'+esc(A.cats[c.n]==null?'':A.cats[c.n])+'">':(b>0?fmt(b,2):'—'))+'</td><td class="n">'+fmt(a,2)+'</td><td class="n">'+(v==null?'—':((v>=0?'+':'')+fmt(v,1)+' %'))+'</td></tr>'; }).join('')+
+  '<tr class="tg-total"><td>Total</td><td class="n">'+fmt(tB,2)+'</td><td class="n">'+fmt(IV.bruto,2)+'</td><td class="n">'+(tB>0?((IV.bruto>=tB?'+':'')+fmt((IV.bruto-tB)/tB*100,1)+' %'):'—')+'</td></tr></tbody></table>';
+ /* por fuente */
+ h+='<h4 style="margin:16px 0 6px">Por fuente</h4><table class="tg"><thead><tr><th>Fuente</th><th>Categoría</th><th class="n">t CO₂e</th>'+(ed?'<th></th>':'')+'</tr></thead><tbody>'+
+  (A.fuentes.length?A.fuentes.map(function(x,i){ return '<tr><td>'+(ed?'<input type="text" style="width:100%;box-sizing:border-box" data-ab-f="'+i+'" data-campo="et" value="'+esc(x.et||'')+'">':esc(x.et||''))+'</td><td>'+(ed?'<select data-ab-f="'+i+'" data-campo="cat">'+[1,2,3,4,5,6].map(function(n){ return '<option'+(String(x.cat)===String(n)?' selected':'')+'>'+n+'</option>'; }).join('')+'</select>':esc(String(x.cat||'')))+'</td><td class="n">'+(ed?'<input type="text" inputmode="decimal" style="width:110px;text-align:right" data-ab-f="'+i+'" data-campo="t" value="'+esc(x.t==null?'':x.t)+'">':fmt(numDe(x.t),2))+'</td>'+(ed?'<td><button type="button" class="mini" data-ab-del="'+i+'">Quitar</button></td>':'')+'</tr>'; }).join(''):'<tr><td colspan="'+(ed?4:3)+'">Sin fuentes declaradas.</td></tr>')+
+  '</tbody></table>'+(ed?'<div class="acciones"><button type="button" class="mini" data-ab-add="1">Agregar fuente</button></div>':'');
+ if(A.fuentes.length&&tB>0&&Math.abs(tF-tB)>0.01*tB)h+='<p class="aviso">La suma de las fuentes ('+fmt(tF,2)+' t) no coincide con la suma de las categorías ('+fmt(tB,2)+' t). Revise que estén todas las fuentes o corrija la cifra que no corresponda.</p>';
+ return h+'</div></div>';
+}
+function abVistaPrevia(){
+ var X=AB_IA;
+ if(X.leyendo)return '<p class="aviso"><span class="aic-gira"></span> Leyendo «'+esc(X.nombre)+'»… En unos segundos aparecen las cifras para revisarlas.</p>';
+ if(X.error)return '<p class="aviso">No se pudo leer «'+esc(X.nombre)+'»: '+esc(X.error)+'. Puede escribir las cifras a mano.</p><div class="acciones"><button type="button" class="mini" data-ab-descartar="1">Cerrar</button></div>';
+ var r=X.r, tc=0; for(var c=1;c<=6;c++)tc+=numDe(r.cats[c])||0;
+ return '<div class="aviso" style="margin-top:10px"><b>Cifras leídas de «'+esc(X.nombre)+'»'+(r.anio?', ciclo '+esc(r.anio):'')+'.</b> Revíselas antes de guardarlas.'+
+  '<table class="tg" style="margin-top:8px"><thead><tr><th>Categoría</th><th class="n">t CO₂e</th></tr></thead><tbody>'+CATS.map(function(c){ var v=numDe(r.cats[c.n]); return '<tr><td>'+c.n+' · '+esc(c.t)+'</td><td class="n">'+(v>0?fmt(v,2):'—')+'</td></tr>'; }).join('')+'<tr class="tg-total"><td>Total</td><td class="n">'+fmt(tc,2)+'</td></tr></tbody></table>'+
+  (r.fuentes.length?('<p style="margin:8px 0 4px">'+plural(r.fuentes.length,'fuente leída','fuentes leídas')+': '+esc(r.fuentes.slice(0,12).map(function(x){ return x.et+' ('+fmt(numDe(x.t),2)+' t)'; }).join('; '))+(r.fuentes.length>12?'…':'')+'</p>'):'')+
+  (r.obs?'<p class="pista">'+esc(r.obs)+'</p>':'')+
+  '<div class="acciones"><button type="button" class="primario" data-ab-aplicar="1">Guardar como año base</button><button type="button" class="mini" data-ab-descartar="1">Descartar</button></div></div>';
+}
+function abPrompt(){
+ return 'Lee este reporte o documento interno de emisiones de gases de efecto invernadero de una organización. Extrae el inventario consolidado del ciclo que informa. Responde solo con un objeto JSON con esta forma: '+
+  '{"anio":"","periodo":"","categorias":{"1":"","2":"","3":"","4":"","5":"","6":""},"fuentes":[{"fuente":"","categoria":"","tco2e":""}],"total":"","observacion":""}. '+
+  'Reglas: las cifras van en toneladas de CO2 equivalente; si el documento las da en kilogramos, divídelas entre 1000. Las categorías son las de ISO 14064-1 (1 directas, 2 energía importada, 3 transporte, 4 productos usados, 5 uso de los productos, 6 otras); si el documento usa alcances del GHG Protocol, el alcance 1 es la categoría 1, el alcance 2 la categoría 2 y el alcance 3 se reparte entre 3 a 6 según la fuente; si no se puede repartir, ponlo en la 4 y dilo en observacion. '+
+  'No sumes el CO2 biogénico ni restes remociones. No inventes cifras: si un dato no está, déjalo vacío. Números simples, con punto decimal y sin separador de miles.';
+}
+async function abLeerIA(file){
+ AB_IA={nombre:file.name,leyendo:true}; pintar();
+ try{
+  if(!lecDisponible()&&CAP.api!==true){ try{ await capComprobarApi(); }catch(e){} }
+  var lector=capLector(), imgs=await aicImagenes(file), txt='';
+  if(!imgs.length&&aicEsTexto(file.name))txt=await aicTexto(file);
+  if(!lector||(!imgs.length&&!txt))throw new Error('este tipo de archivo no se puede leer o el lector no está disponible');
+  var r;
+  if(lector==='claude')r=await LEC.fn.json(abPrompt()+(txt?'\n\nCONTENIDO DEL ARCHIVO (texto):\n'+txt:''),{images:imgs,modelTier:'default',cache:false});
+  else { var urls=[]; for(var i=0;i<imgs.length;i++)urls.push(await capDataURL(imgs[i]));
+   var resp=await fetch(ARR_BASE+'/api/leer-factura',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({imagenes:urls,texto:txt,instruccion:abPrompt(),calidad:'alta'})});
+   var o=await resp.json().catch(function(){ return null; }); if(!resp.ok||!o||!o.ok)throw new Error((o&&o.text)||('el servicio respondió '+resp.status)); r=o.datos; }
+  r=r||{}; var cats={}, C=r.categorias||{};
+  for(var c=1;c<=6;c++){ var v=aicNum(C[c]!=null?C[c]:C[String(c)]); if(v>0)cats[c]=numTxt(v,3); }
+  var fu=(r.fuentes instanceof Array?r.fuentes:[]).slice(0,60).map(function(x){ x=x||{}; var ct=parseInt(x.categoria,10); return {et:String(x.fuente||'').slice(0,160),cat:(ct>=1&&ct<=6)?ct:4,t:numTxt(aicNum(x.tco2e)||0,3)}; }).filter(function(x){ return x.et&&numDe(x.t)>0; });
+  if(!Object.keys(cats).length&&!fu.length)throw new Error('el documento no trae cifras de emisiones por categoría ni por fuente');
+  if(!Object.keys(cats).length)fu.forEach(function(x){ cats[x.cat]=numTxt((numDe(cats[x.cat])||0)+numDe(x.t),3); });
+  AB_IA={nombre:file.name,r:{anio:String(r.anio||r.periodo||'').slice(0,40),cats:cats,fuentes:fu,obs:String(r.observacion||'').slice(0,400)}};
+ }catch(e){ AB_IA={nombre:file.name,error:(e&&e.message)||'no se pudo leer'}; }
+ pintar();
+}
 function vistaInvAb(){
  var h=cabModulo('invab','<p class="vista-sub">El período que cubre el inventario, el año contra el que se comparan los siguientes y qué obliga a recalcularlo.</p>');
  h+='<div class="tarjeta"><h3>Período y año base</h3><div class="cuerpo"><div class="campos">'+
@@ -9194,6 +9261,7 @@ function vistaInvAb(){
   campo('Umbral de significancia de las indirectas, en por ciento','perfil.significancia','number',(S.perfil.significancia==null?1:S.perfil.significancia))+
   campo('Umbral de materialidad, en por ciento','perfil.materialidad','number',(S.perfil.materialidad==null?5:S.perfil.materialidad))+
   '</div></div></div>';
+ h+=abTarjetaHTML();
  return h;
 }
 /* Dashboard del inventario ISO 14064-1 (14/12/2026): las mismas cajas del tablero de la huella, con las cifras del inventario */
@@ -9254,23 +9322,23 @@ function vistaInvSig(){
   '<div class="campos">'+campo('Umbral de significancia, % del inventario (magnitud media desde aquí)','perfil.significancia','number',U.baja)+campo('Umbral alto, % del inventario (magnitud alta)','perfil.sigAlta','number',U.alta)+campo('Puntos para ser significativa, de 6 a 18','perfil.sigPuntos','number',umb)+'</div></div></div>';
  /* matriz por fuente */
  var opt=function(k,c,v){ return ed?'<select data-sigf="'+esc(k)+'" data-c="'+c+'">'+[1,2,3].map(function(n){ return '<option'+(n===v?' selected':'')+'>'+n+'</option>'; }).join('')+'</select>':String(v); };
- h+='<div class="tarjeta"><h3>Evaluación por fuente <small>'+F.length+' fuentes indirectas con emisiones en el período</small></h3><div class="cuerpo"><div class="cx-tabla"><table class="tg sig-tab"><thead><tr><th>Fuente</th><th>Cat.</th><th class="n">t CO₂e</th><th class="n">%</th><th>Mag.</th><th>Infl.</th><th>Riesgo</th><th>Guía</th><th>Terc.</th><th>Pers.</th><th class="n">Puntos</th><th>Resultado</th><th>Revisada</th></tr></thead><tbody>';
- if(!F.length)h+='<tr><td colspan="13">No hay emisiones indirectas en el período.</td></tr>';
+ h+='<div class="tarjeta"><h3>Evaluación por fuente <small>'+F.length+' fuentes indirectas con emisiones en el período</small></h3><div class="cuerpo"><div class="cx-tabla"><table class="tg sig-tab"><thead><tr><th>Fuente</th><th class="n">Emisiones</th><th>Magnitud</th><th>Influencia</th><th>Riesgo</th><th>Guía sectorial</th><th>Tercerización</th><th>Personal</th><th>Resultado</th><th>Revisada</th></tr></thead><tbody>';
+ if(!F.length)h+='<tr><td colspan="10">No hay emisiones indirectas en el período.</td></tr>';
  F.forEach(function(x){
-  h+='<tr><td>'+esc(x.et)+'</td><td>'+x.cat+'</td><td class="n">'+fmt(x.t,2)+'</td><td class="n">'+fmt(x.pct,1)+'</td><td><b>'+x.p.mag+'</b></td>'+
+  h+='<tr><td>'+esc(x.et)+'<br><small>Categoría '+x.cat+'</small></td><td class="n">'+fmt(x.t,2)+' t<br><small>'+fmt(x.pct,1)+' % del total</small></td><td><b>'+x.p.mag+'</b></td>'+
    '<td>'+opt(x.key,'inf',x.p.inf)+'</td><td>'+opt(x.key,'rie',x.p.rie)+'</td><td>'+opt(x.key,'sec',x.p.sec)+'</td><td>'+opt(x.key,'ter',x.p.ter)+'</td><td>'+opt(x.key,'per',x.p.per)+'</td>'+
-   '<td class="n"><b style="color:'+sigColorPts(x.pts)+'">'+x.pts+'</b></td><td><span style="display:inline-block;padding:2px 8px;border-radius:10px;color:#fff;background:'+(x.sig?'#b3261e':'#2e7d4f')+'">'+(x.sig?'Significativa':'No significativa')+'</span></td>'+
+   '<td><b style="color:'+sigColorPts(x.pts)+'">'+x.pts+' de 18</b><br><span style="display:inline-block;margin-top:4px;padding:2px 8px;border-radius:10px;color:#fff;background:'+(x.sig?'#b3261e':'#2e7d4f')+'">'+(x.sig?'Significativa':'No significativa')+'</span></td>'+
    '<td>'+(ed?'<input type="checkbox" data-sigrev="'+esc(x.key)+'"'+(x.rev?' checked':'')+'>':(x.rev?'Sí':'No'))+'</td></tr>'+
-   '<tr class="sig-just"><td colspan="13">'+(ed?'<input type="text" style="width:100%" data-sigj="'+esc(x.key)+'" value="'+esc(x.justUsr)+'" placeholder="'+esc(x.justAuto)+'">':esc(x.just))+'</td></tr>';
+   '<tr class="sig-just"><td colspan="10">'+(ed?'<textarea rows="2" style="width:100%;box-sizing:border-box;resize:vertical" data-sigj="'+esc(x.key)+'" placeholder="'+esc(x.justAuto)+'">'+esc(x.justUsr)+'</textarea>':esc(x.just))+'</td></tr>';
  });
  h+='</tbody></table></div><p class="pista">La justificación se escribe sola con la calificación; si escribe otra, esa es la que va al informe. Marque «Revisada» cuando confirme los puntos de cada fuente.</p></div></div>';
  /* matriz gráfica magnitud × influencia */
  var cel={}; F.forEach(function(x){ (cel[x.p.mag+'|'+x.p.inf]=cel[x.p.mag+'|'+x.p.inf]||[]).push(x); });
  var lect={'3|3':'Significativa: gestionar y reducir','3|2':'Significativa: trabajar con proveedores','3|1':'Significativa: informar y comprometer a terceros','2|3':'Revisar: la organización puede actuar','2|2':'Revisar en el ciclo','2|1':'Seguimiento','1|3':'Baja magnitud, fácil de reducir','1|2':'Vigilar','1|1':'Declarar'};
- h+='<div class="tarjeta"><h3>Matriz magnitud × influencia <small>el color marca la prioridad: rojo lo más significativo</small></h3><div class="cuerpo"><table class="tg sig-mat" style="table-layout:fixed"><thead><tr><th style="width:120px"></th><th>Influencia baja (1)</th><th>Influencia media (2)</th><th>Influencia alta (3)</th></tr></thead><tbody>';
- [3,2,1].forEach(function(m){ h+='<tr><th>Magnitud '+['','baja','media','alta'][m]+' ('+m+')</th>'; [1,2,3].forEach(function(i){ var L=cel[m+'|'+i]||[], col=m===3?(i>=2?'#f6d5d2':'#fbe3cf'):(m===2?(i===3?'#fbe3cf':'#fbf0cc'):'#e3f1e7');
-  h+='<td style="vertical-align:top;background:'+col+'"><small><b>'+esc(lect[m+'|'+i])+'</b></small>'+(L.length?'<ul style="margin:6px 0 0 16px;padding:0">'+L.map(function(x){ return '<li>'+esc(x.et)+' · '+fmt(x.t,1)+' t'+(x.sig?' ★':'')+'</li>'; }).join('')+'</ul>':'')+'</td>'; }); h+='</tr>'; });
- h+='</tbody></table><p class="pista">★ fuente significativa.</p></div></div>';
+ h+='<div class="tarjeta"><h3>Matriz de magnitud e influencia <small>los colores van del rojo, lo más prioritario, al verde, lo que solo se declara</small></h3><div class="cuerpo"><table class="tg sig-mat" style="table-layout:fixed"><thead><tr><th style="width:120px"></th><th>Influencia baja</th><th>Influencia media</th><th>Influencia alta</th></tr></thead><tbody>';
+ [3,2,1].forEach(function(m){ h+='<tr><th>Magnitud '+['','baja','media','alta'][m]+'</th>'; [1,2,3].forEach(function(i){ var L=cel[m+'|'+i]||[], col=m===3?(i>=2?'#f6d5d2':'#fbe3cf'):(m===2?(i===3?'#fbe3cf':'#fbf0cc'):'#e3f1e7');
+  h+='<td style="vertical-align:top;background:'+col+'"><small><b>'+esc(lect[m+'|'+i])+'</b></small>'+(L.length?'<ul style="margin:6px 0 0 16px;padding:0">'+L.map(function(x){ return '<li>'+esc(x.et)+', '+fmt(x.t,1)+' t'+(x.sig?', significativa':'')+'</li>'; }).join('')+'</ul>':'')+'</td>'; }); h+='</tr>'; });
+ h+='</tbody></table><p class="pista">Cada fuente aparece en la casilla que le corresponde por su magnitud y por la influencia que la organización tiene sobre ella. Junto a las que resultaron significativas se indica así.</p></div></div>';
  /* decisión por categoría */
  h+='<div class="tarjeta"><h3>Decisión por categoría</h3><div class="cuerpo"><table class="tg"><thead><tr><th>Categoría</th><th class="n">t CO₂e</th><th>Fuentes significativas</th><th>¿Se informa?</th><th>Incluir aunque no sea significativa</th></tr></thead><tbody>'+
   CATS.filter(function(c){ return c.n>=3; }).map(function(c){ var sg=signifCat(c.n), t=IV.T[c.n]||0;
@@ -9318,7 +9386,7 @@ function contenido9311(){
   {l:'h',t:'Absorciones directas, si se cuantifican',ok:false,na:!IV.hayCtrl,donde:IV.hayCtrl?'Pendiente de informe aparte':'No se cuantifican: no hay fincas propias bajo control operacional'},
   {l:'i',t:'Explicación de las fuentes significativas excluidas',ok:!exSin.length,donde:'9.3 · Año base, recálculos y exclusiones'},
   {l:'j',t:'Emisiones indirectas separadas por categoría, en t CO₂e',ok:true,donde:'9.3 · Emisiones por categoría de fuente'},
-  {l:'k',t:'Año base histórico y su inventario',ok:txt(P.anioBase)&&txt(P.anioBaseJustif),donde:'9.3 · Año base, recálculos y exclusiones'},
+  {l:'k',t:'Año base histórico y su inventario',ok:txt(P.anioBase||(P.anioBaseInv&&P.anioBaseInv.anio))&&abTotal()>0,donde:'9.3 · Inventario del año base'},
   {l:'l',t:'Cambios y recálculos del año base o de datos históricos',ok:txt(P.politicaRecalculo),donde:'9.3 · Año base, recálculos y exclusiones'},
   {l:'m',t:'Enfoques de cuantificación y razones de su elección',ok:true,donde:'9.3 · Metodologías, factores y sus fuentes'},
   {l:'n',t:'Cambios en los enfoques de cuantificación',ok:true,donde:'9.3 · Año base, recálculos y exclusiones'},
@@ -15979,7 +16047,7 @@ function aicPresDe(mat){ presAsegura(); var r=-1; S.prod.pres.forEach(function(p
 function aicEmpHTML(q){
  var e=q.sug.empaque, ed=puedeEditar(), h='<div class="aic-prod"><b>Empaque exportado en el período</b><table class="rep-tabla"><tbody>';
  [['yute','yute','Sacos de yute'],['bb','pp','Big bags']].forEach(function(k){ if(!(e[k[0]]>0))return; var i=aicPresDe(k[1]), pr=i>=0?S.prod.pres[i]:null;
-  h+='<tr><td>'+k[2]+(pr?' → presentación «'+esc(pr.nom)+'»'+(String(pr.uds||'').trim()?' (hoy '+fmt(numDe(pr.uds),0)+')':''):' (no hay presentación con ese material)')+'</td><td class="n"><b>'+fmt(e[k[0]],0)+'</b></td></tr>'; });
+  h+='<tr><td>'+k[2]+(pr?', para la presentación «'+esc(pr.nom)+'»'+(String(pr.uds||'').trim()?' (hoy '+fmt(numDe(pr.uds),0)+')':''):' (no hay presentación con ese material)')+'</td><td class="n"><b>'+fmt(e[k[0]],0)+'</b></td></tr>'; });
  h+='</tbody></table>'+(e.calculo?'<p class="pista">Cómo se obtuvo: '+esc(e.calculo)+'</p>':'');
  return h+'<div class="aic-fu"><label><input type="checkbox" data-aic-emp="'+q.id+'"'+(ed?' checked':' disabled')+'> Al dar OK, anotar estas unidades en las presentaciones; los sacos de yute pasan al renglón «Sacos de yute» del inventario</label></div></div>';
 }
@@ -19901,7 +19969,7 @@ function repInforme14064(){
  var SF=sigFuentes(), SR=sigRevisadas();
  h+='<h2 class="rep-h2">5.2.4 · Evaluación de significancia de las emisiones indirectas</h2>';
  h+='<p class="rep-p">Cada fuente indirecta se calificó de 1 a 3 en seis criterios: magnitud, nivel de influencia, riesgo u oportunidad, guía sectorial, tercerización y participación del personal. Una fuente es significativa si su magnitud es alta (igual o mayor al '+fmt(sigUmbrales().alta,1)+' % del inventario) o si suma '+sigUmbralPuntos()+' puntos o más de 18. Una categoría se informa si tiene al menos una fuente significativa. Fuentes revisadas por el responsable: '+SR.rev+' de '+SR.n+'. El método se describe en el procedimiento JJG-ARR-POE-001 del Sistema de Gestión.</p>';
- h+=tabla(['Fuente','Cat.','t CO₂e','%','Mag.','Infl.','Riesgo','Guía','Terc.','Pers.','Puntos','Resultado','Justificación'],SF.map(function(x){ return [x.et,String(x.cat),fmt(x.t,2),fmt(x.pct,1),String(x.p.mag),String(x.p.inf),String(x.p.rie),String(x.p.sec),String(x.p.ter),String(x.p.per),String(x.pts),x.sig?'Significativa':'No significativa',x.just+(x.rev?'':' (pendiente de revisión)')]; }));
+ h+=tabla(['Fuente','Categoría','t CO₂e','%','Magnitud','Influencia','Riesgo','Guía sectorial','Tercerización','Personal','Puntos','Resultado','Justificación'],SF.map(function(x){ return [x.et,String(x.cat),fmt(x.t,2),fmt(x.pct,1),String(x.p.mag),String(x.p.inf),String(x.p.rie),String(x.p.sec),String(x.p.ter),String(x.p.per),String(x.pts),x.sig?'Significativa':'No significativa',x.just+(x.rev?'':' (pendiente de revisión)')]; }));
  h+='<p class="rep-p">Enfoque de control operacional: las fincas de los productores proveedores no son de la organización, de modo que la aplicación de compost y las demás emisiones que ocurren en ellas se informan como indirectas, en la categoría 4, bienes comprados'+(IV.fincasFuera?(' ('+plural(IV.fincasFuera,'ficha de finca','fichas de finca')+')'):'')+'. El compostaje en la compostera de la organización sí es directo, categoría 1. Criterios de significancia aplicados a las categorías 3 a 6: '+esc(SIGNIF_CRIT.toLowerCase())+'.</p>';
  h+=figCaja(figBarras(CATS.map(function(c){ return {et:'Categoría '+c.n,v:T[c.n]||0,txt:fmt(T[c.n]||0,2)+' t'}; }),
    {tit:'Emisiones por categoría de fuente (clasificación ISO 14064-1), en toneladas de CO₂ equivalente'}),
@@ -19937,6 +20005,12 @@ function repInforme14064(){
   ['Política de recálculo',S.perfil.politicaRecalculo||'sin declarar'],
   ['Umbral de materialidad',fmt(umbralMaterialidad(),1)+' por ciento'],
   ['Umbral de significancia de indirectas',fmt(numDe(S.perfil.significancia)||1,1)+' por ciento']]);
+ var ABr=abDatos(), tAB=abTotal(ABr), IVb=inventario14064();
+ h+='<h2 class="rep-h2">9.3 · Inventario del año base</h2>';
+ if(tAB>0){ h+=tabla(['Categoría','Año base '+(ABr.anio||S.perfil.anioBase||''),'Período actual','Variación'],CATS.map(function(c){ var b=numDe(ABr.cats[c.n]), a=IVb.T[c.n]||0; return [c.n+' · '+c.t,b>0?fmt(b,2):'—',fmt(a,2),b>0?((a>=b?'+':'')+fmt((a-b)/b*100,1)+' %'):'—']; }).concat([['Total',fmt(tAB,2),fmt(IVb.bruto,2),((IVb.bruto>=tAB?'+':'')+fmt((IVb.bruto-tAB)/tAB*100,1)+' %')]]));
+  if(ABr.fuentes.length)h+=tabla(['Fuente del año base','Categoría','t CO₂e'],ABr.fuentes.map(function(x){ return [x.et,String(x.cat),fmt(numDe(x.t),2)]; }));
+  h+='<p class="rep-p">'+(ABr.origen==='ia'?('Las cifras del año base se tomaron de «'+esc(ABr.doc||'')+'» con lectura asistida y las confirmó el responsable'+(ABr.quien?' ('+esc(ABr.quien)+')':'')+'.'):'Las cifras del año base las declaró el responsable del inventario.')+' Las emisiones se comparan en toneladas de CO₂ equivalente con la misma clasificación por categorías.</p>'; }
+ else h+='<p class="rep-nota">El inventario del año base todavía no está declarado.</p>';
  var RC=recalculos();
  h+='<h3 class="rep-h3">Recálculos del período</h3>';
  h+=tabla(['Causa','Se conoció','Efecto, t CO₂e','Frente a la materialidad','Decisión'],
@@ -35655,6 +35729,23 @@ document.addEventListener('change',function(ev){ var t=ev.target; if(!t||!t.data
   else if(t.dataset.sigrev){ antes=g.rev?'revisada':'pendiente'; g.rev=!!t.checked; despues=g.rev?'revisada':'pendiente'; que='revisión · '+k; }
   else { antes=g.just||''; g.just=String(t.value||'').slice(0,600); despues=g.just; que='justificación · '+k; } }
  marcar('org/perfil'); anotar('dato','ISO 14064-1 · matriz de significancia · '+que,antes,despues,''); try{ limpiarMemo(); tocaEstado(); }catch(e){} guardarLocal(); pintar(); });
+document.addEventListener('change',function(ev){ var t=ev.target; if(!t||!t.dataset)return;
+ if(t.dataset.abFile){ var f=t.files&&t.files[0]; t.value=''; if(f&&puedeEditar())abLeerIA(f); return; }
+ if(!(t.dataset.abCat||t.dataset.abF!=null&&t.dataset.abF!==undefined&&t.dataset.campo||t.dataset.abAnio))return; if(!puedeEditar())return;
+ var A=abDatos(), antes;
+ if(t.dataset.abAnio){ antes=A.anio||''; A.anio=String(t.value||'').slice(0,40); abGuardar('ciclo',antes,A.anio); }
+ else if(t.dataset.abCat){ var c=t.dataset.abCat; antes=A.cats[c]||''; var v=numDe(t.value); if(String(t.value).trim()==='')delete A.cats[c]; else A.cats[c]=isFinite(v)?numTxt(v,3):''; if(!A.origen)A.origen='manual'; A.quien=quienEdita(); abGuardar('categoría '+c,antes,A.cats[c]||''); }
+ else { var x=A.fuentes[+t.dataset.abF]; if(!x)return; var k=t.dataset.campo; antes=x[k]||''; x[k]=k==='t'?numTxt(numDe(t.value)||0,3):(k==='cat'?(+t.value||4):String(t.value||'').slice(0,160)); A.quien=quienEdita(); abGuardar('fuente · '+(x.et||''),antes,x[k]); }
+ pintar(); });
+document.addEventListener('click',function(ev){ var e2=ev.target.closest&&ev.target.closest('[data-ab-elegir]'); if(e2){ var fi=document.getElementById('ab-file'); if(fi)fi.click(); return; } });
+document.addEventListener('click',function(ev){ var b=ev.target.closest&&ev.target.closest('[data-ab-add],[data-ab-del],[data-ab-aplicar],[data-ab-descartar]'); if(!b)return; ev.preventDefault();
+ if(b.dataset.abDescartar){ AB_IA=null; pintar(); return; }
+ if(!puedeEditar())return; var A=abDatos();
+ if(b.dataset.abAdd){ A.fuentes.push({et:'',cat:4,t:''}); abGuardar('fuente agregada','',''); }
+ else if(b.dataset.abDel){ var x=A.fuentes.splice(+b.dataset.abDel,1)[0]; abGuardar('fuente quitada',x?(x.et+' '+x.t):'',''); }
+ else if(b.dataset.abAplicar&&AB_IA&&AB_IA.r){ var antes=fmt(abTotal(A),2)+' t'; A.cats=JSON.parse(JSON.stringify(AB_IA.r.cats)); A.fuentes=JSON.parse(JSON.stringify(AB_IA.r.fuentes)); if(AB_IA.r.anio)A.anio=AB_IA.r.anio; A.origen='ia'; A.doc=AB_IA.nombre; A.fecha=hoy(); A.quien=quienEdita();
+  abGuardar('cifras leídas por la IA de «'+AB_IA.nombre+'» y confirmadas',antes,fmt(abTotal(A),2)+' t'); AB_IA=null; msg('Año base guardado'); }
+ pintar(); });
 document.addEventListener('click',function(ev){ var b=ev.target.closest&&ev.target.closest('[data-abrir-rep]'); if(!b)return; ev.preventDefault(); try{ abrirModal(b.getAttribute('data-abrir-rep')); }catch(e){ msg('No se pudo abrir el informe: '+((e&&e.message)||e)); } });
 document.addEventListener('change',function(ev){ var t=ev.target; if(!t||!t.dataset)return; var c=t.dataset.signif||t.dataset.signifJ; if(!c||!puedeEditar())return;
  S.perfil.signif14064=S.perfil.signif14064||{}; var o=S.perfil.signif14064[c]=S.perfil.signif14064[c]||{}; var antes=t.dataset.signif?(o.inc||'Sí'):(o.just||'');
@@ -38389,6 +38480,7 @@ window.__nucleo=(function(){ var O={
   return o; },
  sigCaso:function(){ limpiarMemo(); tocaEstado(); return sigFuentes().map(function(x){ return {key:x.key,cat:x.cat,sig:x.sig,pts:x.pts,p:x.p}; }); },
  sigRev:function(){ limpiarMemo(); return sigRevisadas(); },
+ abDatos:function(){ return JSON.parse(JSON.stringify(abDatos())); },
  invCaso:function(){ limpiarMemo(); tocaEstado(); var IV=inventario14064(); return {modo:normaEst(),T:IV.T.slice(),total:IV.total,fuera:IV.fuera,bruto:IV.bruto,cons:consolidacion(),fincasFuera:IV.fincasFuera,esq:esqActivo('i14064')}; },
  compostCaso:function(){ var v=S.beneficio.valores, a=v.n_compost_fincas, b=v.fincas_c1; v.n_compost_fincas='1000'; v.fincas_c1='10'; limpiarMemo(); tocaEstado(); var T=porCategoria().slice(); var lc=capLinea('org','n_compost_fincas'), lf=capLinea('org','fincas_c1'); var o={T:T,tc:tco2Linea(lc,'org',null),tf:tco2Linea(lf,'org',null)}; if(a==null)delete v.n_compost_fincas; else v.n_compost_fincas=a; if(b==null)delete v.fincas_c1; else v.fincas_c1=b; limpiarMemo(); tocaEstado(); return o; },
  unidadAsociada:function(){ nuevaUnidadOp({nombre:'La Esperanza',tipo:'Unidad productiva asociada',control:'Sí',incluida:'Sí',razon:'prueba'}); limpiarMemo(); tocaEstado(); return coherenciaConsolidacion(); },

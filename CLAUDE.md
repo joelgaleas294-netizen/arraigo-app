@@ -21,6 +21,9 @@ como borrador y no declara conformidad.
 - Las fincas de los productores no son de la organización: la aplicación de compost y todo lo que ocurre en ellas es
   indirecto, categoría 4 (`catInv()`). Solo una finca propia o arrendada, declarada como unidad operativa con control
   «Sí», pasa a la categoría 1. El compostaje en la compostera de la organización es directo, categoría 1.
+- Año base: en «Período, año base y recálculo» se declara el inventario del ciclo anterior por categoría y por fuente,
+  a mano o leído por la IA de un reporte o documento interno (`abLeerIA`), con confirmación antes de guardar; va al
+  informe (literal k) y se compara con el período actual.
 - Categorías 3 a 6 según la matriz de significancia (cláusula 5.2.4, POE-001); CO₂ biogénico aparte (anexo D).
 - El flujograma de emisiones va siempre en el inventario, igual que en la huella: en el menú «Definir el inventario» y
   como apartado del informe ISO 14064-1, para dar contexto al lector y al verificador.
@@ -39,6 +42,13 @@ como borrador y no declara conformidad.
   la media es referencia. Una parcela abierta no entra en resultados, toneladas del proyecto ni informe.
 - Meta de error del estudio por defecto ± 10 % (`bioMetaU()`). En el mapa, el color por existencias usa verdes; el rojo
   queda para las emisiones.
+
+## Textos de pantalla y documentos (14/12/2026, pedido de Joel Galeas)
+- Redacción humanizada y natural, en español, como la escribiría una persona: palabras completas en encabezados (nada de
+  «Mag.», «Infl.»), sin símbolos decorativos ni de código (estrellas ★, flechas →, ×) en lo que ve el usuario.
+- Todo texto y toda tabla deben caber en el panel de la vista sin cortarse ni obligar a desplazar a lo ancho en una
+  pantalla de computadora: agrupar columnas, permitir saltos de línea en los encabezados y usar campos de varias líneas
+  para las justificaciones.
 
 ## Pruebas
 - `pruebas/medicion2026-panel.cjs`, `pruebas/inventario-14064.cjs`, `pruebas/biomasa-informe-14064-2.cjs`, `pruebas/yute-consolidado.cjs` y el resto de
