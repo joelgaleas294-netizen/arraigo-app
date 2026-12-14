@@ -8992,13 +8992,21 @@ function ponerNorma(n){
  try{ limpiarMemo(); tocaEstado(); }catch(e){}
 }
 function neTxt(t){ return String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]/g,''); }
-/* Una finca está bajo control operacional si figura como unidad operativa con control «Sí» e incluida «Sí». */
+/* Una finca está bajo control operacional solo si es de la organización: figura como unidad operativa propia o
+   arrendada, con control «Sí» e incluida «Sí». Las fincas de los productores proveedores (unidad productiva asociada)
+   no lo están: la aplicación de compost y todo lo que ocurre en ellas es indirecto, categoría 4 (14/12/2026). */
+var UOP_PROPIAS=/propia|arrendad/i;
+function uopEsFincaProductor(u){ return /productiva asociada|productor/i.test(String(u&&u.tipo||'')); }
 function fincaControlada(fid){
  var f=(S.fincas||[]).filter(function(x){ return x.id===fid; })[0]; if(!f)return false;
  var n1=neTxt(f.nombre), n2=neTxt(f.codigo);
- return unidadesOp().some(function(u){ var nu=neTxt(u.nombre); return String(u.control)==='Sí'&&String(u.incluida)==='Sí'&&nu&&(nu===n1||nu===n2); });
+ return unidadesOp().some(function(u){ var nu=neTxt(u.nombre); return String(u.control)==='Sí'&&String(u.incluida)==='Sí'&&UOP_PROPIAS.test(String(u.tipo||''))&&!uopEsFincaProductor(u)&&nu&&(nu===n1||nu===n2); });
 }
-function catInv(l,cat,fid,c){ if(!c||!modoInv())return c; if(cat==='finca'&&!fincaControlada(fid))return 4; return c; }
+function hayFincaPropia(){ return (S.fincas||[]).some(function(f){ return fincaControlada(f.id); }); }
+/* En el inventario: lo de las fincas de productores va a la categoría 4; el agregado «Fincas bajo control operacional»
+   también, salvo que la organización tenga fincas propias declaradas. */
+var LINEAS_FINCA_ORG={fincas_c1:1,n_compost_fincas:1};
+function catInv(l,cat,fid,c){ if(!c||!modoInv())return c; if(cat==='finca'&&!fincaControlada(fid))return 4; if(cat==='org'&&l&&LINEAS_FINCA_ORG[l.id]&&!hayFincaPropia())return 4; return c; }
 var SIGNIF_CRIT='Magnitud frente al umbral de significancia, nivel de influencia de la organización, riesgo u oportunidad, y exigencia de clientes, compradores o del sector';
 function signifCat(c){ var o=((S.perfil||{}).signif14064||{})[String(c)]||{}; return {inc:o.inc==='No'?'No':'Sí',just:String(o.just||'')}; }
 function tarjetaInv14064(){
@@ -9016,7 +9024,7 @@ function tarjetaInv14064(){
   '<tr class="tot"><td></td><td><b>Total informado</b></td><td class="n"><b>'+fmt(IV.total,2)+'</b></td><td></td><td></td><td>'+(IV.fuera>0?fmt(IV.fuera,2)+' t CO₂e no significativas quedan fuera del total y se declaran':'')+'</td></tr></tbody></table>';
  var av=[];
  if(inc.length)av.push('Consolidación: '+inc.join('; ')+'.');
- if(IV.fincasFuera)av.push(IV.fincasFuera+' ficha'+(IV.fincasFuera===1?'':'s')+' de finca sin control operacional declarado: sus emisiones se clasifican en la categoría 4. Si una finca es de la organización, declárela como unidad operativa con el mismo nombre o código y control «Sí».');
+ av.push('Fincas de productores: la aplicación de compost y las demás emisiones de esas fincas son indirectas y se informan en la categoría 4, porque las fincas no son de la organización'+(IV.fincasFuera?(' ('+plural(IV.fincasFuera,'ficha de finca','fichas de finca')+')'):'')+'.');
  h+='<ul class="pista">'+av.map(function(x){ return '<li>'+esc(x)+'</li>'; }).join('')+'</ul>';
  h+='<div class="acciones"><button type="button" data-vista="invlim">Enfoque y unidades operativas</button><button type="button" data-abrir-rep="informe14064">Informe ISO 14064-1</button></div>';
  return h+'</div></div></div>';
@@ -9062,7 +9070,7 @@ function vistaInvLim(){
  var F=S.fincas||[];
  if(F.length)h+='<div class="tarjeta"><h3>Fichas de finca y su categoría</h3><div class="cuerpo"><table class="tg"><thead><tr><th>Finca</th><th>¿Bajo control operacional?</th><th>Categoría de sus emisiones</th></tr></thead><tbody>'+
   F.map(function(f){ var c=fincaControlada(f.id); return '<tr><td>'+esc((f.codigo||'')+(f.nombre?' · '+f.nombre:''))+'</td><td>'+(c?'Sí, declarada como unidad operativa':'No')+'</td><td>'+(c?'1 · directas':'4 · bienes comprados')+'</td></tr>'; }).join('')+
-  '</tbody></table><p class="pista">Para que una finca cuente como propia, declárela arriba como unidad operativa con el mismo nombre o código y control «Sí».</p></div></div>';
+  '</tbody></table><p class="pista">Las fincas de los productores no son de la organización: la aplicación de compost y todo lo que ocurre en ellas se informa como indirecto, en la categoría 4. Solo una finca propia o arrendada, declarada arriba con el mismo nombre o código, tipo «Finca propia» y control «Sí», pasa a la categoría 1.</p></div></div>';
  return h;
 }
 function vistaInvAb(){
@@ -9131,6 +9139,33 @@ function vistaInvCat(){
    L.map(function(x){ return '<tr><td>'+esc(x.et)+'</td><td class="n">'+fmt(x.t,2)+'</td></tr>'; }).join('')+'</tbody></table>'; });
  return h+'</div></div>';
 }
+function contenido9311(){
+ var P=S.perfil||{}, PI=periodoInv(), C=consolidacionNom(consolidacion()), F=firmas(), sinJ=[3,4,5,6].filter(function(c){ return !signifCat(c).just.trim(); });
+ var IV=inventario14064(), EX=exclusiones(), exSin=EX.filter(function(x){ return !String(x.razon||'').trim(); });
+ var inc=null; try{ inc=incResumen(); }catch(e){}
+ var txt=function(v){ return !!String(v||'').trim(); };
+ return [
+  {l:'a',t:'Descripción de la organización informante',ok:txt(P.organizacion)&&txt(P.descripcion),donde:'9.3 · La organización informante'},
+  {l:'b',t:'Persona o entidad responsable del informe',ok:txt(F.apruebaN),donde:'9.3 · La organización informante'},
+  {l:'c',t:'Período que cubre el informe',ok:!!PI.completo,donde:'9.3 · Período del inventario'},
+  {l:'d',t:'Documentación de los límites de la organización',ok:!!C&&txt(P.consolidacionJustif)&&unidadesOp().length>0,donde:'9.3 · Enfoque de consolidación y límites'},
+  {l:'e',t:'Límites de informe y criterios de significancia de las indirectas',ok:!sinJ.length,donde:'9.3 · Emisiones por categoría de fuente'},
+  {l:'f',t:'Emisiones directas por gas (CO₂, CH₄, N₂O, NF₃, SF₆ y otros fluorados), en t CO₂e',ok:true,donde:'9.3 · Emisiones por gas'},
+  {l:'g',t:'Tratamiento del CO₂ biogénico y su cifra por separado',ok:true,donde:'9.3 · Dióxido de carbono biogénico'},
+  {l:'h',t:'Absorciones directas, si se cuantifican',ok:false,na:!IV.hayCtrl,donde:IV.hayCtrl?'Pendiente de informe aparte':'No se cuantifican: no hay fincas propias bajo control operacional'},
+  {l:'i',t:'Explicación de las fuentes significativas excluidas',ok:!exSin.length,donde:'9.3 · Año base, recálculos y exclusiones'},
+  {l:'j',t:'Emisiones indirectas separadas por categoría, en t CO₂e',ok:true,donde:'9.3 · Emisiones por categoría de fuente'},
+  {l:'k',t:'Año base histórico y su inventario',ok:txt(P.anioBase)&&txt(P.anioBaseJustif),donde:'9.3 · Año base, recálculos y exclusiones'},
+  {l:'l',t:'Cambios y recálculos del año base o de datos históricos',ok:txt(P.politicaRecalculo),donde:'9.3 · Año base, recálculos y exclusiones'},
+  {l:'m',t:'Enfoques de cuantificación y razones de su elección',ok:true,donde:'9.3 · Metodologías, factores y sus fuentes'},
+  {l:'n',t:'Cambios en los enfoques de cuantificación',ok:true,donde:'9.3 · Año base, recálculos y exclusiones'},
+  {l:'o',t:'Factores de emisión y absorción utilizados',ok:true,donde:'9.3 · Metodologías, factores y sus fuentes'},
+  {l:'p',t:'Efecto de la incertidumbre en la exactitud, por categoría',ok:!!inc,donde:'9.3 · Incertidumbre'},
+  {l:'q',t:'Descripción y resultados de la evaluación de la incertidumbre',ok:!!inc,donde:'9.3 · Incertidumbre'},
+  {l:'r',t:'Declaración de que el informe se preparó conforme a ISO 14064-1',ok:true,donde:'9.3.1 r · Declaración de conformidad'},
+  {l:'s',t:'Si el inventario fue verificado, tipo de verificación y nivel de aseguramiento',ok:true,donde:'9.3 · Verificación'},
+  {l:'t',t:'Potenciales de calentamiento global usados y su fuente',ok:true,donde:'9.3 · Emisiones por gas'}];
+}
 function inventario14064(){
  var T=porCategoria(), inc={}, total=0, fuera=0, bruto=0;
  for(var c=1;c<=6;c++){ inc[c]=(c<=2)||signifCat(c).inc==='Sí'; bruto+=T[c]||0; if(inc[c])total+=T[c]||0; else fuera+=T[c]||0; }
@@ -9152,11 +9187,11 @@ function porCategoria(){
   });
   t[catInv(null,'finca',f.id,1)]+=emisPodasDe(f.id);
  });
- t[(modoInv()&&!(S.fincas||[]).some(function(f){ return fincaControlada(f.id); }))?4:1]+=emisCultivoTotal();
+ t[(modoInv()&&!hayFincaPropia())?4:1]+=emisCultivoTotal();
  lineasDe('org').forEach(function(l){
   var v=tco2Linea(l,'org',null);
-  if(l.tipo!=='r')t[l.cat]+=v;
-  var v2=tco2Linea2(l,'org',null); if(v2&&l.cat2)t[l.cat2]+=v2;
+  if(l.tipo!=='r')t[catInv(l,'org',null,l.cat)]+=v;
+  var v2=tco2Linea2(l,'org',null); if(v2&&l.cat2)t[catInv(l,'org',null,l.cat2)]+=v2;
  });
  return t;
 }
@@ -12719,6 +12754,8 @@ function coherenciaConsolidacion(){
   var inc=String(u.incluida||'')==='Sí';
   if(c==='control_operacional'&&inc&&String(u.control||'')!=='Sí')
    out.push('la unidad '+(u.nombre||'sin nombre')+' está incluida bajo control operacional sin control declarado');
+  if(c==='control_operacional'&&uopEsFincaProductor(u)&&String(u.control||'')==='Sí')
+   out.push('la unidad '+(u.nombre||'sin nombre')+' es finca de productor y figura con control: las fincas de productores no están bajo control operacional de la organización y sus emisiones van a la categoría 4');
   if(c==='control_financiero'&&inc&&String(u.control||'')!=='Sí')
    out.push('la unidad '+(u.nombre||'sin nombre')+' está incluida bajo control financiero sin control declarado');
   if(c==='participacion'&&inc&&!(numDe(u.part)>0))
@@ -16452,7 +16489,7 @@ function tarjetaUnidadesOp(){
  if(puedeGestionar()){
   h+='<div class="campos" style="margin-top:14px">'+
    '<div class="campo ancho"><label for="uo-n">Nombre de la unidad</label><input id="uo-n" type="text" placeholder="Beneficio húmedo central de Corquín"></div>'+
-   '<div class="campo"><label for="uo-t">Tipo</label><select id="uo-t"><option>Instalación propia</option><option>Unidad productiva asociada</option><option>Operación arrendada</option><option>Servicio contratado</option><option>Empresa vinculada</option></select></div>'+
+   '<div class="campo"><label for="uo-t">Tipo</label><select id="uo-t"><option>Instalación propia</option><option>Finca propia</option><option>Unidad productiva asociada</option><option>Operación arrendada</option><option>Servicio contratado</option><option>Empresa vinculada</option></select></div>'+
    '<div class="campo"><label for="uo-p">País</label><input id="uo-p" type="text" value="'+esc(String(S.perfil.pais||''))+'"></div>'+
    '<div class="campo"><label for="uo-c">¿Hay control?</label><select id="uo-c"><option>Sí</option><option>No</option></select></div>'+
    '<div class="campo"><label for="uo-pa">Participación, en por ciento</label><input id="uo-pa" type="text" inputmode="decimal" data-num="1" value="100"></div>'+
@@ -19616,6 +19653,14 @@ function repInforme14064(){
  var h=encabezadoRep('Informe del inventario de gases de efecto invernadero',
    'Recorrido de la cláusula 9 de ISO 14064-1:2018 · '+PI.texto);
  h+=seccionResumenPry();
+ /* 14/12/2026: regla de la plataforma: cada informe sigue la estructura de la norma que aplica. El del inventario
+    recorre el contenido obligatorio de ISO 14064-1:2018, cláusula 9.3.1, literal por literal; el de producto sigue
+    ISO 14067:2018, cláusula 7. */
+ var C931=contenido9311();
+ h+='<h2 class="rep-h2">Contenido obligatorio del informe · ISO 14064-1:2018, cláusula 9.3.1</h2>';
+ h+=tabla(['Literal','Contenido que exige la norma','Estado','Dónde está en este informe'],C931.map(function(x){ return [x.l,x.t,x.ok?'Incluido':(x.na?'No aplica':'Falta'),x.donde]; }));
+ var c931f=C931.filter(function(x){ return !x.ok&&!x.na; });
+ h+='<p class="rep-nota">'+(c931f.length?('Faltan '+plural(c931f.length,'literal','literales')+' de la cláusula 9.3.1 ('+c931f.map(function(x){return x.l;}).join(', ')+'). Mientras falten, este documento es un borrador y no puede declararse conforme con ISO 14064-1.'):'El informe contiene todos los literales obligatorios de la cláusula 9.3.1 de ISO 14064-1:2018.')+'</p>';
  var M79=contenidoM79(), m79f=M79.filter(function(x){return !x.ok;});
  h+='<h2 class="rep-h2">Contenido mínimo del informe · apartado M7.9 del protocolo</h2>';
  h+=tabla(['N.º','Contenido','Estado','Detalle'],M79.map(function(x){return [String(x.n),x.t,x.ok?'Completo':'Falta',x.det];}));
@@ -19654,7 +19699,7 @@ function repInforme14064(){
  h+=tabla(['Categoría','Descripción','t CO₂e','¿Se informa?','Justificación'],
   CATS.map(function(c){ var sg=signifCat(c.n); return [String(c.n),c.t,fmt(T[c.n]||0,2),IV.inc[c.n]?'Sí':'No, no significativa',c.n<=2?'Obligatoria (cláusula 5.2.2 y 5.2.3)':(sg.just||'Sin justificación escrita')]; })
   .concat([['','Total de emisiones informadas',fmt(IV.total,2),'',''],['','Emisiones indirectas no significativas, fuera del total',fmt(IV.fuera,2),'','Se declaran y no se suman']]));
- h+='<p class="rep-p">Enfoque de control operacional: las emisiones de fincas que no están bajo el control de la organización ('+plural(IV.fincasFuera,'ficha de finca','fichas de finca')+') se clasifican en la categoría 4, bienes comprados. Criterios de significancia aplicados a las categorías 3 a 6: '+esc(SIGNIF_CRIT.toLowerCase())+'.</p>';
+ h+='<p class="rep-p">Enfoque de control operacional: las fincas de los productores proveedores no son de la organización, de modo que la aplicación de compost y las demás emisiones que ocurren en ellas se informan como indirectas, en la categoría 4, bienes comprados'+(IV.fincasFuera?(' ('+plural(IV.fincasFuera,'ficha de finca','fichas de finca')+')'):'')+'. El compostaje en la compostera de la organización sí es directo, categoría 1. Criterios de significancia aplicados a las categorías 3 a 6: '+esc(SIGNIF_CRIT.toLowerCase())+'.</p>';
  h+=figCaja(figBarras(CATS.map(function(c){ return {et:'Categoría '+c.n,v:T[c.n]||0,txt:fmt(T[c.n]||0,2)+' t'}; }),
    {tit:'Emisiones por categoría de fuente (clasificación ISO 14064-1), en toneladas de CO₂ equivalente'}),
   'Reparto de las emisiones del período entre las seis categorías de fuente de ISO 14064-1.');
@@ -19751,6 +19796,8 @@ function repInforme14064(){
   ['Parcelas medidas',String(S.parcelas.length)],
   ['Árboles inventariados',String(R.individuos)]]);
 
+ h+='<h2 class="rep-h2">9.3.1 r · Declaración de conformidad</h2>';
+ h+='<p class="rep-p">'+(contenido9311().filter(function(x){ return !x.ok&&!x.na; }).length?'Este informe se prepara conforme a ISO 14064-1:2018; mientras falten literales obligatorios de la cláusula 9.3.1, se presenta como borrador y no como declaración de conformidad.':'Este informe de gases de efecto invernadero ha sido preparado de conformidad con ISO 14064-1:2018.')+' Es una medición propia de la organización mientras no lo evalúe un organismo independiente.</p>';
  h+='<h2 class="rep-h2">9.3 · Verificación</h2>';
  var vf=verifFicha();
  h+=tabla(['Concepto','Contenido'],
@@ -37018,8 +37065,8 @@ document.addEventListener('click',function(ev){
   if(!puedeGestionar()){msg('Su acceso no permite declarar unidades operativas');return;}
   var n=0, pa=String(S.perfil.pais||'');
   S.fincas.forEach(function(f){
-   nuevaUnidadOp({nombre:f.nombre||('Finca '+f.id),tipo:'Unidad productiva asociada',pais:pa,control:'Sí',part:'100',
-    incluida:'Sí',razon:'Unidad productiva dentro del alcance declarado del ciclo'}); n++;
+   nuevaUnidadOp({nombre:f.nombre||f.codigo||('Finca '+f.id),tipo:'Unidad productiva asociada',pais:pa,control:'No',part:'0',
+    incluida:'No',razon:'Finca de productor proveedor: no está bajo control operacional; sus emisiones, incluida la aplicación de compost, se informan como indirectas en la categoría 4'}); n++;
   });
   if(operaBeneficio()){ nuevaUnidadOp({nombre:'Beneficio y planta de la organización',tipo:'Instalación propia',pais:pa,
     control:'Sí',part:'100',incluida:'Sí',razon:'Instalación operada por la organización'}); n++; }
@@ -37882,6 +37929,8 @@ window.__nucleo=(function(){ var O={
   ['big_bag','bolsa_hermetica'].forEach(function(id){ var l=capLinea('org',id); if(!l)return; var antes=proxyAut()[l.id]; proxyAut()[l.id]={fecha:'2026-12-14',razon:'prueba'}; limpiarMemo(); tocaEstado(); o[id].tAut=tco2Linea(l,'org',null); o[id].esperadaAut=o[id].q*3.0908/1000*ajusteCons(l)*ajusteDato(l,'org',null); if(antes)proxyAut()[l.id]=antes; else delete proxyAut()[l.id]; limpiarMemo(); tocaEstado(); });
   return o; },
  invCaso:function(){ limpiarMemo(); tocaEstado(); var IV=inventario14064(); return {modo:normaEst(),T:IV.T.slice(),total:IV.total,fuera:IV.fuera,bruto:IV.bruto,cons:consolidacion(),fincasFuera:IV.fincasFuera,esq:esqActivo('i14064')}; },
+ compostCaso:function(){ var v=S.beneficio.valores, a=v.n_compost_fincas, b=v.fincas_c1; v.n_compost_fincas='1000'; v.fincas_c1='10'; limpiarMemo(); tocaEstado(); var T=porCategoria().slice(); var lc=capLinea('org','n_compost_fincas'), lf=capLinea('org','fincas_c1'); var o={T:T,tc:tco2Linea(lc,'org',null),tf:tco2Linea(lf,'org',null)}; if(a==null)delete v.n_compost_fincas; else v.n_compost_fincas=a; if(b==null)delete v.fincas_c1; else v.fincas_c1=b; limpiarMemo(); tocaEstado(); return o; },
+ unidadAsociada:function(){ nuevaUnidadOp({nombre:'La Esperanza',tipo:'Unidad productiva asociada',control:'Sí',incluida:'Sí',razon:'prueba'}); limpiarMemo(); tocaEstado(); return coherenciaConsolidacion(); },
  prepararInv:function(){ S.fincas.push({id:'fx1',codigo:'F01',nombre:'La Esperanza',superficie:'2'}); S.insumos=S.insumos||{}; S.insumos.fx1={uLitros:true,valores:{diesel_finca:'100'},conversiones:{}}; proxyAut().km_personal={fecha:'2026-12-14',razon:'prueba'}; S.beneficio.valores.diesel_org='1000'; S.beneficio.valores.elec_org='50000'; S.beneficio.valores.km_personal='20000'; marcar('fincas/fx1'); marcar('insumos/fx1'); marcar('beneficio/actual'); marcar('org/perfil'); guardarLocal(); limpiarMemo(); tocaEstado(); return true; },
  unidadFinca:function(){ nuevaUnidadOp({nombre:'La Esperanza',tipo:'Finca propia',control:'Sí',incluida:'Sí',razon:'prueba'}); limpiarMemo(); tocaEstado(); return true; },
  yuteCaso:function(){ var l=capLinea('org','yute'), o={}, lim=(S.prod||{}).limites;

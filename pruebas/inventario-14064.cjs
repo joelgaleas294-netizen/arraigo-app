@@ -33,6 +33,7 @@ const B='pry-i'; const fic=(id,cod,m)=>({id,codigo:cod,empresa:'Cafes Finos',cic
  const rep=await N(()=>{ const m=document.getElementById("modal"); return (m?m.innerText:"")+(m&&m.hidden?" [OCULTO]":""); }); console.log("REP", /Total de emisiones informadas/.test(rep), /No, no significativa/.test(rep), (rep.match(/9.3 · Emisiones[^|]{0,900}/)||[""])[0].replace(/\n/g," | ").slice(0,900));
  await p.keyboard.press('Escape'); await p.waitForTimeout(500);
  // finca propia bajo control
+ const cmp=await N(()=>window.__nucleo.compostCaso()); const coh=await N(()=>window.__nucleo.unidadAsociada()); const iA=await N(()=>window.__nucleo.invCaso());
  await N(()=>window.__nucleo.unidadFinca()); const i3=await N(()=>window.__nucleo.invCaso());
  // volver a la huella de producto
  await N(()=>{ const s=document.querySelector('#sel-prog-pry'); s.value=[...s.options].find(o=>/ISO 14067/.test(o.textContent)).value; s.dispatchEvent(new Event('change',{bubbles:true})); }); await p.waitForTimeout(2000);
@@ -43,12 +44,14 @@ const B='pry-i'; const fic=(id,cod,m)=>({id,codigo:cod,empresa:'Cafes Finos',cic
   inventario:i1.modo==='i14064'&&i1.esq&&i1.cons==='control_operacional'&&near(i1.T[1]+i1.T[4],h0.T[1]+h0.T[4])&&i1.T[4]>0&&i1.fincasFuera===1&&near(i1.total,i1.bruto),
   seleccion:/ISO 14064-1/.test(sel), tarjeta:/Inventario de la organización · ISO 14064-1:2018/.test(pInv.cat)&&/Control operacional/.test(pInv.cat)&&/Panel del inventario/.test(calc),
   signif:near(i2.total,i1.total-i1.T[3])&&near(i2.fuera,i1.T[3])&&i1.T[3]>0,
-  informe:/cláusula 9 de ISO 14064-1:2018/.test(rep)&&!/ISO 14067:2018, cláusula 7/.test(rep)&&/Total de emisiones informadas/.test(rep)&&/No, no significativa/.test(rep),
+  informe:/Contenido obligatorio del informe · ISO 14064-1:2018, cláusula 9.3.1/i.test(rep)&&/Declaración de conformidad/i.test(rep)&&/cláusula 9 de ISO 14064-1:2018/.test(rep)&&!/ISO 14067:2018, cláusula 7/.test(rep)&&/Total de emisiones informadas/.test(rep)&&/No, no significativa/.test(rep),
   fincaPropia:i3.fincasFuera===0&&near(i3.T[4],0)&&near(i3.T[1],h0.T[1]),
   reportesInv:repInv.ops[0]==='informe14064'&&repInv.ops.indexOf('declaracion')<0&&repInv.ops.indexOf('cfp-pres')<0&&repInv.act&&repInv.act.rep==='informe14064'&&/ISO 14064-1/.test(repInv.tit),
   reportesHuella:repHue.indexOf('informe14064')<0&&repHue.indexOf('declaracion')>=0,
   menuInv:/Panel del inventario/.test(navInv)&&/Límites de la organización/.test(navInv)&&/Inventario por categoría/.test(navInv)&&/Informe ISO 14064-1/.test(navInv)&&!/Informe ISO 14067/.test(navInv)&&!/Parcelas permanentes/.test(navInv)&&!/Intensidad y significancia/.test(navInv)&&!/Huella del café oro/.test(calc)&&/Requisitos de la norma/i.test(calc),
   dashboard:/Inventario de la organización · ISO 14064-1/.test(pInv.dsh)&&/Emisiones por gas/i.test(pInv.dsh)&&/Pareto/i.test(pInv.dsh)&&!/Huella del café oro/i.test(pInv.dsh)&&/Dashboard/.test(navInv),
+  compost:cmp.tc>0&&Math.abs(cmp.T[4]-(i2.T[4]+cmp.tc+cmp.tf))<1e-9&&Math.abs(cmp.T[1]-i2.T[1])<1e-9,
+  asociada:iA.fincasFuera===1&&Math.abs(iA.T[4]-i2.T[4])<1e-9&&coh.some(x=>/finca de productor/.test(x)),
   pantallas:/Enfoque de consolidación/.test(pInv.lim)&&/Fichas de finca y su categoría/i.test(pInv.lim)&&/Año base del inventario/i.test(pInv.ab)&&/Fuentes de cada categoría/.test(pInv.cat)&&/Diésel de vehículos/.test(pInv.cat),
   menuHuella:/Informe ISO 14067/.test(navHue)&&!/Informe ISO 14064-1/.test(navHue)&&/Estudio ISO 14067/.test(navHue),
   volver:h1.modo==='i14067'&&near(h1.T[1],h0.T[1])&&!h1.esq};
