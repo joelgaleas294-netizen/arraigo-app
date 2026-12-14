@@ -21,7 +21,16 @@ como borrador y no declara conformidad.
 - Las fincas de los productores no son de la organización: la aplicación de compost y todo lo que ocurre en ellas es
   indirecto, categoría 4 (`catInv()`). Solo una finca propia o arrendada, declarada como unidad operativa con control
   «Sí», pasa a la categoría 1. El compostaje en la compostera de la organización es directo, categoría 1.
-- Categorías 3 a 6 según la significancia justificada (cláusula 5.2.4); CO₂ biogénico aparte (anexo D).
+- Categorías 3 a 6 según la matriz de significancia (cláusula 5.2.4, POE-001); CO₂ biogénico aparte (anexo D).
+- El flujograma de emisiones va siempre en el inventario, igual que en la huella: en el menú «Definir el inventario» y
+  como apartado del informe ISO 14064-1, para dar contexto al lector y al verificador.
+- La matriz de significancia es una pestaña propia de «Definir el estudio» (huella, `sigm`) y de «Definir el
+  inventario» (`invsig`).
+
+## Documentos que genera la plataforma
+- Todo documento (informes, POE) sale con la hoja membretada de JJ Global, formato JJG-SGC-FOR-001: tabla de control con
+  el sello de JJ Global y la insignia de ARRAIGO, sistema y título al centro, código, versión, vigencia y página a la
+  derecha; pie con línea dorada, contacto y leyenda de documento controlado (`isoCabHTML`, `isoPieHTML`).
 
 ## Pruebas
 - `pruebas/inventario-14064.cjs`, `pruebas/biomasa-informe-14064-2.cjs`, `pruebas/yute-consolidado.cjs` y el resto de
