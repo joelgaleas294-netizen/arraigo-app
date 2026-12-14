@@ -15524,7 +15524,8 @@ function sgUrl(r){ return ARR_BASE+'/'+String(r).replace(/^\/+/,''); }
 var SG_DOCS=[
  {cod:'JJG-ARR-POE-001',tipo:'poe',tit:'Evaluación de la significancia de las emisiones indirectas del inventario de la organización',norma:'ISO 14064-1:2018, cláusula 5.2.4',ver:'1',fecha:'2026-12-14',aplica:['inv'],pdf:'sg/JJG-ARR-POE-001.pdf',docx:'sg/JJG-ARR-POE-001.docx'},
  {cod:'JJG-ARR-POE-002',tipo:'poe',tit:'Determinación y uso de la materialidad del inventario de gases de efecto invernadero',norma:'ISO 14064-1:2018, cláusulas 5.2, 6.4 y 9.3.1; ISO 14064-3:2019',ver:'1',fecha:'2026-12-14',aplica:['inv'],pdf:'sg/JJG-ARR-POE-002.pdf',docx:'sg/JJG-ARR-POE-002.docx'},
- {cod:'JJG-ARR-POE-003',tipo:'poe',tit:'Carga de evidencias al portal ARRAIGO',norma:'ISO 14064-1:2018, cláusula 8; ISO 14067:2018, 6.3.5; ISO 14064-3:2019',ver:'1',fecha:'2026-12-14',aplica:['huella','inv'],pdf:'sg/JJG-ARR-POE-003.pdf',docx:'sg/JJG-ARR-POE-003.docx'}
+ {cod:'JJG-ARR-POE-003',tipo:'poe',tit:'Carga de evidencias al portal ARRAIGO',norma:'ISO 14064-1:2018, cláusula 8; ISO 14067:2018, 6.3.5; ISO 14064-3:2019',ver:'1',fecha:'2026-12-14',aplica:['huella','inv'],pdf:'sg/JJG-ARR-POE-003.pdf',docx:'sg/JJG-ARR-POE-003.docx'},
+ {cod:'JJG-ARR-POE-004',tipo:'poe',tit:'Muestreo y medición de parcelas permanentes de biomasa de sombra en fincas de café y cacao',norma:'ISO 14064-2:2019; Directrices del IPCC 2006 y Refinamiento 2019, volumen 4, capítulo 4',ver:'1',fecha:'2026-12-14',aplica:['bio'],pdf:'sg/JJG-ARR-POE-004.pdf',docx:'sg/JJG-ARR-POE-004.docx'}
 ];
 /* Clases de documento del Sistema de Gestión (14/12/2026): procedimientos, manuales y documentos vinculantes */
 var SG_TIPOS=[['poe','Procedimientos operativos estándar (POE)','Cómo se hace cada tarea del programa, paso a paso, con responsables y registros.'],
@@ -15553,14 +15554,15 @@ function sgSeccionRep(tipo){
 }
 function vistaSistemaGestion(){
  var t=sgTipoEstudio(), ed=puedeEditar();
- var h='<div class="sgd-cab"><h2>Sistema de gestión</h2><p class="vista-sub">Procedimientos, manuales y documentos vinculantes del programa ARRAIGO. Primero aparecen los que aplican al estudio abierto ('+esc(SG_ESTUDIO[t])+').</p></div>';
+ var h='<div class="sgd-cab"><h2>Sistema de gestión</h2><p class="vista-sub">Procedimientos, manuales y documentos vinculantes del programa ARRAIGO. Se muestran los que aplican al estudio abierto: '+esc(SG_ESTUDIO[t])+'.</p></div>';
  var fila=function(d){ var en=d.aplica.indexOf(t)>=0;
   return '<tr'+(en?'':' class="sgd-otro"')+'><td><b>'+esc(d.cod)+'</b></td><td>'+esc(d.tit)+(d.norma||d.ver?'<br><small>'+[d.norma,d.ver?'versión '+d.ver:'',d.fecha].filter(Boolean).map(esc).join(' · ')+'</small>':'')+'</td><td>'+esc(d.aplica.map(function(a){ return SG_ESTUDIO[a]; }).join(', '))+'</td><td class="sgd-acc">'+
    (d.pdf?'<a class="mini" href="'+esc(sgUrl(d.pdf))+'" target="_blank" rel="noopener">Ver PDF</a> ':'')+(d.docx?'<a class="mini" href="'+esc(sgUrl(d.docx))+'" download>Word</a>':'')+(!d.pdf&&!d.docx?'<span class="pista">Referencia</span>':'')+'</td></tr>'; };
  var orden=function(L){ return L.slice().sort(function(a,b){ return (b.aplica.indexOf(t)>=0)-(a.aplica.indexOf(t)>=0); }); };
- SG_TIPOS.forEach(function(T){ var L=T[0]==='vin'?SG_VINCULANTES:SG_DOCS.filter(function(d){ return (d.tipo||'poe')===T[0]; }), n=L.filter(function(d){ return d.aplica.indexOf(t)>=0; }).length;
-  h+='<div class="tarjeta sgd-carpeta"><h3><span class="sgd-ic">'+svgIco(T[0]==='vin'?'vin':(T[0]==='man'?'bib':'arc'))+'</span>'+esc(T[1])+'</h3><div class="cuerpo"><p class="pista">'+esc(T[2])+' <b>'+n+' de este estudio, '+L.length+' en total.</b></p>'+
-   (L.length?'<div class="tabla-scroll"><table class="tabla sgd-t"><thead><tr><th>Código</th><th>Documento</th><th>Aplica a</th><th></th></tr></thead><tbody>'+orden(L).map(fila).join('')+'</tbody></table></div>':'<p class="m26-vacio">Todavía no hay documentos en esta carpeta.</p>')+'</div></div>'; });
+ /* 14/12/2026: solo los documentos del estudio abierto; los de otros estudios no aparecen */
+ SG_TIPOS.forEach(function(T){ var L=(T[0]==='vin'?SG_VINCULANTES:SG_DOCS.filter(function(d){ return (d.tipo||'poe')===T[0]; })).filter(function(d){ return d.aplica.indexOf(t)>=0; }), n=L.length;
+  h+='<div class="tarjeta sgd-carpeta"><h3><span class="sgd-ic">'+svgIco(T[0]==='vin'?'vin':(T[0]==='man'?'bib':'arc'))+'</span>'+esc(T[1])+'</h3><div class="cuerpo"><p class="pista">'+esc(T[2])+'</p>'+
+   (L.length?'<div class="tabla-scroll"><table class="tabla sgd-t"><thead><tr><th>Código</th><th>Documento</th><th>Aplica a</th><th></th></tr></thead><tbody>'+orden(L).map(fila).join('')+'</tbody></table></div>':'<p class="m26-vacio">Todavía no hay documentos de este estudio en esta carpeta.</p>')+'</div></div>'; });
  var P=[]; try{ P=arcDocs().filter(function(d){ return String(d.carpeta)==='10'&&d.estado!=='sustituido'; }); }catch(e){}
  h+='<div class="tarjeta sgd-carpeta"><h3><span class="sgd-ic">'+svgIco('arc')+'</span>Documentos propios del proyecto</h3><div class="cuerpo"><p class="pista">Los que la organización agrega a su propio sistema (procedimientos internos, registros controlados). Se guardan en la carpeta 10 del Archivo de evidencias del proyecto.</p>'+
   (P.length?'<ul class="sgd-prop">'+P.map(function(d){ return '<li><b>'+esc(d.referencia||'')+'</b> '+esc(d.nombre||'Documento')+(d.fecha?' <small>'+esc(d.fecha)+'</small>':'')+'</li>'; }).join('')+'</ul>':'<p class="m26-vacio">Sin documentos propios todavía.</p>')+

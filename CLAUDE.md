@@ -77,4 +77,7 @@ como borrador y no declara conformidad.
   en por ciento y el acumulado es la suma de esos por cientos (`pesoExclusiones`); tarjeta `matTarjetaHTML`.
 - JJG-ARR-POE-003: carga de evidencias al portal («Subir factura» y «Cargar documento»), huella e inventario. Si cambia el
   flujo de captura o de lectura asistida, se actualiza este POE.
+- JJG-ARR-POE-004: muestreo y medición de parcelas permanentes de biomasa de sombra (estudio bio). Generado con la hoja
+  membretada de POE-002 como plantilla (encabezado y pie) y convertido a PDF con LibreOffice.
+- La vista Sistema de gestión muestra solo los documentos del estudio abierto.
 - JJG-ARR-POE-001: evaluación de la significancia de las emisiones indirectas (ISO 14064-1, 5.2.4).
