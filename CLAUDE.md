@@ -83,6 +83,9 @@ como borrador y no declara conformidad.
   `bioTier`). Si cambia la jerarquía, los rangos o los descuentos, se actualiza este POE. Generadores en el mismo estilo.
 - JJG-ARR-POE-006: descuentos por intervención de la sombra (GRUPOS A a F, CLASES I0 a I5, tabla DESC, `descuento()`), con
   figuras. En la biomasa (porTier) el nivel de la ecuación se declara y no se descuenta; POE-005 va en versión 02 por eso.
+- Grupo funcional por especie (14/12/2026): `bioGrupoDeNombre()` resuelve la especie por el nombre común (variantes y
+  apellidos incluidos); sin coincidencia se usa el grupo A (conservador), nunca B ni 0 %. La ficha de la Medición 2026
+  muestra el grupo y los porcentajes mientras se escribe (`bioLevIntHTML`) y `bioLevSync` reasigna los árboles guardados.
 - La vista Sistema de gestión muestra solo los documentos del estudio abierto.
 - JJG-ARR-POE-007: selección del factor de emisión por origen (dato propio, N1 nacional, N2 regional, N3 IPCC con descuento
   conservador) y por Tier; modo estricto de país (`admisibleFactor`, `derivadaKm`, `proxyAut`). Si cambia esa lógica, se

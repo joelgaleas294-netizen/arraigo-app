@@ -3885,7 +3885,7 @@ function especie(nomCient){
  for(var i=0;i<c.length;i++)if(c[i][1]===nomCient)return c[i];
  return null;
 }
-function descuento(grupo,clase){var f=DESC[grupo];if(!f)return 0;var i=parseInt(String(clase).slice(1),10);
+function descuento(grupo,clase){var f=DESC[grupo]||DESC.A; /* 14/12/2026: sin grupo se usa el A (conservador), nunca 0 */var i=parseInt(String(clase).slice(1),10);
  return (isFinite(i)&&i>=0&&i<6)?f[i]:0;}
 /* ====== M5.3.3 · modelo de altura y diámetro ======
    El modelo que trae el programa por defecto, H = exp(0,90 + 0,58 · ln D), no
@@ -15527,7 +15527,7 @@ var SG_DOCS=[
  {cod:'JJG-ARR-POE-003',tipo:'poe',tit:'Carga de evidencias al portal ARRAIGO',norma:'ISO 14064-1:2018, cláusula 8; ISO 14067:2018, 6.3.5; ISO 14064-3:2019',ver:'1',fecha:'2026-12-14',aplica:['huella','inv'],pdf:'sg/JJG-ARR-POE-003.pdf',docx:'sg/JJG-ARR-POE-003.docx'},
  {cod:'JJG-ARR-POE-004',tipo:'poe',tit:'Muestreo y medición de parcelas permanentes de biomasa de sombra en fincas de café y cacao',norma:'ISO 14064-2:2019; Directrices del IPCC 2006 y Refinamiento 2019, volumen 4, capítulo 4',ver:'1',fecha:'2026-12-14',aplica:['bio'],pdf:'sg/JJG-ARR-POE-004.pdf',docx:'sg/JJG-ARR-POE-004.docx'},
  {cod:'JJG-ARR-POE-005',tipo:'poe',tit:'Selección y asignación de la ecuación alométrica por especie y por nivel (Tier) en la biomasa de sombra',norma:'ISO 14064-2:2019; Directrices del IPCC 2006 y Refinamiento 2019, volumen 4, capítulo 4',ver:'2',fecha:'2026-12-14',aplica:['bio'],pdf:'sg/JJG-ARR-POE-005.pdf',docx:'sg/JJG-ARR-POE-005.docx'},
- {cod:'JJG-ARR-POE-006',tipo:'poe',tit:'Descuentos de biomasa por intervención de los árboles de sombra',norma:'Protocolo del Programa ARRAIGO, apartado M5.3.3; ISO 14064-2:2019',ver:'1',fecha:'2026-12-14',aplica:['bio'],pdf:'sg/JJG-ARR-POE-006.pdf',docx:'sg/JJG-ARR-POE-006.docx'},
+ {cod:'JJG-ARR-POE-006',tipo:'poe',tit:'Descuentos de biomasa por intervención de los árboles de sombra',norma:'Protocolo del Programa ARRAIGO, apartado M5.3.3; ISO 14064-2:2019',ver:'2',fecha:'2026-12-14',aplica:['bio'],pdf:'sg/JJG-ARR-POE-006.pdf',docx:'sg/JJG-ARR-POE-006.docx'},
  {cod:'JJG-ARR-POE-007',tipo:'poe',tit:'Selección del factor de emisión según el origen de la emisión y el nivel metodológico (Tier)',norma:'IPCC 2006 y Refinamiento 2019; ISO 14064-1:2018, cláusula 6; ISO 14067:2018, 6.3.5',ver:'1',fecha:'2026-12-14',aplica:['huella','inv'],pdf:'sg/JJG-ARR-POE-007.pdf',docx:'sg/JJG-ARR-POE-007.docx'}
 ];
 /* Clases de documento del Sistema de Gestión (14/12/2026): procedimientos, manuales y documentos vinculantes */
@@ -34529,6 +34529,12 @@ function esLev(f){ f=f||pryActual(); return !!(f&&f.bioModo==='lev'); }
 function bioLevProv(q){ return q&&q.codProv?' <small class="m26-prov" title="El servidor confirma el número al sincronizar">por confirmar</small>':''; }
 function bioLevParcelas(){ return (S.parcelas||[]).filter(function(q){ return q.bioLev&&!q.borrada; }); }
 function bioLevSync(q){ var v=q.visita||{}, a=v.altDem!=null?v.altDem:v.altGps; if(!q.superficie)q.superficie='900'; if(!q.individuos)q.individuos=[];
+ /* 14/12/2026: cada árbol toma el grupo de su especie según el nombre común (antes, con un nombre no reconocido, quedaba en
+    el grupo B y la intervención se descontaba igual para todos). Se corrige al abrir y queda en la bitácora. */
+ var camb=0; q.individuos.forEach(function(t){ if(t.pendiente||!t.nombre||t.grupoManual)return; var G=bioGrupoDeNombre(t.nombre);
+  var esp=G.e?G.e[1]:'', rho=G.e?String(G.e[3]):(t.rho||'');
+  if(t.grupo!==G.g||(t.especie||'')!==esp){ t.grupo=G.g; t.especie=esp; t.rho=G.e?rho:t.rho; t.grupoSinEspecie=!G.conocido; camb++; } });
+ if(camb&&puedeEditar()){ try{ marcar('parcelas/'+q.id); anotar('dato','Grupo funcional recalculado por especie',q.codigo,plural(camb,'árbol','árboles'),'El descuento por intervención usa el grupo de la especie de cada árbol'); }catch(e){} }
  if(v.lat){ q.lat=v.lat; q.lng=v.lng; q.coordOrigen='GPS del centro de la parcela'; } if(a>0){ q.altitud=a; q.estrato=bioPisoDe(a); } if(!q.fecha)q.fecha=hoy(); }
 function bioFincas(){
  if(esLev()){ var M={}, orden=[]; bioLevParcelas().forEach(function(q){ bioLevSync(q); var f=(S.fincas||[]).filter(function(x){ return x.id===q.fincaId; })[0]; if(!f)return;
@@ -34702,6 +34708,7 @@ var BIO_COLS=[['finca',['finca','codigo finca','código de finca','productor']],
 /* Nombres locales de la región (Copán y Ocotepeque), con faltas de escritura comunes en los formularios de campo.
    Los dio el responsable del estudio o salen del catálogo; los «por confirmar» se declaran en la revisión de la carga. */
 var BIO_NOMBRES=[
+ [/^(guaba|guajiniquil|guajinicuil|cuajinicuil|guatiniquil|chalum|chalun|inga)$/,'Inga edulis'],[/^(encino|roble encino)$/,'Quercus sapotifolia'],
  [/^(gu?a?n[ia]?[jn]i?quil[e]?|ganijiquil|gaunijiquil|gsnijiquil|guamo|guama)$/,'Inga edulis'],[/^nacasp[ie]l?r?o$/,'Inga punctata',1],[/^pepeto$/,'Inga punctata'],
  [/^pino$/,'Pinus oocarpa'],[/^madr[ie]?a?d[oa]$/,'Gliricidia sepium'],[/^(s|c)edro( real)?$/,'Cedrela odorata'],[/^laurel$/,'Cordia alliodora'],
  [/^caoba$/,'Swietenia macrophylla',1],[/^(cedro de? la india|nin|nim)$/,'Azadirachta indica',1],[/^matili(s|g)?c?u?ate$/,'Tabebuia rosea'],
@@ -34715,12 +34722,24 @@ var BIO_NOMBRES=[
  [/^carreto$/,'Albizia adinocephala',1],[/^roble$/,'Quercus sapotifolia',1],[/^(higo|niguo)$/,'Ficus insipida',1],[/^supte$/,'Persea schiedeana']];
 function bioNombreLocal(t){ var n=normTxt(t).replace(/[^a-z ]/g,'').replace(/\s+/g,' ').trim(); for(var i=0;i<BIO_NOMBRES.length;i++)if(BIO_NOMBRES[i][0].test(n))return BIO_NOMBRES[i]; return null; }
 function bioEspecieDe(t){
- var n=normTxt(t); if(!n)return null; var c=catalogo();
+ var n=normTxt(t).replace(/\s+/g,' '); if(!n)return null; var c=catalogo();
+ var porCient=function(sci){ sci=normTxt(sci); for(var k=0;k<c.length;k++)if(normTxt(c[k][1])===sci)return c[k]; return null; };
  for(var i=0;i<c.length;i++){ if(normTxt(c[i][1])===n)return c[i]; }
- for(var j=0;j<c.length;j++){ if(normTxt(c[j][0]).split(',').map(function(s){ return s.trim(); }).indexOf(n)>=0||normTxt(c[j][0])===n)return c[j]; }
- var L=bioNombreLocal(t); if(L){ var sci=normTxt(L[1]); for(var k=0;k<c.length;k++)if(normTxt(c[k][1])===sci)return c[k]; }
+ var noms=function(e){ return normTxt(e[0]).split(',').map(function(s){ return s.trim(); }); };
+ for(var j=0;j<c.length;j++){ if(noms(c[j]).indexOf(n)>=0||normTxt(c[j][0])===n)return c[j]; }
+ var L=bioNombreLocal(t); if(L){ var e0=porCient(L[1]); if(e0)return e0; }
+ /* 14/12/2026: nombres con variante de terminación o con apellido (naranja/naranjo, laurel negro, encino) se resuelven
+    por la raíz del nombre común; el género solo («inga», «erythrina») toma la primera especie del género. */
+ var raiz=function(w){ return String(w||'').replace(/(es|s)$/,'').replace(/[aoe]$/,''); };
+ var p1=n.split(' ')[0], r1=raiz(p1);
+ for(var a=0;a<c.length;a++){ var N=noms(c[a]); for(var b=0;b<N.length;b++){ var w=N[b].split(' '); if(N[b]===p1||(r1.length>=4&&raiz(w[0])===r1&&w.length===1)||(n.indexOf(N[b]+' ')===0&&N[b].length>=4))return c[a]; } }
+ for(var d=0;d<c.length;d++){ var N2=noms(c[d]); for(var g=0;g<N2.length;g++){ var w2=N2[g].split(' '); if(r1.length>=4&&raiz(w2[0])===r1)return c[d]; } }
+ for(var h=0;h<c.length;h++){ if(normTxt(c[h][1]).split(' ')[0]===p1)return c[h]; }
  return null;
 }
+/* Grupo funcional con el que se descuenta la intervención de un árbol de la Medición 2026: el de su especie; si el
+   nombre no está en el catálogo, el grupo A, que tiene el descuento mayor (conservador), hasta que se identifique. */
+function bioGrupoDeNombre(nom){ var e=bioEspecieDe(nom); return e?{g:e[2],e:e,conocido:true}:{g:'A',e:null,conocido:false}; }
 /* Pisos altitudinales del diseño de muestreo de ARRAIGO: zona baja hasta 1 100 msnm, media de 1 101 a 1 350 y alta desde 1 351 */
 function bioPisoDe(a){ a=numDe(a); if(!(a>0))return 'Sin altitud'; return a<=1100?'Zona baja (hasta 1 100 msnm)':(a<=1350?'Zona media (1 101 a 1 350 msnm)':'Zona alta (más de 1 350 msnm)'); }
 function bioLugar(t){ var s=String(t||'').replace(/\s+/g,' ').trim();
@@ -35309,8 +35328,9 @@ function bioLevArbolHTML(q,t,ed){
   '<div class="bio-dapf" id="bio-dapc">'+bioDapFormula(capV)+'</div>'+
   '<label for="bio-alt">Altura</label><div class="bio-in"><input id="bio-alt" type="text" inputmode="decimal" value="'+esc(altV)+'" autocomplete="off"><span>m</span></div>'+(ed?bioHmHTML('bio-alt',q.id+'|'+BIO.i):'');
  if(BIO.aviso)h+='<p class="bio-alerta">'+esc(BIO.aviso)+' <button type="button" class="mini" data-bio="lev-forzar">Guardar igual</button></p>';
- var cl=BIO.clase||t.clase||'I0', g=(GRUPOS.filter(function(x){ return x[0]===(t.grupo||'B'); })[0]||['B','']);
- h+='<label>Intervención que recibió el árbol · grupo '+esc(g[0])+'</label><div class="bio-int">'+CLASES.map(function(c,k){ return '<button type="button" data-bio="clase" data-c="'+c[0]+'" class="'+(cl===c[0]?'on':'')+'" title="'+esc(c[2])+'"><b>'+c[0]+'</b><span>'+esc(c[1])+'</span><small>−'+((DESC[g[0]]||DESC.B)[k])+' %</small></button>'; }).join('')+'</div>';
+ var cl=BIO.clase||t.clase||'I0';
+ h+=bioLevIntHTML(BIO.levNom!=null?BIO.levNom:(t.nombre||''),cl);
+
  h+='<div class="bio-acc"><button type="button" class="primario" data-bio="lev-guardar" data-sig="1">Guardar y agregar otro</button><button type="button" class="mini" data-bio="lev-guardar">Guardar árbol</button><button type="button" class="mini" data-bio="lev-arbol-salir">Cancelar</button>'+
   (t.pendiente?'':'<button type="button" class="mini peligro" data-bio="lev-arbol-borrar">'+(BIO.levBorrar===BIO.i?'Toque otra vez para quitar el árbol':'Quitar este árbol')+'</button>')+'</div></div>';
  return h;
@@ -35329,12 +35349,17 @@ if(bioBajoUmbral(C)){ msg('DAP de '+fmt(D,1)+' cm: menor de '+fmt(Uu,0)+' cm, es
  if(!forzar&&C>950){ BIO.aviso='Una circunferencia de '+fmt(C,1)+' cm (DAP de '+fmt(D,1)+' cm) está fuera de lo común. Revise la medida; si está bien, toque «Guardar igual».'; pintar(); return; }
  if(!forzar&&(H<1.3||H>45)){ BIO.aviso='Una altura de '+fmt(H,1)+' m está fuera de lo común para un árbol de sombra. Revise la lectura; si está bien, toque «Guardar igual».'; pintar(); return; }
  var e=bioEspecieDe(nom);
- t.placa=pl; t.nombre=nom; t.especie=e?e[1]:''; t.grupo=e?e[2]:'B'; t.rho=e?String(e[3]):''; t.cap=String(C); t.dap=String(D); t.altura=String(H); t.medidaCon='circunferencia';
+ t.placa=pl; t.nombre=nom; t.especie=e?e[1]:''; t.grupo=e?e[2]:'A'; t.grupoSinEspecie=!e; t.rho=e?String(e[3]):''; t.cap=String(C); t.dap=String(D); t.altura=String(H); t.medidaCon='circunferencia';
  t.altMetodo=bioHmMetodo(q.id+'|'+BIO.i,H); t.caso='normal'; t.estrato='sombra'; t.clase=BIO.clase||t.clase||'I0'; t.cohorte='Medición 2026'; t.fecha=hoy(); t.medidor=tecnico()||quienEdita(); if(!t.token)t.token=tokenArbol(q,BIO.i); delete t.pendiente;
  BIO.clase=''; BIO.aviso=''; BIO.tmp=''; BIO.tmpH=''; BIO.levPlaca=null; BIO.levNom=null; BIO.levBorrar=null;
  bioLevSync(q); marcar('parcelas/'+q.id); limpiarMemo(); guardarLocal(); var Ub=umbralDe(t); msg('Árbol '+pl+' guardado'+(Ub>0&&D<Ub?' · DAP bajo el umbral de '+fmt(Ub,0)+' cm: se registra, no suma a la existencia':'')+(e?'':' · nombre fuera del catálogo: se calcula con la densidad de la especie no identificada'));
  if(sig){ bioLevNuevoArbol(q); } else { BIO.levArbol=false; } pintar();
 }
+function bioLevIntHTML(nom,cl){ var G=bioGrupoDeNombre(nom), g=GRUPOS.filter(function(x){ return x[0]===G.g; })[0]||['A',''], D=DESC[g[0]]||DESC.A;
+ return '<div id="lev-int"><label>Intervención que recibió el árbol · grupo '+esc(g[0])+(g[1]?' · '+esc(String(g[1]).toLowerCase()):'')+'</label>'+
+  (String(nom||'').trim()?(G.conocido?'<p class="pista lev-int-esp">'+esc(G.e[0])+' · <i>'+esc(G.e[1])+'</i></p>':'<p class="bio-alerta lev-int-esp">«'+esc(nom)+'» no está en el catálogo: se descuenta con el grupo A, el más conservador, hasta que se identifique la especie.</p>'):'<p class="pista lev-int-esp">Escriba el nombre común: el descuento depende del grupo de la especie.</p>')+
+  '<div class="bio-int">'+CLASES.map(function(c,k){ return '<button type="button" data-bio="clase" data-c="'+c[0]+'" class="'+(cl===c[0]?'on':'')+'" title="'+esc(c[2])+'"><b>'+c[0]+'</b><span>'+esc(c[1])+'</span><small>−'+D[k]+' %</small></button>'; }).join('')+'</div></div>'; }
+document.addEventListener('input',function(ev){ var t=ev.target; if(!t||t.id!=='lev-nom')return; var box=document.getElementById('lev-int'); if(!box)return; var on=box.querySelector('.bio-int .on'); box.outerHTML=bioLevIntHTML(t.value,on?on.getAttribute('data-c'):(BIO.clase||'I0')); });
 function bioLevNuevoArbol(q){ var mx=0; (q.individuos||[]).forEach(function(x){ var n=parseInt(x.placa,10); if(n>mx)mx=n; });
  q.individuos=(q.individuos||[]).filter(function(x){ return !x.pendiente; }); q.individuos.push({placa:String(mx+1),pendiente:true}); BIO.i=q.individuos.length-1; BIO.levArbol=true; BIO.clase=''; BIO.aviso=''; BIO.tmp=''; BIO.tmpH=''; BIO.levPlaca=null; BIO.levNom=null; BIO.levBorrar=null; }
 function bioLevLimpiar(q){ if(q&&q.individuos)q.individuos=q.individuos.filter(function(x){ return !x.pendiente; }); BIO.levArbol=false; BIO.aviso=''; BIO.tmp=''; BIO.tmpH=''; BIO.levPlaca=null; BIO.levNom=null; BIO.levBorrar=null; BIO.clase=''; if(BIO_HM.abierto){ BIO_HM.abierto=false; bioHmApagar(); } if(BIO_AG.estado==='buscando'){ try{ bioAgParar(); }catch(e){} BIO_AG.estado=''; } }
@@ -38934,6 +38959,7 @@ window.__nucleo=(function(){ var O={
  ecuActiva:function(){return ecuActiva.apply(null,arguments);},
  FE_COMB:FE_COMB, FE_TKM:FE_TKM, FE_KM:FE_KM,
  sgUrl:function(r){return sgUrl(r);},
+ grupoDeNombre:function(n){ var G=bioGrupoDeNombre(n); return {g:G.g,conocido:G.conocido,esp:G.e?G.e[1]:''}; },
  pintar:function(){return pintar();}};
  var W={}; for(var k in O){ (function(k){ var f=O[k];
   W[k]=(typeof f==='function')?function(){ tocaEstado(); return f.apply(null,arguments); }:f;
