@@ -79,5 +79,7 @@ como borrador y no declara conformidad.
   flujo de captura o de lectura asistida, se actualiza este POE.
 - JJG-ARR-POE-004: muestreo y medición de parcelas permanentes de biomasa de sombra (estudio bio). Generado con la hoja
   membretada de POE-002 como plantilla (encabezado y pie) y convertido a PDF con LibreOffice.
+- JJG-ARR-POE-005: selección y asignación de la ecuación alométrica por especie y por Tier (`ecuacionDe`, `descuentoEcu`,
+  `bioTier`). Si cambia la jerarquía, los rangos o los descuentos, se actualiza este POE. Generadores en el mismo estilo.
 - La vista Sistema de gestión muestra solo los documentos del estudio abierto.
 - JJG-ARR-POE-001: evaluación de la significancia de las emisiones indirectas (ISO 14064-1, 5.2.4).
