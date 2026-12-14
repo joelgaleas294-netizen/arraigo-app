@@ -3250,7 +3250,7 @@ function abrirProyecto(id,silencio){
  /* Copia grande del equipo (más de 5 MB): se lee de inmediato, sin esperar al servidor, para que el archivo y las
     facturas no se vean vacíos los primeros segundos después de actualizar (06/12/2026) */
  try{ if(localStorage.getItem(claveLS(id)+'-idb')==='1')leerLocalGrande().then(function(){ if(PRY===id)pintar(); }); }catch(e){}
- if(db)cargarDeLaBase().then(function(){ pintar(); subirLocalACentral(); },function(){ pintar(); });
+ if(db)cargarDeLaBase().then(function(){ pintar(); subirLocalACentral(); setTimeout(function(){ if(PRY===id)invTrasCarga(); },3500); },function(){ pintar(); });
  if(!silencio)msg('Proyecto abierto: '+((f&&(f.empresa||f.codigo))||''));
  return hab;
 }
@@ -9050,7 +9050,7 @@ function medidor(pct,et,nota){
    comprados. Las categorías 3 a 6 entran según la evaluación de significancia de la cláusula 5.2.4.           */
 function normaClave(){ return 'arraigo-norma-'+String(PRY||''); }
 function normaEst(){ if(typeof esEstudioBio==='function'&&esEstudioBio())return 'bio'; var v=''; try{ v=localStorage.getItem(normaClave())||''; }catch(e){} return v==='i14064'?'i14064':'i14067'; }
-function modoInv(){ return normaEst()==='i14064'; }
+function modoInv(){ if(INV_FORZAR)return true; return normaEst()==='i14064'; }
 function ponerNorma(n){
  try{ if(n==='i14064')localStorage.setItem(normaClave(),'i14064'); else localStorage.removeItem(normaClave()); }catch(e){}
  if(n==='i14064'&&!consolidacion()&&puedeEditar()){ S.perfil.consolidacion='Control operacional'; marcar('org/perfil'); anotar('dato','Enfoque de consolidación','', 'Control operacional','Al elegir el inventario de la organización, ISO 14064-1'); }
@@ -9202,6 +9202,76 @@ function vistaInvLim(){
 var AB_IA=null;
 function abDatos(){ S.perfil=S.perfil||{}; var A=S.perfil.anioBaseInv=S.perfil.anioBaseInv||{}; A.cats=A.cats||{}; A.fuentes=A.fuentes||[]; return A; }
 function abTotal(A){ A=A||abDatos(); var t=0; for(var c=1;c<=6;c++){ var v=numDe(A.cats[c]); if(v>0)t+=v; } return t; }
+/* ====== Año base tomado de otro estudio de ARRAIGO (14/12/2026) =========================================
+   Cada estudio guarda su resumen de inventario con las reglas de ISO 14064-1 (S.perfil.invResumen: categorías y
+   fuentes) al terminar de cargarse. El estudio que declara su año base lee ese resumen del estudio de ese año; si
+   todavía no existe, abre ese estudio, lo calcula y vuelve. Las cifras se revisan antes de guardarlas. Si el año
+   base no está en ARRAIGO, se escriben a mano o se leen con la IA de un documento. */
+var INV_FORZAR=false, AB_AUTO={};
+function r2(v){ return Math.round((+v||0)*100)/100; }
+function invPorFuente(){
+ var M={}, add=function(et,cat,v){ if(!(v>0))return; var k=et+'|'+cat, x=M[k]||(M[k]={et:et,cat:cat,t:0}); x.t+=v; };
+ (S.fincas||[]).forEach(function(f){
+  lineasDe('finca').forEach(function(l){ var v=tco2Linea(l,'finca',f.id); if(l.tipo!=='r')add((l.et||l.id)+', fincas',catInv(l,'finca',f.id,l.cat),v);
+   var v2=tco2Linea2(l,'finca',f.id); if(v2&&l.cat2)add((l.et||l.id)+', fincas',catInv(l,'finca',f.id,l.cat2),v2); });
+  add('Podas en fincas',catInv(null,'finca',f.id,1),emisPodasDe(f.id)); });
+ add('Emisiones del cultivo',(modoInv()&&!hayFincaPropia())?4:1,emisCultivoTotal());
+ lineasDe('org').forEach(function(l){ var v=tco2Linea(l,'org',null); if(l.tipo!=='r')add(l.et||l.id,catInv(l,'org',null,l.cat),v);
+  var v2=tco2Linea2(l,'org',null); if(v2&&l.cat2)add(l.et||l.id,catInv(l,'org',null,l.cat2),v2); });
+ return Object.keys(M).map(function(k){ return M[k]; }).sort(function(a,b){ return b.t-a.t; });
+}
+function invAnioDatos(){ var P=S.perfil||{}, m=/(\d{4})/.exec(String(P.periodoHasta||P.periodoDesde||'')); return m?m[1]:anioPry(pryActual()); }
+function invResumenCalc(){
+ var ant=INV_FORZAR; INV_FORZAR=true; limpiarMemo();
+ try{ var T=porCategoria(), cats={}, tot=0; for(var c=1;c<=6;c++){ cats[c]=String(r2(T[c])); tot+=r2(T[c]); }
+  var fp=pryActual()||{};
+  return {cats:cats,fuentes:invPorFuente().map(function(x){ return {et:x.et,cat:x.cat,t:String(r2(x.t))}; }),total:r2(tot),anio:invAnioDatos(),pry:PRY,codigo:fp.codigo||'',fecha:hoy()}; }
+ finally{ INV_FORZAR=ant; limpiarMemo(); }
+}
+function invResumenGuardar(){
+ try{ if(!PRY||esEstudioBio())return null; var R=invResumenCalc(); if(!(R.total>0))return R;
+  var V=(S.perfil||{}).invResumen, firma=function(x){ return x?JSON.stringify([x.cats,x.fuentes,x.anio]):''; };
+  if(puedeEditar()&&firma(V)!==firma(R)){ S.perfil.invResumen=R; marcar('org/perfil'); guardarLocal(); }
+  return R; }catch(e){ return null; }
+}
+var AB_VOLVER='arraigo-ab-volver';
+function abVolverLeer(){ try{ var o=JSON.parse(localStorage.getItem(AB_VOLVER)||'null'); return (o&&Date.now()-o.t<15*60000)?o:null; }catch(e){ return null; } }
+function abVistaEstudio(r,fp){ return {nombre:'estudio '+((fp&&fp.codigo)||r.codigo||'')+(r.anio?' ('+r.anio+')':''),origen:'estudio',pry:r.pry,r:{cats:r.cats,fuentes:r.fuentes,anio:r.anio,obs:'Cifras calculadas por ARRAIGO con las reglas de ISO 14064-1 el '+r.fecha+'.'}}; }
+/* Se llama cuando un estudio termina de cargarse */
+function invTrasCarga(){
+ var R=invResumenGuardar(), o=abVolverLeer(); if(!o)return;
+ if(o.desde===PRY&&!o.r){ o.r=R||invResumenCalc(); try{ localStorage.setItem(AB_VOLVER,JSON.stringify(o)); }catch(e){}
+  try{ subirLocalACentral(); }catch(e){}
+  setTimeout(function(){ abrirProyecto(o.a,true); pintar(); try{ pintarNav(); }catch(e){} },2500); return; }
+ if(o.a===PRY&&o.r){ try{ localStorage.removeItem(AB_VOLVER); }catch(e){} AB_IA=abVistaEstudio(o.r,fichaPry(o.desde)); ir('invab'); msg('Cifras del estudio '+((fichaPry(o.desde)||{}).codigo||'')+' listas para revisar'); }
+}
+function abCandidatos(){ try{ return pryMismaOrg().filter(function(p){ return p.tipo!=='biomasa'; }); }catch(e){ return []; } }
+function abCandidatoPorDefecto(){
+ var A=abDatos(), L=abCandidatos(), a=+anioPry(pryActual()), b=String(A.anio||S.perfil.anioBase||'');
+ return (A.pry&&L.filter(function(p){ return p.id===A.pry; })[0])||(b&&L.filter(function(p){ return p.id!==PRY&&anioPry(p)===b; })[0])||L.filter(function(p){ return p.id!==PRY&&+anioPry(p)===a-1; })[0]||L.filter(function(p){ return p.id!==PRY; })[0]||null;
+}
+/* Trae las cifras del estudio elegido: de este mismo, al momento; de otro, de su resumen guardado; si no lo tiene, lo abre y vuelve */
+async function abTraer(id,auto){
+ if(!id)return false;
+ if(id===PRY){ AB_IA=abVistaEstudio(invResumenCalc(),pryActual()); pintar(); return true; }
+ var fp=fichaPry(id), r=null;
+ try{ var d=db&&await db.doc('org/'+id).get(); r=d&&d.exists&&d.data&&d.data.perfil&&d.data.perfil.invResumen; }catch(e){}
+ if(!r){ try{ var loc=JSON.parse(localStorage.getItem(claveLS(id))||'null'); r=loc&&loc.perfil&&loc.perfil.invResumen; }catch(e){} }
+ if(r&&r.total>0){ AB_IA=abVistaEstudio(r,fp); pintar(); return true; }
+ if(auto)return false;
+ try{ localStorage.setItem(AB_VOLVER,JSON.stringify({a:PRY,desde:id,t:Date.now()})); }catch(e){}
+ msg('Abriendo el estudio '+((fp&&fp.codigo)||'')+' para calcular sus cifras; en unos segundos vuelve aquí');
+ abrirProyecto(id,true); pintar(); try{ pintarNav(); }catch(e){}
+ return true;
+}
+function abFuenteEstudioHTML(){
+ var L=abCandidatos(), ed=puedeEditar(); if(!L.length)return '';
+ var def=abCandidatoPorDefecto();
+ return '<div class="campos" style="margin-top:6px"><div class="campo ancho"><label for="ab-pry">Estudio de ARRAIGO con los datos del año base</label><select id="ab-pry"'+(ed?'':' disabled')+'>'+
+  L.map(function(p){ return '<option value="'+esc(p.id)+'"'+(def&&def.id===p.id?' selected':'')+'>'+esc((anioPry(p)||'Sin año')+' · '+p.codigo+(p.id===PRY?', este mismo estudio':''))+'</option>'; }).join('')+
+  '</select></div></div>'+(ed?'<div class="acciones"><button type="button" class="primario" data-ab-traer="1">Traer las cifras de ese estudio</button></div>':'')+
+  '<p class="pista">Si el año base ya está en ARRAIGO, sus emisiones se traen por categoría y por fuente con las reglas de ISO 14064-1 y se revisan antes de guardarlas. Si no está, se escriben a mano en la tabla o se leen con la IA de un reporte o documento interno.</p>';
+}
 function abGuardar(que,antes,despues){ marcar('org/perfil'); anotar('dato','Año base del inventario · '+que,antes==null?'':String(antes),despues==null?'':String(despues),''); try{ limpiarMemo(); tocaEstado(); }catch(e){} guardarLocal(); }
 function abTarjetaHTML(){
  var A=abDatos(), ed=puedeEditar(), IV=inventario14064(), tB=abTotal(A), tF=A.fuentes.reduce(function(a,x){ var v=numDe(x.t); return a+(v>0?v:0); },0);
@@ -9209,8 +9279,10 @@ function abTarjetaHTML(){
  var h='<div class="tarjeta ab-inv"><h3>Inventario del año base <small>emisiones consolidadas del ciclo anterior, por categoría y por fuente</small></h3><div class="cuerpo">';
  h+='<p>Se declaran las emisiones del ciclo con el que se compara este inventario. Pueden escribirse a mano o tomarse de un reporte o documento interno que la IA lee; en ese caso las cifras se revisan antes de guardarlas.</p>';
  h+='<div class="campos"><div class="campo"><label for="ab-anio">Ciclo del año base</label><input id="ab-anio" type="text" data-ab-anio="1" value="'+esc(A.anio||S.perfil.anioBase||'')+'"'+(ed?'':' disabled')+'></div>'+
-  '<div class="campo ancho"><label>Origen de las cifras</label><p style="margin:6px 0">'+(A.origen==='ia'?('Leídas por la IA de «'+esc(A.doc||'')+'» el '+esc(A.fecha||'')+(A.quien?', confirmadas por '+esc(A.quien):'')):(tB>0?'Escritas a mano'+(A.quien?' por '+esc(A.quien):''):'Todavía no se han declarado'))+'</p></div></div>';
- if(ed)h+='<div class="acciones"><button type="button" class="primario" data-ab-elegir="1">Leer con IA un reporte o documento interno</button><button type="button" class="mini" data-ab-add="1">Agregar fuente a mano</button><input type="file" id="ab-file" data-ab-file="1" accept=".pdf,.xlsx,.xls,.csv,.docx,.txt,.png,.jpg,.jpeg" hidden></div>';
+  '<div class="campo ancho"><label>Origen de las cifras</label><p style="margin:6px 0">'+(A.origen==='estudio'?('Tomadas del '+esc(A.doc||'')+' de ARRAIGO el '+esc(A.fecha||'')+(A.quien?', confirmadas por '+esc(A.quien):'')):A.origen==='ia'?('Leídas por la IA de «'+esc(A.doc||'')+'» el '+esc(A.fecha||'')+(A.quien?', confirmadas por '+esc(A.quien):'')):(tB>0?'Escritas a mano'+(A.quien?' por '+esc(A.quien):''):'Todavía no se han declarado'))+'</p></div></div>';
+ h+=abFuenteEstudioHTML();
+ if(abTotal(A)===0&&!AB_IA&&!AB_AUTO[PRY]&&puedeEditar()){ AB_AUTO[PRY]=1; var dC=abCandidatoPorDefecto(); if(dC&&dC.id!==PRY)setTimeout(function(){ abTraer(dC.id,true); },0); }
+ if(ed)h+='<div class="acciones"><button type="button" class="mini" data-ab-elegir="1">Leer con IA un reporte o documento interno</button><button type="button" class="mini" data-ab-add="1">Agregar fuente a mano</button><input type="file" id="ab-file" data-ab-file="1" accept=".pdf,.xlsx,.xls,.csv,.docx,.txt,.png,.jpg,.jpeg" hidden></div>';
  if(AB_IA)h+=abVistaPrevia();
  /* por categoría */
  h+='<h4 style="margin:16px 0 6px">Por categoría</h4><table class="tg"><thead><tr><th>Categoría</th><th class="n">Año base, t CO₂e</th><th class="n">Período actual, t CO₂e</th><th class="n">Variación</th></tr></thead><tbody>'+
@@ -9229,7 +9301,7 @@ function abVistaPrevia(){
  if(X.leyendo)return '<p class="aviso"><span class="aic-gira"></span> Leyendo «'+esc(X.nombre)+'»… En unos segundos aparecen las cifras para revisarlas.</p>';
  if(X.error)return '<p class="aviso">No se pudo leer «'+esc(X.nombre)+'»: '+esc(X.error)+'. Puede escribir las cifras a mano.</p><div class="acciones"><button type="button" class="mini" data-ab-descartar="1">Cerrar</button></div>';
  var r=X.r, tc=0; for(var c=1;c<=6;c++)tc+=numDe(r.cats[c])||0;
- return '<div class="aviso" style="margin-top:10px"><b>Cifras leídas de «'+esc(X.nombre)+'»'+(r.anio?', ciclo '+esc(r.anio):'')+'.</b> Revíselas antes de guardarlas.'+
+ return '<div class="aviso" style="margin-top:10px"><b>'+(X.origen==='estudio'?('Cifras del '+esc(X.nombre)+' en ARRAIGO.'):('Cifras leídas de «'+esc(X.nombre)+'»'+(r.anio?', ciclo '+esc(r.anio):'')+'.'))+'</b> Revíselas antes de guardarlas.'+
   '<table class="tg" style="margin-top:8px"><thead><tr><th>Categoría</th><th class="n">t CO₂e</th></tr></thead><tbody>'+CATS.map(function(c){ var v=numDe(r.cats[c.n]); return '<tr><td>'+c.n+' · '+esc(c.t)+'</td><td class="n">'+(v>0?fmt(v,2):'—')+'</td></tr>'; }).join('')+'<tr class="tg-total"><td>Total</td><td class="n">'+fmt(tc,2)+'</td></tr></tbody></table>'+
   (r.fuentes.length?('<p style="margin:8px 0 4px">'+plural(r.fuentes.length,'fuente leída','fuentes leídas')+': '+esc(r.fuentes.slice(0,12).map(function(x){ return x.et+' ('+fmt(numDe(x.t),2)+' t)'; }).join('; '))+(r.fuentes.length>12?'…':'')+'</p>'):'')+
   (r.obs?'<p class="pista">'+esc(r.obs)+'</p>':'')+
@@ -35802,13 +35874,14 @@ document.addEventListener('change',function(ev){ var t=ev.target; if(!t||!t.data
  else { var x=A.fuentes[+t.dataset.abF]; if(!x)return; var k=t.dataset.campo; antes=x[k]||''; x[k]=k==='t'?numTxt(numDe(t.value)||0,3):(k==='cat'?(+t.value||4):String(t.value||'').slice(0,160)); A.quien=quienEdita(); abGuardar('fuente · '+(x.et||''),antes,x[k]); }
  pintar(); });
 document.addEventListener('click',function(ev){ var e2=ev.target.closest&&ev.target.closest('[data-ab-elegir]'); if(e2){ var fi=document.getElementById('ab-file'); if(fi)fi.click(); return; } });
+document.addEventListener('click',function(ev){ var b=ev.target.closest&&ev.target.closest('[data-ab-traer]'); if(!b||!puedeEditar())return; ev.preventDefault(); var s_=$('ab-pry'); abTraer(s_?s_.value:''); });
 document.addEventListener('click',function(ev){ var b=ev.target.closest&&ev.target.closest('[data-ab-add],[data-ab-del],[data-ab-aplicar],[data-ab-descartar]'); if(!b)return; ev.preventDefault();
  if(b.dataset.abDescartar){ AB_IA=null; pintar(); return; }
  if(!puedeEditar())return; var A=abDatos();
  if(b.dataset.abAdd){ A.fuentes.push({et:'',cat:4,t:''}); abGuardar('fuente agregada','',''); }
  else if(b.dataset.abDel){ var x=A.fuentes.splice(+b.dataset.abDel,1)[0]; abGuardar('fuente quitada',x?(x.et+' '+x.t):'',''); }
- else if(b.dataset.abAplicar&&AB_IA&&AB_IA.r){ var antes=fmt(abTotal(A),2)+' t'; A.cats=JSON.parse(JSON.stringify(AB_IA.r.cats)); A.fuentes=JSON.parse(JSON.stringify(AB_IA.r.fuentes)); if(AB_IA.r.anio)A.anio=AB_IA.r.anio; A.origen='ia'; A.doc=AB_IA.nombre; A.fecha=hoy(); A.quien=quienEdita();
-  abGuardar('cifras leídas por la IA de «'+AB_IA.nombre+'» y confirmadas',antes,fmt(abTotal(A),2)+' t'); AB_IA=null; msg('Año base guardado'); }
+ else if(b.dataset.abAplicar&&AB_IA&&AB_IA.r){ var antes=fmt(abTotal(A),2)+' t'; A.cats=JSON.parse(JSON.stringify(AB_IA.r.cats)); A.fuentes=JSON.parse(JSON.stringify(AB_IA.r.fuentes)); if(AB_IA.r.anio)A.anio=AB_IA.r.anio; A.origen=AB_IA.origen==='estudio'?'estudio':'ia'; A.doc=AB_IA.nombre; A.pry=AB_IA.pry||''; A.fecha=hoy(); A.quien=quienEdita();
+  abGuardar(A.origen==='estudio'?('cifras tomadas del '+AB_IA.nombre+' y confirmadas'):('cifras leídas por la IA de «'+AB_IA.nombre+'» y confirmadas'),antes,fmt(abTotal(A),2)+' t'); AB_IA=null; msg('Año base guardado'); }
  pintar(); });
 document.addEventListener('click',function(ev){ var b=ev.target.closest&&ev.target.closest('[data-abrir-rep]'); if(!b)return; ev.preventDefault(); try{ abrirModal(b.getAttribute('data-abrir-rep')); }catch(e){ msg('No se pudo abrir el informe: '+((e&&e.message)||e)); } });
 document.addEventListener('change',function(ev){ var t=ev.target; if(!t||!t.dataset)return; var c=t.dataset.signif||t.dataset.signifJ; if(!c||!puedeEditar())return;
@@ -38545,7 +38618,7 @@ window.__nucleo=(function(){ var O={
   return o; },
  sigCaso:function(){ limpiarMemo(); tocaEstado(); return sigFuentes().map(function(x){ return {key:x.key,cat:x.cat,sig:x.sig,pts:x.pts,p:x.p}; }); },
  sigRev:function(){ limpiarMemo(); return sigRevisadas(); },
- abDatos:function(){ return JSON.parse(JSON.stringify(abDatos())); },
+ abDatos:function(){ return JSON.parse(JSON.stringify(abDatos())); }, invResumen:function(){ return invResumenCalc(); }, abTraer:function(id){ return abTraer(id); },
  matCaso:function(ex,ab,rec){ (S.excl=[]); (ex||[]).forEach(function(p,i){ nuevaExclusion({fuente:'Exclusión '+(i+1),razon:'prueba',peso:String(p)}); }); if(ab)S.perfil.anioBaseInv={anio:'2024',cats:{1:String(ab)},fuentes:[],origen:'manual'}; if(rec)S.recalculo=rec; limpiarMemo(); tocaEstado(); var M=matInvEstado(); return {mat:M.mat,base:M.base,tMat:M.tMat,exPct:M.ex.pct,exT:M.ex.t,supera:M.ex.supera,mb:M.MB.t,ab:M.MB.ab,recSobre:M.recSobre,recSinDec:M.recSinDec}; },
  invCaso:function(){ limpiarMemo(); tocaEstado(); var IV=inventario14064(); return {modo:normaEst(),T:IV.T.slice(),total:IV.total,fuera:IV.fuera,bruto:IV.bruto,cons:consolidacion(),fincasFuera:IV.fincasFuera,esq:esqActivo('i14064')}; },
  compostCaso:function(){ var v=S.beneficio.valores, a=v.n_compost_fincas, b=v.fincas_c1; v.n_compost_fincas='1000'; v.fincas_c1='10'; limpiarMemo(); tocaEstado(); var T=porCategoria().slice(); var lc=capLinea('org','n_compost_fincas'), lf=capLinea('org','fincas_c1'); var o={T:T,tc:tco2Linea(lc,'org',null),tf:tco2Linea(lf,'org',null)}; if(a==null)delete v.n_compost_fincas; else v.n_compost_fincas=a; if(b==null)delete v.fincas_c1; else v.fincas_c1=b; limpiarMemo(); tocaEstado(); return o; },

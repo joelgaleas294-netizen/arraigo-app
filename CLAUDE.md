@@ -24,6 +24,9 @@ como borrador y no declara conformidad.
 - Año base: en «Período, año base y recálculo» se declara el inventario del ciclo anterior por categoría y por fuente,
   a mano o leído por la IA de un reporte o documento interno (`abLeerIA`), con confirmación antes de guardar; va al
   informe (literal k) y se compara con el período actual.
+  Si el año base ya está en ARRAIGO, sus cifras se traen de ese estudio: cada estudio guarda al cargarse su resumen con
+  las reglas de ISO 14064-1 (`S.perfil.invResumen`, `invResumenCalc`); `abTraer` lo lee del servidor o, si falta, abre ese
+  estudio, lo calcula y vuelve. Siempre con vista previa y confirmación.
 - Categorías 3 a 6 según la matriz de significancia (cláusula 5.2.4, POE-001); CO₂ biogénico aparte (anexo D).
 - El flujograma de emisiones va siempre en el inventario, igual que en la huella: en el menú «Definir el inventario» y
   como apartado del informe ISO 14064-1, para dar contexto al lector y al verificador.
