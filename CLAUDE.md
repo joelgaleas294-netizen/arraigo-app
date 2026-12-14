@@ -27,3 +27,10 @@ como borrador y no declara conformidad.
 - `pruebas/inventario-14064.cjs`, `pruebas/biomasa-informe-14064-2.cjs`, `pruebas/yute-consolidado.cjs` y el resto de
   `pruebas/` se corren con Playwright antes de publicar.
 - Cada publicación sube la versión de caché en `sw.js`.
+
+## Archivos del Sistema de Gestión (carpeta 10)
+- Los procedimientos (POE) del programa viven en `sg/` (Word y PDF) y se registran en `SG_DOCS` con el tipo de estudio al
+  que aplican (huella, inv, bio). La carpeta 10 «Archivos del Sistema de Gestión» aparece en todo proyecto y muestra
+  primero los del estudio elegido; los informes los citan en «Sustentos metodológicos» (`sgSeccionRep`).
+- `sg/` está protegido por la sesión (middleware). Un POE nuevo: archivo en `sg/`, entrada en `SG_DOCS` y su prueba.
+- JJG-ARR-POE-001: evaluación de la significancia de las emisiones indirectas (ISO 14064-1, 5.2.4).

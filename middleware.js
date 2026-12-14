@@ -3,7 +3,8 @@
 // Sin sesión: la página pide usuario y contraseña (/login.html) y no se descarga nada del programa.
 export const config = {
   matcher: ['/', '/index.html', '/api/asistente', '/api/leer-factura',
-    '/arraigo-app', '/arraigo-app/', '/arraigo-app/index.html', '/arraigo-app/api/asistente', '/arraigo-app/api/leer-factura'],
+    '/arraigo-app', '/arraigo-app/', '/arraigo-app/index.html', '/arraigo-app/api/asistente', '/arraigo-app/api/leer-factura',
+    '/sg/:path*', '/arraigo-app/sg/:path*'],
 };
 
 const SGD = (process.env.SGD_URL || 'https://sgd.jjglobalsa.com').replace(/\/$/, '');

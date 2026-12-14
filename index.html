@@ -9190,7 +9190,7 @@ function invPestanas(act){
 function sigColorPts(p){ return p>=15?'#b3261e':(p>=12?'#d9822b':(p>=9?'#c9a227':'#2e7d4f')); }
 function vistaInvSig(){
  var ed=puedeEditar(), F=sigFuentes(), U=sigUmbrales(), umb=sigUmbralPuntos(), R=sigRevisadas(), IV=inventario14064();
- var h=cabModulo('invsig','<p class="vista-sub">Qué emisiones indirectas (categorías 3 a 6) son significativas y por qué, conforme a la cláusula 5.2.4 de ISO 14064-1:2018. La aplicación calcula la magnitud y propone los demás criterios según el tipo de fuente; el responsable los confirma o los corrige, y marca cada fuente como revisada.</p>');
+ var h=cabModulo('invsig','<p class="vista-sub">Qué emisiones indirectas (categorías 3 a 6) son significativas y por qué, conforme a la cláusula 5.2.4 de ISO 14064-1:2018. La aplicación calcula la magnitud y propone los demás criterios según el tipo de fuente; el responsable los confirma o los corrige, y marca cada fuente como revisada. Procedimiento: <a href="sg/JJG-ARR-POE-001.pdf" target="_blank" rel="noopener">JJG-ARR-POE-001</a>.</p>');
  h+=invPestanas('invsig');
  var nS=F.filter(function(x){ return x.sig; }).length, tS=F.filter(function(x){ return x.sig; }).reduce(function(a,x){ return a+x.t; },0), tN=F.filter(function(x){ return !x.sig; }).reduce(function(a,x){ return a+x.t; },0);
  h+='<div class="calc cx"><div class="cx-res">'+
@@ -15222,14 +15222,44 @@ var CARPETAS_ARC_BASE=[
  ['07','Mejora continua y plan de reducción','Interno','Plan de monitoreo, política y reportes de descarbonización'],
  ['08','Fuera del alcance de la huella','Varios','EUDR, censo de árboles y remociones: referencia, no se suman a la huella'],
  ['09','Documentos de soporte del programa','Programa ARRAIGO de JJ Global','Protocolo, procedimientos operativos (POE), instructivos, formatos y documentos administrativos que sustentan el uso del programa y sus cálculos'],
+ ['10','Archivos del Sistema de Gestión','Programa ARRAIGO de JJ Global','Procedimientos operativos estándar (POE) y documentos del sistema de gestión que sustentan cómo se calcula cada estudio: huella de producto, inventario de la organización y biomasa de sombra'],
  ['99','Para retirar','Varios','Duplicados, vacíos y archivos de terceros pendientes de eliminar']
 ];
+/* 14/12/2026: documentos del Sistema de Gestión que la plataforma trae consigo (carpeta sg/ del programa) y que sustentan
+   la metodología de cada tipo de estudio. Se muestran en la carpeta 10 de todo proyecto, primero los que aplican al
+   estudio elegido. aplica: huella = huella de producto ISO 14067; inv = inventario ISO 14064-1; bio = biomasa ISO 14064-2. */
+var SG_DOCS=[
+ {cod:'JJG-ARR-POE-001',tit:'Evaluación de la significancia de las emisiones indirectas del inventario de la organización',norma:'ISO 14064-1:2018, cláusula 5.2.4',ver:'1',fecha:'2026-12-14',aplica:['inv'],pdf:'sg/JJG-ARR-POE-001.pdf',docx:'sg/JJG-ARR-POE-001.docx'}
+];
+var SG_ESTUDIO={huella:'Huella de producto · ISO 14067',inv:'Inventario de la organización · ISO 14064-1',bio:'Biomasa de sombra · ISO 14064-2'};
+function sgTipoEstudio(){ try{ if(esEstudioBio())return 'bio'; if(modoInv())return 'inv'; }catch(e){} return 'huella'; }
+/* Sustentos metodológicos del estudio: los del programa y los que el usuario cargue en la carpeta 10 */
+function sgSustentos(tipo){
+ tipo=tipo||sgTipoEstudio();
+ var o=SG_DOCS.filter(function(d){ return d.aplica.indexOf(tipo)>=0; }).map(function(d){ return {cod:d.cod,tit:d.tit,norma:d.norma,ver:d.ver,fecha:d.fecha,origen:'programa'}; });
+ try{ arcDocs().filter(function(d){ return String(d.carpeta)==='10'&&d.estado!=='sustituido'; }).forEach(function(d){ o.push({cod:d.referencia||'',tit:d.nombre||'Documento',norma:'',ver:'',fecha:d.fecha||'',origen:'proyecto'}); }); }catch(e){}
+ return o;
+}
+function sgSeccionRep(tipo){
+ var L=sgSustentos(tipo); if(!L.length)return '';
+ return '<h2 class="rep-h2">Sustentos metodológicos · Archivos del Sistema de Gestión</h2>'+tabla(['Código','Documento','Norma que desarrolla','Versión y fecha'],L.map(function(x){ return [x.cod||'—',x.tit,x.norma||'—',(x.ver?('v'+x.ver+' · '):'')+(x.fecha||'')]; }))+
+  '<p class="rep-p">Estos documentos describen cómo se hace el cálculo de este estudio y se conservan en la carpeta 10 «Archivos del Sistema de Gestión» del Archivo de evidencias.</p>';
+}
+function sgTarjetaHTML(){
+ var t=sgTipoEstudio(), ap=SG_DOCS.filter(function(d){ return d.aplica.indexOf(t)>=0; }), otros=SG_DOCS.filter(function(d){ return d.aplica.indexOf(t)<0; });
+ var fila=function(d){ return '<tr><td><b>'+esc(d.cod)+'</b></td><td>'+esc(d.tit)+'<br><small>'+esc(d.norma)+' · versión '+esc(d.ver)+' · '+esc(d.fecha)+' · '+esc(d.aplica.map(function(a){ return SG_ESTUDIO[a]; }).join(', '))+'</small></td><td style="white-space:nowrap"><a class="mini" href="'+esc(d.pdf)+'" target="_blank" rel="noopener">Ver PDF</a> <a class="mini" href="'+esc(d.docx)+'" download>Word</a></td></tr>'; };
+ var h='<div class="tarjeta sg-docs"><h3>Sustentos metodológicos del programa <small>'+esc(SG_ESTUDIO[t])+'</small></h3><div class="cuerpo">';
+ h+='<p class="pista">Documentos del Sistema de Gestión que explican cómo se calcula este tipo de estudio. Los trae el programa y son los mismos en todos los proyectos; los que se suban aquí quedan como documentos propios del proyecto.</p>';
+ h+='<table class="tg"><thead><tr><th>Código</th><th>Documento</th><th></th></tr></thead><tbody>'+(ap.length?ap.map(fila).join(''):'<tr><td colspan="3">Todavía no hay procedimientos del programa para este tipo de estudio.</td></tr>')+'</tbody></table>';
+ if(otros.length)h+='<details style="margin-top:10px"><summary>De otros tipos de estudio ('+otros.length+')</summary><table class="tg"><tbody>'+otros.map(fila).join('')+'</tbody></table></details>';
+ return h+'</div></div>';
+}
 /* La lista que usa toda la aplicación. Si el estudio tiene su propia lista (S.archivo.carpetas, creada por el usuario al
    organizar sus carpetas), se usa esa; si no, la del programa. arcLista() la alinea antes de leerla. */
 var CARPETAS_ARC=CARPETAS_ARC_BASE;
 /* Carpetas de la versión anterior (catorce) a la estructura del estudio */
 var ARC_MIGRA={'01':'00','02':'00','03':'06','04':'02.2.1','05':'02.1','06':'02.2.5','07':'02.4','08':'01','09':'08','10':'03','11':'00','12':'05','13':'06','14':'00'};
-var ARC_GRUPOS=[['00','Gobierno'],['01','Definición'],['02','Inventario por etapa'],['03','Factores'],['04','Cálculo'],['05','Informe'],['06','Verificación'],['07','Mejora continua'],['08','Fuera del alcance'],['09','Soporte del programa'],['99','Para retirar']];
+var ARC_GRUPOS=[['00','Gobierno'],['01','Definición'],['02','Inventario por etapa'],['03','Factores'],['04','Cálculo'],['05','Informe'],['06','Verificación'],['07','Mejora continua'],['08','Fuera del alcance'],['09','Soporte del programa'],['10','Sistema de gestión'],['99','Para retirar']];
 /* A qué carpeta del archivo va una factura registrada en la captura */
 function arcCarpetaDeLinea(l,cat){ return arcCodigoValido(arcCarpetaDeLinea0(l,cat)); }
 function arcCarpetaDeLinea0(l,cat){
@@ -15287,6 +15317,7 @@ var ARC_FIJAS={'00':'recibe los documentos que no tienen carpeta','03':'sostiene
 function arcLista(){
  var A=(typeof S!=='undefined'&&S&&S.archivo)||null, L=A&&A.carpetas;
  CARPETAS_ARC=(Array.isArray(L)&&L.length)?L:CARPETAS_ARC_BASE;
+ if(!CARPETAS_ARC.some(function(c){ return c[0]==='10'; })){ var sg=CARPETAS_ARC_BASE.filter(function(c){ return c[0]==='10'; })[0]; CARPETAS_ARC=CARPETAS_ARC.concat([sg]).sort(arcCmp); }
  return CARPETAS_ARC;
 }
 function arcPropia(){ return !!(S&&S.archivo&&Array.isArray(S.archivo.carpetas)&&S.archivo.carpetas.length); }
@@ -16238,6 +16269,7 @@ function vistaArcDrive(M,F,ed){
  }
  if(q)docs=docs.filter(function(d){ return [d.nombre,d.emisor,d.referencia,d.nota,d.fecha,d.periodo].concat((d.adjuntos||[]).map(function(a){ return a.nombre; })).join(' ').toLowerCase().indexOf(q)>=0; });
  if(carpetas)h+='<div class="drv-grid-c">'+carpetas+'</div>';
+ if(cs==='10'||cs==='g:10')h+=sgTarjetaHTML();
  if(sel.arcMes&&cs){
   var fm=(F[cs]||[]).filter(function(x){ return (String((x.r&&x.r.fecha)||'').slice(0,7)||'sin-fecha')===sel.arcMes; });
   h+='<div class="drv-sub"><b>Facturas de '+esc(mesLargo(sel.arcMes))+'</b> · las coloca la plataforma al registrarlas en la captura</div>'+arcTablaFacturas(fm);
@@ -16248,7 +16280,7 @@ function vistaArcDrive(M,F,ed){
   else { h+='<div class="drv-grid-d">'+docs.map(drvDocCard).join('')+'</div>';
    var ab=docs.filter(function(d){ return d.id===sel.arcAbierto; })[0]; if(ab)h+='<div class="drv-ficha">'+fichaArcVinculos(ab)+fichaArcDoc(ab)+'</div>'; }
  } else if(!carpetas&&!sel.arcMes){
-  h+='<div class="drv-vacio">'+ICO_CARPETA+'<b>'+(q?'Nada coincide con el filtro':'Esta carpeta está vacía')+'</b><span>'+(q?'Borre el texto del filtro.':(ed?'Use «Agregar» o arrastre los archivos aquí.':'Todavía no hay documentos en esta carpeta.'))+'</span></div>';
+  h+='<div class="drv-vacio">'+ICO_CARPETA+'<b>'+(q?'Nada coincide con el filtro':(cs==='10'?'Sin documentos propios del proyecto en esta carpeta':'Esta carpeta está vacía'))+'</b><span>'+(q?'Borre el texto del filtro.':(ed?'Use «Agregar» o arrastre los archivos aquí.':'Todavía no hay documentos en esta carpeta.'))+'</span></div>';
  }
  if(cs==='04')h+='<p class="pista">El cálculo oficial se hace en la Calculadora de ARRAIGO; la exportación a Excel sirve como copia para el expediente. <button type="button" class="mini" data-vista="calc">Abrir la Calculadora</button></p>';
  return h+'</section>';
@@ -19814,7 +19846,7 @@ function repInforme14064(){
   .concat([['','Total de emisiones informadas',fmt(IV.total,2),'',''],['','Emisiones indirectas no significativas, fuera del total',fmt(IV.fuera,2),'','Se declaran y no se suman']]));
  var SF=sigFuentes(), SR=sigRevisadas();
  h+='<h2 class="rep-h2">5.2.4 · Evaluación de significancia de las emisiones indirectas</h2>';
- h+='<p class="rep-p">Cada fuente indirecta se calificó de 1 a 3 en seis criterios: magnitud, nivel de influencia, riesgo u oportunidad, guía sectorial, tercerización y participación del personal. Una fuente es significativa si su magnitud es alta (igual o mayor al '+fmt(sigUmbrales().alta,1)+' % del inventario) o si suma '+sigUmbralPuntos()+' puntos o más de 18. Una categoría se informa si tiene al menos una fuente significativa. Fuentes revisadas por el responsable: '+SR.rev+' de '+SR.n+'.</p>';
+ h+='<p class="rep-p">Cada fuente indirecta se calificó de 1 a 3 en seis criterios: magnitud, nivel de influencia, riesgo u oportunidad, guía sectorial, tercerización y participación del personal. Una fuente es significativa si su magnitud es alta (igual o mayor al '+fmt(sigUmbrales().alta,1)+' % del inventario) o si suma '+sigUmbralPuntos()+' puntos o más de 18. Una categoría se informa si tiene al menos una fuente significativa. Fuentes revisadas por el responsable: '+SR.rev+' de '+SR.n+'. El método se describe en el procedimiento JJG-ARR-POE-001 del Sistema de Gestión.</p>';
  h+=tabla(['Fuente','Cat.','t CO₂e','%','Mag.','Infl.','Riesgo','Guía','Terc.','Pers.','Puntos','Resultado','Justificación'],SF.map(function(x){ return [x.et,String(x.cat),fmt(x.t,2),fmt(x.pct,1),String(x.p.mag),String(x.p.inf),String(x.p.rie),String(x.p.sec),String(x.p.ter),String(x.p.per),String(x.pts),x.sig?'Significativa':'No significativa',x.just+(x.rev?'':' (pendiente de revisión)')]; }));
  h+='<p class="rep-p">Enfoque de control operacional: las fincas de los productores proveedores no son de la organización, de modo que la aplicación de compost y las demás emisiones que ocurren en ellas se informan como indirectas, en la categoría 4, bienes comprados'+(IV.fincasFuera?(' ('+plural(IV.fincasFuera,'ficha de finca','fichas de finca')+')'):'')+'. El compostaje en la compostera de la organización sí es directo, categoría 1. Criterios de significancia aplicados a las categorías 3 a 6: '+esc(SIGNIF_CRIT.toLowerCase())+'.</p>';
  h+=figCaja(figBarras(CATS.map(function(c){ return {et:'Categoría '+c.n,v:T[c.n]||0,txt:fmt(T[c.n]||0,2)+' t'}; }),
@@ -19913,6 +19945,7 @@ function repInforme14064(){
   ['Parcelas medidas',String(S.parcelas.length)],
   ['Árboles inventariados',String(R.individuos)]]);
 
+ h+=sgSeccionRep('inv');
  h+='<h2 class="rep-h2">9.3.1 r · Declaración de conformidad</h2>';
  h+='<p class="rep-p">'+(contenido9311().filter(function(x){ return !x.ok&&!x.na; }).length?'Este informe se prepara conforme a ISO 14064-1:2018; mientras falten literales obligatorios de la cláusula 9.3.1, se presenta como borrador y no como declaración de conformidad.':'Este informe de gases de efecto invernadero ha sido preparado de conformidad con ISO 14064-1:2018.')+' Es una medición propia de la organización mientras no lo evalúe un organismo independiente.</p>';
  h+='<h2 class="rep-h2">9.3 · Verificación</h2>';
@@ -33987,6 +34020,7 @@ function reporteBiomasa(){
  h+='<p>El carbono informado está en árboles de sombra de cafetales de productores, que pueden podarse, aprovecharse para leña o madera, perderse por plagas, enfermedades, incendios o tormentas, o eliminarse al renovar el cafetal. Por eso la permanencia no se da por asegurada: se sigue con la remedición de las mismas parcelas permanentes, cada árbol con placa, y toda pérdida observada se descuenta en la medición siguiente. Las cifras de este informe no se usan para compensar emisiones.</p>';
  h+=secc('Programa, uso previsto y declaraciones');
  h+='<p>El estudio se desarrolla dentro del Programa ARRAIGO de JJ Global. Su uso previsto es informar a la organización y a sus compradores sobre el carbono almacenado en la sombra del cafetal. No se ha cambiado el plan de monitoreo durante el período. Ninguna cifra de este informe constituye una declaración de neutralidad de carbono: la especificación PAS 2060 fue retirada por BSI el 30 de noviembre de 2025 y la sustituye ISO 14068-1:2023, que exige, entre otros requisitos, emisiones cuantificadas de todo el sujeto, plan de reducción y remociones o créditos verificados. Mientras esas condiciones no se cumplan y no haya verificación independiente, el resultado se presenta como medición propia de remociones.</p>';
+ h+=sgSeccionRep('bio');
  h+=secc('Observaciones y limitaciones');
  var obs=[];
  if(esLev())obs.push('La línea base de la Medición 2026 se levantó directamente en campo con ARRAIGO, en parcelas nuevas: circunferencia a 1,30 m, altura y nombre común de cada árbol de 10 cm de DAP o más, y la coordenada del centro de la parcela.');
