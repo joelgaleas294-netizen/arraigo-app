@@ -32,8 +32,16 @@ como borrador y no declara conformidad.
   el sello de JJ Global y la insignia de ARRAIGO, sistema y título al centro, código, versión, vigencia y página a la
   derecha; pie con línea dorada, contacto y leyenda de documento controlado (`isoCabHTML`, `isoPieHTML`).
 
+## Panel de la Medición 2026 (biomasa, 14/12/2026)
+- Siete pestañas: Resumen (A ficha del estudio, B avance de campo), Campo, Parcelas, Mapa, Resultados (tablero, C por
+  estrato, E composición de la sombra), Calidad (D estadística, F alertas, G trazabilidad) e Informe (tabla 6.13 b).
+- La cifra que se contabiliza es el límite inferior del intervalo al 90 % de las parcelas CERRADAS (`bioLevStats()`);
+  la media es referencia. Una parcela abierta no entra en resultados, toneladas del proyecto ni informe.
+- Meta de error del estudio por defecto ± 10 % (`bioMetaU()`). En el mapa, el color por existencias usa verdes; el rojo
+  queda para las emisiones.
+
 ## Pruebas
-- `pruebas/inventario-14064.cjs`, `pruebas/biomasa-informe-14064-2.cjs`, `pruebas/yute-consolidado.cjs` y el resto de
+- `pruebas/medicion2026-panel.cjs`, `pruebas/inventario-14064.cjs`, `pruebas/biomasa-informe-14064-2.cjs`, `pruebas/yute-consolidado.cjs` y el resto de
   `pruebas/` se corren con Playwright antes de publicar.
 - Cada publicación sube la versión de caché en `sw.js`.
 
