@@ -2766,6 +2766,16 @@ main nav.subpest button[aria-current="page"]{background:#15513a!important;color:
 #v-arc .drv-op:hover{background:#eef5f0!important}
 .drv-pista{font-size:13px;color:var(--ink-3);margin:0 0 12px}
 .drv-hoja{border:1px solid var(--line);border-radius:12px;padding:12px;margin:0 0 12px;background:#fbfaf6}
+.arc-org .arc-org-cab{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.arc-org-t input,.arc-org-t textarea,.arc-org-t select{width:100%;min-width:0;font:inherit;padding:5px 6px;border:1px solid var(--line);border-radius:6px;background:#fff}
+.arc-org-t td{vertical-align:top}
+.arc-org-t .arc-org-cod{width:74px}
+.arc-org-t td:nth-child(2){min-width:180px}
+.arc-org-acc{white-space:nowrap}
+.arc-org-acc .mini{margin:0 4px 4px 0}
+.arc-org-conf td{background:#fff7ec}
+.arc-org-nueva td{background:#f3f7ef}
+.drv-org-bt.act{background:var(--accent,#2f6b4f);color:#fff}
 .drv-grid-c{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-bottom:14px}
 #v-arc button.drv-fc{display:flex!important;align-items:center!important;gap:12px!important;text-align:left!important;padding:12px 14px!important;border-radius:12px!important;border:1px solid var(--line)!important;background:#fff!important;min-height:0!important;box-shadow:none!important;position:relative;color:inherit!important;width:100%}
 #v-arc button.drv-fc:hover{border-color:#1C6B43!important;background:#f6faf7!important}
@@ -7430,6 +7440,10 @@ function unirArchivo(R){
   ['nombre','tipo','emisor','fecha','periodo','referencia','nota','carpeta'].forEach(function(k){ if(!l[k]&&d[k])l[k]=d[k]; });
  });
  L.docs=L.docs.filter(function(d){ return !bor[d.id]; });
+ /* la lista de carpetas que organizó el usuario: gana la más reciente, y los documentos que se movieron con ella la siguen */
+ if(Array.isArray(R.carpetas)&&(+R.carpetasT||0)>(+L.carpetasT||0)){ L.carpetas=R.carpetas; L.carpetasT=R.carpetasT; L.carpRedir=R.carpRedir||L.carpRedir; arcLista();
+  var rc={}; (R.docs||[]).forEach(function(d){ if(d&&d.id)rc[d.id]=d.carpeta; });
+  L.docs.forEach(function(d){ var k=rc[d.id]; if(k&&k!==d.carpeta&&!carpetaArc(d.carpeta)&&carpetaArc(k))d.carpeta=k; }); cambio=true; }
  Object.keys(R).forEach(function(k){ if(k!=='docs'&&k!=='borrados'&&L[k]==null)L[k]=R[k]; });
  var enR={}; (R.docs||[]).forEach(function(d){ if(d&&d.id)enR[d.id]=1; });
  if(L.docs.some(function(d){ return !enR[d.id]; }))try{ marcar('gestion/archivo'); }catch(e){}
@@ -14794,7 +14808,7 @@ function hayMuestreoOrg(){
    los documentos que no cuelgan de un dato sino del proyecto entero. */
 /* Estructura del archivo de evidencias: la misma del expediente en Drive
    (carpeta «Huella de Carbono de Producto»), ordenada por el estudio ISO 14067. */
-var CARPETAS_ARC=[
+var CARPETAS_ARC_BASE=[
  ['00','Gobierno del estudio','Interno y partes firmantes','Contrato, confidencialidad, comité, lista maestra y procedimientos'],
  ['01','Definición del estudio','Interno','Objetivo, unidad declarada, límites del sistema, producción y exportaciones (ISO 14067, 6.3)'],
  ['02.1','Etapa agrícola (fincas)','Productores, técnicos y laboratorio','Compost, fertilizantes, combustibles de finca, bitácoras y análisis de suelo'],
@@ -14817,11 +14831,15 @@ var CARPETAS_ARC=[
  ['09','Documentos de soporte del programa','Programa ARRAIGO de JJ Global','Protocolo, procedimientos operativos (POE), instructivos, formatos y documentos administrativos que sustentan el uso del programa y sus cálculos'],
  ['99','Para retirar','Varios','Duplicados, vacíos y archivos de terceros pendientes de eliminar']
 ];
+/* La lista que usa toda la aplicación. Si el estudio tiene su propia lista (S.archivo.carpetas, creada por el usuario al
+   organizar sus carpetas), se usa esa; si no, la del programa. arcLista() la alinea antes de leerla. */
+var CARPETAS_ARC=CARPETAS_ARC_BASE;
 /* Carpetas de la versión anterior (catorce) a la estructura del estudio */
 var ARC_MIGRA={'01':'00','02':'00','03':'06','04':'02.2.1','05':'02.1','06':'02.2.5','07':'02.4','08':'01','09':'08','10':'03','11':'00','12':'05','13':'06','14':'00'};
 var ARC_GRUPOS=[['00','Gobierno'],['01','Definición'],['02','Inventario por etapa'],['03','Factores'],['04','Cálculo'],['05','Informe'],['06','Verificación'],['07','Mejora continua'],['08','Fuera del alcance'],['09','Soporte del programa'],['99','Para retirar']];
 /* A qué carpeta del archivo va una factura registrada en la captura */
-function arcCarpetaDeLinea(l,cat){
+function arcCarpetaDeLinea(l,cat){ return arcCodigoValido(arcCarpetaDeLinea0(l,cat)); }
+function arcCarpetaDeLinea0(l,cat){
  if(cat==='finca')return '02.1';
  var c=clCarpetaDeLinea(l), t=((l&&l.id)||'')+' '+((l&&l.et)||'');
  /* compostaje de pulpa y de casulla, casulla quemada y nitrógeno del compost de las fincas: etapa de procesos y abonos orgánicos */
@@ -14860,14 +14878,134 @@ function arcLeerLineas(txt,carpDef){
  });
 }
 var ESTADOS_ARC=['vigente','caducado','pendiente','sustituido'];
-function arcEstado(){ S.archivo=S.archivo||{}; S.archivo.docs=S.archivo.docs||[];
+function arcEstado(){ S.archivo=S.archivo||{}; S.archivo.docs=S.archivo.docs||[]; arcLista();
  if(!(S.archivo.v>=2)){ S.archivo.docs.forEach(function(d){ var k=String(d.carpeta||''); if(ARC_MIGRA[k])d.carpeta=ARC_MIGRA[k]; else if(!carpetaArc(k))d.carpeta='00'; }); S.archivo.v=2; if(S.archivo.docs.length&&typeof marcar==='function')try{marcar('gestion/archivo');}catch(e){} }
  return S.archivo; }
 function arcDocs(){ return arcEstado().docs; }
 function arcDe(id){ var L=arcDocs(); for(var i=0;i<L.length;i++)if(L[i].id===id)return L[i]; return null; }
-function carpetaArc(c){ for(var i=0;i<CARPETAS_ARC.length;i++)if(CARPETAS_ARC[i][0]===String(c))return CARPETAS_ARC[i]; return null; }
+function carpetaArc(c){ arcLista(); for(var i=0;i<CARPETAS_ARC.length;i++)if(CARPETAS_ARC[i][0]===String(c))return CARPETAS_ARC[i]; return null; }
+/* ====== Carpetas que organiza el usuario (14/12/2026) ======
+   El usuario crea, renombra, mueve (cambia el número) y elimina carpetas del archivo sin depender de una actualización.
+   Reglas: ningún documento se borra; al eliminar una carpeta con documentos se elige antes a qué carpeta pasan, y cada
+   cambio queda en la bitácora. 00 recibe lo que no tiene carpeta y 03 sostiene los factores de emisión: no se eliminan
+   ni cambian de número. Lo que la plataforma archiva sola (facturas, lectura con IA, comprimidos) sigue la carpeta
+   nueva cuando la original se movió o se eliminó (S.archivo.carpRedir). Nada de esto toca el cálculo. */
+var ARC_FIJAS={'00':'recibe los documentos que no tienen carpeta','03':'sostiene los factores de emisión'};
+function arcLista(){
+ var A=(typeof S!=='undefined'&&S&&S.archivo)||null, L=A&&A.carpetas;
+ CARPETAS_ARC=(Array.isArray(L)&&L.length)?L:CARPETAS_ARC_BASE;
+ return CARPETAS_ARC;
+}
+function arcPropia(){ return !!(S&&S.archivo&&Array.isArray(S.archivo.carpetas)&&S.archivo.carpetas.length); }
+function arcCmp(a,b){
+ var x=String(a[0]||a).split('.'), y=String(b[0]||b).split('.');
+ for(var i=0;i<Math.max(x.length,y.length);i++){ if(x[i]==null)return -1; if(y[i]==null)return 1; var d=(+x[i])-(+y[i]); if(d)return d; if(x[i]!==y[i])return x[i]<y[i]?-1:1; }
+ return 0;
+}
+function arcCodigoOk(c){ return /^\d{1,3}(\.\d{1,3}){0,3}$/.test(String(c||'')); }
+/* La carpeta vigente para un código: la misma si existe; si se movió o se eliminó, la que la reemplazó; si no, la
+   carpeta superior más cercana que exista; y al final 00. */
+function arcCodigoValido(c){
+ c=String(c==null?'':c); if(carpetaArc(c))return c;
+ var R=(S&&S.archivo&&S.archivo.carpRedir)||{}, k=c, n=0;
+ while(R[k]&&n<12){ k=String(R[k]); n++; if(carpetaArc(k))return k; }
+ var p=c.split('.'); while(p.length>1){ p.pop(); if(carpetaArc(p.join('.')))return p.join('.'); }
+ return carpetaArc('00')?'00':((CARPETAS_ARC[0]||['00'])[0]);
+}
+/* Los bloques de la raíz: los del programa con su nombre, y los que cree el usuario con el nombre de su carpeta */
+function arcGrupos(){
+ arcLista(); var vistos={}, G=[];
+ CARPETAS_ARC.forEach(function(c){ var g=String(c[0]).split('.')[0]; if(vistos[g])return; vistos[g]=1;
+  var b=ARC_GRUPOS.filter(function(x){ return x[0]===g; })[0], pr=carpetaArc(g);
+  G.push([g,b?b[1]:(pr?pr[1]:('Carpeta '+g))]); });
+ return G.sort(arcCmp);
+}
+function arcHacerPropia(){
+ var A=arcEstado();
+ if(!arcPropia())A.carpetas=CARPETAS_ARC_BASE.map(function(c){ return c.slice(); });
+ return arcLista();
+}
+function arcGuardarCarpetas(){
+ var A=arcEstado(); A.carpetas.sort(arcCmp); A.carpetasT=Date.now(); arcLista();
+ marcar('gestion/archivo'); guardarLocal();
+}
+function arcDocsDe(c){ return arcDocs().filter(function(d){ return String(d.carpeta)===String(c); }); }
+function arcSugerirCodigo(padre){
+ arcLista(); padre=String(padre||'');
+ if(!padre){ var mx=0; CARPETAS_ARC.forEach(function(c){ var g=+String(c[0]).split('.')[0]; if(g<99&&g>mx)mx=g; }); var t=String(mx+1); return t.length<2?'0'+t:t; }
+ var nivel=padre.split('.').length+1, mx2=0;
+ CARPETAS_ARC.forEach(function(c){ var p=String(c[0]).split('.'); if(p.length===nivel&&String(c[0]).indexOf(padre+'.')===0)mx2=Math.max(mx2,+p[nivel-1]); });
+ return padre+'.'+(mx2+1);
+}
+function arcCarpetaCrear(cod,nom,ori,des){
+ if(!puedeEditar())return 'Sin permiso para editar';
+ cod=String(cod||'').trim(); nom=String(nom||'').trim();
+ if(!arcCodigoOk(cod))return 'El número debe ser como 02.7 o 10 (solo cifras separadas por puntos)';
+ if(carpetaArc(cod))return 'Ya existe una carpeta con el número '+cod;
+ if(!nom)return 'Escriba el nombre de la carpeta';
+ var L=arcHacerPropia(); L.push([cod,nom.slice(0,120),String(ori||'').trim().slice(0,120),String(des||'').trim().slice(0,400)]);
+ var A=arcEstado(); if(A.carpRedir)delete A.carpRedir[cod];
+ anotar('dato','Archivo · carpeta creada','',cod+' '+nom);
+ arcGuardarCarpetas(); return '';
+}
+/* Cambia nombre, origen y destino, y si cambia el número mueve la carpeta con sus subcarpetas y sus documentos */
+function arcCarpetaEditar(cod,nuevo){
+ if(!puedeEditar())return 'Sin permiso para editar';
+ var C=carpetaArc(cod); if(!C)return 'La carpeta ya no existe';
+ var nc=String(nuevo.codigo==null?cod:nuevo.codigo).trim(), nom=String(nuevo.nombre==null?C[1]:nuevo.nombre).trim();
+ if(!nom)return 'El nombre no puede quedar vacío';
+ if(nc!==cod){
+  if(ARC_FIJAS[cod])return 'La carpeta '+cod+' no cambia de número: '+ARC_FIJAS[cod];
+  if(!arcCodigoOk(nc))return 'El número debe ser como 02.7 o 10 (solo cifras separadas por puntos)';
+  if(nc.indexOf(cod+'.')===0)return 'Una carpeta no puede quedar dentro de sí misma';
+ }
+ var L=arcHacerPropia(), mov=L.filter(function(c){ return c[0]===cod||(nc!==cod&&c[0].indexOf(cod+'.')===0); });
+ var mapa={}; mov.forEach(function(c){ mapa[c[0]]=nc+c[0].slice(cod.length); });
+ if(nc!==cod){ var choca=mov.map(function(c){ return mapa[c[0]]; }).filter(function(k){ return carpetaArc(k)&&!mapa.hasOwnProperty(k); });
+  if(choca.length)return 'Ya existe una carpeta con el número '+choca[0]; }
+ var C2=carpetaArc(cod), antes=C2.join(' | ');
+ C2[1]=nom.slice(0,120); if(nuevo.origen!=null)C2[2]=String(nuevo.origen).trim().slice(0,120); if(nuevo.destino!=null)C2[3]=String(nuevo.destino).trim().slice(0,400);
+ if(antes!==C2.join(' | '))anotar('dato','Archivo · carpeta modificada',antes,C2.join(' | '));
+ if(nc!==cod){
+  var A=arcEstado(); A.carpRedir=A.carpRedir||{}; var nd=0;
+  mov.forEach(function(c){ var vie=c[0], nue=mapa[vie]; c[0]=nue; A.carpRedir[vie]=nue; delete A.carpRedir[nue];
+   arcDocs().forEach(function(d){ if(String(d.carpeta)===vie){ d.carpeta=nue; nd++; } });
+   anotar('dato','Archivo · carpeta movida',vie+' '+c[1],nue+' '+c[1]); });
+  if(nd)anotar('dato','Archivo · documentos movidos con su carpeta',cod,nc,plural(nd,'documento','documentos'));
+  if(String(sel.arcCarpeta||'')===cod)sel.arcCarpeta=nc;
+ }
+ arcGuardarCarpetas(); return '';
+}
+/* Elimina una carpeta. Si tiene documentos, pasan antes a la carpeta destino; nunca se borra un documento. */
+function arcCarpetaEliminar(cod,destino){
+ if(!puedeEditar())return 'Sin permiso para editar';
+ if(ARC_FIJAS[cod])return 'La carpeta '+cod+' no se puede eliminar: '+ARC_FIJAS[cod];
+ var C=carpetaArc(cod); if(!C)return 'La carpeta ya no existe';
+ var D=arcDocsDe(cod);
+ destino=String(destino||'');
+ if(destino===cod||(destino&&!carpetaArc(destino)))return 'Elija otra carpeta que exista';
+ if(D.length&&!destino)return 'Elija a qué carpeta pasan sus documentos';
+ var L=arcHacerPropia(), A=arcEstado();
+ D.forEach(function(d){ d.carpeta=destino; anotar('dato','Archivo · documento movido de carpeta',cod,destino,d.nombre||''); });
+ A.carpetas=L.filter(function(c){ return c[0]!==cod; });
+ A.carpRedir=A.carpRedir||{}; A.carpRedir[cod]=destino||arcCodigoValido(cod.split('.').slice(0,-1).join('.')||'00');
+ anotar('dato','Archivo · carpeta eliminada',cod+' '+C[1],'',D.length?('sus '+plural(D.length,'documento pasó','documentos pasaron')+' a '+destino):'estaba vacía');
+ if(String(sel.arcCarpeta||'')===cod||String(sel.arcCarpeta||'')==='g:'+cod)sel.arcCarpeta='';
+ arcGuardarCarpetas(); return '';
+}
+/* Vuelve a la lista del programa. Las carpetas propias que tienen documentos se conservan, para no dejarlos sin carpeta. */
+function arcCarpetasRestablecer(){
+ if(!puedeEditar())return 'Sin permiso para editar';
+ var A=arcEstado(); if(!arcPropia())return '';
+ var base={}; CARPETAS_ARC_BASE.forEach(function(c){ base[c[0]]=1; });
+ var quedan=A.carpetas.filter(function(c){ return !base[c[0]]&&arcDocsDe(c[0]).length; });
+ A.carpetas=CARPETAS_ARC_BASE.map(function(c){ return c.slice(); }).concat(quedan.map(function(c){ return c.slice(); }));
+ if(A.carpRedir)Object.keys(A.carpRedir).forEach(function(k){ if(base[k])delete A.carpRedir[k]; });
+ anotar('dato','Archivo · carpetas restablecidas a la lista del programa','',quedan.length?('se conservan '+quedan.map(function(c){ return c[0]; }).join(', ')+' porque tienen documentos'):'');
+ arcGuardarCarpetas(); return '';
+}
 function arcNuevo(carp){
- var C=carpetaArc(carp)||CARPETAS_ARC[0];
+ var C=carpetaArc(arcCodigoValido(carp))||CARPETAS_ARC[0];
  return {id:uid('arc'),carpeta:C[0],nombre:'',tipo:'',emisor:'',fecha:'',periodo:'',
   referencia:'',destino:C[3],estado:'vigente',nota:'',adjuntos:[],
   quien:(typeof quienEdita==='function'?quienEdita():''),cuando:new Date().toISOString()};
@@ -15296,7 +15434,8 @@ function aicNum(x){ var t=String(x==null?'':x).trim().replace(/\s/g,''); if(!t)r
 function aicUnidadCompatible(uDoc,uEst){ var a=capNormTx(uDoc||''), b=capNormTx(uEst||'');
  var q=function(x){ return /\bqq\b|quintal/.test(x); }, k=function(x){ return /\bkg\b|kilo/.test(x)&&!q(x); };
  return (q(a)&&q(b))||(k(a)&&k(b)); }
-function aicPorNombre(n){
+function aicPorNombre(n){ return arcCodigoValido(aicPorNombre0(n)); }
+function aicPorNombre0(n){
  var t=capNormTx(n), R=[[/biogen/,'02.6'],[/factura|recibo|fact\b/,'02.2.1'],[/compost|abono org|bocashi|casulla|cascarilla/,'02.2.6'],[/fhia|laborator|analisis|ensayo|abono|\bsol\.?\s*\d{4,}/,'02.1'],[/energia|enee|kwh|electric/,'02.2.2'],[/glp|gas/,'02.2.3'],
   [/agua|miel|pulpa|residu/,'02.2.5'],[/saco|yute|empaque|bolsa/,'02.3'],[/flete|bl\b|embarque|transporte|guia/,'02.4'],[/\bpoe\b|procedimiento|protocolo|prot-?01|instructivo|jjg-arr|manual del programa/,'09'],[/factor|ipcc|lluvia|clima|ieasen/,'03'],[/informe|reporte/,'05'],[/verific|auditor/,'06'],[/perfil|organigrama|politica|contrato/,'00']];
  for(var i=0;i<R.length;i++)if(R[i][0].test(t))return R[i][1]; return '00'; }
@@ -15462,7 +15601,8 @@ document.addEventListener('click',function(ev){
    plataforma (facturas por mes) y documentos como tarjetas con su estado de respaldo en el servidor.
    sel.arcCarpeta: '' raíz · 'g:02' bloque · '02.2.1' carpeta. sel.arcMes: 'AAAA-MM' dentro de las facturas. */
 var ICO_CARPETA='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5a2 2 0 0 1 2-2h4.2l2 2.3H19a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="#E9C46A" stroke="#C99A2E" stroke-width="1.2"/><path d="M3 10h18" stroke="#C99A2E" stroke-width="1.2"/></svg>';
-function drvHijas(g){ return CARPETAS_ARC.filter(function(c){ return c[0]===g||c[0].indexOf(g+'.')===0; }); }
+function arcCarpetaVista(d){ var k=String(d.carpeta||'00'); return carpetaArc(k)?k:'00'; }
+function drvHijas(g){ arcLista(); return CARPETAS_ARC.filter(function(c){ return c[0]===g||c[0].indexOf(g+'.')===0; }); }
 function drvRespaldo(d){
  var A=d.adjuntos||[];
  if(A.some(function(a){ return a.claveSrv; }))return ['ok','Respaldado en el servidor'];
@@ -15477,7 +15617,7 @@ function drvTipo(d){ var a=(d.adjuntos||[])[0]||{}, n=String(a.nombre||d.nombre|
 function drvMigas(cs){
  var p=[['','Archivo del estudio'+(pryActual()&&pryActual().codigo?' '+pryActual().codigo:'')]];
  var g=cs.indexOf('g:')===0?cs.slice(2):(cs?cs.split('.')[0]:'');
- if(g){ var gr=ARC_GRUPOS.filter(function(x){ return x[0]===g; })[0]; if(gr&&drvHijas(g).length>1)p.push(['g:'+g,g+' '+gr[1]]); }
+ if(g){ var gr=arcGrupos().filter(function(x){ return x[0]===g; })[0]; if(gr&&drvHijas(g).length>1)p.push(['g:'+g,g+' '+gr[1]]); }
  if(cs&&cs.indexOf('g:')!==0){ var c=carpetaArc(cs); p.push([cs,cs+' '+(c?c[1]:'')]); if(sel.arcMes)p.push([cs,'Facturas · '+mesLargo(sel.arcMes)]); }
  var sup=p.length>1?p[p.length-2][0]:null; if(sel.arcMes)sup=cs;
  return '<div class="drv-barra"><nav class="drv-migas" aria-label="Ubicación">'+(p.length>1?'<button type="button" class="drv-reg" data-drv="'+esc(sup)+'"'+(sel.arcMes?' data-drv-mes=""':'')+'>← Regresar</button>':'')+
@@ -15494,8 +15634,67 @@ function drvHerr(cs,ed){
    '<button type="button" class="drv-op" data-accion="arc-nuevo" data-carpeta="'+esc(cs&&cs.indexOf('g:')!==0?cs:'00')+'">Anotar un documento sin archivo</button>'+
    '<button type="button" class="drv-op" data-vista="car">Traer un ZIP con todo el compendio</button>'+
    '<button type="button" class="drv-op" data-drv-drive="1">Vincular documentos de Google Drive</button></div></details>':'')+
+  (ed?'<button type="button" class="mini drv-org-bt'+(sel.arcOrg?' act':'')+'" data-arcorg-abrir="'+(sel.arcOrg?'0':'1')+'" title="Crear, renombrar, mover o eliminar carpetas">Organizar carpetas</button>':'')+
   '</div></div>';
 }
+/* Panel «Organizar carpetas»: una fila por carpeta, con su número, nombre, origen y destino editables */
+function arcOrgPanel(M){
+ arcLista(); var E=sel.arcOrgElim||'', er=sel.arcOrgErr||'';
+ var opc=function(sin){ return CARPETAS_ARC.filter(function(c){ return c[0]!==sin; }).map(function(c){ return '<option value="'+esc(c[0])+'">'+esc(c[0]+' '+c[1])+'</option>'; }).join(''); };
+ var h='<div class="drv-hoja arc-org"><div class="arc-org-cab"><b>Organizar las carpetas del estudio</b><button type="button" class="mini" data-arcorg-abrir="0">Cerrar</button></div>'+
+  '<p class="pista">Aquí usted crea, renombra, mueve o elimina carpetas. El número decide dónde aparece cada una: 02.7 queda dentro de 02 Inventario por etapa, y 10 abre un bloque nuevo. Cambiar el número mueve la carpeta con sus documentos. Ningún documento se borra: al eliminar una carpeta con documentos, primero elige a qué carpeta pasan. Todo queda en la bitácora y nada cambia el cálculo.</p>'+
+  '<p class="pista">La 00 y la 03 no se eliminan ni cambian de número: la 00 recibe los documentos sin carpeta y la 03 sostiene los factores de emisión. Sí puede cambiar su nombre.</p>'+
+  (er?'<p class="aviso">'+esc(er)+'</p>':'')+
+  '<div class="cx-tabla"><table class="tabla arc-org-t"><thead><tr><th>Número</th><th>Nombre</th><th>Origen típico</th><th>Destino</th><th class="num">Doc.</th><th></th></tr></thead><tbody>';
+ CARPETAS_ARC.forEach(function(c){
+  var k=c[0], nd=M&&M[k]?M[k].docs.filter(function(d){ return String(d.carpeta)===k; }).length:arcDocsDe(k).length, fija=!!ARC_FIJAS[k];
+  h+='<tr data-arcorg-fila="'+esc(k)+'"><td><input class="arc-org-cod" data-arcorg-f="codigo" value="'+esc(k)+'"'+(fija?' disabled title="'+esc('No cambia de número: '+ARC_FIJAS[k])+'"':'')+' inputmode="decimal" aria-label="Número de la carpeta"></td>'+
+   '<td><input data-arcorg-f="nombre" value="'+esc(c[1])+'" aria-label="Nombre"></td>'+
+   '<td><input data-arcorg-f="origen" value="'+esc(c[2]||'')+'" aria-label="Origen típico"></td>'+
+   '<td><textarea data-arcorg-f="destino" rows="2" aria-label="Destino">'+esc(c[3]||'')+'</textarea></td>'+
+   '<td class="num">'+nd+'</td>'+
+   '<td class="arc-org-acc"><button type="button" class="mini primario" data-arcorg-guardar="'+esc(k)+'">Guardar</button>'+
+   (fija?'':'<button type="button" class="mini drv-elim" data-arcorg-elim="'+esc(k)+'">Eliminar</button>')+'</td></tr>';
+  if(E===k&&!fija){
+   h+='<tr class="arc-org-conf"><td colspan="6">'+(nd?
+    '<label>Antes de eliminar <b>'+esc(k+' '+c[1])+'</b>, sus '+plural(nd,'documento pasa','documentos pasan')+' a <select data-arcorg-dest="'+esc(k)+'"><option value="">elija la carpeta…</option>'+opc(k)+'</select></label> ':
+    '<span>La carpeta <b>'+esc(k+' '+c[1])+'</b> está vacía. ¿La elimina?</span> ')+
+    '<button type="button" class="mini peligro" data-arcorg-elimok="'+esc(k)+'">'+(nd?'Mover y eliminar':'Eliminar')+'</button> <button type="button" class="mini" data-arcorg-elim="">Cancelar</button></td></tr>';
+  }
+ });
+ h+='</tbody><tfoot><tr class="arc-org-nueva"><td><input class="arc-org-cod" id="arcorg-n-codigo" value="'+esc(sel.arcOrgSug||arcSugerirCodigo(''))+'" inputmode="decimal" aria-label="Número de la carpeta nueva"></td>'+
+  '<td><input id="arcorg-n-nombre" placeholder="Nombre de la carpeta nueva" aria-label="Nombre de la carpeta nueva"></td>'+
+  '<td><input id="arcorg-n-origen" placeholder="Quién emite estos documentos" aria-label="Origen típico"></td>'+
+  '<td><textarea id="arcorg-n-destino" rows="2" placeholder="Para qué sirven en el estudio" aria-label="Destino"></textarea></td><td></td>'+
+  '<td class="arc-org-acc"><button type="button" class="mini primario" data-arcorg-crear="1">Agregar carpeta</button></td></tr>'+
+  '<tr><td colspan="6"><label class="pista">Para que la carpeta nueva quede dentro de otra, elija dónde: <select data-arcorg-padre="1"><option value="">un bloque nuevo</option>'+
+  arcGrupos().map(function(g){ return '<option value="'+esc(g[0])+'">dentro de '+esc(g[0]+' '+g[1])+'</option>'; }).join('')+
+  CARPETAS_ARC.filter(function(c){ return c[0].indexOf('.')>0; }).map(function(c){ return '<option value="'+esc(c[0])+'">dentro de '+esc(c[0]+' '+c[1])+'</option>'; }).join('')+
+  '</select> y el número se propone solo.</label></td></tr></tfoot></table></div>'+
+  (arcPropia()?'<div class="acciones"><button type="button" class="mini" data-arcorg-restab="1" title="Las carpetas propias que tienen documentos se conservan">Volver a la lista del programa</button></div>':'')+
+  '</div>';
+ return h;
+}
+function arcOrgLeer(fila){ var o={}; [].slice.call(fila.querySelectorAll('[data-arcorg-f]')).forEach(function(i){ if(!i.disabled)o[i.getAttribute('data-arcorg-f')]=i.value; }); return o; }
+function arcOrgFin(err,ok){ sel.arcOrgErr=err||''; if(!err){ sel.arcOrgElim=''; if(ok)msg(ok); } pintar(); }
+document.addEventListener('click',function(ev){
+ var b=ev.target.closest&&ev.target.closest('[data-arcorg-abrir],[data-arcorg-guardar],[data-arcorg-elim],[data-arcorg-elimok],[data-arcorg-crear],[data-arcorg-restab]'); if(!b||!b.closest('#v-arc'))return;
+ if(b.hasAttribute('data-arcorg-abrir')){ sel.arcOrg=b.getAttribute('data-arcorg-abrir')==='1'; sel.arcOrgErr=''; sel.arcOrgElim=''; sel.arcOrgSug=''; pintar(); return; }
+ if(!puedeEditar()){ msg('Sin permiso para editar'); return; }
+ if(b.hasAttribute('data-arcorg-guardar')){ var k=b.getAttribute('data-arcorg-guardar'), f=b.closest('tr'), o=arcOrgLeer(f);
+  arcOrgFin(arcCarpetaEditar(k,o),'Carpeta '+(o.codigo||k)+' guardada'); return; }
+ if(b.hasAttribute('data-arcorg-elim')){ sel.arcOrgElim=b.getAttribute('data-arcorg-elim')||''; sel.arcOrgErr=''; pintar(); return; }
+ if(b.hasAttribute('data-arcorg-elimok')){ var ke=b.getAttribute('data-arcorg-elimok'), s0=document.querySelector('#v-arc [data-arcorg-dest="'+ke+'"]');
+  arcOrgFin(arcCarpetaEliminar(ke,s0?s0.value:''),'Carpeta '+ke+' eliminada'+(s0&&s0.value?'; sus documentos están en '+s0.value:'')); return; }
+ if(b.hasAttribute('data-arcorg-crear')){ var v=function(id){ var e=document.getElementById(id); return e?e.value:''; };
+  var cc=v('arcorg-n-codigo').trim(), er=arcCarpetaCrear(cc,v('arcorg-n-nombre'),v('arcorg-n-origen'),v('arcorg-n-destino'));
+  if(!er)sel.arcOrgSug=''; arcOrgFin(er,'Carpeta '+cc+' creada'); return; }
+ if(b.hasAttribute('data-arcorg-restab')){ pedir({titulo:'Volver a la lista del programa',texto:['Las carpetas vuelven a ser las del programa ARRAIGO. Las carpetas que usted creó y que tienen documentos se conservan; ningún documento se mueve ni se borra.'],ok:'Restablecer'}).then(function(si){ if(si)arcOrgFin(arcCarpetasRestablecer(),'Carpetas del programa restablecidas'); }); return; }
+});
+document.addEventListener('change',function(ev){
+ var t=ev.target; if(!t||!t.closest||!t.closest('#v-arc'))return;
+ if(t.hasAttribute('data-arcorg-padre')){ var c=document.getElementById('arcorg-n-codigo'); if(c){ c.value=arcSugerirCodigo(t.value); sel.arcOrgSug=c.value; } }
+});
 function drvCarpetaCard(id,nombre,meta,tags,activo){
  return '<button type="button" class="drv-fc'+(activo?' act':'')+'" data-drv="'+esc(id)+'"><span class="drv-fc-ico">'+ICO_CARPETA+'</span><span class="drv-fc-tx"><span class="drv-fc-n" title="'+esc(nombre)+'">'+esc(nombre)+'</span><span class="drv-fc-m">'+meta+'</span>'+(tags?'<span>'+tags+'</span>':'')+'</span></button>';
 }
@@ -15594,9 +15793,10 @@ function vistaArcDrive(M,F,ed){
  if(CARGANDO_BASE)h+='<p class="aviso drv-cargando"><span class="aic-gira"></span> Trayendo los documentos del servidor… En unos segundos aparecen aquí; no vuelva a cargarlos.</p>';
  if(ed)h+='<p class="drv-pista">Arrastre archivos aquí para subirlos a la carpeta abierta. Cada archivo se guarda en el servidor y queda «Respaldado» cuando el servidor confirma su copia.</p>';
  if(sel.arcDrive)h+='<div class="drv-hoja"><b>Vincular documentos que ya están en Google Drive</b><p class="pista">Pegue un enlace por línea. Para indicar carpeta y nombre: <code>02.2.1; 2025-03_DIESEL_Facturas; enlace</code>.</p><textarea id="arc-drive-txt" rows="4" style="width:100%"></textarea><div class="acciones"><button type="button" class="primario" data-accion="arc-drive-vincular" data-carpeta="'+esc(cs&&cs.indexOf('g:')!==0?cs:'00')+'">Vincular</button><button type="button" class="mini" data-drv-drive="0">Cancelar</button></div></div>';
+ if(ed&&sel.arcOrg)h+=arcOrgPanel(M);
  var carpetas='', docs=[];
  if(!cs){
-  ARC_GRUPOS.forEach(function(g){ var hij=drvHijas(g[0]); if(!hij.length)return;
+  arcGrupos().forEach(function(g){ var hij=drvHijas(g[0]); if(!hij.length)return;
    var n=hij.reduce(function(a,c){ return a+cnt(c[0]); },0), llenas=hij.filter(function(c){ return cnt(c[0]); }).length, opc=g[0]==='08'||g[0]==='99';
    var dest=hij.length>1?'g:'+g[0]:hij[0][0];
    carpetas+=drvCarpetaCard(dest,g[0]+' '+g[1],(n?plural(n,'archivo','archivos'):'Vacía')+(hij.length>1?' · '+llenas+' de '+hij.length+' carpetas':''),
@@ -15607,14 +15807,14 @@ function vistaArcDrive(M,F,ed){
   docs=arcDocs().slice(); if(!q)docs=docs.slice(-8).reverse(); RAIZ_RECIENTES=!q;
  } else if(cs.indexOf('g:')===0){
   drvHijas(cs.slice(2)).forEach(function(c){ carpetas+=drvCarpetaCard(c[0],c[0]+' '+c[1],meta(c[0]),(!cnt(c[0])&&c[0]!=='08'&&c[0]!=='99'?'<span class="drv-tag drv-tag-f">Falta cargar</span>':'')+((F[c[0]]||[]).length?'<span class="drv-tag">Automática</span>':'')); });
-  docs=arcDocs().filter(function(d){ return String(d.carpeta)===cs.slice(2); });
+  docs=arcDocs().filter(function(d){ return arcCarpetaVista(d)===cs.slice(2); });
  } else {
   var fs=F[cs]||[];
   if(!sel.arcMes&&fs.length){
    var porMes={}; fs.forEach(function(x){ var m=String((x.r&&x.r.fecha)||'').slice(0,7)||'sin-fecha'; porMes[m]=(porMes[m]||0)+1; });
    Object.keys(porMes).sort().forEach(function(m){ carpetas+='<button type="button" class="drv-fc" data-drv="'+esc(cs)+'" data-drv-mes="'+esc(m)+'"><span class="drv-fc-ico">'+ICO_CARPETA+'</span><span class="drv-fc-tx"><span class="drv-fc-n">Facturas · '+esc(mesLargo(m))+'</span><span class="drv-fc-m">'+plural(porMes[m],'factura','facturas')+'</span><span><span class="drv-tag">Automática</span></span></span></button>'; });
   }
-  docs=sel.arcMes?[]:arcDocs().filter(function(d){ return String(d.carpeta)===cs; });
+  docs=sel.arcMes?[]:arcDocs().filter(function(d){ return arcCarpetaVista(d)===cs; });
  }
  if(q)docs=docs.filter(function(d){ return [d.nombre,d.emisor,d.referencia,d.nota,d.fecha,d.periodo].concat((d.adjuntos||[]).map(function(a){ return a.nombre; })).join(' ').toLowerCase().indexOf(q)>=0; });
  if(carpetas)h+='<div class="drv-grid-c">'+carpetas+'</div>';
@@ -24537,7 +24737,8 @@ var CLASIF_ZIP=[
  ['04',/calculadora|calculo|memoria de calculo/],
  ['00',/contrato|convenio|confidencial|acuerdo|consentimiento|juridic|poder notarial|escritura|\bacta\b|comite|procedimiento|instructivo|lista maestra|norma|\biso\b|protocolo/]
 ];
-function carpetaDeRuta(ruta){
+function carpetaDeRuta(ruta){ return arcCodigoValido(carpetaDeRuta0(ruta)); }
+function carpetaDeRuta0(ruta){
  var k=claveTxt(ruta);
  for(var i=0;i<CLASIF_ZIP.length;i++) if(CLASIF_ZIP[i][1].test(k))return CLASIF_ZIP[i][0];
  return '00';
@@ -30601,7 +30802,7 @@ var ODS_CAB=['Objetivo','Meta','Descripción de la meta','Indicador del estudio'
 function odsParrafo(S7){ var n=odshResumen(S7), L=ODSH.filter(function(f){return odshEstado(f,S7).est==='aplica';});
  return 'El estudio se vincula con '+n+' de '+ODSH.length+' metas de los Objetivos de Desarrollo Sostenible'+(L.length?(': '+L.map(function(f){return 'meta '+f.meta+' (ODS '+f.ods+')';}).join(', ')):'')+'. Una meta se vincula solo cuando su indicador tiene dato del período; las demás se declaran sin dato o como no aplicables, con su justificación. La vinculación es informativa: no cambia la huella ni constituye una declaración de impacto.'; }
 
-function pintar(){ /* La pantalla visible siempre es la de la vista activa: si un arranque o un inicio de sesión fijó la vista sin pasar por ir(), aquí se alinean, para que las pestañas (Campo, Parcelas, Mapa, Tablero) no repinten una sección oculta */ try{ if(vista==='portada'&&esEstudioBio())vista='bio'; var _sv=$('v-'+vista); if(_sv&&_sv.hidden&&VISTAS.indexOf(vista)>=0){ VISTAS.forEach(function(x){ var e=$('v-'+x); if(e)e.hidden=(x!==vista); }); document.body.classList.toggle('vista-bio',vista==='bio'); try{ pintarNav(); }catch(e){} } }catch(e){} migrarLitros(); try{ periodoVigilar(); }catch(e){} pintarBase.apply(this,arguments); try{ if(vista==='portada'||vista==='dsh'||vista==='calc')setTimeout(function(){ evoFoto(false); },400); }catch(e){} try{ ponSubpestanas(); }catch(e){} try{ limpiarRemo(document.getElementById('v-'+vista)); }catch(e){} }
+function pintar(){ try{ arcLista(); }catch(e){} /* La pantalla visible siempre es la de la vista activa: si un arranque o un inicio de sesión fijó la vista sin pasar por ir(), aquí se alinean, para que las pestañas (Campo, Parcelas, Mapa, Tablero) no repinten una sección oculta */ try{ if(vista==='portada'&&esEstudioBio())vista='bio'; var _sv=$('v-'+vista); if(_sv&&_sv.hidden&&VISTAS.indexOf(vista)>=0){ VISTAS.forEach(function(x){ var e=$('v-'+x); if(e)e.hidden=(x!==vista); }); document.body.classList.toggle('vista-bio',vista==='bio'); try{ pintarNav(); }catch(e){} } }catch(e){} migrarLitros(); try{ periodoVigilar(); }catch(e){} pintarBase.apply(this,arguments); try{ if(vista==='portada'||vista==='dsh'||vista==='calc')setTimeout(function(){ evoFoto(false); },400); }catch(e){} try{ ponSubpestanas(); }catch(e){} try{ limpiarRemo(document.getElementById('v-'+vista)); }catch(e){} }
 function ponSubpestanas(){
  var cv=document.getElementById('v-'+vista); if(!cv||vista==='portada')return;
  var html=subPestanas()+leyendaMedicion(); if(!html)return;
@@ -37387,7 +37588,7 @@ window.__nucleo=(function(){ var O={
  repetidasTodas:function(){ var f=[]; ['org','finca'].forEach(function(c){ lineasDe(c).forEach(function(l){ f.push({l:l,cat:c}); }); }); return calcRepetidas({filas:f}); },
  arcDe:function(x){return arcDe(x);},
  arcResumen:function(){return arcResumen();},
- carpetasArc:function(){return CARPETAS_ARC;},
+ carpetasArc:function(){return arcLista();}, arcCarpetaCrear:function(a,b,c,d){return arcCarpetaCrear(a,b,c,d);}, arcCarpetaEditar:function(a,o){return arcCarpetaEditar(a,o);}, arcCarpetaEliminar:function(a,b){return arcCarpetaEliminar(a,b);}, arcCarpetasRestablecer:function(){return arcCarpetasRestablecer();}, arcCodigoValido:function(c){return arcCodigoValido(c);}, arcGrupos:function(){return arcGrupos();},
  arcCarpetaDeLinea:function(id){ var x=sxLineas()[id]; return x?arcCarpetaDeLinea(x.l,sxAmb(x)):''; }, aicPorNombre:function(n){return aicPorNombre(n);}, carpetaDeRuta:function(r){return carpetaDeRuta(r);},
  seleccion:function(){return sel;},
  calcularArbol:function(x){return calcularArbol(x);},
