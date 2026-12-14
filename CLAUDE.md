@@ -81,5 +81,7 @@ como borrador y no declara conformidad.
   membretada de POE-002 como plantilla (encabezado y pie) y convertido a PDF con LibreOffice.
 - JJG-ARR-POE-005: selección y asignación de la ecuación alométrica por especie y por Tier (`ecuacionDe`, `descuentoEcu`,
   `bioTier`). Si cambia la jerarquía, los rangos o los descuentos, se actualiza este POE. Generadores en el mismo estilo.
+- JJG-ARR-POE-006: descuentos por intervención de la sombra (GRUPOS A a F, CLASES I0 a I5, tabla DESC, `descuento()`), con
+  figuras. En la biomasa (porTier) el nivel de la ecuación se declara y no se descuenta; POE-005 va en versión 02 por eso.
 - La vista Sistema de gestión muestra solo los documentos del estudio abierto.
 - JJG-ARR-POE-001: evaluación de la significancia de las emisiones indirectas (ISO 14064-1, 5.2.4).
