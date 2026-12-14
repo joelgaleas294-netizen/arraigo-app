@@ -18,7 +18,7 @@ const {chromium}=require('playwright'); const fs=require('fs'); const R='/home/c
  await p.addInitScript(([F,H])=>{ if(sessionStorage.getItem('x'))return; sessionStorage.setItem('x','1'); localStorage.setItem('arraigo-proyectos-v1',JSON.stringify({proy:[F,H],actual:F.id})); },[F,H]);
  await p.goto('http://localhost/arraigo-app/'); await p.waitForFunction(()=>document.getElementById('arranque').hidden,null,{timeout:15000}).catch(()=>{}); await p.waitForTimeout(2500);
  const cods=()=>p.evaluate(()=>[...new Set([...document.querySelectorAll('#v-bio [data-bio="lev-abrir"]')].map(b=>b.getAttribute('data-id')))]);
- await p.evaluate(()=>{ const b=document.querySelector('#v-bio [data-bio="tab"][data-t="lev"]'); b&&b.click(); }); await p.waitForTimeout(400);
+ await p.evaluate(()=>{ const b=document.querySelector('#nav [data-biotab="lev"]'); b&&b.click(); }); await p.waitForTimeout(400);
  const antes=await cods();
  await p.evaluate(()=>{ const b=document.querySelector('#v-bio [data-bio="lev-abrir"][data-id="q3"]'); b&&b.click(); }); await p.waitForTimeout(500);
  const hayBoton=await p.evaluate(()=>!!document.querySelector('#v-bio [data-bio="lev-eliminar"]'));

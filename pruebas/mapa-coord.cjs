@@ -22,10 +22,10 @@ const tesela=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQV
  await p.addInitScript(F=>{ localStorage.setItem('arraigo-proyectos-v1',JSON.stringify({proy:[F],actual:F.id})); },F);
  await p.goto('http://localhost/arraigo-app/'); await p.waitForFunction(()=>document.getElementById('arranque').hidden,null,{timeout:15000}).catch(()=>{}); await p.waitForTimeout(2500);
  await p.evaluate(()=>window.__nucleo.ir('bio')); await p.waitForTimeout(400);
- await p.evaluate(()=>{ const b=[...document.querySelectorAll('[data-bio="tab"]')].find(x=>x.dataset.t==='car'); b&&b.click(); }); await p.waitForTimeout(300);
+ await p.evaluate(()=>{ const b=(document.querySelector('[data-biotab="'+'car'+'"]')||[...document.querySelectorAll('[data-bio="tab"]')].find(x=>x.dataset.t==='car')); b&&b.click(); }); await p.waitForTimeout(300);
  await p.setInputFiles('#bio-archivo', os.tmpdir()+'/mapa.tsv'); await p.waitForTimeout(500);
  await p.evaluate(()=>document.querySelector('[data-bio="cargar"]').click()); await p.waitForTimeout(500);
- await p.evaluate(()=>{ const b=[...document.querySelectorAll('[data-bio="tab"]')].find(x=>x.dataset.t==='rem'); b.click(); }); await p.waitForTimeout(400);
+ await p.evaluate(()=>{ const b=(document.querySelector('[data-biotab="'+'rem'+'"]')||[...document.querySelectorAll('[data-bio="tab"]')].find(x=>x.dataset.t==='rem')); b.click(); }); await p.waitForTimeout(400);
  await p.evaluate(()=>document.querySelector('[data-bio="medir"][data-c="A07"]').click()); await p.waitForTimeout(18000);
  const arb=()=>p.evaluate(()=>{ const q=(window.__nucleo.estado().parcelas||[]).find(x=>x.codigo==='A07'); return q.individuos.map(t=>t.gps?(t.gps.manual?'man':'gps')+t.gps.precision:'-').join(','); });
  const sinAuto=await arb(); // nada se toma solo

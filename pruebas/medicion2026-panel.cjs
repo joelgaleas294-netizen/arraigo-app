@@ -23,11 +23,11 @@ const tesela=fs.existsSync('/tmp/claude-0/-home-claude/50bc9491-bd0b-522c-bcdd-3
  await p.addInitScript(([F,H])=>{ if(sessionStorage.getItem('x'))return; sessionStorage.setItem('x','1'); localStorage.setItem('arraigo-proyectos-v1',JSON.stringify({proy:[F,H],actual:F.id})); },[F,H]);
  await p.goto('http://localhost/arraigo-app/'); await p.waitForFunction(()=>document.getElementById('arranque').hidden,null,{timeout:15000}).catch(()=>{}); await p.waitForTimeout(2500);
  await p.evaluate(()=>window.__nucleo.ir('bio')); await p.waitForTimeout(400);
- await p.evaluate(()=>{ const b=[...document.querySelectorAll('[data-bio="tab"]')].find(x=>x.dataset.t==='car'); b&&b.click(); }); await p.waitForTimeout(300);
+ await p.evaluate(()=>{ const b=(document.querySelector('[data-biotab="'+'car'+'"]')||[...document.querySelectorAll('[data-bio="tab"]')].find(x=>x.dataset.t==='car')); b&&b.click(); }); await p.waitForTimeout(300);
  await p.setInputFiles('#bio-archivo', os.tmpdir()+'/m26.tsv'); await p.waitForTimeout(500);
  await p.evaluate(()=>document.querySelector('[data-bio="cargar"]').click()); await p.waitForTimeout(500);
  // iniciar la Medición 2026
- await p.evaluate(()=>{ const b=[...document.querySelectorAll('[data-bio="tab"]')].find(x=>x.dataset.t==='tab'); b&&b.click(); }); await p.waitForTimeout(300);
+ await p.evaluate(()=>{ const b=(document.querySelector('[data-biotab="'+'tab'+'"]')||[...document.querySelectorAll('[data-bio="tab"]')].find(x=>x.dataset.t==='tab')); b&&b.click(); }); await p.waitForTimeout(300);
  const hayBoton=await p.evaluate(()=>!!document.querySelector('[data-bio="lev-estudio"]'));
  await p.evaluate(()=>document.querySelector('[data-bio="lev-estudio"]').click()); await p.waitForTimeout(800);
  const est=await p.evaluate(()=>{ const f=window.__nucleo.pryActual(); return {cod:f.codigo,modo:f.bioModo,nombre:f.nombre,parcelas:(window.__nucleo.estado().parcelas||[]).length,fincas:(window.__nucleo.estado().fincas||[]).length,txt:document.querySelector('#v-bio').innerText.slice(0,200)}; });
@@ -68,13 +68,15 @@ const tesela=fs.existsSync('/tmp/claude-0/-home-claude/50bc9491-bd0b-522c-bcdd-3
   N.pintar&&N.pintar(); });
  await p.waitForTimeout(300);
  const R={}; const SAL2=SAL;
- const tab=async(t,ancho)=>{ await p.setViewportSize({width:ancho,height:ancho>500?900:844}); await p.evaluate(t=>{ const b=[...document.querySelectorAll('[data-bio="tab"]')].find(x=>x.dataset.t===t); b&&b.click(); },t); await p.waitForTimeout(t==='map'?2000:500); await p.evaluate(()=>window.scrollTo(0,0)); };
+ const tab=async(t,ancho)=>{ await p.setViewportSize({width:ancho,height:ancho>500?900:844}); await p.evaluate(t=>{ const b=(document.querySelector('[data-biotab="'+t+'"]')||[...document.querySelectorAll('[data-bio="tab"]')].find(x=>x.dataset.t===t)); b&&b.click(); },t); await p.waitForTimeout(t==='map'?2000:500); await p.evaluate(()=>window.scrollTo(0,0)); };
  for(const [t,a] of [['res',1366],['tab',1366],['cal',1366],['inf',1366],['map',1366],['res',390],['cal',390]]){ await tab(t,a); R[t+a]=await p.evaluate(()=>document.querySelector('#v-bio').innerText.replace(/\n/g,' | ')); await p.screenshot({path:SAL2+'/panel-'+t+'-'+a+'.png',fullPage:true}); }
  await tab('map',1366); await p.evaluate(()=>document.querySelector('[data-blm="modo"]').click()); await p.waitForTimeout(1500); await p.screenshot({path:SAL2+'/panel-map-ex.png'}); const ley=await p.evaluate(()=>(document.querySelector('.blm-ley-ex')||{}).innerText||'');
+ const sgu=await p.evaluate(()=>window.__nucleo.sgUrl('sg/JJG-ARR-POE-001.pdf'));
  const kpi=await p.evaluate(()=>document.querySelector('.m26-kpis').innerText.replace(/\n/g,' | '));
  const E=await p.evaluate(()=>{ const N=window.__nucleo; return N.bioLevStats?null:null; });
  // splash
  await p.evaluate(()=>{ const v=document.getElementById('arranque'); v.hidden=false; v.classList.remove('sale'); }); await p.waitForTimeout(1600); await p.screenshot({path:SAL2+'/arranque.png'});
- const ok=/t CO₂e\/ha contabilizable/.test(kpi)&&/9 cerradas/.test(kpi)&&/A\. Ficha del estudio/.test(R.res1366)&&/B\. Avance de campo/.test(R.res1366)&&/C\. Resultados por estrato/.test(R.tab1366)&&/E\. Composición/.test(R.tab1366)&&/Musáceas/.test(R.tab1366)&&/D\. Calidad estadística/.test(R.cal1366)&&/F\. Control de calidad/.test(R.cal1366)&&/G\. Trazabilidad/.test(R.cal1366)&&/Parcela abierta/.test(R.cal1366)&&/6\.13 b/.test(R.inf1366)&&/t CO₂e\/ha/.test(ley);
+ const navBio=await p.evaluate(()=>document.querySelectorAll('#nav [data-biotab]').length===7&&!document.querySelector('#v-bio .m26-tabs7'));
+ const ok=/t CO₂e\/ha contabilizable/.test(kpi)&&/9 cerradas/.test(kpi)&&/A\. Ficha del estudio/.test(R.res1366)&&/B\. Avance de campo/.test(R.res1366)&&/C\. Resultados por estrato/.test(R.tab1366)&&/E\. Composición/.test(R.tab1366)&&/Musáceas/.test(R.tab1366)&&/D\. Calidad estadística/.test(R.cal1366)&&/F\. Control de calidad/.test(R.cal1366)&&/G\. Trazabilidad/.test(R.cal1366)&&/Parcela abierta/.test(R.cal1366)&&/6\.13 b/.test(R.inf1366)&&/t CO₂e\/ha/.test(ley)&&/\/arraigo-app\/sg\/JJG-ARR-POE-001\.pdf$/.test(sgu)&&!!navBio;
  console.log(JSON.stringify({kpi,ley,res:R.res1366.slice(0,900),cal:R.cal1366.slice(0,1500),tab:R.tab1366.slice(0,1200)}));
  console.log(ok?'OK: panel de la Medición 2026':'FALLA'); console.log('errores',errs.slice(0,5)); await b.close(); process.exit(ok?0:1); })();

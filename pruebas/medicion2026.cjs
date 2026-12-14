@@ -23,11 +23,11 @@ const tesela=fs.existsSync('/tmp/claude-0/-home-claude/50bc9491-bd0b-522c-bcdd-3
  await p.addInitScript(([F,H])=>{ if(sessionStorage.getItem('x'))return; sessionStorage.setItem('x','1'); localStorage.setItem('arraigo-proyectos-v1',JSON.stringify({proy:[F,H],actual:F.id})); },[F,H]);
  await p.goto('http://localhost/arraigo-app/'); await p.waitForFunction(()=>document.getElementById('arranque').hidden,null,{timeout:15000}).catch(()=>{}); await p.waitForTimeout(2500);
  await p.evaluate(()=>window.__nucleo.ir('bio')); await p.waitForTimeout(400);
- await p.evaluate(()=>{ const b=[...document.querySelectorAll('[data-bio="tab"]')].find(x=>x.dataset.t==='car'); b&&b.click(); }); await p.waitForTimeout(300);
+ await p.evaluate(()=>{ const b=(document.querySelector('[data-biotab="'+'car'+'"]')||[...document.querySelectorAll('[data-bio="tab"]')].find(x=>x.dataset.t==='car')); b&&b.click(); }); await p.waitForTimeout(300);
  await p.setInputFiles('#bio-archivo', os.tmpdir()+'/m26.tsv'); await p.waitForTimeout(500);
  await p.evaluate(()=>document.querySelector('[data-bio="cargar"]').click()); await p.waitForTimeout(500);
  // iniciar la Medición 2026
- await p.evaluate(()=>{ const b=[...document.querySelectorAll('[data-bio="tab"]')].find(x=>x.dataset.t==='tab'); b&&b.click(); }); await p.waitForTimeout(300);
+ await p.evaluate(()=>{ const b=(document.querySelector('[data-biotab="'+'tab'+'"]')||[...document.querySelectorAll('[data-bio="tab"]')].find(x=>x.dataset.t==='tab')); b&&b.click(); }); await p.waitForTimeout(300);
  const hayBoton=await p.evaluate(()=>!!document.querySelector('[data-bio="lev-estudio"]'));
  await p.evaluate(()=>document.querySelector('[data-bio="lev-estudio"]').click()); await p.waitForTimeout(800);
  const est=await p.evaluate(()=>{ const f=window.__nucleo.pryActual(); return {cod:f.codigo,modo:f.bioModo,nombre:f.nombre,parcelas:(window.__nucleo.estado().parcelas||[]).length,fincas:(window.__nucleo.estado().fincas||[]).length,txt:document.querySelector('#v-bio').innerText.slice(0,200)}; });
@@ -71,12 +71,12 @@ const tesela=fs.existsSync('/tmp/claude-0/-home-claude/50bc9491-bd0b-522c-bcdd-3
  console.log('T',JSON.stringify(T)); console.log('calc',calc.slice(0,500)); console.log('xls',Array.isArray(xls)?xls.length:xls);
  // tablero, parcelas, mapa y ficha
  await p.evaluate(()=>document.querySelector('[data-bio="lev-volver"]').click()); await p.waitForTimeout(300);
- await p.evaluate(()=>{ const b=[...document.querySelectorAll('[data-bio="tab"]')].find(x=>x.dataset.t==='par'); b.click(); }); await p.waitForTimeout(300);
+ await p.evaluate(()=>{ const b=(document.querySelector('[data-biotab="'+'par'+'"]')||[...document.querySelectorAll('[data-bio="tab"]')].find(x=>x.dataset.t==='par')); b.click(); }); await p.waitForTimeout(300);
  const tabla=await p.evaluate(()=>document.querySelector('.bio-levt').innerText.replace(/\n/g,' | ')); await p.evaluate(()=>{ document.querySelector('.bio-levt').closest('.tarjeta').scrollIntoView({block:'start'}); window.scrollBy(0,-70); }); await p.waitForTimeout(150); await p.screenshot({path:SAL+'/m26-parcelas.png'}); await p.setViewportSize({width:1366,height:900}); await p.waitForTimeout(300); await p.evaluate(()=>{ document.querySelector('.bio-levt').closest('.tarjeta').scrollIntoView({block:'start'}); window.scrollBy(0,-80); }); await p.waitForTimeout(200); await p.screenshot({path:SAL+'/m26-parcelas-pc.png'}); await p.setViewportSize({width:390,height:844}); await p.waitForTimeout(200);
- await p.evaluate(()=>{ const b=[...document.querySelectorAll('[data-bio="tab"]')].find(x=>x.dataset.t==='tab'); b.click(); }); await p.waitForTimeout(400);
+ await p.evaluate(()=>{ const b=(document.querySelector('[data-biotab="'+'tab'+'"]')||[...document.querySelectorAll('[data-bio="tab"]')].find(x=>x.dataset.t==='tab')); b.click(); }); await p.waitForTimeout(400);
  const tablero=await p.evaluate(()=>document.querySelector('.bt-grid').innerText.replace(/\n/g,' | '));
  await p.screenshot({path:SAL+'/m26-tablero.png'});
- await p.evaluate(()=>{ const b=[...document.querySelectorAll('[data-bio="tab"]')].find(x=>x.dataset.t==='map'); b.click(); }); await p.waitForTimeout(2000);
+ await p.evaluate(()=>{ const b=(document.querySelector('[data-biotab="'+'map'+'"]')||[...document.querySelectorAll('[data-bio="tab"]')].find(x=>x.dataset.t==='map')); b.click(); }); await p.waitForTimeout(2000);
  await p.evaluate(()=>{ const t=[...document.querySelectorAll('.blm-et-p')][0]; t&&t.dispatchEvent(new MouseEvent('click',{bubbles:true})); }); await p.waitForTimeout(800);
  const ficha=await p.evaluate(()=>{ const f=document.getElementById('blm-ficha'); return f&&!f.hidden?f.innerText.replace(/\n/g,' | '):''; });
  await p.evaluate(()=>{ document.querySelector('#blm').scrollIntoView({block:'start'}); window.scrollBy(0,-70); }); await p.waitForTimeout(400); await p.screenshot({path:SAL+'/m26-ficha.png'});

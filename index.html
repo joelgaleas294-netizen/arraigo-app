@@ -2475,7 +2475,8 @@ table.bio-levt{width:100%;font-size:14px}table.bio-levt th,table.bio-levt td{pad
 .m26-tchica{font-size:12.5px}.m26-t613 td.n{text-align:left}
 .m26-vac{border-style:dashed;background:transparent}.m26-vac b{display:block;margin-bottom:4px}.m26-vac p{margin:0;font-size:13.5px;color:var(--ink-2,#4C5B53)}
 .m26-plan{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin:0 0 10px}.m26-plan input{width:90px;margin-left:6px}
-.m26-embudo{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:0 0 12px}@media (max-width:700px){.m26-embudo{grid-template-columns:repeat(3,1fr)}}
+.m26-embudo{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:6px;margin:0 0 12px}.m26-embudo div{min-width:0}
+#v-bio .m26-tar .tabla-scroll{overflow-x:auto;max-width:100%}
 .m26-embudo div{border:1px solid var(--line,#dfe3dd);border-radius:10px;padding:8px;display:grid;text-align:center;background:var(--surface,#fff)}.m26-embudo b{font-size:20px}.m26-embudo span{font-size:11.5px;color:var(--ink-2,#4C5B53)}
 .m26-embudo .v b{color:#1f6f4a}.m26-embudo .a b{color:#a77b0c}
 .m26-alr-res{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}.m26-alr-res span{border-radius:999px;padding:3px 12px;font-size:13px}.m26-alr-res .r{background:rgba(192,57,43,.1);color:#9e2a1f}.m26-alr-res .a{background:rgba(215,162,26,.14);color:#8a6200}.m26-alr-res .v{background:rgba(47,158,87,.12);color:#1f6f4a}
@@ -2483,6 +2484,8 @@ table.bio-levt{width:100%;font-size:14px}table.bio-levt th,table.bio-levt td{pad
 .m26-alr-h{display:flex;gap:10px;align-items:center}.m26-alr-h b{font-family:'IBM Plex Mono',monospace}.m26-alr-h span{flex:1;font-size:13px;color:var(--ink-2,#4C5B53)}
 .m26-alr ul{margin:6px 0 0;padding-left:18px}.m26-alr li{font-size:13px;margin:2px 0}.m26-alr li.r{color:#9e2a1f;font-weight:600}.m26-alr li.r::marker{color:#c0392b}.m26-alr li.a::marker{color:#d7a21a}
 .m26-rojo{color:#b3261e}
+.m26-sec-tit{display:flex;align-items:center;gap:8px;margin:4px 0 12px;padding:0 0 8px;border-bottom:2px solid #1b6b45}.m26-sec-tit span{width:28px;height:28px;border-radius:8px;background:#1b6b45;color:#fff;display:grid;place-items:center}.m26-sec-tit svg{width:18px;height:18px}.m26-sec-tit b{font-size:18px;color:#14382a}
+.nv-num.nv-alerta{background:#c0392b!important;color:#fff!important}
 .blm-ley-ex{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;font-size:12px;margin:6px 0}.blm-ley-ex i{display:inline-block;width:22px;height:10px;border-radius:2px;vertical-align:middle}
 </style>
 <style id="cx-estilos">
@@ -32017,6 +32020,16 @@ function leyendaMedicion(){
  if(S.perfil&&S.perfil.verificado)return '';
  return '<p class="leyenda-mp">Medición propia de la organización, sin verificación de un organismo independiente. No es una declaración de neutralidad.</p>';
 }
+var NAV_BIO_LEV=[['res','Resumen del estudio','b_res'],['lev','Campo','b_lev'],['par','Parcelas','b_par'],['map','Mapa','b_map'],['tab','Resultados','b_tab'],['cal','Calidad','b_cal'],['inf','Informe ISO 14064-2','inf']];
+ICO.b_res='<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>';
+ICO.b_lev='<path d="M12 22V12"/><path d="M12 12c0-4 3-7 7-7 0 4-3 7-7 7z"/><path d="M12 15c0-3-2-5-6-5 0 3 2 5 6 5z"/>';
+ICO.b_par='<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/>';
+ICO.b_map='<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>';
+ICO.b_tab='<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>';
+ICO.b_cal='<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>';
+function navBioLev(){ var n={}; try{ var Q=bioLevParcelas(); n.lev=String(Q.length); n.par=String(Q.filter(bioLevCerrada).length); var g=bioLevAlertas().filter(function(a){ return a.n==='r'; }).length; n.cal=g?String(g):''; }catch(e){}
+ return NAV_BIO_LEV.map(function(x){ var act=vista==='bio'&&BIO.tab===x[0];
+  return '<button type="button" data-biotab="'+x[0]+'" style="--mod:var(--s2)"'+(act?' aria-current="page"':'')+'><span class="nv-ico">'+svgIco(x[2])+'</span><span class="nv-txt">'+esc(x[1])+'</span><span class="nv-num'+(x[0]==='cal'&&n.cal?' nv-alerta':'')+'">'+esc(n[x[0]]||'')+'</span></button>'; }).join(''); }
 function pintarNavNuevo(){
  var n=$('nav'); if(!n)return;
  var h='<button type="button" class="nv-panel" data-vista="portada"'+((vista==='portada'||vista==='inv')?' aria-current="page"':'')+' style="--mod:var(--lat-marca)">'+
@@ -32027,6 +32040,8 @@ function pintarNavNuevo(){
   if(!items.length)return;
   h+='<div class="nv-bloque"><span class="nv-grupo">'+esc(g[0])+'</span>';
   items.forEach(function(it){
+   /* 14/12/2026: en la Medición 2026 las secciones del estudio van en el menú lateral, no como pestañas en la vista */
+   if(it[0]==='bio'&&esEstudioBio()&&esLev()){ h+=navBioLev(); return; }
    var dest=navMiembroVisible(it[0])?it[0]:it[2].filter(navMiembroVisible)[0];
    var m=modulo(it[0]), num='';
    try{ if(it[0]==='hcp'){ var LC=listaCierre(); num=LC.ok+'/'+LC.total; }
@@ -34729,10 +34744,10 @@ function bioLevResumen(){ var Q=bioLevParcelas(), nA=0, nC=0, sha=0, nh=0, es={}
  Q.forEach(function(q){ var C=bioParcelaCalc(q).T; nA+=C.n; (q.individuos||[]).forEach(function(t){ if(!t.pendiente)es[normTxt(t.especie||t.nombre||'?')]=1; }); if(q.visita&&q.visita.cierre)nC++; if(C.n){ sha+=C.t*C.fha; nh++; } });
  return {n:Q.length,arb:nA,cerradas:nC,ha:nh?sha/nh:null,esp:Object.keys(es).length}; }
 function bioLevVista(ed){
- var q=BIO.pid?bioParcela():null, K=bioLevResumen();
+ var q=BIO.pid?bioParcela():null, K=bioLevResumen(); if(BIO._navTab!==BIO.tab){ BIO._navTab=BIO.tab; setTimeout(function(){ try{ pintarNav(); }catch(e){} },0); }
  var h='<div class="m26-cab"><div class="m26-tit"><small>Biomasa de sombra · ISO 14064-2</small><h2>Medición 2026</h2><p>Línea base en parcelas permanentes nuevas. Medición propia; no se suma a la huella. Solo las parcelas cerradas entran en los resultados.</p></div>'+bioLevKpis(K)+'</div>';
- if(q&&q.bioLev&&BIO.tab==='lev')return h+bioLevTabs()+bioLevParcelaHTML(q,ed);
- h+=bioLevTabs();
+ if(q&&q.bioLev&&BIO.tab==='lev')return h+bioLevParcelaHTML(q,ed);
+ h+=bioLevTitulo();
  if(BIO.tab==='lev')return h+bioLevListaHTML(ed);
  if(BIO.tab==='res')return h+'<div class="m26-cols">'+bioLevFichaHTML()+bioLevAvanceHTML(ed)+'</div>';
  if(BIO.tab==='cal')return h+bioLevEstadisticaHTML()+bioLevAlertasHTML()+bioLevTrazaHTML();
@@ -34766,6 +34781,7 @@ function bioLevKpis(K){ var E=bioLevStats(), S0=E.S, u=S0.u, cu=u==null?'':(u<=E
   kp('error de muestreo',u==null?'—':'± '+fmt(u,1)+' %',u==null?'meta ± '+fmt(E.meta,0)+' %':(E.faltan?'meta ± '+fmt(E.meta,0)+' % · faltan '+plural(E.faltan,'parcela','parcelas'):'cumple la meta de ± '+fmt(E.meta,0)+' %'),'k-err '+cu)+'</div>'; }
 function bioLevTabs(){ var t=[['res','Resumen'],['lev','Campo'],['par','Parcelas'],['map','Mapa'],['tab','Resultados'],['cal','Calidad'],['inf','Informe']];
  return '<nav class="m26-tabs m26-tabs7 bio-tabs" role="tablist">'+t.map(function(x){ return '<button type="button" role="tab" data-bio="tab" data-t="'+x[0]+'" aria-selected="'+(BIO.tab===x[0])+'"'+(BIO.tab===x[0]?' class="act"':'')+'><span>'+x[1]+'</span></button>'; }).join('')+'</nav>'; }
+function bioLevTitulo(){ var x=null; for(var i=0;i<NAV_BIO_LEV.length;i++)if(NAV_BIO_LEV[i][0]===BIO.tab)x=NAV_BIO_LEV[i]; return x?'<div class="m26-sec-tit"><span>'+svgIco(x[2])+'</span><b>'+esc(x[1])+'</b></div>':''; }
 function bioLevVacio(t){ return '<div class="m26-card m26-vac"><b>Todavía sin datos</b><p>'+t+'</p></div>'; }
 function bioEsNum(c){ return /^[−\-±+]?\s?[\d.,]+(\s?%)?$|^—$/.test(String(c).replace(/<[^>]+>/g,'').trim()); }
 function bioTablaH(cabs,filas,pie,cl){ var num=cabs.map(function(c,i){ return i>0&&filas.length>0&&filas.every(function(r){ return bioEsNum(r[i]); }); });
@@ -34809,7 +34825,7 @@ function bioLevAvanceHTML(ed){
  h+='<div class="m26-embudo">'+[['Planificadas',plan||'—',''],['Creadas',Q.length,''],['Sin árboles',c.sin,'a'],['En levantamiento',c.cur,'a'],['Cerradas',c.ok,'v'],['Validadas',c.val,'v']].map(function(x){ return '<div class="'+x[2]+'"><b>'+x[1]+'</b><span>'+x[0]+'</span></div>'; }).join('')+'</div>';
  h+='<div class="bt-av"><span>Cerradas</span><div class="bt-barra"><i style="width:'+Math.min(100,pc)+'%;background:#2f9e57"></i></div><b>'+fmt(pc,0)+' %</b></div>'+
   '<div class="bt-av"><span>Validadas</span><div class="bt-barra"><i style="width:'+Math.min(100,pv)+'%;background:#1b6b45"></i></div><b>'+fmt(pv,0)+' %</b></div>';
- var ks=Object.keys(T).sort(); if(ks.length)h+=bioTablaH(['Técnico','Parcelas','Cerradas','Árboles','Último día de campo'],ks.map(function(k){ var t=T[k]; return [esc(k),t.p,t.ok,t.a,t.ult?t.ult.split('-').reverse().join('/'):'—']; }));
+ var ks=Object.keys(T).sort(); if(ks.length)h+=bioTablaH(['Técnico','Parc.','Cerr.','Árboles','Último día'],ks.map(function(k){ var t=T[k]; return [esc(k),t.p,t.ok,t.a,t.ult?t.ult.split('-').reverse().join('/'):'—']; }),null,'m26-tchica');
  h+='<p class="pista">Validada: parcela cerrada sin alertas graves (coordenada, fotos completas y placas sin repetir). El detalle está en la pestaña Calidad.</p>';
  return bioTar('B. Avance de campo',h);
 }
@@ -37014,6 +37030,7 @@ document.addEventListener('click',function(ev){
  var bd=ev.target.closest&&ev.target.closest('[data-dlg]');
  if(bd){ respuestaDlg(bd.dataset.dlg==='si'); return; }
  var b=ev.target.closest('button'); if(!b)return;
+ if(b.dataset.biotab){ try{ if(esLev())bioLevLimpiar(bioParcela()); }catch(e){} BIO.tab=b.dataset.biotab; BIO.pid=''; if(vista==='bio')pintar(); else ir('bio'); try{ pintarNav(); }catch(e){} document.body.classList.remove('menu-movil'); window.scrollTo(0,0); return; }
  if(b.dataset.vista){ir(b.dataset.vista);return;}
  if(b.id==='btn-sync'||b.id==='btn-sync-cmp'){sincronizar();return;}
  if(b.dataset.auiIr){
@@ -38625,6 +38642,7 @@ window.__nucleo=(function(){ var O={
  ecuAplicaA:function(){return ecuAplicaA.apply(null,arguments);},
  ecuActiva:function(){return ecuActiva.apply(null,arguments);},
  FE_COMB:FE_COMB, FE_TKM:FE_TKM, FE_KM:FE_KM,
+ sgUrl:function(r){return sgUrl(r);},
  pintar:function(){return pintar();}};
  var W={}; for(var k in O){ (function(k){ var f=O[k];
   W[k]=(typeof f==='function')?function(){ tocaEstado(); return f.apply(null,arguments); }:f;
