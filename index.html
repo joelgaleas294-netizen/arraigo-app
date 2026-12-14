@@ -9308,7 +9308,7 @@ function invPestanas(act){
 function sigColorPts(p){ return p>=15?'#b3261e':(p>=12?'#d9822b':(p>=9?'#c9a227':'#2e7d4f')); }
 function vistaInvSig(){
  var ed=puedeEditar(), F=sigFuentes(), U=sigUmbrales(), umb=sigUmbralPuntos(), R=sigRevisadas(), IV=inventario14064();
- var h=cabModulo('invsig','<p class="vista-sub">Qué emisiones indirectas (categorías 3 a 6) son significativas y por qué, conforme a la cláusula 5.2.4 de ISO 14064-1:2018. La aplicación calcula la magnitud y propone los demás criterios según el tipo de fuente; el responsable los confirma o los corrige, y marca cada fuente como revisada. Procedimiento: <a href="sg/JJG-ARR-POE-001.pdf" target="_blank" rel="noopener">JJG-ARR-POE-001</a>.</p>');
+ var h=cabModulo('invsig','<p class="vista-sub">Qué emisiones indirectas (categorías 3 a 6) son significativas y por qué, conforme a la cláusula 5.2.4 de ISO 14064-1:2018. La aplicación calcula la magnitud y propone los demás criterios según el tipo de fuente; el responsable los confirma o los corrige, y marca cada fuente como revisada. Procedimiento: <a href="'+esc(sgUrl('sg/JJG-ARR-POE-001.pdf'))+'" target="_blank" rel="noopener">JJG-ARR-POE-001</a>.</p>');
  h+=invPestanas('invsig');
  var nS=F.filter(function(x){ return x.sig; }).length, tS=F.filter(function(x){ return x.sig; }).reduce(function(a,x){ return a+x.t; },0), tN=F.filter(function(x){ return !x.sig; }).reduce(function(a,x){ return a+x.t; },0);
  h+='<div class="calc cx"><div class="cx-res">'+
@@ -15347,6 +15347,8 @@ var CARPETAS_ARC_BASE=[
 /* 14/12/2026: documentos del Sistema de Gestión que la plataforma trae consigo (carpeta sg/ del programa) y que sustentan
    la metodología de cada tipo de estudio. Se muestran en la carpeta 10 de todo proyecto, primero los que aplican al
    estudio elegido. aplica: huella = huella de producto ISO 14067; inv = inventario ISO 14064-1; bio = biomasa ISO 14064-2. */
+/* Dirección absoluta de un documento del Sistema de Gestión: dentro de Origen (/arraigo-app) un enlace relativo apuntaría fuera de ARRAIGO */
+function sgUrl(r){ return ARR_BASE+'/'+String(r).replace(/^\/+/,''); }
 var SG_DOCS=[
  {cod:'JJG-ARR-POE-001',tit:'Evaluación de la significancia de las emisiones indirectas del inventario de la organización',norma:'ISO 14064-1:2018, cláusula 5.2.4',ver:'1',fecha:'2026-12-14',aplica:['inv'],pdf:'sg/JJG-ARR-POE-001.pdf',docx:'sg/JJG-ARR-POE-001.docx'}
 ];
@@ -15366,7 +15368,7 @@ function sgSeccionRep(tipo){
 }
 function sgTarjetaHTML(){
  var t=sgTipoEstudio(), ap=SG_DOCS.filter(function(d){ return d.aplica.indexOf(t)>=0; }), otros=SG_DOCS.filter(function(d){ return d.aplica.indexOf(t)<0; });
- var fila=function(d){ return '<tr><td><b>'+esc(d.cod)+'</b></td><td>'+esc(d.tit)+'<br><small>'+esc(d.norma)+' · versión '+esc(d.ver)+' · '+esc(d.fecha)+' · '+esc(d.aplica.map(function(a){ return SG_ESTUDIO[a]; }).join(', '))+'</small></td><td style="white-space:nowrap"><a class="mini" href="'+esc(d.pdf)+'" target="_blank" rel="noopener">Ver PDF</a> <a class="mini" href="'+esc(d.docx)+'" download>Word</a></td></tr>'; };
+ var fila=function(d){ return '<tr><td><b>'+esc(d.cod)+'</b></td><td>'+esc(d.tit)+'<br><small>'+esc(d.norma)+' · versión '+esc(d.ver)+' · '+esc(d.fecha)+' · '+esc(d.aplica.map(function(a){ return SG_ESTUDIO[a]; }).join(', '))+'</small></td><td style="white-space:nowrap"><a class="mini" href="'+esc(sgUrl(d.pdf))+'" target="_blank" rel="noopener">Ver PDF</a> <a class="mini" href="'+esc(sgUrl(d.docx))+'" download>Word</a></td></tr>'; };
  var h='<div class="tarjeta sg-docs"><h3>Sustentos metodológicos del programa <small>'+esc(SG_ESTUDIO[t])+'</small></h3><div class="cuerpo">';
  h+='<p class="pista">Documentos del Sistema de Gestión que explican cómo se calcula este tipo de estudio. Los trae el programa y son los mismos en todos los proyectos; los que se suban aquí quedan como documentos propios del proyecto.</p>';
  h+='<table class="tg"><thead><tr><th>Código</th><th>Documento</th><th></th></tr></thead><tbody>'+(ap.length?ap.map(fila).join(''):'<tr><td colspan="3">Todavía no hay procedimientos del programa para este tipo de estudio.</td></tr>')+'</tbody></table>';

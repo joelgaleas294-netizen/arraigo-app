@@ -3,7 +3,7 @@
    dentro de Origen (/arraigo-app/): la base sale del alcance con que se registró el trabajador.
    Las fotos y los datos capturados viven en el equipo y se sincronizan al volver la conexión;
    las funciones del servidor (/api) nunca se guardan en caché. */
-const CACHE = 'arraigo-v150';
+const CACHE = 'arraigo-v151';
 const BASE = new URL(self.registration.scope).pathname; // '/' o '/arraigo-app/'
 const INDEX = BASE, CARBON = BASE + 'carbon.html';
 const PRECARGA = [INDEX, CARBON, BASE + 'carbon.webmanifest', BASE + 'manifest.webmanifest',
@@ -22,6 +22,8 @@ self.addEventListener('activate', (e) => {
 });
 const clave = (u, esPagina) => {
   if (!esPagina) return null;
+  // Un documento abierto en otra pestaña (PDF, Word) no es la página: se guarda con su propia dirección
+  if (/\.(pdf|docx?|xlsx?|png|jpe?g)$/i.test(u.pathname)) return null;
   return /\/carbon\.html$/.test(u.pathname) ? CARBON : INDEX;
 };
 self.addEventListener('fetch', (e) => {
