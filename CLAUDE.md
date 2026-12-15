@@ -291,3 +291,15 @@ como borrador y no declara conformidad.
   «Inventario por categoría» (`invCat1HTML`), tabla en el informe ISO 14064-1 (9.3) y, en el informe ISO 14067, tabla de
   combustión estacionaria y móvil con el factor usado en la sección 4.1 (`combResumenFilas`). JJG-ARR-POE-008, apartado 7.3,
   lleva la regla (versión 01, fecha única).
+
+## La huella ISO 14067 se trabaja por ciclo de vida, no como ISO 14064-1 (15/12/2026, pedido de Joel Galeas)
+- Las categorías 1 a 6 son del inventario de la organización (ISO 14064-1) y no se usan para presentar ni para delimitar la
+  huella de producto. Cada fuente se ubica en su etapa (`cvEtapa`, `infEtapa`, `CV_ETAPAS`) y cada etapa en la de ISO 14067
+  6.3.4: producción agrícola (adquisición de materias primas), beneficiado y preparación para la exportación (producción),
+  transporte internacional (distribución), uso y fin de vida; lo que no es proceso del producto queda fuera del sistema.
+- El límite del sistema se decide por etapas (`LIMITES_PROD[].etapas`, `cvClave`, `enLimiteCV`); `cats` queda solo por
+  compatibilidad. La fabricación de un insumo va en la etapa del renglón que lo usa. Totales por etapa: `porEtapaCV()`.
+- En la huella (`!modoInv()`): captura por etapa y tipo de insumo (`bloqueEtapas`, `renglonLineaHTML`, `subtotalGrupo`), hoja de
+  cálculo, tablero, panel, declaración al cliente, figura del límite, memoria, Excel de la calculadora y del verificador,
+  informe interno h67 y taller de exclusiones por etapa o por procesos (`catCab`, `catCol`, `etiquetaFuente`, `TALLER_GRP_HUE`).
+  El inventario sigue con sus categorías. Prueba: `pruebas/huella-ciclo-vida.cjs`.

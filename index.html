@@ -8575,24 +8575,33 @@ function produccionTotal(){
    qué renglones quedan dentro de cada límite. La puerta de la finca deja fuera
    el beneficio y la exportación; la puerta del beneficio deja fuera lo que la
    exportadora hace después; la puerta de embarque incluye el transporte al
-   puerto pero no el uso ni el fin de vida, que son la categoría 5; la tumba
+   puerto pero no el uso ni el fin de vida del producto; la tumba
    incluye todo. El parcial declarado incluye todo y obliga a justificar por
    escrito lo que se dejó fuera.                                            */
 /* El puerto de embarque (FOB) está antes del barco: el flete internacional
    (marítimo, aéreo y frío en tránsito) solo entra en los límites que llegan
    al puerto de destino o más allá. Antes la puerta de embarque lo sumaba si
    el renglón tenía dato, y un verificador lo habría objetado.                */
-/* Límites del sistema del producto (ISO 14067). La categoría 6 (inversiones, financiamiento, franquicias y
-   viajes de certificación) es del inventario de la organización y no de los procesos del producto: no entra en
-   ningún límite. La categoría 5 (lo que ocurre después de la venta) solo entra cuando el límite llega hasta allí. */
+/* 15/12/2026 (pedido de Joel Galeas): el límite del sistema se define por etapas del ciclo de vida del producto
+   (ISO 14067:2018, 6.3.4), no por categorías de ISO 14064-1: mp materia prima (fincas), prod beneficiado y procesamiento,
+   expo preparación para la exportación, dist transporte internacional, uso uso y fin de vida. Lo que no es un proceso del
+   producto (inversiones, auditorías de certificación) queda fuera del sistema en todo límite. «cats» queda solo por compatibilidad. */
 var LIMITES_PROD=[
- ['De la cuna a la puerta de la finca',   {finca:true, org:false, expo:false, flete:false, cats:[1,2,3,4]}],
- ['De la cuna a la puerta del beneficio', {finca:true, org:true,  expo:false, flete:false, cats:[1,2,3,4]}],
- ['De la cuna a la puerta de embarque',   {finca:true, org:true,  expo:true,  flete:false, cats:[1,2,3,4]}],
- ['De la cuna al puerto de destino',      {finca:true, org:true,  expo:true,  flete:true,  cats:[1,2,3,4]}],
- ['De la cuna a la tumba',                {finca:true, org:true,  expo:true,  flete:true,  cats:[1,2,3,4,5]}],
- ['Parcial declarado',                    {finca:true, org:true,  expo:true,  flete:true,  cats:[1,2,3,4,5]}]
+ ['De la cuna a la puerta de la finca',   {finca:true, org:false, expo:false, flete:false, etapas:['mp'], cats:[1,2,3,4]}],
+ ['De la cuna a la puerta del beneficio', {finca:true, org:true,  expo:false, flete:false, etapas:['mp','prod'], cats:[1,2,3,4]}],
+ ['De la cuna a la puerta de embarque',   {finca:true, org:true,  expo:true,  flete:false, etapas:['mp','prod','expo'], cats:[1,2,3,4]}],
+ ['De la cuna al puerto de destino',      {finca:true, org:true,  expo:true,  flete:true,  etapas:['mp','prod','expo','dist'], cats:[1,2,3,4]}],
+ ['De la cuna a la tumba',                {finca:true, org:true,  expo:true,  flete:true,  etapas:['mp','prod','expo','dist','uso'], cats:[1,2,3,4,5]}],
+ ['Parcial declarado',                    {finca:true, org:true,  expo:true,  flete:true,  etapas:['mp','prod','expo','dist','uso'], cats:[1,2,3,4,5]}]
 ];
+/* Etapa del ciclo de vida de un renglón: por el lugar donde ocurre y por lo que es (uso del producto o actividad ajena al producto) */
+function cvClave(l,cat){ var id=String(l&&l.id||l||''), L=(l&&l.id)?l:lineaDeId(id);
+ if(L&&L.cat===6)return 'fuera'; if(L&&L.cat===5)return 'uso';
+ if(typeof FLETE_INTL!=='undefined'&&FLETE_INTL[id])return 'dist';
+ if(cat==='finca'||id==='poda'||id==='cultivo'||(typeof FINCA!=='undefined'&&FINCA.some(function(x){ return x.id===id; })))return 'mp';
+ if(idsEXPO()[id])return 'expo'; return 'prod'; }
+var CV_CLAVE_NOM={mp:'Producción agrícola en las fincas',prod:'Beneficiado y procesamiento',expo:'Preparación para la exportación',dist:'Transporte internacional',uso:'Uso y fin de vida del producto',fuera:'Fuera del sistema del producto'};
+function enLimiteCV(G,clave){ return (G.etapas||[]).indexOf(clave)>=0; }
 var FLETE_INTL={tm_maritimo:1,mar_teu_na:1,mar_teu_eu:1,mar_teu_as:1,tm_aereo:1,frio_transito:1};
 function reglaLimite(nom){
  var n=String(nom||'').trim();
@@ -8602,6 +8611,7 @@ function reglaLimite(nom){
 function idsEXPO(){ return memo('idsexpo',function(){ var m={}; (typeof EXPO!=='undefined'?EXPO:[]).forEach(function(l){m[l.id]=1;}); return m; }); }
 function emisionesEnLimite(nom,omitir){
  var G=reglaLimite(nom), dentro=function(c){ return G.cats.indexOf(c)>=0; };
+ /* La regla es por etapas del ciclo de vida; la fabricación de un insumo pertenece a la etapa del renglón que lo usa */
  var EX=idsEXPO(), total=0, fuera=0, det={}, omitido=0, partes={};
  function suma(l,cat,fid){
   var esExpo=!!EX[l.id];
@@ -8610,10 +8620,10 @@ function emisionesEnLimite(nom,omitir){
   var v2=tco2Linea2(l,cat,fid)||0;
   /* Renglones que el cálculo por presentación reemplaza por su propio dato */
   if(omitir&&omitir[l.id]){ omitido+=(v||0)+(l.cat2?v2:0); return; }
-  var pasa=G[ambito]&&(!FLETE_INTL[l.id]||G.flete);
+  var pasa=enLimiteCV(G,cvClave(l,cat));
   [[v,l.cat],[l.cat2?v2:0,l.cat2]].forEach(function(par){
    var t=par[0]||0, c=par[1]; if(!t||!c)return;
-   if(pasa&&dentro(c)){ total+=t; det[c]=(det[c]||0)+t;
+   if(pasa){ total+=t; det[c]=(det[c]||0)+t;
     var kp=l.id+'|'+c; if(!partes[kp])partes[kp]={id:l.id,et:l.et+(c===l.cat2&&l.cat2!==l.cat?' · fabricación':''),cat:c,t:0,niv:nivelDe(l)}; partes[kp].t+=t; }
    else fuera+=t;
   });
@@ -8622,7 +8632,7 @@ function emisionesEnLimite(nom,omitir){
  lineasDe('org').forEach(function(l){ suma(l,'org',null); });
  var poda=0; S.podas.forEach(function(x){poda+=emisionesPoda(x).total;});
  var cult=emisCultivoTotal();
- if(G.finca&&dentro(1)){ total+=poda+cult; det[1]=(det[1]||0)+poda+cult;
+ if(enLimiteCV(G,'mp')){ total+=poda+cult; det[1]=(det[1]||0)+poda+cult;
   if(poda)partes['poda|1']={id:'poda',et:'Destino de la biomasa de poda',cat:1,t:poda,niv:'defecto'};
   if(cult)partes['cultivo|1']={id:'cultivo',et:'Cambio de existencia del cultivo',cat:1,t:cult,niv:'defecto'}; }
  else fuera+=poda+cult;
@@ -8730,8 +8740,8 @@ function conciliaEmpaqueHTML(pres){
  var h='<div class="aviso" style="margin-top:10px"><b>Empaque consolidado en el inventario.</b> ', partes=[];
  Object.keys(EMP_LINEA).forEach(function(m){ var lid=EMP_LINEA[m], A=empConsolidado(lid); if(!A)return; var l=capLinea('org',lid);
   partes.push(fmt(A.kg,0)+' kg de '+EMP_NOM[m]+' van a «'+(l?l.et:lid)+'»'+(l?(empAuto(l,'org')?'':' (ese renglón ya tiene su propia cantidad, que es la que se usa)'):' (renglón no disponible en el alcance del estudio)')); });
- if(!partes.length)h+='Anote las unidades exportadas en el período de cada presentación (del reporte de exportaciones). Con ellas, el yute, el big bag y la bolsa hermética pasan a sus renglones de la categoría 4 y se suman a las emisiones del estudio.';
- else h+='Pasan a la categoría 4: '+partes.join('; ')+'.';
+ if(!partes.length)h+='Anote las unidades exportadas en el período de cada presentación (del reporte de exportaciones). Con ellas, el yute, el big bag y la bolsa hermética pasan a sus renglones de '+(modoInv()?'la categoría 4':'empaque del ciclo de vida del producto')+' y se suman a las emisiones del estudio.';
+ else h+=(modoInv()?'Pasan a la categoría 4: ':'Pasan a los renglones de empaque del ciclo de vida: ')+partes.join('; ')+'.';
  if(hay&&kgProd>0){ var dif=(kgPres-kgProd)/kgProd*100;
   h+=' Café oro en las presentaciones: '+fmt(kgPres/1000,1)+' t; producción del estudio: '+fmt(kgProd/1000,1)+' t ('+(dif>=0?'+':'')+fmt(dif,1)+' %).'+(Math.abs(dif)>2?' La diferencia pasa del 2 %: revise las unidades o la producción.':''); }
  return h+'</div>';
@@ -9818,13 +9828,13 @@ function invCat1HTML(){ var f=invCat1Tabla(); if(!f.length)return '';
 /* Para la huella de producto: todo el combustible fósil del límite, estacionario frente a móvil, con su factor */
 function combResumen(){ var R={est:{t:0,f:[]},mov:{t:0,f:[]}};
  function add(l,cat,fid){ var k=combTipo(l.id); if(k!=='est'&&k!=='mov')return; var t=tco2Linea(l,cat,fid)||0; if(!(t>0))return; var et=l.et+(cat==='finca'?' · fincas':'');
-  var z=R[k].f.filter(function(y){ return y.et===et; })[0]; if(!z){ var fu=l.f; try{ var fx=factor(l,cat,fid); if(fx>0)fu=fx; }catch(e){} z={et:et,t:0,f:fu,or:String(l.or||'').split(':')[0]}; R[k].f.push(z); } z.t+=t; R[k].t+=t; }
+  var z=R[k].f.filter(function(y){ return y.et===et; })[0]; if(!z){ var fu=l.f; try{ var fx=factor(l,cat,fid); if(fx>0)fu=fx; }catch(e){} z={et:et,t:0,f:fu,or:String(l.or||'').split(':')[0],etapa:cvEtapa(l.id)}; R[k].f.push(z); } z.t+=t; R[k].t+=t; }
  (S.fincas||[]).forEach(function(f){ lineasDe('finca').forEach(function(l){ add(l,'finca',f.id); }); });
  lineasDe('org').forEach(function(l){ add(l,'org',null); });
  return R; }
 function combResumenFilas(){ var R=combResumen(), f=[]; ['est','mov'].forEach(function(k){ var g=R[k]; if(!g.f.length)return;
-  g.f.sort(function(a,b){ return b.t-a.t; }).forEach(function(x){ f.push([COMB_TIPOS[k][1],x.et,fmt(x.f,4),x.or,fmt(x.t,3)]); });
-  f.push([COMB_TIPOS[k][1],'Subtotal','','',fmt(g.t,3)]); }); return f; }
+  var ord=CV_ETAPAS.map(function(e){ return e[0]; }); g.f.sort(function(a,b){ return (ord.indexOf(a.etapa)-ord.indexOf(b.etapa))||(b.t-a.t); }).forEach(function(x){ f.push([x.etapa,COMB_TIPOS[k][1],x.et,fmt(x.f,4),x.or,fmt(x.t,3)]); });
+  f.push(['',COMB_TIPOS[k][1],'Subtotal','','',fmt(g.t,3)]); }); return f; }
 function invFuentesPorCat(){
  var o={1:[],2:[],3:[],4:[],5:[],6:[]};
  function add(l,cat,fid){ var t=(l.tipo!=='r')?tco2Linea(l,cat,fid):0, t2=tco2Linea2(l,cat,fid)||0;
@@ -10359,9 +10369,9 @@ function reporteHoja(){
   ['Renglones incluidos',String(fs.length),'renglones'],
   ['Descuento conservador declarado',fmt(conservador(),1),'por ciento']]);
  h+='<h2 class="rep-h2">Renglones</h2>';
- h+=tabla(['Ámbito','Cat.','Fuente','Dato','Unidad','Conversión','Factor','Origen','Año','Nivel','Evidencia','t CO₂e'],
+ h+=tabla(['Ámbito',catCab(),'Fuente','Dato','Unidad','Conversión','Factor','Origen','Año','Nivel','Evidencia','t CO₂e'],
   fs.filter(function(x){return x.q;}).map(function(x){
-   return [x.amb,String(x.l.cat)+(x.l.cat2?(' y '+x.l.cat2):''),x.l.et,fmt(x.q,2),x.l.un,
+   return [x.amb,catCol(x.l),x.l.et,fmt(x.q,2),x.l.un,
     String(conver(x.l,x.cat,x.fid)),String(factor(x.l,x.cat,x.fid)),fuenteDe(x.l),String(anioDe(x.l)||''),
     nivelNom(nivelDe(x.l)).split(' · ')[0],String(nEvidenciaLinea(x.l,x.cat,x.fid)),fmt(x.t+x.t2)];}));
  h+='<p class="rep-nota">Los renglones sin dato anotado no se listan. Las existencias del estrato de sombra se informan en el reporte del ciclo, porque son existencias y no un dato de actividad del período.</p>';
@@ -11199,7 +11209,7 @@ async function descargarReporte(){
 function filasHoja(){
  var f=[], filtroF=(sel.hojaFinca||''), filtroC=(sel.hojaCat||''), soloCon=(sel.hojaSolo==='con'), soloSin=(sel.hojaSolo==='sin');
  function meter(l,cat,fid,amb){
-  if(filtroC&&String(l.cat)!==String(filtroC)&&String(l.cat2||'')!==String(filtroC))return;
+  if(filtroC&&(modoInv()?(String(l.cat)!==String(filtroC)&&String(l.cat2||'')!==String(filtroC)):cvEtapa(l.id)!==filtroC))return;
   var q=cantidad(l,cat,fid);
   if(soloCon&&!q)return;
   if(soloSin&&(!q||nEvidenciaLinea(l,cat,fid)))return;
@@ -11237,8 +11247,10 @@ function vistaHoja(){
   '<div class="campo"><label for="hf-finca">Ámbito</label><select id="hf-finca" data-hoja="finca"><option value="">Todo el proyecto</option>'+
    '<option value="__org"'+(sel.hojaFinca==='__org'?' selected':'')+'>Solo la organización</option>'+
    S.fincas.map(function(x){return '<option value="'+esc(x.id)+'"'+(sel.hojaFinca===x.id?' selected':'')+'>'+esc(x.codigo||'Finca')+'</option>';}).join('')+'</select></div>'+
-  '<div class="campo"><label for="hf-cat">Categoría</label><select id="hf-cat" data-hoja="cat"><option value="">Todas</option>'+
-   CATS.map(function(c){return '<option value="'+c.n+'"'+(String(sel.hojaCat)===String(c.n)?' selected':'')+'>Categoría '+c.n+'</option>';}).join('')+'</select></div>'+
+  (modoInv()?('<div class="campo"><label for="hf-cat">Categoría</label><select id="hf-cat" data-hoja="cat"><option value="">Todas</option>'+
+   CATS.map(function(c){return '<option value="'+c.n+'"'+(String(sel.hojaCat)===String(c.n)?' selected':'')+'>Categoría '+c.n+'</option>';}).join('')+'</select></div>'):
+   ('<div class="campo"><label for="hf-cat">Etapa del ciclo de vida</label><select id="hf-cat" data-hoja="cat"><option value="">Todas</option>'+
+   CV_ETAPAS.map(function(e){return '<option value="'+esc(e[0])+'"'+(sel.hojaCat===e[0]?' selected':'')+'>'+esc(e[0])+'</option>';}).join('')+'</select></div>'))+
   '<div class="campo"><label for="hf-solo">Mostrar</label><select id="hf-solo" data-hoja="solo">'+
    '<option value="">Todos los renglones</option>'+
    '<option value="con"'+(sel.hojaSolo==='con'?' selected':'')+'>Solo los que tienen dato</option>'+
@@ -11250,7 +11262,7 @@ function vistaHoja(){
   '</div>';
 
  h+='<div class="hoja-caja"><table class="hoja"><thead><tr>'+
-  ['Ámbito','Cat.','Fuente','Dato','Unidad','Conversión','Unidad técnica','Factor','Origen','Año','Nivel','Evidencia','t CO₂e']
+  ['Ámbito',modoInv()?'Cat.':'Etapa','Fuente','Dato','Unidad','Conversión','Unidad técnica','Factor','Origen','Año','Nivel','Evidencia','t CO₂e']
    .map(function(x){return '<th>'+esc(x)+'</th>';}).join('')+'</tr></thead><tbody>';
  var ambAnt=null, ed=puedeEditar();
  /* Con muchas fincas la hoja pasa de nueve mil renglones y el navegador tarda
@@ -11265,7 +11277,7 @@ function vistaHoja(){
   var ref=refLinea(l,x.cat,x.fid);
   h+='<tr data-fila="'+esc(ref)+'">'+
    '<td>'+esc(x.amb)+'</td>'+
-   '<td class="n">'+l.cat+(l.cat2?(' y '+l.cat2):'')+'</td>'+
+   (modoInv()?('<td class="n">'+l.cat+(l.cat2?(' y '+l.cat2):'')+'</td>'):('<td>'+esc(cvEtapa(l.id))+'</td>'))+
    '<td>'+esc(l.et)+(l.tipo==='r'?' <span class="etq">remoción</span>':'')+'</td>'+
    '<td class="n"><input type="text" inputmode="decimal" data-num="1" step="any" min="0" data-hoja-dato="'+esc(l.id)+'" data-cat="'+esc(x.cat)+'" data-fid="'+esc(x.fid||'')+'" value="'+(x.q?x.q:'')+'"'+(bloq?' disabled':'')+'></td>'+
    '<td>'+esc(l.un)+'</td>'+
@@ -13178,7 +13190,7 @@ function trazaLinea(ref){
   ['6. Fuente declarada',fuenteDe(l)||'sin declarar'],
   ['7. Año del factor',String(anioDe(l)||'sin declarar')],
   ['8. Descuento conservador',(nivelDe(l)==='defecto')?(fmt(conservador(),1)+' por ciento, aplicado por ser valor por defecto internacional'):'no aplica: el factor no es valor por defecto'],
-  ['9. Categoría ISO 14067',String(l.cat)+(l.cat2?(' y '+l.cat2+' por la fabricación del insumo'):'')],
+  modoInv()?['9. Categoría ISO 14064-1',String(catInv(l,x.cat||'org',x.fid,l.cat))+(l.cat2?(' y '+l.cat2+' por la fabricación del insumo'):'')]:['9. Etapa del ciclo de vida (ISO 14067)',cvEtapa(l.id)+', '+cvEtapaNorma(cvEtapa(l.id)).toLowerCase()+(l.cat2?'; la fabricación del insumo se suma en la misma etapa':'')],
   ['10. Resultado',fmt(x.t+x.t2,4)+' t CO₂e'+(l.tipo==='r'?', como remoción':'')],
  ]);
  h+='<h2 class="rep-h2">Quién lo capturó y con qué respaldo</h2>';
@@ -13590,6 +13602,8 @@ function versionesDeclaradas(){
    café o cacao. La organización se pronuncia sobre cada una: existe y se
    cuantifica, no existe, o existe y se excluye con su razón y su peso. Es la
    sesión 4 de la capacitación y la base del registro de fuentes del M2.4.4. */
+/* En la huella de producto las fuentes candidatas se agrupan por procesos del ciclo de vida, no por categorías de ISO 14064-1 */
+var TALLER_GRP_HUE={1:'Procesos propios de la finca y del beneficio',2:'Energía comprada para los procesos',3:'Transporte en la cadena del producto',4:'Insumos y materiales comprados',5:'Uso y fin de vida del producto',6:'Actividades fuera del sistema del producto'};
 var TALLER_FUENTES=[
  ['t01',1,'Combustión estacionaria de secadoras, hornos y calderas','Beneficio propio','Leña, cascarilla, gas o diésel; se declara el combustible y su humedad'],
  ['t02',1,'Combustión móvil de la flota propia','Transporte propio','Vehículos, motocicletas y maquinaria de la organización'],
@@ -13636,7 +13650,7 @@ function vistaTaller(){
  for(var c=1;c<=6;c++){
   var L=TALLER_FUENTES.filter(function(x){return x[1]===c;}); if(!L.length)continue;
   var cn=(CATS.filter(function(k){return k.n===c;})[0]||{}).t||'';
-  h+='<div class="tarjeta"><h3>Categoría '+c+(cn?' · '+esc(cn):'')+'</h3><div class="cuerpo"><div class="tabla-caja"><table class="tabla-taller"><thead><tr><th>Fuente y dónde ocurre</th><th>Pronunciamiento</th><th>Razón de la exclusión</th><th>Peso, %</th><th>Nota</th></tr></thead><tbody>';
+  h+='<div class="tarjeta"><h3>'+(modoInv()?('Categoría '+c+(cn?' · '+esc(cn):'')):esc(TALLER_GRP_HUE[c]))+'</h3><div class="cuerpo"><div class="tabla-caja"><table class="tabla-taller"><thead><tr><th>Fuente y dónde ocurre</th><th>Pronunciamiento</th><th>Razón de la exclusión</th><th>Peso, %</th><th>Nota</th></tr></thead><tbody>';
   L.forEach(function(x){ var v=T[x[0]]||{}, dis=ed?'':' disabled';
    h+='<tr><td><b>'+esc(x[2])+'</b><div class="pista">'+esc(x[3])+' · '+esc(x[4])+'</div></td>'+
     '<td><select data-tal="'+x[0]+'" data-talc="estado"'+dis+'>'+TALLER_EST.map(function(o){return '<option value="'+o[0]+'"'+((v.estado||'')===o[0]?' selected':'')+'>'+esc(o[1])+'</option>';}).join('')+'</select></td>'+
@@ -13653,9 +13667,9 @@ function repFuentes(){
  var T=taller(), R=resumenTaller();
  var h=encabezadoRep('Inventario de fuentes y sumideros','Pronunciamiento sobre el catálogo del apartado M2.4.3 · ISO 14067, 6.4');
  h+=tabla(['Concepto','Valor'],[['Fuentes del catálogo',String(R.total)],['Pronunciadas',String(R.pron)],['Se cuantifican',String(R.incluye||0)],['No existen',String(R.noexiste||0)],['Excluidas',String(R.excluye||0)]]);
- h+=tabla(['Cat.','Fuente','Dónde ocurre','Pronunciamiento','Razón','Peso %','Nota'],TALLER_FUENTES.map(function(x){ var v=T[x[0]]||{};
+ h+=tabla([modoInv()?'Cat.':'Grupo de procesos','Fuente','Dónde ocurre','Pronunciamiento','Razón','Peso %','Nota'],TALLER_FUENTES.map(function(x){ var v=T[x[0]]||{};
   var en=(TALLER_EST.filter(function(o){return o[0]===(v.estado||'');})[0]||TALLER_EST[0])[1];
-  return [String(x[1]),x[2],x[3],en,v.razon||'',v.peso||'',v.nota||'']; }));
+  return [modoInv()?String(x[1]):TALLER_GRP_HUE[x[1]],x[2],x[3],en,v.razon||'',v.peso||'',v.nota||'']; }));
  if(R.pron<R.total)h+='<p class="rep-nota">Quedan '+plural(R.total-R.pron,'fuente sin pronunciar','fuentes sin pronunciar')+'. No pronunciarse no es una opción del protocolo.</p>';
  return h;
 }
@@ -13863,9 +13877,9 @@ function filasExcel(){
   var t=tco2Linea(l,cat,fid), t2=tco2Linea2(l,cat,fid);
   if(!q&&!t&&!t2)return;
   var f=factor(l,cat,fid), div=esDirecta(l)?1:1000;
-  out.push({amb:amb,cat:l.cat,tipo:l.tipo==='r'?'Remoción':'Emisión',et:l.et,q:q,un:l.un,cv:cv,ut:l.unTec,f:f,uf:esDirecta(l)?'t CO₂e por '+l.unTec:'kg CO₂e por '+l.unTec,div:div,ac:ac,ad:ad,t:t,
+  out.push({amb:amb,cat:l.cat,lid:l.id,tipo:l.tipo==='r'?'Remoción':'Emisión',et:l.et,q:q,un:l.un,cv:cv,ut:l.unTec,f:f,uf:esDirecta(l)?'t CO₂e por '+l.unTec:'kg CO₂e por '+l.unTec,div:div,ac:ac,ad:ad,t:t,
    niv:nivelNom(nivelDe(l)).split(' · ')[0],fue:fuenteDe(l),anio:anioDe(l)});
-  if(t2)out.push({amb:amb,cat:l.cat2,tipo:'Emisión',et:l.et+' · fabricación',q:q,un:l.un,cv:cv,ut:l.unTec,f:factor2(l),uf:'kg CO₂e por '+l.unTec,div:1000,ac:ac,ad:ad,t:t2,niv:'',fue:'Factor de fabricación del catálogo',anio:''});
+  if(t2)out.push({amb:amb,cat:l.cat2,lid:l.id,tipo:'Emisión',et:l.et+' · fabricación',q:q,un:l.un,cv:cv,ut:l.unTec,f:factor2(l),uf:'kg CO₂e por '+l.unTec,div:1000,ac:ac,ad:ad,t:t2,niv:'',fue:'Factor de fabricación del catálogo',anio:''});
  }
  S.fincas.forEach(function(x){
   lineasDe('finca').forEach(function(l){meter(l,'finca',x.id,x.codigo||'Finca');});
@@ -13942,6 +13956,11 @@ async function excelCalculadora(){
  var PR=resumenProcedencia(paisProyecto()), V=vaciosFactor(), DER=derivacionesFactor(), AUT=proxysAutorizados();
  var fpz=pryActual()||{}, pais=nombrePais(paisProyecto());
  var hojas=[], refCat={};
+ /* 15/12/2026: en la huella de producto el libro se ordena por etapas del ciclo de vida (ISO 14067:2018, 6.3.4); en el inventario, por categorías de ISO 14064-1 */
+ var HUE=!modoInv(), GR=HUE?CV_ETAPAS.map(function(e,i){ return {n:i+1,t:e[0]}; }):CATS, HOJA_E=['Etapa 1 materia prima','Etapa 2 beneficiado','Etapa 3 exportación','Etapa 4 transporte','Etapa 5 uso y fin de vida','Fuera del sistema'];
+ function nomG(n){ return HUE?(HOJA_E[n-1]||('Etapa '+n)):nomHojaCat(n); }
+ function grNom(n){ var g=GR.filter(function(x){ return x.n===n; })[0]; return g?g.t:String(n); }
+ if(HUE){ var ordE=CV_ETAPAS.map(function(e){ return e[0]; }); F.forEach(function(x){ var e=(x.l&&x.l.id)?cvEtapa(x.l.id):'Producción agrícola en las fincas'; x.cat=ordE.indexOf(e)+1||2; }); }
 
  /* --- portada --- */
  var por=[[{b:'Calculadora de emisiones bajo ISO 14067:2018'},{b:''}],
@@ -13961,9 +13980,9 @@ async function excelCalculadora(){
   ['Generado',new Date().toISOString().slice(0,19).replace('T',' ')],
   [],
   [{b:'Cómo se usa este libro'},{b:''}],
-  ['1','Cada hoja de categoría trae una fila por renglón con cantidad capturada. La columna Cantidad es de entrada: cámbiela y el total de la hoja se recalcula.'],
+  ['1',(HUE?'Cada hoja de etapa del ciclo de vida':'Cada hoja de categoría')+' trae una fila por renglón con cantidad capturada. La columna Cantidad es de entrada: cámbiela y el total de la hoja se recalcula.'],
   ['2','La columna t CO₂e lleva la fórmula viva: Cantidad × Conversión × Factor ÷ Divisor × Ajuste conservador × Ajuste por calidad e incertidumbre. El divisor es 1000 cuando el factor está en kilogramos y 1 cuando ya está en toneladas.'],
-  ['3','La hoja Resumen suma las categorías y compara con la cifra de la plataforma. La diferencia debe ser cero.'],
+  ['3','La hoja Resumen suma '+(HUE?'las etapas del ciclo de vida':'las categorías')+' y compara con la cifra de la plataforma. La diferencia debe ser cero.'],
   ['4','Los renglones cuyo método no cabe en una fórmula de fila llevan el valor que produjo su módulo y la remisión a la memoria de cálculo. No se pueden recalcular aquí y así se indica.'],
   ['5','La hoja Factores dice de qué escalón de la jerarquía viene cada factor. La hoja Vacíos declarados dice qué renglón no se cuantificó y cuánto sumaría.'],
   [],
@@ -13977,7 +13996,7 @@ async function excelCalculadora(){
   {b:'Unidad técnica'},{b:'Factor'},{b:'Unidad del factor'},{b:'Divisor'},{b:'Ajuste conservador'},
   {b:'Ajuste por calidad e incertidumbre'},{b:'t CO₂e'},{b:'Cifra de la plataforma'},{b:'Diferencia'},
   {b:'Nivel'},{b:'Escalón de procedencia'},{b:'Fuente del factor'},{b:'Año'},{b:'Nota'}];
- CATS.forEach(function(c){
+ GR.forEach(function(c){
   var L=F.filter(function(x){ return x.cat===c.n; });
   if(!L.length)return;
   var filas=[CAB], r=1;
@@ -13989,29 +14008,29 @@ async function excelCalculadora(){
     x.t,{f:'M'+r+'-N'+r,v:0},x.niv,x.esc,x.fue,x.anio,x.nota]);
   });
   var fin=filas.length+1;
-  filas.push([{b:'Total de la categoría '+c.n},'','','','','','','','','','','',
+  filas.push([{b:(HUE?'Total de la etapa ':'Total de la categoría ')+c.n},'','','','','','','','','','','',
    {f:'SUMIF(C2:C'+(fin-1)+',"Emisión",M2:M'+(fin-1)+')',s:7},'','','','','','','']);
-  filas.push([{b:'Remociones de la categoría '+c.n},'','','','','','','','','','','',
+  filas.push([{b:(HUE?'Remociones de la etapa ':'Remociones de la categoría ')+c.n},'','','','','','','','','','','',
    {f:'SUMIF(C2:C'+(fin-1)+',"Remoción",M2:M'+(fin-1)+')',s:7},'','','','','','','']);
-  refCat[c.n]={hoja:nomHojaCat(c.n),emis:fin,remo:fin+1};
-  hojas.push({nombre:nomHojaCat(c.n),filas:filas,filtro:false,congelar:{x:2,y:1},
+  refCat[c.n]={hoja:nomG(c.n),emis:fin,remo:fin+1};
+  hojas.push({nombre:nomG(c.n),filas:filas,filtro:false,congelar:{x:2,y:1},
    anchos:[16,46,10,12,18,11,14,11,22,8,11,13,14,14,11,8,32,52,10,44],
    estilos:[4,4,4,2,4,2,4,2,4,9,2,2,7,3,8,4,4,4,4,4]});
  });
 
  /* --- resumen --- */
- var res=[[{b:'Categoría de ISO 14067'},{b:'Emisiones, t CO₂e'},{b:'Remociones, t CO₂e'},{b:'Participación'}]];
- var T=porCategoria(), fila0=1, filasCat=[];
- CATS.forEach(function(c){
+ var res=[[{b:HUE?'Etapa del ciclo de vida (ISO 14067)':'Categoría de ISO 14064-1'},{b:'Emisiones, t CO₂e'},{b:'Remociones, t CO₂e'},{b:'Participación'}]];
+ var T=HUE?(function(){ var o={}; F.forEach(function(x){ if(x.tipo==='Emisión')o[x.cat]=(o[x.cat]||0)+(x.t||0); }); return o; })():porCategoria(), fila0=1, filasCat=[];
+ GR.forEach(function(c){
   fila0++;
   var rc=refCat[c.n];
   res.push([String(c.n)+' · '+c.t,
    rc?{f:"'"+rc.hoja+"'!M"+rc.emis,v:T[c.n]||0}:0,
    rc?{f:"'"+rc.hoja+"'!M"+rc.remo,v:0}:0,
-   {f:'IF($B$'+(CATS.length+2)+'=0,0,B'+fila0+'/$B$'+(CATS.length+2)+')'}]);
+   {f:'IF($B$'+(GR.length+2)+'=0,0,B'+fila0+'/$B$'+(GR.length+2)+')'}]);
   filasCat.push(fila0);
  });
- var rTot=CATS.length+2;
+ var rTot=GR.length+2;
  res.push([{b:'Total'},{f:'SUM(B2:B'+(rTot-1)+')',v:R.emisiones,s:7},{f:'SUM(C2:C'+(rTot-1)+')',s:7},'']);
  res.push(['Total de emisiones según la plataforma',R.emisiones,R.remociones,'']);
  res.push(['Diferencia',{f:'B'+rTot+'-B'+(rTot+1),v:0},{f:'C'+rTot+'-C'+(rTot+1),v:0},'']);
@@ -14029,10 +14048,10 @@ async function excelCalculadora(){
  hojas.push({nombre:'Resumen',filas:res,congelar:{x:0,y:1},anchos:[56,22,22,44],estilos:[4,3,3,4]});
 
  /* --- factores y su procedencia --- */
- var fac=[[{b:'Renglón'},{b:'Categoría'},{b:'Factor'},{b:'Unidad'},{b:'Nivel'},{b:'Escalón de procedencia'},{b:'Fuente'},{b:'Año'}]];
+ var fac=[[{b:'Renglón'},{b:HUE?'Etapa del ciclo de vida':'Categoría'},{b:'Factor'},{b:'Unidad'},{b:'Nivel'},{b:'Escalón de procedencia'},{b:'Fuente'},{b:'Año'}]];
  lineasUnicas().forEach(function(x){
   var l=x.l, a=admisibleFactor(l);
-  fac.push([l.et,l.cat,a.ok?numOpc(a.f):'',esDirecta(l)?('t CO₂e por '+l.unTec):('kg CO₂e por '+l.unTec),
+  fac.push([l.et,HUE?cvEtapa(l.id):l.cat,a.ok?numOpc(a.f):'',esDirecta(l)?('t CO₂e por '+l.unTec):('kg CO₂e por '+l.unTec),
    nivelNom(nivelDe(l)).split(' · ')[0],escalonNom(a),fuenteDe(l),anioDe(l)]);
  });
  fac.push([]);
@@ -14086,11 +14105,11 @@ async function excelCalculadora(){
  hojas.push({nombre:'Incertidumbre',filas:inc,congelar:{x:0,y:1},anchos:[56,18,38],estilos:[4,6,4]});
 
  /* --- detalle plano, para el verificador --- */
- var det=[[{b:'Ámbito'},{b:'Categoría'},{b:'Tipo'},{b:'Renglón'},{b:'Cantidad'},{b:'Unidad'},{b:'Conversión'},
+ var det=[[{b:'Ámbito'},{b:HUE?'Etapa del ciclo de vida':'Categoría'},{b:'Tipo'},{b:'Renglón'},{b:'Cantidad'},{b:'Unidad'},{b:'Conversión'},
   {b:'Unidad técnica'},{b:'Factor'},{b:'Divisor'},{b:'Ajuste conservador'},{b:'Ajuste por calidad'},{b:'t CO₂e'},
   {b:'Escalón de procedencia'},{b:'Fuente'},{b:'Año'},{b:'Nota'}]];
  F.forEach(function(x){
-  det.push([x.amb,x.cat,x.tipo,x.l.et,x.q,x.l.un||'',x.cv,x.l.unTec||'',x.f,x.div,x.ac,x.ad,x.t,x.esc,x.fue,x.anio,x.nota]);
+  det.push([x.amb,HUE?grNom(x.cat):x.cat,x.tipo,x.l.et,x.q,x.l.un||'',x.cv,x.l.unTec||'',x.f,x.div,x.ac,x.ad,x.t,x.esc,x.fue,x.anio,x.nota]);
  });
  hojas.push({nombre:'Detalle',filas:det,filtro:true,congelar:{x:4,y:1},
   anchos:[16,10,11,46,12,18,11,14,11,8,11,12,14,32,52,10,44],
@@ -14104,21 +14123,24 @@ async function excelCalculadora(){
 
 async function excelVerificador(){
  var F=filasExcel(), R=resumenGlobal(), fpz=pryActual()||{}, PI=periodoInv(), VV=versionesDeclaradas();
- var H=[{b:'Ámbito'},{b:'Categoría'},{b:'Tipo'},{b:'Fuente'},{b:'Cantidad'},{b:'Unidad de captura'},{b:'Conversión'},{b:'Unidad técnica'},{b:'Factor'},{b:'Unidad del factor'},{b:'Divisor'},{b:'Ajuste conservador'},{b:'Ajuste por calidad e incertidumbre'},{b:'t CO₂e'},{b:'Cifra de la aplicación'},{b:'Diferencia'},{b:'Nivel del factor'},{b:'Origen del factor'},{b:'Año del factor'},{b:'Nota'}];
+ var HUE=!modoInv(); function etF(x){ return x.lid?cvEtapa(x.lid):'Producción agrícola en las fincas'; }
+ var H=[{b:'Ámbito'},{b:HUE?'Etapa del ciclo de vida':'Categoría'},{b:'Tipo'},{b:'Fuente'},{b:'Cantidad'},{b:'Unidad de captura'},{b:'Conversión'},{b:'Unidad técnica'},{b:'Factor'},{b:'Unidad del factor'},{b:'Divisor'},{b:'Ajuste conservador'},{b:'Ajuste por calidad e incertidumbre'},{b:'t CO₂e'},{b:'Cifra de la aplicación'},{b:'Diferencia'},{b:'Nivel del factor'},{b:'Origen del factor'},{b:'Año del factor'},{b:'Nota'}];
  var filas=[H];
  F.forEach(function(x,i){
   var r=i+2, esperado=x.valor?NaN:x.q*x.cv*x.f/x.div*x.ac*x.ad, formula=!x.valor&&Math.abs(esperado-x.t)<=1e-9*Math.max(1,Math.abs(x.t));
-  filas.push([x.amb,x.cat,x.tipo,x.et,x.q,x.un,x.cv,x.ut,x.f,x.uf,x.div,x.ac,x.ad,
+  filas.push([x.amb,HUE?etF(x):x.cat,x.tipo,x.et,x.q,x.un,x.cv,x.ut,x.f,x.uf,x.div,x.ac,x.ad,
    formula?{f:'E'+r+'*G'+r+'*I'+r+'/K'+r+'*L'+r+'*M'+r,v:x.t}:x.t,
    x.t,{f:'N'+r+'-O'+r,v:formula?0:0},x.niv,x.fue,x.anio,
    formula?'':x.nota?x.nota:(x.tipo==='Remoción'?'Remoción calculada en el Módulo 5 con la ecuación alométrica de cada árbol; ver la memoria de cálculo y el acta de parcela':'Renglón con método que no cabe en una fórmula de fila; ver la memoria de cálculo')]);
  });
  var n=F.length+1;
- var res=[[{b:'Categoría de ISO 14067'},{b:'Emisiones, t CO₂e'},{b:'Remociones, t CO₂e'}]];
- for(var c=1;c<=6;c++)res.push([{v:String(c)+' · '+((CATS.filter(function(k){return k.n===c;})[0]||{}).t||''),s:4},{f:"SUMIFS('Cálculo'!$N$2:$N$"+n+",'Cálculo'!$B$2:$B$"+n+","+c+",'Cálculo'!$C$2:$C$"+n+",\"Emisión\")"},{f:"SUMIFS('Cálculo'!$N$2:$N$"+n+",'Cálculo'!$B$2:$B$"+n+","+c+",'Cálculo'!$C$2:$C$"+n+",\"Remoción\")"}]);
- res.push([{b:'Total'},{f:'SUM(B2:B7)',v:R.emisiones},{f:'SUM(C2:C7)'}]);
+ var res=[[{b:HUE?'Etapa del ciclo de vida (ISO 14067)':'Categoría de ISO 14064-1'},{b:'Emisiones, t CO₂e'},{b:'Remociones, t CO₂e'}]];
+ var GRV=HUE?CV_ETAPAS.map(function(e){ return e[0]; }):[1,2,3,4,5,6];
+ GRV.forEach(function(c){ var k=HUE?('"'+c+'"'):c; res.push([{v:HUE?c:(String(c)+' · '+((CATS.filter(function(z){return z.n===c;})[0]||{}).t||'')),s:4},{f:"SUMIFS('Cálculo'!$N$2:$N$"+n+",'Cálculo'!$B$2:$B$"+n+","+k+",'Cálculo'!$C$2:$C$"+n+",\"Emisión\")"},{f:"SUMIFS('Cálculo'!$N$2:$N$"+n+",'Cálculo'!$B$2:$B$"+n+","+k+",'Cálculo'!$C$2:$C$"+n+",\"Remoción\")"}]); });
+ var nG=GRV.length;
+ res.push([{b:'Total'},{f:'SUM(B2:B'+(nG+1)+')',v:R.emisiones},{f:'SUM(C2:C'+(nG+1)+')'}]);
  res.push(['Total de emisiones según la aplicación',R.emisiones]);
- res.push(['Diferencia',{f:'B8-B9',v:0}]);
+ res.push(['Diferencia',{f:'B'+(nG+2)+'-B'+(nG+3),v:0}]);
  res.push([]);
  res.push(['Las emisiones y las remociones se informan por separado y no se restan entre sí.']);
  var par=[[{b:'Parámetro'},{b:'Valor'}],
@@ -14316,10 +14338,10 @@ function declaracionCliente(){
   ['Carbono guardado en el estrato de sombra, cifra declarable',fmt(D.G.declarable),'t CO₂e'],
  ].concat(D.HP?[['Huella por unidad de producto',fmt(D.HP.porU,2),'kg CO₂e por '+D.HP.unidad]]:[]));
  h+='<p class="rep-p">Las emisiones y las remociones se informan por separado. La norma ISO 14067 no admite restar unas de otras dentro del inventario, y el apartado M6.5 del protocolo prohíbe expresamente el neteo de remociones contra emisiones.</p>';
- var TC=porCategoria();
- h+=figCaja(figBarras(CATS.map(function(c){ return {et:'Categoría '+c.n,v:TC[c.n]||0,txt:fmt(TC[c.n]||0,2)+' t'}; }),
-   {tit:'De dónde salen las emisiones, por categoría de fuente (clasificación ISO 14064-1)'}),
-  'Las seis categorías de fuente de ISO 14064-1, usadas aquí solo para ordenar el origen de las emisiones: la 1 es lo que ocurre dentro de la finca y la planta, la 2 la energía comprada, la 3 el transporte, la 4 los productos que la organización compra, la 5 el uso del producto y la 6 el resto. La huella del producto toma solo las que caen dentro de su límite del sistema; la 6 nunca entra.');
+ var CVD=porEtapaCV();
+ h+=figCaja(figBarras(CVD.etapas.map(function(e){ return {et:e.t,v:e.tco2,txt:fmt(e.tco2,2)+' t'}; }),
+   {tit:'De dónde salen las emisiones, por etapa del ciclo de vida del producto'}),
+  'Emisiones dentro del límite del sistema, antes de la asignación al café oro, ordenadas por las etapas del ciclo de vida que exige ISO 14067:2018 (6.3.4): la producción agrícola es la adquisición de la materia prima; el beneficiado y la preparación para la exportación son la producción; el transporte internacional es la distribución.');
  h+=figCaja(figLimiteSistema(),'Etapas de la cadena que entran en esta declaración.');
  h+='<h2 class="rep-h2">Lo que sí se puede afirmar</h2>';
  var si=[
@@ -14915,8 +14937,9 @@ function justificacionFactor(l){
  return t;
 }
 function porQueCategoria(l){
+ if(!modoInv()){ var e=cvEtapa(l.id); return 'En la huella de producto se ubica en la etapa «'+e+'» del ciclo de vida ('+cvEtapaNorma(e).toLowerCase()+', ISO 14067:2018, 6.3.4).'+(l.cat2?' La fabricación del insumo es parte de su cadena de suministro y se suma en esa misma etapa, una sola vez.':''); }
  var c=CATS.filter(function(x){return x.n===l.cat;})[0];
- var t='Se clasifica en la categoría '+l.cat+' de ISO 14067, '+((c&&c.t)||'')+'.';
+ var t='Se clasifica en la categoría '+l.cat+' de ISO 14064-1, '+((c&&c.t)||'')+'.';
  if(l.cat2){
   var c2=CATS.filter(function(x){return x.n===l.cat2;})[0];
   t+=' Además genera emisiones en la categoría '+l.cat2+', '+((c2&&c2.t)||'')+', por la fabricación del insumo aguas arriba, que se informa por separado y no se suma dos veces.';
@@ -15072,9 +15095,9 @@ function expediente(){
    (x.cierre?(String(x.cierre.fecha).slice(0,10)+', '+(x.cierre.nota||'')):'')];}));
  h+='<h2 class="rep-h2">Renglones de la hoja de cálculo</h2>';
  var fsx=filasHoja().filter(function(x){return x.q;});
- h+=tabla(['Ámbito','Cat.','Fuente','Dato','Unidad','Conversión','Factor','Origen','Año','Nivel','Evidencia','t CO₂e'],
+ h+=tabla(['Ámbito',catCab(),'Fuente','Dato','Unidad','Conversión','Factor','Origen','Año','Nivel','Evidencia','t CO₂e'],
   fsx.map(function(x){
-   return [x.amb,String(x.l.cat)+(x.l.cat2?(' y '+x.l.cat2):''),x.l.et,fmt(x.q,2),x.l.un,
+   return [x.amb,catCol(x.l),x.l.et,fmt(x.q,2),x.l.un,
     String(conver(x.l,x.cat,x.fid)),String(factor(x.l,x.cat,x.fid)),fuenteDe(x.l),String(anioDe(x.l)||''),
     nivelNom(nivelDe(x.l)).split(' · ')[0],String(nEvidenciaLinea(x.l,x.cat,x.fid)),fmt(x.t+x.t2)];}));
  h+='<h2 class="rep-h2">Índice de evidencia</h2>';
@@ -15316,12 +15339,12 @@ function vistaPaises(){
  }
  h+='<h2 class="tit-seccion">Registro nacional de '+esc(nombrePais(cod))+'</h2>';
  h+='<div class="hoja-caja"><table class="hoja"><thead><tr>'+
-  ['Ámbito','Cat.','Fuente','Unidad técnica','Factor del país','Nivel','Origen declarado','Año','Valor de respaldo']
+  ['Ámbito',catCab(),'Fuente','Unidad técnica','Factor del país','Nivel','Origen declarado','Año','Valor de respaldo']
    .map(function(x){return '<th>'+esc(x)+'</th>';}).join('')+'</tr></thead><tbody>';
  lineasUnicas().forEach(function(x){
   var l=x.l, pf=facPaisDe(l.id,cod), ed=puedeEditar();
   var niv=(pf&&pf.nivel)||'defecto';
-  h+='<tr><td>'+esc(x.amb)+'</td><td class="n">'+l.cat+(l.cat2?(' y '+l.cat2):'')+'</td>'+
+  h+='<tr><td>'+esc(x.amb)+'</td><td class="n">'+esc(catCol(l))+'</td>'+
    '<td>'+esc(l.et)+(l.tipo==='r'?' <span class="etq">remoción</span>':'')+'</td>'+
    '<td>'+esc(l.unTec)+'</td>'+
    '<td class="n"><input type="text" inputmode="decimal" data-num="1" step="any" class="ancha" data-pf="f" data-linea-id="'+esc(l.id)+'" data-pais="'+cod+'" value="'+esc(pf&&pf.f!=null?pf.f:'')+'" placeholder="'+esc(l.f)+'"'+(ed?'':' disabled')+'></td>'+
@@ -18543,7 +18566,7 @@ var BIBLIO_BASE=[
   autores:'World Resources Institute y World Business Council for Sustainable Development',editor:'WRI y WBCSD',
   ref:'WRI y WBCSD (2004). The Greenhouse Gas Protocol: A Corporate Accounting and Reporting Standard, edición revisada.',
   ambito:'Referencia de límites y alcances',claves:['ghg protocol','greenhouse gas protocol'],
-  nota:'Referencia de consulta. El protocolo usa las seis categorías de ISO 14067 y no los tres alcances del GHG Protocol; la equivalencia está en el Anexo F.'},
+  nota:'Referencia de consulta. El inventario usa las seis categorías de ISO 14064-1 y no los tres alcances del GHG Protocol; la equivalencia está en el Anexo F.'},
  {id:'d-prot01',cod:'PROT-01',tipo:'propio',estado:'cotejado',anio:'2026',pais:'REG',
   titulo:'Protocolo de gestión de GEI en cadenas de café y cacao, versión 1.4',
   autores:'Comité Técnico del Programa ARRAIGO',editor:'JJ Global',
@@ -19213,6 +19236,40 @@ function vistaPodas(){
 }
 
 /* ---- insumos y beneficio ---- */
+function renglonLineaHTML(l,cat,fid,esOrg){
+   var t=tco2Linea(l,cat,fid), q=cantidad(l,cat,fid);
+   var cv=conver(l,cat,fid), t2=tco2Linea2(l,cat,fid), YA=empAuto(l,cat);
+   return '<div class="renglon"><span class="et">'+
+    '<b>'+esc(l.et)+(l.tipo==='r'?' · remoción':'')+'</b>'+
+    '<span class="un">Unidad: '+esc(l.un)+'</span>'+
+    (l.med?'<span class="ayuda">'+esc(l.med)+'</span>':'')+
+    (YA?'<span class="ayuda"><b>'+esc(empAutoTexto(YA))+'</b></span>':'')+
+    (esDirecta(l)?'':
+      (cv!==1?('<span class="conv">1 '+esc(singular(l.un))+' = <input type="text" inputmode="decimal" data-num="1" step="any" min="0" data-conv="'+esc(l.id)+'" value="'+(YA?numTxt(cv,4):cv)+'" aria-label="Conversión de '+esc(l.et)+'"'+(((esOrg&&!puedeEditar())||YA)?' disabled':'')+(YA?' title="Masa de yute por saco de la lista de materiales de la presentación"':'')+'> '+esc(l.unTec)+'</span>'):''))+
+    '<span class="fac">× '+factor(l,cat,fid)+' kg CO₂e por '+esc(unidadFactor(unTecDe(l,cat,fid)))+'. Fuente: '+esc(fuenteDe(l))+(anioDe(l)?(', '+esc(anioDe(l))):'')+'</span>'+(esDirecta(l)?'':facComoHTML(l))+
+    (l.cat2?('<span class="fac2">'+(modoInv()?('Su fabricación suma aparte en la categoría '+l.cat2):'Su fabricación se suma en la misma etapa del ciclo de vida')+', × '+factor2(l)+' kg CO₂e por '+esc(unidadFactor(l.unTec))+(t2>0?(' = <b>'+fmt(t2)+' t CO₂e</b>'):'')+'</span>'):'')+
+    accionesLinea(l,cat,fid,q)+
+    '</span>'+
+    '<input type="text" inputmode="decimal" data-num="1" step="any" min="0" data-linea="'+esc(l.id)+'" value="'+(q?(YA?numTxt(q,2):q):'')+'" aria-label="'+esc(l.et)+'"'+(((esOrg&&!puedeEditar())||trDe(l,cat,fid)||YA)?' disabled':'')+(trDe(l,cat,fid)?' title="Lo calcula la ruta de transporte declarada"':(YA?' title="Unidades exportadas según el reporte de exportaciones, por presentación"':''))+'>'+
+    '<span class="res'+(Math.abs(t)<1e-9?' cero':'')+'">'+fmt(t)+'</span></div>'+
+    panelLinea(l,cat,fid);
+}
+/* Captura de la huella ISO 14067: por etapa del ciclo de vida y, dentro de cada una, por tipo de insumo */
+function grpHuella(l){ return cvEtapa(l.id)+'|'+clCarpetaDeLinea(l); }
+function subtotalGrupo(cat,fid,k){ var sub=0; lineasDe(cat).forEach(function(l){ if(grpHuella(l)!==k)return; sub+=(tco2Linea(l,cat,fid)||0)+(tco2Linea2(l,cat,fid)||0); }); return sub; }
+function bloqueEtapas(cat,fid,esOrg){
+ var G={}, h='';
+ lineasDe(cat).forEach(function(l){ var e=cvEtapa(l.id), c=clCarpetaDeLinea(l); ((G[e]=G[e]||{})[c]=G[e][c]||[]).push(l); });
+ var orden=CV_ETAPAS.map(function(e){ return e[0]; }).filter(function(e){ return G[e]; }); Object.keys(G).forEach(function(e){ if(orden.indexOf(e)<0)orden.push(e); });
+ orden.forEach(function(e){ var x=CV_ETAPAS.filter(function(y){ return y[0]===e; })[0];
+  h+='<div class="tarjeta cv-etapa"><h3>'+esc(e)+'</h3><div class="cuerpo"><p class="vista-sub">Etapa del ciclo de vida según ISO 14067: '+esc(cvEtapaNorma(e).toLowerCase())+'.'+(x?' '+esc(x[3]):'')+'</p>';
+  Object.keys(G[e]).sort().forEach(function(c,i){ var cc=CL_GRUPOS.da.c.filter(function(y){ return y[0]===c; })[0]||['10','Otros',''], k=e+'|'+c;
+   h+='<details class="grupo" data-grp="'+esc(k)+'"'+(i<2?' open':'')+'><summary><span class="barra-cat" style="background:'+cvColor(e)+'"></span>'+esc(cc[1])+'<span class="tot">'+fmt(subtotalGrupo(cat,fid,k))+'</span></summary>';
+   G[e][c].forEach(function(l){ h+=renglonLineaHTML(l,cat,fid,esOrg); });
+   h+='</details>'; });
+  h+='</div></div>'; });
+ return h;
+}
 function bloqueCategorias(cat,fid,desde,hasta,esOrg){
  var h='';
  CATS.forEach(function(c,i2){
@@ -19226,24 +19283,7 @@ function bloqueCategorias(cat,fid,desde,hasta,esOrg){
    h+='<div class="renglon fab"><span class="et"><b>Fabricación de los fertilizantes declarados en la categoría 1</b>'+
    '<span class="ayuda">Se calcula solo, con los quintales anotados arriba. No se vuelve a escribir aquí.</span></span>'+
    '<span></span><span class="res'+(fab<1e-9?' cero':'')+'" data-fab="'+c.n+'">'+fmt(fab)+'</span></div>';
-  ls.forEach(function(l){
-   var t=tco2Linea(l,cat,fid), q=cantidad(l,cat,fid);
-   var cv=conver(l,cat,fid), t2=tco2Linea2(l,cat,fid), YA=empAuto(l,cat);
-   h+='<div class="renglon"><span class="et">'+
-    '<b>'+esc(l.et)+(l.tipo==='r'?' · remoción':'')+'</b>'+
-    '<span class="un">Unidad: '+esc(l.un)+'</span>'+
-    (l.med?'<span class="ayuda">'+esc(l.med)+'</span>':'')+
-    (YA?'<span class="ayuda"><b>'+esc(empAutoTexto(YA))+'</b></span>':'')+
-    (esDirecta(l)?'':
-      (cv!==1?('<span class="conv">1 '+esc(singular(l.un))+' = <input type="text" inputmode="decimal" data-num="1" step="any" min="0" data-conv="'+esc(l.id)+'" value="'+(YA?numTxt(cv,4):cv)+'" aria-label="Conversión de '+esc(l.et)+'"'+(((esOrg&&!puedeEditar())||YA)?' disabled':'')+(YA?' title="Masa de yute por saco de la lista de materiales de la presentación"':'')+'> '+esc(l.unTec)+'</span>'):''))+
-    '<span class="fac">× '+factor(l,cat,fid)+' kg CO₂e por '+esc(unidadFactor(unTecDe(l,cat,fid)))+'. Fuente: '+esc(fuenteDe(l))+(anioDe(l)?(', '+esc(anioDe(l))):'')+'</span>'+(esDirecta(l)?'':facComoHTML(l))+
-    (l.cat2?('<span class="fac2">Su fabricación suma aparte en la categoría '+l.cat2+', × '+factor2(l)+' kg CO₂e por '+esc(unidadFactor(l.unTec))+(t2>0?(' = <b>'+fmt(t2)+' t CO₂e</b>'):'')+'</span>'):'')+
-    accionesLinea(l,cat,fid,q)+
-    '</span>'+
-    '<input type="text" inputmode="decimal" data-num="1" step="any" min="0" data-linea="'+esc(l.id)+'" value="'+(q?(YA?numTxt(q,2):q):'')+'" aria-label="'+esc(l.et)+'"'+(((esOrg&&!puedeEditar())||trDe(l,cat,fid)||YA)?' disabled':'')+(trDe(l,cat,fid)?' title="Lo calcula la ruta de transporte declarada"':(YA?' title="Unidades exportadas según el reporte de exportaciones, por presentación"':''))+'>'+
-    '<span class="res'+(Math.abs(t)<1e-9?' cero':'')+'">'+fmt(t)+'</span></div>'+
-    panelLinea(l,cat,fid);
-  });
+  ls.forEach(function(l){ h+=renglonLineaHTML(l,cat,fid,esOrg); });
   h+='</details>';
  });
  return h;
@@ -19357,7 +19397,7 @@ function panelLinea(l,cat,fid){
   '<div class="campos">'+
   '<div class="campo"><label for="rf-f">Factor, kg CO₂e por '+esc(unidadFactor(unTecDe(l,cat,fid)))+'</label>'+
    '<input id="rf-f" type="text" inputmode="decimal" data-num="1" step="any" data-reg="f" data-linea-id="'+esc(l.id)+'" value="'+esc(isFinite(numOpc(r.f))?r.f:l.f)+'"'+(ed?'':' disabled')+'></div>'+
-  (l.cat2?('<div class="campo"><label for="rf-f2">Factor de fabricación, categoría '+l.cat2+'</label>'+
+  (l.cat2?('<div class="campo"><label for="rf-f2">Factor de fabricación'+(modoInv()?(', categoría '+l.cat2):' del insumo')+'</label>'+
    '<input id="rf-f2" type="text" inputmode="decimal" data-num="1" step="any" data-reg="f2" data-linea-id="'+esc(l.id)+'" value="'+esc(isFinite(numOpc(r.f2))?r.f2:l.f2)+'"'+(ed?'':' disabled')+'></div>'):'')+
   '<div class="campo"><label for="rf-n">Origen del factor</label><select id="rf-n" data-reg="nivel" data-linea-id="'+esc(l.id)+'"'+(ed?'':' disabled')+'>'+ops+'</select></div>'+
   '<div class="campo"><label for="rf-a">Año del factor</label><input id="rf-a" type="text" data-reg="anio" data-linea-id="'+esc(l.id)+'" value="'+esc(anioDe(l))+'" placeholder="2026"'+(ed?'':' disabled')+'></div>'+
@@ -19509,6 +19549,7 @@ function vistaLineas(cat){
  var h=cabModulo(esOrg?'ben':'ins','<p class="vista-sub">'+(esOrg
    ? 'Consumos de la organización en el período: beneficio, secado, energía, transporte interno y compras. Alimentan el inventario del ALC-2.'
    : 'Consumos y compras de la unidad productiva en el período. Alimentan las categorías 1 a 4 de su ficha de finca.')+'</p>');
+ if(!modoInv())h=h.replace(/Alimentan el inventario del ALC-2\.|Alimentan las categorías 1 a 4 de su ficha de finca\./,esOrg?'En la huella de producto se ordenan por etapa del ciclo de vida: beneficiado y procesamiento, y preparación para la exportación.':'En la huella de producto forman la etapa de producción agrícola, que es la adquisición de la materia prima del ciclo de vida.');
  if(esOrg&&!puedeEditar())h+='<div class="aviso">Este módulo se captura en oficina. Con acceso de captura de campo puede consultarlo, pero no modificarlo.</div>';
  if(!esOrg)h+=tarjetaBaseFincas();
  if(!esOrg){
@@ -19523,10 +19564,11 @@ function vistaLineas(cat){
   tarjetaCifra('Remociones',fmt(T.remo),'t CO₂e')+
   tarjetaCifra('Balance',fmt(T.emis-T.remo),'t CO₂e')+
  '</dl>';
- h+='<div class="rejilla2">';
+ if(!modoInv()){ h+=bloqueEtapas(cat,fid,esOrg); }
+ else { h+='<div class="rejilla2">';
  h+='<div class="tarjeta"><h3>Directas y energía</h3><div class="cuerpo">'+bloqueCategorias(cat,fid,1,3,esOrg)+'</div></div>';
  h+='<div class="tarjeta"><h3>Productos, uso y otras</h3><div class="cuerpo">'+bloqueCategorias(cat,fid,4,6,esOrg)+'</div></div>';
- h+='</div>';
+ h+='</div>'; }
  if(!esOrg){
   var st=S.insumos[sel.finca]||{};
   h+='<div class="tarjeta"><h3>Producción del período</h3><div class="cuerpo"><div class="campos">'+
@@ -20521,7 +20563,7 @@ function factoresAplicados(){
   if(x.valor)return;
   if(!(nv(x.f)>0))return;
   var k=[x.et,x.f,x.uf,x.fue,x.anio,x.niv].join('|');
-  if(!m[k]){ m[k]={et:x.et,f:x.f,uf:x.uf,fue:x.fue,anio:x.anio,niv:x.niv,cat:x.cat,tipo:x.tipo,n:0,t:0,amb:{}}; o.push(m[k]); }
+  if(!m[k]){ m[k]={et:x.et,f:x.f,uf:x.uf,fue:x.fue,anio:x.anio,niv:x.niv,cat:x.cat,lid:x.lid,tipo:x.tipo,n:0,t:0,amb:{}}; o.push(m[k]); }
   m[k].n++; m[k].t+=x.t; m[k].amb[x.amb]=1;
  });
  o.forEach(function(x){ x.ambitos=Object.keys(x.amb).length; });
@@ -20534,8 +20576,8 @@ function bloqueFactoresUsados(){
  if(!L.length)return h+'<p class="rep-nota">Ningún renglón del inventario tiene cantidad anotada, de modo que no se aplicó ningún factor.</p>';
  var tot=0; L.forEach(function(x){ tot+=x.t; });
  h+='<p class="rep-nota">'+L.length+' factores distintos intervinieron en el cálculo del período, sobre '+fmt(tot,3)+' t CO₂e. Se ordenan por lo que aportan. La jerarquía del apartado M3.13 es: nacional oficial vigente, luego regional publicado y representativo, y solo en último término el valor por defecto internacional con descuento conservador declarado.</p>';
- h+=tabla(['Renglón','Cat.','Tipo','Factor','Unidad del factor','Nivel','Fuente','Año','Ámbitos','t CO₂e'],
-  L.map(function(x){ return [x.et,String(x.cat),x.tipo,String(x.f),x.uf,x.niv||'sin declarar',
+ h+=tabla(['Renglón',catCab(),'Tipo','Factor','Unidad del factor','Nivel','Fuente','Año','Ámbitos','t CO₂e'],
+  L.map(function(x){ return [x.et,modoInv()||!x.lid?String(x.cat):cvEtapa(x.lid),x.tipo,String(x.f),x.uf,x.niv||'sin declarar',
    x.fue||'sin declarar',String(x.anio||'sin declarar'),String(x.ambitos),fmt(x.t,3)]; }));
  h+=tabla(['Concepto','Valor'],[
   ['Factores nacionales oficiales cargados',String(nivP.nacional)],
@@ -20772,13 +20814,13 @@ function repNormas(){
   ['Remociones del período',fmt(R.remociones,3),'t CO₂e'],
   ['Existencias del estrato de sombra',fmt(R.existencia,2),'t CO₂e, almacén y no flujo'],
   ['Existencia declarable, extremo bajo',fmt(GI.declarable,2),'t CO₂e'],
-  ['Categoría 1, directas',fmt(cat[1],3),'t CO₂e'],
+  ].concat(modoInv()?[['Categoría 1, directas',fmt(cat[1],3),'t CO₂e'],
   ['Categoría 2, energía importada',fmt(cat[2],3),'t CO₂e'],
-  ['Categorías 3 a 6, otras indirectas',fmt(cat[3]+cat[4]+cat[5]+cat[6],3),'t CO₂e'],
+  ['Categorías 3 a 6, otras indirectas',fmt(cat[3]+cat[4]+cat[5]+cat[6],3),'t CO₂e']]:porEtapaCV().etapas.map(function(e){ return ['Etapa del ciclo de vida: '+e.t,fmt(e.tco2,3),'t CO₂e dentro del límite']; })).concat([
   ['Período del inventario',PI.completo?(PI.desde+' a '+PI.hasta):'sin declarar',''],
   ['Protocolo aplicado',VV.protocolo,''],
   ['Catálogo de factores',VV.catalogo,''],
- ]);
+ ]));
 
  NS.forEach(function(nn){
   var L=REQ.filter(function(x){return x.n===nn.id;});
@@ -21131,16 +21173,16 @@ function figPastel(items,opt){
 function figLimiteSistema(){
  var A=alcance(), R=resumenGlobal();
  var etapas=[
-  {t:'Finca',s:plural(S.fincas.length,'unidad productiva','unidades productivas')+' · '+fmt(R.superficie,1)+' ha',c:'1, 3 y 4',on:true},
-  {t:'Beneficio',s:'Despulpado, fermentación y secado',c:'1, 2 y 3',on:(A!=='alc1'&&operaBeneficio())},
-  {t:'Bodega',s:'Almacenaje, trilla y empaque',c:'1, 2 y 4',on:(A==='alc3')},
-  {t:'Transporte',s:'Acopio, planta y puerto',c:'3',on:true},
-  {t:'Cliente',s:'Uso y fin de vida del producto',c:'5',on:(A==='alc3')}
+  {t:'Finca',s:plural(S.fincas.length,'unidad productiva','unidades productivas')+' · '+fmt(R.superficie,1)+' ha',c:'1, 3 y 4',cv:'Materia prima',on:true},
+  {t:'Beneficio',s:'Despulpado, fermentación y secado',c:'1, 2 y 3',cv:'Producción',on:(A!=='alc1'&&operaBeneficio())},
+  {t:'Bodega',s:'Almacenaje, trilla y empaque',c:'1, 2 y 4',cv:'Producción',on:(A==='alc3')},
+  {t:'Transporte',s:'Acopio, planta y puerto',c:'3',cv:'Distribución',on:true},
+  {t:'Cliente',s:'Uso y fin de vida del producto',c:'5',cv:'Uso y fin de vida',on:(A==='alc3')}
  ];
  var W=680, bw=122, bh=80, gap=14, y=40, H=y+bh+34;
  var s='<svg viewBox="0 0 '+W+' '+H+'" role="img" width="'+W+'" height="'+H+'" aria-label="Límite del inventario por etapa de la cadena">';
  s+='<rect x="0" y="0" width="'+W+'" height="'+H+'" fill="'+FIG_FONDO+'"/>';
- s+='<text x="0" y="16" font-family="Times New Roman,Times,serif" font-size="15" font-weight="700" fill="'+FIG_TINTA+'">Límite del inventario, etapa por etapa</text>';
+ s+='<text x="0" y="16" font-family="Times New Roman,Times,serif" font-size="15" font-weight="700" fill="'+FIG_TINTA+'">'+(modoInv()?'Límite del inventario, etapa por etapa':'Límite del sistema, etapa por etapa del ciclo de vida')+'</text>';
  etapas.forEach(function(e,i){
   var x=i*(bw+gap);
   s+='<rect x="'+x+'" y="'+y+'" width="'+bw+'" height="'+bh+'" rx="3" fill="'+(e.on?'#f2f5f8':'#ffffff')+'" stroke="'+(e.on?'#2a78d6':FIG_LINEA)+'" stroke-width="'+(e.on?1.4:1)+'"'+(e.on?'':' stroke-dasharray="3 3"')+'/>';
@@ -21151,7 +21193,7 @@ function figLimiteSistema(){
   li.slice(0,3).forEach(function(t,k){
    s+='<text x="'+(x+9)+'" y="'+(y+37+k*13)+'" font-family="Times New Roman,Times,serif" font-size="11" fill="'+(e.on?FIG_TINTA2:'#a3aaa5')+'">'+figTxt(t)+'</text>';
   });
-  s+='<text x="'+(x+9)+'" y="'+(y+bh-9)+'" font-family="Times New Roman,Times,serif" font-size="11" font-weight="700" fill="'+(e.on?'#2a78d6':'#a3aaa5')+'">'+figTxt(e.on?('Cat. '+e.c):'fuera del alcance')+'</text>';
+  s+='<text x="'+(x+9)+'" y="'+(y+bh-9)+'" font-family="Times New Roman,Times,serif" font-size="11" font-weight="700" fill="'+(e.on?'#2a78d6':'#a3aaa5')+'">'+figTxt(e.on?(modoInv()?('Cat. '+e.c):e.cv):'fuera del alcance')+'</text>';
   if(i<etapas.length-1){
    var ax=x+bw+2, ay=y+bh/2;
    s+='<path d="M'+ax+' '+ay+' H'+(ax+gap-5)+'" stroke="'+FIG_LINEA+'" stroke-width="1.2"/>'+
@@ -21238,7 +21280,7 @@ function datosSinEvidencia(){ return memo('sinevi',function(){
    var q=cantidad(l,cat,fid); if(!q)return;
    var ancla='linea:'+cat+':'+(fid||'')+':'+l.id;
    if(!anexosDe(ancla).length)
-    L.push({ambito:etiqueta,renglon:l.et,cat:l.cat,cantidad:q,unidad:l.un||'',
+    L.push({ambito:etiqueta,renglon:l.et,cat:l.cat,lid:l.id,cantidad:q,unidad:l.un||'',
             tco2:tco2Linea(l,cat,fid),ancla:ancla});
   });
  };
@@ -21263,8 +21305,8 @@ function seccionAnexos(){
  if(SE.length){
   var suma=0; SE.forEach(function(x){ suma+=nv(x.tco2); });
   h+='<p class="rep-p">Estos renglones tienen cantidad capturada y ningún archivo anclado. Suman '+esc(fmt(suma,2))+' toneladas de CO₂ equivalente. Entran en el cálculo porque la cantidad está declarada, pero no se pueden demostrar ante un verificador tal como están, y por eso se listan aquí en vez de dejarlos pasar en silencio.</p>';
-  h+=tabla(['Ámbito','Cat.','Renglón','Cantidad','Unidad','t CO₂e'],
-   SE.map(function(x){ return [x.ambito,String(x.cat),x.renglon,fmt(x.cantidad,2),x.unidad,fmt(x.tco2,3)]; }));
+  h+=tabla(['Ámbito',catCab(),'Renglón','Cantidad','Unidad','t CO₂e'],
+   SE.map(function(x){ return [x.ambito,modoInv()||!x.lid?String(x.cat):cvEtapa(x.lid),x.renglon,fmt(x.cantidad,2),x.unidad,fmt(x.tco2,3)]; }));
  } else {
   h+='<p class="rep-nota">Todos los renglones con cantidad capturada tienen al menos un archivo anclado.</p>';
  }
@@ -21337,7 +21379,7 @@ function repGEI(){
   ['Producción del ciclo',fmt(prodT,1)+' quintales de '+fmt(UNIDAD_FINCA,2)+' kg'],
   ['Árboles de sombra inventariados',String(R.individuos)],
   ['Parcelas de medición levantadas',String(S.parcelas.length)]]);
- h+=figCaja(figLimiteSistema(),'Etapas de la cadena dentro del límite del inventario, con las categorías de ISO 14067 que alimenta cada una. Las etapas de borde punteado quedan fuera del alcance declarado.');
+ h+=figCaja(figLimiteSistema(),'Etapas de la cadena dentro del límite del inventario, con las categorías de ISO 14064-1 que alimenta cada una. Las etapas de borde punteado quedan fuera del alcance declarado.');
 
  /* ---------------------------------------------------------------- 3 */
  h+=secc('Los principios y cómo se aplicaron','ISO 14067:2018, cláusula 5');
@@ -21367,7 +21409,7 @@ function repGEI(){
   (PI.dias?(', '+esc(String(PI.dias))+' días'):'')+', y corresponde al año cosecha de la organización y no al año calendario, porque la cosecha de café no se interrumpe en diciembre. '+
   'Dentro de ese período se cuantifican los gases dióxido de carbono, metano y óxido nitroso, y los gases fluorados de la refrigeración cuando hay recarga declarada. '+
   'El dióxido de carbono de origen biogénico se informa aparte y no entra en el total: son '+esc(fmt(BIO.total||0,2))+' toneladas.</p>';
- h+=tabla(['Categoría de ISO 14067','Emisiones, t CO₂e','Participación'],
+ h+=tabla(['Categoría de ISO 14064-1','Emisiones, t CO₂e','Participación'],
   CATS.map(function(c){ return [String(c.n)+' · '+c.t,fmt(T[c.n]||0,2),(totE>0?(fmt((T[c.n]||0)/totE*100,1)+' %'):'sin base')]; })
   .concat([['Total',fmt(totE,2),fmt(100,1)+' %']]));
  h+=figCaja(figPastel(CATS.map(function(c){
@@ -22325,8 +22367,8 @@ function armarReporte(tipo,id){
  else if(tipo==='categorias'){
   var CS=catsElegidas(), parcial=CS.length<CATS.length;
   h+=encabezadoRep('Inventario por categoría',
-   parcial?('Extracto · solo '+(CS.length===1?'la categoría':'las categorías')+' '+CS.join(', ')+' de ISO 14067')
-          :'Las seis categorías de ISO 14067');
+   parcial?('Extracto · solo '+(CS.length===1?'la categoría':'las categorías')+' '+CS.join(', ')+' de ISO 14064-1')
+          :'Las seis categorías de ISO 14064-1');
   if(parcial){
    var Tg=resumenGlobal();
    h+='<p class="rep-p"><b>Este documento es un extracto y no el inventario.</b> Se muestran solo '+
@@ -22381,9 +22423,11 @@ function armarReporte(tipo,id){
   h+='<h2 class="rep-h2">Insumos y consumos del período</h2>';
   var fi=[];
   lineasDe('finca').forEach(function(l){var q=cantidad(l,'finca',f.id); if(!q)return;
-   fi.push([String(l.cat),l.et,fmt(q,2),l.un,fmt(tco2Linea(l,'finca',f.id))]);
-   if(l.cat2)fi.push([String(l.cat2),l.et+' · fabricación',fmt(q,2),l.un,fmt(tco2Linea2(l,'finca',f.id))]);});
-  h+=tabla(['Cat.','Fuente','Cantidad','Unidad','t CO₂e'],fi);
+   var tip=modoInv()?null:((CL_GRUPOS.da.c.filter(function(y){ return y[0]===clCarpetaDeLinea(l); })[0]||['','Otros'])[1]);
+   fi.push([tip||String(l.cat),l.et,fmt(q,2),l.un,fmt(tco2Linea(l,'finca',f.id))]);
+   if(l.cat2)fi.push([tip||String(l.cat2),l.et+' · fabricación',fmt(q,2),l.un,fmt(tco2Linea2(l,'finca',f.id))]);});
+  if(!modoInv())h+='<p class="rep-nota">En la huella de producto todo lo que ocurre en la finca forma la etapa de producción agrícola, que es la adquisición de la materia prima del ciclo de vida (ISO 14067:2018, 6.3.4). La fabricación de los fertilizantes se suma en esa misma etapa.</p>';
+  h+=tabla([modoInv()?'Cat.':'Tipo de insumo','Fuente','Cantidad','Unidad','t CO₂e'],fi);
   h+=tabla(['Concepto','t CO₂e'],[['Emisiones por insumos',fmt(T.emis)],['Emisiones por poda',fmt(P)],
    ['Remociones',fmt(T.remo)],['Balance de la finca',fmt(T.emis+P-T.remo)]]);
   h+='<h2 class="rep-h2">Evidencia</h2>'+ (fotosRep('finca:'+f.id)||'<p class="rep-nota">Sin evidencia adjunta a la ficha.</p>');
@@ -27044,7 +27088,7 @@ function vistaCarga(){
      return '<option value="'+esc(f.id)+'"'+(C.cfg.fincaFija===f.id?' selected':'')+'>'+esc((f.codigo||'')+' · '+(f.productor||''))+'</option>';}).join('')+
    '</select></div>'):'')+
   '<div class="campo ancho"><label for="ca-lin">Renglón del inventario que recibe el dato</label><select id="ca-lin" data-carga="linea">'+
-   ls.map(function(x){ return '<option value="'+esc(x.id)+'"'+(C.cfg.linea===x.id?' selected':'')+'>'+esc('Cat. '+x.cat+' · '+x.et+' ('+x.un+')')+'</option>'; }).join('')+
+   ls.map(function(x){ return '<option value="'+esc(x.id)+'"'+(C.cfg.linea===x.id?' selected':'')+'>'+esc((modoInv()?('Cat. '+x.cat+' · '):'')+x.et+' ('+x.un+')')+'</option>'; }).join('')+
    '</select></div>'+
   '<div class="campo"><label for="ca-uni">Unidad en que viene la factura</label><select id="ca-uni" data-carga="unidad">'+
    UNI_CARGA.map(function(u){ return '<option value="'+u[0]+'"'+(C.cfg.unidad===u[0]?' selected':'')+'>'+esc(u[1])+'</option>'; }).join('')+
@@ -29811,8 +29855,32 @@ function vistaEstudio(){
    que atiende (7.2 y 7.3). La redacción automática puede reemplazarse por una
    propia, apartado por apartado.
    ========================================================================== */
+/* ====== La huella ISO 14067 se ordena por etapas del ciclo de vida del producto (15/12/2026, pedido de Joel Galeas) ======
+   Las categorías 1 a 6 son de ISO 14064-1 (inventario de la organización) y no se usan para presentar la huella de producto.
+   Cada fuente se ubica en su etapa (infEtapa) y cada etapa en la etapa del ciclo de vida de ISO 14067:2018, 6.3.4. */
+var CV_ETAPAS=[
+ ['Producción agrícola en las fincas','Adquisición de materias primas','#5b8c3a','El café cereza de las fincas: fertilizantes y su fabricación, combustibles y energía de la finca, manejo del cultivo y podas.'],
+ ['Beneficiado y procesamiento','Producción','#2f6f8f','Beneficio húmedo y seco: energía, combustibles, agua residual, pulpa, transporte de la materia prima y empaques.'],
+ ['Preparación para la exportación','Producción','#8a6d3b','Trilla, clasificación, empaque de la presentación y transporte hasta el puerto de embarque.'],
+ ['Transporte internacional','Distribución','#5a5f9e','Flete marítimo del puerto de embarque al puerto de destino.'],
+ ['Uso y fin de vida del producto','Uso y fin de vida','#8e3a5c','Tostado, molienda, preparación y disposición después de la venta; solo entra en un límite de la cuna a la tumba.'],
+ ['Fuera del sistema del producto','Fuera del sistema','#9aa39d','Actividades de la organización que no son procesos del producto, como inversiones o auditorías de certificación: no entran en ningún límite.']];
+function catCab(){ return modoInv()?'Cat.':'Etapa del ciclo de vida'; }
+function catCol(l){ return modoInv()?(String(l.cat)+(l.cat2?(' y '+l.cat2):'')):cvEtapa(l.id); }
+function cvEtapa(id){ return infEtapa(String(id||'').split('|')[0]); }
+function cvEtapaNorma(et){ var x=CV_ETAPAS.filter(function(e){ return e[0]===et; })[0]; return x?x[1]:'Producción'; }
+function cvColor(et){ var x=CV_ETAPAS.filter(function(e){ return e[0]===et; })[0]; return x?x[2]:'#5f6b66'; }
+/* Etiqueta de una fuente según el estudio: etapa del ciclo de vida en la huella, categoría en el inventario */
+function etiquetaFuente(l){ if(modoInv())return cxNombreCat(l.cat); var e=cvEtapa(l.id); return 'Etapa: '+e+' ('+cvEtapaNorma(e).toLowerCase()+')'; }
+/* Emisiones dentro del límite del sistema por etapa del ciclo de vida, en t CO₂e */
+function porEtapaCV(){ return memo('cvEt',function(){ var L=emisionesEnLimite((S.prod||{}).limites), m={}, tot=0;
+ (L.partes||[]).forEach(function(p){ if(!(p.t>0))return; var e=cvEtapa(p.id), z=m[e]||(m[e]={t:e,norma:cvEtapaNorma(e),tco2:0,f:[]}); z.tco2+=p.t; z.f.push(p); tot+=p.t; });
+ var orden=CV_ETAPAS.map(function(e){ return e[0]; }); Object.keys(m).forEach(function(k){ if(orden.indexOf(k)<0)orden.push(k); });
+ var L2=orden.filter(function(k){ return m[k]; }).map(function(k){ var z=m[k]; z.pct=tot>0?z.tco2/tot*100:0; z.color=cvColor(k); return z; });
+ return {etapas:L2,total:tot}; }); }
 function infEtapa(id){
  if(id==='poda'||id==='cultivo')return 'Producción agrícola en las fincas';
+ var L0=lineaDeId(id); if(L0&&(L0.cat===5||L0.cat===6))return CV_CLAVE_NOM[L0.cat===5?'uso':'fuera'];
  if((typeof FLETE_INTL!=='undefined')&&FLETE_INTL[id])return 'Transporte internacional';
  if(idsEXPO()[id])return 'Preparación para la exportación';
  if(FINCA.some(function(l){return l.id===id;}))return 'Producción agrícola en las fincas';
@@ -29885,9 +29953,9 @@ function figCategorias(){
    '<rect x="'+ml+'" y="'+(yy+7)+'" width="'+w.toFixed(1)+'" height="'+(fh-14)+'" rx="4" fill="'+G.col+'"/>'+
    '<text x="'+(ml+cw+10)+'" y="'+(yy+fh/2+4)+'" font-size="12" font-weight="700" fill="#14211b">'+fmt(G.tot,2)+'</text><text x="'+(W-8)+'" y="'+(yy+fh/2+4)+'" text-anchor="end" font-size="11.5" fill="#5e6d66">'+fmt(pc,1)+' %</text>'; });
  o+='<text x="'+(ml+cw+10)+'" y="'+(H-6)+'" font-size="10.5" fill="#5e6d66">t CO₂e · % del total</text></svg>';
- return {svg:o,w:W,h:H,titulo:'Emisiones del sistema por categoría de fuente',
+ return {svg:o,w:W,h:H,titulo:'Emisiones del sistema por tipo de insumo o actividad',
   nota:'Total del sistema en el período: '+fx(D.tot,3)+' t CO₂e, antes de la asignación al café oro. Fuente: Calculadora de ARRAIGO.',
-  tabla:{c:['Categoría','t CO₂e','% del total'],f:D.cats.map(function(G){ return [G.nom,fx(G.tot,3),fx(D.tot>0?G.tot/D.tot*100:0,1)]; }).concat([['Total',fx(D.tot,3),'100,0']])}};
+  tabla:{c:['Tipo de insumo o actividad','t CO₂e','% del total'],f:D.cats.map(function(G){ return [G.nom,fx(G.tot,3),fx(D.tot>0?G.tot/D.tot*100:0,1)]; }).concat([['Total',fx(D.tot,3),'100,0']])}};
 }
 function figEtapas(){
  var D; try{ D=calcDatos(); }catch(e){ return null; } if(!D||!D.R||!(D.tot>0))return null;
@@ -30064,7 +30132,7 @@ function infSecciones(){
   {p:pv('dat_primarios',hcpBase('dat_primarios'))},
   {p:(conF?('Para el período se registraron '+conF+' renglones de facturas y registros, cada uno con su archivo de respaldo y su sello SHA-256. '):'Los datos de actividad del período se anotaron directamente en el inventario, sin facturas registradas por la captura. ')+'De las '+D.C.length+' fuentes de emisión con dato, '+conc+' están conciliadas con sus facturas. El '+D.SU.pct+' % de los datos de actividad tiene evidencia recuperable.'},
   {p:'El inventario completo de datos de actividad se presenta en el anexo B.'}
- ].concat((function(){ var cf=combResumenFilas(); return cf.length?[{p:'La quema de combustibles fósiles se separó en combustión estacionaria, la de motores fijos como plantas generadoras y bombas, y combustión móvil, la de vehículos y maquinaria que se desplaza. Cada una lleva su factor del IPCC 2006 (volumen 2, capítulos 2 y 3), porque el metano y el óxido nitroso dependen del tipo de motor; el dióxido de carbono por litro es el mismo.'},{tabla:{c:['Tipo de combustión','Fuente','Factor, kg CO₂e por litro','Origen del factor','t CO₂e'],f:cf}}]:[]; })()));
+ ].concat((function(){ var cf=combResumenFilas(); return cf.length?[{p:'La quema de combustibles fósiles se separó en combustión estacionaria, la de motores fijos como plantas generadoras y bombas, y combustión móvil, la de vehículos y maquinaria que se desplaza. Cada una lleva su factor del IPCC 2006 (volumen 2, capítulos 2 y 3), porque el metano y el óxido nitroso dependen del tipo de motor; el dióxido de carbono por litro es el mismo. La tabla ubica cada combustible en la etapa del ciclo de vida donde se quema; la distinción entre estacionaria y móvil solo explica el factor elegido y no es una clasificación del inventario de la organización.'},{tabla:{c:['Etapa del ciclo de vida','Tipo de combustión','Fuente','Factor, kg CO₂e por litro','Origen del factor','t CO₂e'],f:cf}}]:[]; })()));
  var niv={nacional:0,regional:0,defecto:0,catalogo:0}; D.FA.forEach(function(x){ var k=/N1|nacional/.test(x.niv)?'nacional':/N2|regional/.test(x.niv)?'regional':/N3|defecto/.test(x.niv)?'defecto':'catalogo'; niv[k]+=x.t; });
  var totF=niv.nacional+niv.regional+niv.defecto+niv.catalogo;
  sec('cal','4.2','Descripción y calidad de los datos','7.3 j)',ok(pv('dat_calidad')),[
@@ -30160,7 +30228,7 @@ function infSecciones(){
  var porId={}; S7.forEach(function(x){porId[x.id]=x;});
  var fE=null, fC=null, fM=null; try{ fE=figEtapas(); }catch(e){} try{ fC=figCategorias(); }catch(e){} try{ fM=figMeses(); }catch(e){}
  if(porId.res&&fE)porId.res.b.push({fig:fE});
- if(porId.etp&&fC){ porId.etp.b.push({p:'La figura siguiente presenta las emisiones del sistema estudiado agrupadas por categoría de fuente, antes de la asignación al café oro. Permite identificar las fuentes que concentran la huella y orientar las medidas de reducción.'}); porId.etp.b.push({fig:fC}); }
+ if(porId.etp&&fC){ porId.etp.b.push({p:'La figura siguiente presenta las emisiones del sistema estudiado agrupadas por tipo de insumo o actividad (energía, combustibles, fertilizantes, empaques, transporte y otros), antes de la asignación al café oro. Permite identificar las fuentes que concentran la huella y orientar las medidas de reducción.'}); porId.etp.b.push({fig:fC}); }
  if(porId.etp&&fM){ porId.etp.b.push({p:'La distribución mensual muestra cómo se acumularon las emisiones a lo largo del período y en qué meses se concentró la actividad. Cada factura se ubica en su mes de referencia según la regla declarada en la nota de la figura.'}); porId.etp.b.push({fig:fM}); }
  if(porId.per)porId.per.b.push({p:'Para la distribución mensual, cada factura se asigna a un mes de referencia: en electricidad, el '+REGLA_MES_TXT[reglasMes().elec]+'; en combustibles y demás insumos, el '+REGLA_MES_TXT[reglasMes().otros]+'. Cada registro conserva el mes del archivo, el del período facturado y el de la fecha impresa, de modo que la asignación puede verificarse factura por factura.'});
  /* redacción propia por apartado */
@@ -30906,7 +30974,7 @@ function cxFuentes(){
   var yAuto=empAuto(l,cat);
   if(yAuto&&!respDoc)respDoc=empRespaldado(l.id);
   out.push({l:l,cat:cat,amb:amb,fids:usados,q:q,conv:conv,f:fac,ut:ut,aj:aj,t:t,t2:t2,dir:esDirecta(l),
-   enLim:pasa&&G.cats.indexOf(l.cat)>=0, enLim2:pasa&&!!l.cat2&&G.cats.indexOf(l.cat2)>=0,
+   enLim:enLimiteCV(G,cvClave(l,cat)), enLim2:!!l.cat2&&enLimiteCV(G,cvClave(l,cat)),
    F:F, respDoc:respDoc, sinFact:respDoc?0:Math.max(0,q-F.suma), adm:adm, porque:cxPorQue(l,adm)});
  }
  var fz=S.fincas.map(function(f){return f.id;});
@@ -30947,7 +31015,7 @@ function cxTarjeta(x,tot){
  var lista=F.lista.length?('<details class="cx-lista"><summary>Ver las '+F.lista.length+' facturas</summary><div class="cx-tabla"><table><thead><tr><th>Fecha</th><th>Número</th><th>Proveedor</th><th class="n">Cantidad</th><th>Archivo</th></tr></thead><tbody>'+
   F.lista.slice(0,300).map(function(r){ return '<tr><td>'+esc(r.fecha||'—')+'</td><td>'+esc(r.numero||'—')+'</td><td>'+esc(r.proveedor||'—')+'</td><td class="n">'+fmt(numDe(r.cantidadLinea)||0,2)+'</td><td>'+fotoCelda(r,60)+'</td></tr>'; }).join('')+'</tbody></table></div></details>'):'';
  return '<article class="cx-f'+(x.tLim>0?'':' cx-fuera')+'">'+
-  '<header><div><b>'+esc(l.et)+'</b><span>'+CX_AMB[x.amb]+' · '+esc(cxNombreCat(l.cat))+'</span></div>'+
+  '<header><div><b>'+esc(l.et)+'</b><span>'+CX_AMB[x.amb]+' · '+esc(etiquetaFuente(l))+'</span></div>'+
   '<div class="cx-t">'+fmt(x.tLim>0?x.tLim:(x.t+x.t2),2)+'<small>t CO₂e'+(x.tLim>0?(' · '+fmt(pct,1)+' %'):' · fuera del límite')+'</small></div></header>'+
   (x.tLim>0?'<div class="cx-bar"><i style="width:'+Math.min(100,pct).toFixed(2)+'%"></i></div>':'')+
   cxFormula(x)+
@@ -31016,7 +31084,7 @@ function vistaCalculadora(){
   if(!vis.length)h+='<p class="calc-vacio">Todavía no hay cantidades anotadas dentro del límite del sistema. Se anotan en «Subir facturas y registros», «Emisiones de la finca» y «Emisiones del beneficio y la planta».</p>';
   h+=vis.map(function(x){ return cxTarjeta(x,totLim); }).join('');
   LIM.partes.filter(function(p){return p.id==='poda'||p.id==='cultivo';}).forEach(function(p){
-   h+='<article class="cx-f"><header><div><b>'+esc(p.et)+'</b><span>Fincas · Categoría 1</span></div><div class="cx-t">'+fmt(p.t,2)+'<small>t CO₂e · '+fmt(totLim>0?p.t/totLim*100:0,1)+' %</small></div></header><p class="cx-guia">Se calcula en su módulo con la masa retirada y su destino (lo que se quema emite; lo que vuelve al suelo, no).</p></article>'; });
+   h+='<article class="cx-f"><header><div><b>'+esc(p.et)+'</b><span>Fincas · '+(modoInv()?'Categoría 1':'Etapa: Producción agrícola en las fincas (adquisición de materias primas)')+'</span></div><div class="cx-t">'+fmt(p.t,2)+'<small>t CO₂e · '+fmt(totLim>0?p.t/totLim*100:0,1)+' %</small></div></header><p class="cx-guia">Se calcula en su módulo con la masa retirada y su destino (lo que se quema emite; lo que vuelve al suelo, no).</p></article>'; });
   if(fuera.length)h+='<details class="cx-det"><summary>Fuera del límite del sistema · no suman a la huella ('+fuera.length+')</summary>'+fuera.map(function(x){ return cxTarjeta(x,totLim); }).join('')+'</details>';
  }
  /* 4 · huella por presentación y destino */
@@ -31406,7 +31474,7 @@ function cxTablaCalculo(dentro,fuera,totLim){
   var niv=CX_NIV[(x.porque&&x.porque.niv)||'defecto']||CX_NIV.defecto, unF=x.dir?'t CO₂e':(l.unTec||l.un);
   var h='<tr class="tg-f'+(ab?' tg-ab':'')+(enLim?'':' tg-fuera')+'" data-cxrow="'+esc(k)+'" tabindex="0" title="Ver de dónde sale la cantidad">'+
    '<td class="tg-num">'+(ab?'▾':'▸')+' '+(i+1)+'</td>'+
-   '<td><b>'+esc(l.et)+'</b><br><small>'+CX_AMB[x.amb]+' · '+esc(cxNombreCat(l.cat).split(' · ')[0])+'</small></td>'+
+   '<td><b>'+esc(l.et)+'</b><br><small>'+CX_AMB[x.amb]+' · '+esc(modoInv()?cxNombreCat(l.cat).split(' · ')[0]:cvEtapa(l.id))+'</small></td>'+
    '<td class="n">'+fmt(x.q,2)+'<br><small>'+esc(l.un)+'</small></td>'+
    '<td class="n">'+(x.dir||x.conv==null||Math.abs(x.conv-1)<1e-9?'<span class="tg-tenue">1</span>':fmt(x.conv,4))+'</td>'+
    '<td class="n">'+(x.dir?'<span class="tg-tenue">—</span>':fmt(x.f,4)+' <span class="cx-niv '+niv[1]+'" title="'+esc(niv[0])+'">'+niv[0].split(' · ')[0]+'</span><br><small>kg CO₂e/'+esc(String(unF).replace(/s$/,''))+'</small>')+'</td>'+
@@ -31505,6 +31573,11 @@ function panelResultado(R){
  return h+'</tbody></table><div class="acciones"><button type="button" class="mini" data-vista="calc">Calculadora</button><button type="button" class="mini" data-vista="inf">Informe ISO 14067</button></div></div></div>';
 }
 function panelCategorias(cat,totCat){
+ if(!modoInv()){ var CV=porEtapaCV(), hh='<div class="tarjeta"><h3>Emisiones por etapa del ciclo de vida (ISO 14067)</h3><div class="cuerpo">';
+  if(!(CV.total>0))return hh+'<div class="vacio">Todavía no hay consumos capturados dentro del límite del sistema.</div></div></div>';
+  hh+='<table class="tg"><thead><tr><th>Etapa</th><th>Etapa de la norma</th><th class="n">t CO₂e</th><th class="n">%</th><th></th></tr></thead><tbody>';
+  CV.etapas.forEach(function(e){ hh+='<tr><td>'+esc(e.t)+'</td><td>'+esc(e.norma)+'</td><td class="n">'+fmt(e.tco2,1)+'</td><td class="n">'+fmt(e.pct,1)+'</td><td>'+tgBarra(e.pct,e.color)+'</td></tr>'; });
+  return hh+'</tbody><tfoot><tr><td colspan="2">Total dentro del límite</td><td class="n">'+fmt(CV.total,1)+'</td><td class="n">'+fmt(100,1)+'</td><td></td></tr></tfoot></table><p class="pista">Antes de la asignación al café oro.</p></div></div>'; }
  var h='<div class="tarjeta"><h3>Emisiones por categoría (ISO 14064-1)</h3><div class="cuerpo">';
  if(!(totCat>0))return h+'<div class="vacio">Todavía no hay consumos capturados.</div></div></div>';
  h+='<table class="tg"><thead><tr><th>Categoría</th><th>Descripción</th><th class="n">t CO₂e</th><th class="n">%</th><th></th></tr></thead><tbody>';
@@ -31618,10 +31691,11 @@ function vistaDashboard(){
  var cat=porCategoria(), totCat=cat.slice(1).reduce(function(a,b){return a+b;},0);
  var colC=['','#1f5f86','#a2521f','#1c6b43','#856310','#8e3a5c','#3e6b22'];
  var mxH=Math.max.apply(null,cat.slice(1));
- h+=dshCaja('Emisiones por categoría ISO 14064-1',totCat>0?svgDona(CATS.filter(function(c){return cat[c.n]>0;}).sort(function(x,y){ return cat[y.n]-cat[x.n]; }).map(function(c){ return {et:'Cat. '+c.n+' · '+c.t,v:cat[c.n],lab:fmt(cat[c.n],1)+' t · '+fmt(cat[c.n]/totCat*100,1)+' %',color:colorIntensidad(cat[c.n],mxH)}; }),{titulo:'Emisiones por categoría'}):'<p class="dsh-vacio">Sin emisiones capturadas.</p>');
+ var CVE=porEtapaCV();
+ h+=dshCaja('Emisiones del sistema por etapa del ciclo de vida',CVE.total>0?svgDona(CVE.etapas.map(function(e){ return {et:e.t,v:e.tco2,lab:fmt(e.tco2,1)+' t · '+fmt(e.pct,1)+' %',color:e.color}; }),{titulo:'Etapas del ciclo de vida'}):'<p class="dsh-vacio">Sin emisiones capturadas.</p>','t CO₂e dentro del límite del sistema, antes de la asignación al café oro (ISO 14067:2018, 6.3.4)');
  /* etapas */
  var et=(D&&D.etapas||[]).filter(function(e){return e.kg>0;});
- h+=dshCaja('Emisiones por etapa del ciclo de vida',et.length?svgBarras(et.map(function(e){ return {et:e.t,v:e.kg,lab:fmt(e.kg,4)+' kg/kg · '+fmt(e.pct,1)+' %',color:CALC_COL[e.t]||'#5f6b66'}; }),{ancho:460,et:150,val:130,fila:28,titulo:'Etapas'}):'<p class="dsh-vacio">Falta la producción del período.</p>','kg CO₂e por kg de café oro'+(D&&D.pr?(' · '+esc(D.pr.nom)+' a '+esc(D.de.nom)):''));
+ h+=dshCaja('Huella por kilogramo de café oro, por etapa del ciclo de vida',et.length?svgBarras(et.map(function(e){ return {et:e.t,v:e.kg,lab:fmt(e.kg,4)+' kg/kg · '+fmt(e.pct,1)+' %',color:CALC_COL[e.t]||'#5f6b66'}; }),{ancho:460,et:150,val:130,fila:28,titulo:'Etapas'}):'<p class="dsh-vacio">Falta la producción del período.</p>','kg CO₂e por kg de café oro'+(D&&D.pr?(' · '+esc(D.pr.nom)+' a '+esc(D.de.nom)):''));
  /* pareto */
  var top=X.filas.filter(function(r){return r.t>0;}).slice(0,10);
  var n80=X.filas.filter(function(r){return r.acum-r.pct<80;}).length;
@@ -31871,7 +31945,7 @@ function flaTipo(id){ for(var i=0;i<FLA_U.length;i++)if(FLA_U[i].id===id)return 
 function flaCadena(){ var L=flaLista(); return L.map(function(u,i){ return {u:u,i:i}; }).sort(function(a,b){ return (FLA_ORDEN.indexOf(a.u.etapa)-FLA_ORDEN.indexOf(b.u.etapa))||(a.i-b.i); }).map(function(x){ return x.u; }); }
 function flaLinea(id){ var L=[].concat(typeof FINCA!=='undefined'?FINCA:[],typeof ORG!=='undefined'?ORG:[],typeof EXPO!=='undefined'?EXPO:[]); for(var i=0;i<L.length;i++)if(L[i].id===id)return L[i]; return null; }
 /* ¿La etapa de la unidad entra en el límite del estudio? */
-function flaEnLimite(u){ var G=reglaLimite((S.prod||{}).limites); return u.etapa==='tumba'?G.cats.indexOf(5)>=0:!!G[u.etapa]; }
+function flaEnLimite(u){ var G=reglaLimite((S.prod||{}).limites); return u.etapa==='tumba'?enLimiteCV(G,'uso'):!!G[u.etapa]; }
 /* Marca de la organización: si no hay marca, aplica toda unidad dentro del límite (se ajusta al marcar) */
 function flaAplica(u){ if(!flaEnLimite(u))return false; var m=(S.prod||{}).alcUnid; return m&&typeof m[u.id]==='boolean'?m[u.id]:u.id!=='aguasabajo'; }
 function flaDatos(){
@@ -31968,7 +32042,7 @@ function flaEditable(){ return puedeEditar()&&!cicloCerrado(); }
 function flaAlcanceHTML(D){
  var ed=flaEditable(), h='<div class="fla-alc">', G=reglaLimite((S.prod||{}).limites);
  FLA_ORDEN.forEach(function(et){
-  var us=D.U.filter(function(x){ return x.u.etapa===et; }), limEt=et==='tumba'?G.cats.indexOf(5)>=0:!!G[et];
+  var us=D.U.filter(function(x){ return x.u.etapa===et; }), limEt=et==='tumba'?enLimiteCV(G,'uso'):!!G[et];
   if(!us.length&&!(ed&&limEt))return;
   h+='<fieldset><legend>'+esc(FLA_ETAPAS[et])+'</legend>'+us.map(function(x){ var id=esc(x.u.id);
    var f='<div class="fla-fila"><label class="'+(x.lim?'':'fla-fuera')+'"><input type="checkbox" data-fla-ap="'+id+'"'+(x.ap?' checked':'')+(x.lim&&ed?'':' disabled')+'> <span>'+esc(x.u.n)+
@@ -33651,7 +33725,7 @@ function iciBloque(id,imp){
  case 'significancia':
   var cats={}; X.filas.forEach(function(r){ cats[r.cat]=(cats[r.cat]||0)+r.t; });
   return fig('Huella por fuente, t CO₂e',svgBarras(X.filas.slice(0,12).map(function(r,i){return {et:r.et,v:r.t,lab:fmt(r.t,1)+' t · '+fmt(r.pct,1)+' %',color:r.mag==='alta'?'#1f3a5f':(r.mag==='media'?'#4f86b5':'#9fb3c8')};}),{et:250,val:110}))+
-   '<div class="ici-2col">'+fig('Emisiones por categoría ISO 14064-1',svgDona(Object.keys(cats).map(function(c){ var C=(typeof CATS!=='undefined'?CATS:[]).filter(function(k){return String(k.n)===String(c);})[0]; return {et:'Categoría '+c+(C?(' · '+C.t.split(',')[0]):''),v:cats[c]}; }),{titulo:'Categorías',centro:fmt(X.total,0)}))+
+   '<div class="ici-2col">'+fig('Emisiones por etapa del ciclo de vida',svgDona(porEtapaCV().etapas.map(function(e){ return {et:e.t,v:e.tco2,color:e.color}; }),{titulo:'Etapas',centro:fmt(X.total,0)}))+
    fig('Emisiones por gas',svgDona([{et:'CH₄ biogénico',v:X.gas.ch4b,color:'#3b8e6b'},{et:'N₂O',v:X.gas.n2o,color:'#c9993d'},{et:'CO₂ fósil',v:X.gas.co2,color:'#1f3a5f'},{et:'CH₄ fósil',v:X.gas.ch4f,color:'#7a5c99'},{et:'Sin desglose',v:X.gas.sin,color:'#9aa39d'}].filter(function(x){return x.v>0.005;}),{centro:fmt(X.total,0)}))+'</div>'+
    fig('Matriz de significancia: magnitud frente a calidad del dato',svgMatriz(X))+
    tab(['Fuente','t CO₂e','%','kg CO₂e/kg oro','Nivel','Calidad','Observación del revisor'],X.filas.map(function(r){ return [esc(r.et),fmt(r.t,2),fmt(r.pct,1),fmt(r.kgkg,4),r.mag,r.cal,
@@ -39427,6 +39501,7 @@ function actualizarInsumos(){
   var t=tco2Linea(l,cat,fid);
   res.textContent=fmt(t); res.className='res'+(Math.abs(t)<1e-9?' cero':'');
  });
+ [].forEach.call(document.querySelectorAll('#v-'+(cat==='org'?'ben':'ins')+' details.grupo[data-grp]'),function(d){ var o=d.querySelector('.tot'); if(o)o.textContent=fmt(subtotalGrupo(cat,fid,d.getAttribute('data-grp'))); });
  CATS.forEach(function(c){
   var d=document.querySelector('#v-'+(cat==='org'?'ben':'ins')+' details.grupo[data-cat="'+c.n+'"] .tot');
   if(d)d.textContent=fmt(subtotalCategoria(cat,fid,c.n));
@@ -40978,6 +41053,13 @@ window.__nucleo=(function(){ var O={
  facComo:function(id){ var l=capLinea('org',id); return l?facComoHTML(l):''; },
  eviFact:function(id){ var l=capLinea('org',id); return l?eviFacturasHTML(l,'org',null):''; },
  rep14064:function(){ return repInforme14064(); },
+ cicloVida:function(){ limpiarMemo(); var P=S.prod||{}, C=porEtapaCV(), L=emisionesEnLimite(P.limites), Lt=emisionesEnLimite('De la cuna a la tumba'), et=C.etapas.map(function(e){ return e.t; });
+  return {etapas:et.join(' | '), sinUso:et.indexOf('Uso y fin de vida del producto')<0, sinFuera:et.indexOf('Fuera del sistema del producto')<0,
+   cuadra:Math.abs(C.total-L.total)<1e-9&&C.total>0, prodTermFuera:!L.partes.some(function(x){ return x.id==='producto_term'; }), certFuera:!L.partes.some(function(x){ return x.id==='certificacion'; }),
+   gen:cvEtapa('diesel_gen')==='Beneficiado y procesamiento', uso:cvEtapa('producto_term')==='Uso y fin de vida del producto', fuera:cvEtapa('certificacion')==='Fuera del sistema del producto',
+   porQue:/etapa «Beneficiado y procesamiento»/.test(porQueCategoria(lineaDeId('diesel_org'))),
+   tumba:Lt.partes.some(function(x){ return x.id==='producto_term'; })&&!Lt.partes.some(function(x){ return x.id==='certificacion'; }),
+   excel:filasExcel().some(function(x){ return x.lid==='diesel_org'; }), panel:/etapa del ciclo de vida/i.test(panelCategorias(porCategoria(),1)) }; },
  fuSel:function(){ limpiarMemo(); return {txt:fuentesSeleccionTexto(),tab:fuentesSeleccionTabla()}; },
  cadena:function(){ limpiarMemo(); var R=invCadena(), o={arriba:R.arriba,abajo:R.abajo,fueraA:R.fueraA,fueraB:R.fueraB,subs:{}}; [3,4,5,6].forEach(function(c){ Object.keys(R.porCat[c].subs).forEach(function(k){ var z=R.porCat[c].subs[k]; o.subs[k]={t:z.t,sent:z.info.sent}; }); }); return o; },
  b1Caso:function(){ var V=v3(); return {val:iciValores().length,conc:iciConciliacion(),foto:iciFotoDif(),selP:V.pruebas.map(function(p,i){ return {i:i,tipo:p.tipo||'',con:v3ConMuestra(p),sel:p.sel?p.sel.it.length:0,N:p.sel?p.sel.N:0,res:v3ResP(p),err:v3ErrP(p)}; })}; },
