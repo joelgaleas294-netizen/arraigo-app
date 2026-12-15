@@ -27,14 +27,8 @@ async function abrir(b,F,norma,DB){ const p=await (await b.newContext({viewport:
  const t2=await p.evaluate(()=>document.getElementById('v-ici').innerText+' '+[].map.call(document.querySelectorAll('#v-ici textarea'),x=>x.value).join(' '));
  const per=await p.evaluate(()=>{ const x=document.querySelector('#v-ici textarea[data-icired="periodo"]'); return x?x.value:''; });
  await p.evaluate(()=>{ const e=document.getElementById('ici-limitesInforme'); if(e)e.scrollIntoView({block:'start'}); }); await p.waitForTimeout(400); await p.evaluate(()=>window.scrollTo(0,0)); await p.waitForTimeout(300); await p.screenshot({path:'/home/claude/capturas/21-informe-interno-inventario.png'});
- // pestaña ISO 14068-1 del inventario
- await p.click('#v-ici [data-icivar="i68"]'); await p.waitForTimeout(700);
- await p.click('#v-ici [data-ici="borradores"]'); await p.waitForTimeout(700);
- const neu=await p.evaluate(()=>window.__nucleo.iciCaso());
- const tn=await p.evaluate(()=>document.getElementById('v-ici').innerText+' '+[].map.call(document.querySelectorAll('#v-ici textarea'),x=>x.value).join(' '));
- await p.screenshot({path:'/home/claude/capturas/23-informe-14068.png'}); await p.evaluate(()=>{ const e=document.getElementById('ici-crit'); if(e)e.scrollIntoView({block:'start'}); window.scrollBy(0,-120); }); await p.waitForTimeout(400); await p.screenshot({path:'/home/claude/capturas/24-informe-14068-indice.png'});
- console.log(JSON.stringify(neu).slice(0,400), /no emite la declaración/.test(tn), /Créditos de carbono retirados/i.test(tn)); ch.neu=neu.var_==='i68'&&neu.n===17&&neu.red===17&&/^INF-CI-NEU-ORG-/.test(neu.codigo)&&/no emite la declaración/.test(tn)&&/Créditos de carbono retirados/i.test(tn)&&neu.inv===21;
- await p.click('#v-ici [data-icivar="i64"]'); await p.waitForTimeout(500);
+ // 14/12/2026: la neutralidad vive solo en su estudio; el inventario ya no muestra la pestaña ISO 14068-1
+ ch.neu=!(await p.$('#v-ici [data-icivar]'));
  // la huella del mismo proyecto conserva su propio informe
  await p.evaluate(()=>{ localStorage.setItem('arraigo-norma-pry-inv','i14067'); window.__nucleo.ir('ici'); }); await p.waitForTimeout(800);
  const ch_=await p.evaluate(()=>window.__nucleo.iciCaso());

@@ -32133,7 +32133,9 @@ var ICI_VAR={
  i68:{tipo:'inv',neu:true,sec:function(){ return ICI_SEC_NEU; },clave:'iciNeuInv',pref:'INF-CI-NEU-ORG-',form:'-NEU-FOR-002',pest:'ISO 14068-1 · Neutralidad de la organización',sub:'Evaluación de la ruta de neutralidad de carbono de la organización',norma:'ISO 14068-1:2023 · ISO 14064-1:2018',sis:'Control interno de la ruta de neutralidad de carbono',tit:'Neutralidad de carbono de la organización'},
  b64:{tipo:'bio',sec:function(){ return ICI_SEC_BIO; },clave:'ici',pref:'INF-CI-BIO-',form:'-BIO-FOR-001',pest:'ISO 14064-2 · Biomasa de sombra',sub:'Medición de biomasa de sombra',norma:'ISO 14064-2:2019 · IPCC 2006 y Refinamiento 2019, volumen 4',sis:'Control interno de la medición de biomasa de sombra',tit:'Biomasa de sombra'}};
 ICI_VAR.n68={tipo:'neu',sec:function(){ return ICI_SEC_N68; },clave:'iciN68',pref:'INF-NEU-',form:'-NEU-FOR-003',pest:'ISO 14068 · Informe de neutralidad',sub:'Gestión de la neutralidad de carbono',norma:'ISO 14068:2026 · ISO 14067:2018 o ISO 14064-1:2018 · ISO 14064-2:2019 · ISO 14064-3:2019',sis:'Gestión de la neutralidad de carbono',tit:'objeto de la neutralidad',doc:'Informe de neutralidad de carbono'};
-var ICI_VARS_TIPO={huella:['h67','h68'],inv:['i64','i68'],bio:['b64'],neu:['n68']};
+/* 14/12/2026, pedido de Joel Galeas: la neutralidad vive en un solo lugar, el estudio «Neutralidad · ISO 14068» (n68).
+   Las pestañas h68 e i68 ya no se muestran en la huella ni en el inventario; lo que se hubiera guardado en ellas se conserva. */
+var ICI_VARS_TIPO={huella:['h67'],inv:['i64'],bio:['b64'],neu:['n68']};
 function iciVariantes(){ return ICI_VARS_TIPO[iciTipo()]||['h67']; }
 function iciVar(){ var L=iciVariantes(), v=''; try{ v=localStorage.getItem('arraigo-ici-var-'+PRY+'-'+iciTipo())||''; }catch(e){} return L.indexOf(v)>=0?v:L[0]; }
 function iciPonerVar(v){ try{ localStorage.setItem('arraigo-ici-var-'+PRY+'-'+iciTipo(),v); }catch(e){} }

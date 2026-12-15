@@ -73,10 +73,11 @@ como borrador y no declara conformidad.
 - Pantalla con la estructura del informe de inspección interna de Origen: encabezado (código, formato, norma, estado),
   botones Informe (PDF), Acta y Excel, pestañas por norma, barra «Informe X % completo», indicadores, «Resultados del
   período» y «Lo que falta», y dos columnas: índice fijo («Datos y tablas», «Redacción», «Cierre», con completa, en curso o
-  vacía) y tarjetas. Pestañas (`ICI_VAR`, `iciVar`): huella h67 (ISO 14067) y h68 (ISO 14068-1, producto); inventario i64
-  (ISO 14064-1) e i68 (ISO 14068-1, organización); biomasa b64 (ISO 14064-2). La tabla «Cumplimiento de la norma»
+  vacía) y tarjetas. Variantes (`ICI_VAR`, `iciVar`): huella h67 (ISO 14067), inventario i64 (ISO 14064-1), biomasa b64
+  (ISO 14064-2) y neutralidad n68 (ISO 14068, en el estudio `neu`). Las variantes h68 e i68 (ISO 14068-1) quedaron fuera
+  del menú el 14/12/2026 por pedido de Joel Galeas: la neutralidad vive en un solo lugar. La tabla «Cumplimiento de la norma»
   (`iciCriterios`, `I.crit`) propone el estado con los datos y el control interno lo confirma.
-- ISO 14068-1 evalúa la ruta de neutralidad; ARRAIGO nunca emite la declaración y las remociones no se restan.
+- La neutralidad se trabaja solo en el estudio `neu`; las remociones no se restan.
 
 ## Sistema de gestión (vista `sgd`, menú lateral, 14/12/2026)
 - Grupo «Sistema de gestión» en el menú de todos los estudios: POE (`SG_DOCS` con tipo 'poe'), manuales (tipo 'man') y
@@ -127,6 +128,5 @@ como borrador y no declara conformidad.
 - Reglas: existencias nunca en el balance; remociones aparte, sin restar; ajuste conservador por incertidumbre; un
   crédito cuenta solo con los seis criterios, serie y fecha de retiro. La declaración se habilita sola cuando los ocho
   requisitos se cumplen, incluida la verificación de tercera parte favorable; si no, todo es informe preparatorio.
-- No confundir con las pestañas h68 e i68 del informe interno de control de la huella y del inventario (otra sesión):
-  aquellas evalúan la ruta como control interno; el estudio `neu` es el proceso y el informe de neutralidad.
+- Único lugar de la neutralidad: no se agregan pestañas de neutralidad a la huella ni al inventario.
 - Prueba: `pruebas/neutralidad-14068.cjs`.
