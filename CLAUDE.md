@@ -221,3 +221,11 @@ como borrador y no declara conformidad.
   con `neuTraerConstancia` (pestaña Remociones) y avisa si la cifra está escrita a mano sin constancia.
 - Las funciones de este módulo no pueden llamarse como las del año base del inventario (`abGuardar`, `abTraer`…): por eso
   la de las boletas es `a25Guardar`.
+
+## Análisis de riesgos (vista `rsg`, módulo aparte, 15/12/2026, pedido de Joel Galeas)
+- Bloque propio en el menú de cada estudio (huella e inventario antes del informe interno; biomasa junto al informe; en la
+  neutralidad, etapa 5). Vinculado al informe interno de la variante abierta: usa `I.v3.riesgo` e `I.v3.pruebas` con los
+  mismos manejadores (`data-v3`, `data-v3act`), así que lo que se cambia aquí aparece en «Análisis estratégico y riesgos».
+- Contenido: vínculo al informe (código y estado; solo lectura si no está en borrador), cifras, mapa de riesgos inherente por
+  control con arrastre (`data-rsgk`, `data-rsgc`), evaluación por área con nivel y muestra (`rsgPunt`, `rsgNivel`,
+  `rsgMuestra`, misma regla que `v3Tam`), método plegado y pruebas vinculadas. Prueba `pruebas/analisis-riesgos.cjs`.

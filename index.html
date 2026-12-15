@@ -2651,6 +2651,18 @@ table.bio-levt{width:100%;font-size:14px}table.bio-levt th,table.bio-levt td{pad
 .sig-esc{width:100%;min-height:42px;font-size:13px;line-height:1.35;border:1px solid transparent;background:transparent;resize:vertical;padding:3px 4px;font-family:inherit}.sig-esc:hover,.sig-esc:focus{border-color:#c9d0c8;background:#fff;outline:none}
 .sig-tab select[data-c="mag"]{min-width:128px}select.sig-aj{border-color:#b8902f;background:#fdf9ee}.sig-chip[draggable=true]{cursor:grab}.sig-chip-aj{font-style:italic;text-decoration:underline dotted #b8902f}
 [data-sigmi].sx-sobre{outline:2px dashed #1b6b45;outline-offset:-4px}
+.rsg-vinc{display:flex;flex-wrap:wrap;gap:10px;align-items:center;border:1px solid #dfe3dd;border-left:4px solid #14382a;background:#fff;border-radius:4px;padding:8px 12px;margin:0 0 12px;font-size:14px}.rsg-vinc span:first-child{flex:1}.rsg-ro{color:#8a6a1c;font-style:italic}
+.rsg-kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:0 0 14px}.rsg-kpi>div{border:1px solid #e1e6df;border-top:3px solid #14382a;border-radius:6px;background:#fff;padding:10px 14px;display:grid}.rsg-kpi>div.av{border-top-color:#b8902f}.rsg-kpi>div.ok{border-top-color:#2f7d55}
+.rsg-kpi span{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:#4C5B53}.rsg-kpi b{font:700 26px 'Times New Roman',serif;color:#14382a;margin:3px 0}.rsg-kpi small{font-size:12.5px;color:#6f7a74}
+.rsg-mapa{display:grid;grid-template-columns:130px repeat(3,1fr);gap:6px}.rsg-eje{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#4C5B53;display:flex;align-items:flex-end;padding:2px 4px}.rsg-eje-v{align-items:center}
+.rsg-c{min-height:92px;border-radius:5px;padding:8px;border:1px solid rgba(0,0,0,.06)}.rsg-c small{display:block;font-size:11.5px;color:#33433b;margin-bottom:6px;font-weight:600}
+.rsg-c.c6{background:#f3cfcb}.rsg-c.c5{background:#f8dcc6}.rsg-c.c4{background:#fbeec7}.rsg-c.c3{background:#e9f2e3}.rsg-c.c2{background:#dcede3}
+.rsg-chip{display:inline-block;background:#fff;border:1px solid #c9d0c8;border-radius:4px;padding:3px 8px;margin:0 4px 4px 0;font-size:13px}.rsg-chip[draggable=true]{cursor:grab}.rsg-chip.aj{border-style:dashed;border-color:#b8902f}
+[data-rsgc].sx-sobre{outline:2px dashed #14382a;outline-offset:-4px}
+.rsg-niv{display:inline-block;font-weight:700;font-size:12.5px;padding:2px 9px;border-radius:999px}.rsg-niv.c6{background:#b3261e;color:#fff}.rsg-niv.c5{background:#d9822b;color:#fff}.rsg-niv.c4{background:#c9a227;color:#fff}.rsg-niv.c3{background:#6b9f7c;color:#fff}.rsg-niv.c2{background:#2e7d4f;color:#fff}
+.rsg-tab textarea{width:100%;min-height:44px;font-size:13px}.rsg-ajt{color:#8a6a1c;font-style:italic}
+.rsg-metodo{border:0;border-left:3px solid #b8902f;background:#fbf8ef;border-radius:0 4px 4px 0;padding:7px 14px;margin:0 0 14px;font-size:14px}.rsg-metodo summary{cursor:pointer;font-weight:700;color:#6b5418}.rsg-metodo li{margin:5px 0;text-align:justify;line-height:1.5}
+@media (max-width:900px){.rsg-kpi{grid-template-columns:1fr 1fr}.rsg-mapa{grid-template-columns:80px repeat(3,1fr)}}
 .neu-et{background:none;border:0;padding:0;font:inherit;font-weight:700;color:#14382a;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .neu-jer{margin:0 0 6px 18px;padding:0;line-height:1.55}.neu-jer li{margin:4px 0}
 .neu-que .cuerpo p{margin:4px 0;text-align:justify}
@@ -3246,6 +3258,7 @@ try{ if(navigator.onLine!==false)document.getElementById('arranque').hidden=fals
    <section id="v-sig" hidden></section>
    <section id="v-ici" hidden></section>
    <section id="v-neu" hidden></section>
+   <section id="v-rsg" hidden></section>
    <section id="v-fot" hidden></section>
    <section id="v-ing" hidden></section>
    <section id="v-per" hidden></section>
@@ -7233,6 +7246,8 @@ var MODULOS=[
   des:'El resumen del ciclo, la descarga, el respaldo y el cierre.'},
  {id:'calc',scol:'s6',codigo:'MOD-CALC',nom:'Calculadora',col:'m6',etapa:'cerrar',paso:15,
   des:'La huella por presentación de venta y destino, con el camino completo del cálculo por etapa.'},
+ {id:'rsg',scol:'s8',codigo:'MOD-RSG',nom:'Análisis de riesgos',col:'m8',etapa:'cerrar',paso:15.75,
+  des:'Análisis estratégico y evaluación de riesgos del estudio según ISO 14064-3, vinculado al informe interno: áreas, riesgo inherente y de control, mapa de riesgos y pruebas.'},
  {id:'ici',scol:'s8',codigo:'MOD-ICI',nom:'Informe interno de control',col:'m8',etapa:'cerrar',paso:15.8,
   des:'Revisión interna del estudio por secciones, con firmas de quien elabora, revisa y aprueba, dictamen y acta de aprobación interna.'},
  {id:'fot',scol:'s7',codigo:'MOD-FOT',nom:'Evidencia fotográfica',col:'m7',etapa:'campo',paso:11.5,
@@ -9093,7 +9108,7 @@ function repCFPPresentaciones(){
 }
 
 /* ====== navegación ====== */
-var VISTAS=['neu','bio','sgd','inv','invlim','invab','invcat','invsig','sigm','evo','fla','usu','rvm','calc','dsh','flu','exc','sig','ici','fot','ing','per','hcp','inf','portada','cap','cds','pre','asi','aju','map','rep','apr','org','pry','pai','bib','cfg','tal','fincas','pod','ins','ben','cal','ods','car','con','evi','arc','dia','res','mit','ver','aui','iai','vqr'];
+var VISTAS=['rsg','neu','bio','sgd','inv','invlim','invab','invcat','invsig','sigm','evo','fla','usu','rvm','calc','dsh','flu','exc','sig','ici','fot','ing','per','hcp','inf','portada','cap','cds','pre','asi','aju','map','rep','apr','org','pry','pai','bib','cfg','tal','fincas','pod','ins','ben','cal','ods','car','con','evi','arc','dia','res','mit','ver','aui','iai','vqr'];
 var VISTA_HIST=[];
 /* Botón «Regresar» en la barra superior (13/12/2026, pedido de Joel Galeas): en toda pantalla que no es Inicio vuelve a la
    pantalla anterior; si no hay anterior, a Inicio. */
@@ -32509,6 +32524,7 @@ var NT_PASOS=[
  ['Compensar',[['creditos','Créditos de carbono','n_cre'],['balance','Balance de neutralidad','n_bal']]],
  ['Informar, verificar y declarar',[['__ici','Informe de neutralidad','b_ici'],['verificacion','Validación y verificación','n_ver'],['declaracion','Declaración de neutralidad','n_dec']]]
 ];
+ICO.rsg='<path d="M12 3l9 16H3z"/><path d="M12 10v4"/><path d="M12 17h.01"/>';
 ICO.neu='<circle cx="12" cy="12" r="9"/><path d="M7 12h10"/><path d="M12 7v10" opacity=".35"/>';
 ICO.n_com='<path d="M4 20h16"/><path d="M6 16l4-10 4 6 4-4"/>';
 ICO.n_obj='<rect x="4" y="4" width="16" height="16" rx="2" stroke-dasharray="3 2"/><circle cx="12" cy="12" r="3"/>';
@@ -32595,6 +32611,7 @@ function navNeuHTML(){
   h+='<div class="nv-bloque"><span class="nv-grupo">'+(gi+1)+'. '+esc(g[0])+'</span>';
   g[1].forEach(function(x){ var ici_=x[0]==='__ici', act=ici_?vista==='ici':(vista==='neu'&&NT.tab===x[0]), est=R[x[0]];
    h+='<button type="button" '+(ici_?'data-vista="ici"':'data-neutab="'+x[0]+'"')+' style="--mod:var(--s8)"'+(act?' aria-current="page"':'')+'><span class="nv-ico">'+svgIco(x[2])+'</span><span class="nv-txt">'+esc(x[1])+'</span><span class="nv-num'+(est===false?' nv-alerta':'')+'">'+(est===true?'listo':(est===false?'falta':''))+'</span></button>'; });
+  if(gi===4)h+='<button type="button" data-vista="rsg" style="--mod:var(--s8)"'+(vista==='rsg'?' aria-current="page"':'')+'><span class="nv-ico">'+svgIco('rsg')+'</span><span class="nv-txt">Análisis de riesgos</span><span class="nv-num"></span></button>';
   h+='</div>'; });
  h+='<div class="nv-bloque"><span class="nv-grupo">Sistema de gestión</span><button type="button" data-vista="sgd" style="--mod:var(--s6)"'+(vista==='sgd'?' aria-current="page"':'')+'><span class="nv-ico">'+svgIco('sgd')+'</span><span class="nv-txt">POE, manuales y vinculantes</span><span class="nv-num"></span></button></div>';
  return h; }
@@ -32913,7 +32930,7 @@ function v3TarjetasHTML(ed){
   '<div class="campos"><div class="campo ancho"><label>Competencia del equipo</label>'+ta('plan.competencia',P.competencia,'formación en la norma, en el sector y en verificación')+'</div></div>'+
   (P.independencia==='no'?'<p class="aviso">Si el equipo participó en preparar la declaración, su opinión no es independiente y así debe decirse en el informe.</p>':'')+'</div></div>';
  var A=v3Areas();
- h+='<div class="tarjeta" id="ici-v3riesgos"><h3>Análisis estratégico y riesgos</h3><div class="cuerpo"><p class="pista">ARRAIGO propone el riesgo inherente por el peso de cada área y el riesgo de control por la calidad del dato; el equipo lo confirma y escribe su respuesta.</p>'+
+ h+='<div class="tarjeta" id="ici-v3riesgos"><h3>Análisis estratégico y riesgos</h3><div class="cuerpo"><p class="pista">ARRAIGO propone el riesgo inherente por el peso de cada área y el riesgo de control por la calidad del dato; el equipo lo confirma y escribe su respuesta. Este análisis se trabaja también en su módulo propio, con el mapa de riesgos; los dos usan los mismos datos.</p><div class="acciones"><button type="button" class="mini" data-vista="rsg">Abrir el módulo Análisis de riesgos</button></div>'+
   '<table class="tg v3-tab v3-ries"><thead><tr><th>Área</th><th>Dato</th><th>Riesgo inherente</th><th>Riesgo de control</th><th>Respuesta de la verificación</th></tr></thead><tbody>'+
   (A.length?A.map(function(a){ var r=v3RiesgoDe(a), k=esc(a.k); return '<tr><td><b>'+esc(a.et)+'</b></td><td>'+esc(a.dato)+'</td><td>'+sel('riesgo.'+k+'.ri',r.ri,V3_RIESGO)+'</td><td>'+sel('riesgo.'+k+'.rc',r.rc,V3_RIESGO)+'</td><td>'+ta('riesgo.'+k+'.resp',r.resp,'prueba o revisión que responde a este riesgo')+'</td></tr>'; }).join(''):'<tr><td colspan="5">Todavía no hay datos para analizar.</td></tr>')+'</tbody></table></div></div>';
  h+='<div class="tarjeta" id="ici-v3pruebas"><h3>Plan de muestreo y pruebas</h3><div class="cuerpo"><p class="pista">Cada prueba responde a un riesgo. El tamaño de la muestra sube con el riesgo. Si una prueba encuentra un error, se anota cuánto pesa, con signo, en '+esc(E.base.u)+'.</p>'+
@@ -33069,6 +33086,56 @@ function anioEstudio(){
  return String(hoy()).slice(0,4);
 }
 function siglasOrg(){ var o=perV('razon')||S.perfil.organizacion||''; if(/cafico/i.test(o))return 'CAFICO'; return o.split(/\s+/).filter(function(w){return /^[A-ZÁÉÍÓÚÑ]/.test(w)&&w.length>2;}).map(function(w){return w.charAt(0);}).join('').slice(0,6).toUpperCase(); }
+/* ====== Módulo «Análisis de riesgos» (15/12/2026, pedido de Joel Galeas) ===============================================
+   Bloque aparte en el menú de cada estudio, vinculado al informe interno: usa los mismos datos (I.v3.riesgo e I.v3.pruebas
+   de la variante abierta) y los mismos manejadores (data-v3, data-v3act), así que lo que se decide aquí aparece en la
+   sección «Análisis estratégico y riesgos» del informe y define sus pruebas. ISO 14064-3:2019, planificación y análisis. */
+var RSG_N={alto:3,medio:2,bajo:1};
+function rsgPunt(ri,rc){ return (RSG_N[ri]||2)+(RSG_N[rc]||2); }
+function rsgNivel(s){ return s>=6?['Crítico','c6']:(s>=5?['Alto','c5']:(s>=4?['Medio','c4']:(s>=3?['Bajo','c3']:['Mínimo','c2']))); }
+function rsgMuestra(s){ return ({6:'30 % de los documentos, mínimo 10',5:'20 %, mínimo 8',4:'10 %, mínimo 5',3:'5 %, mínimo 3',2:'No se prueba'})[s]||'10 %, mínimo 5'; }
+function rsgDatos(){ var A=v3Areas(), V=v3(); return A.map(function(a){ var r=v3RiesgoDe(a), s=rsgPunt(r.ri,r.rc); return {a:a,r:r,s:s,niv:rsgNivel(s),ajust:!!V.riesgo[a.k]&&(V.riesgo[a.k].ri!==a.ri||V.riesgo[a.k].rc!==a.rc)}; }); }
+function vistaRiesgos(){
+ var I=ici(), V=v3(), M=ICI_VAR[iciVar()]||{}, ed=iciEditable(), D=rsgDatos(), E=v3Errores(), dis=ed?'':' disabled';
+ var nA=D.filter(function(x){ return x.s>=5; }).length, conR=D.filter(function(x){ return String(x.r.resp||'').trim(); }).length;
+ var h=cabModulo('rsg','<p class="vista-sub">Análisis estratégico y evaluación de riesgos del estudio, conforme a ISO 14064-3:2019. Es un bloque propio y está vinculado al informe interno '+esc(I.codigo||'')+': lo que se decide aquí aparece en su sección «Análisis estratégico y riesgos» y define las pruebas de verificación.</p>');
+ h+='<div class="rsg-vinc"><span><b>'+esc(M.pest||'Informe interno')+'</b> · '+esc(I.codigo||'')+' · estado '+esc((ICI_EST||{})[I.flujo.estado]||I.flujo.estado)+'</span>'+(ed?'':'<span class="rsg-ro">El informe está en revisión o aprobado: el análisis queda de solo lectura.</span>')+'<button type="button" class="mini" data-vista="ici" data-rsgir="ici-v3riesgos">Ver en el informe</button></div>';
+ h+='<div class="rsg-kpi">'+
+  '<div><span>Áreas analizadas</span><b>'+D.length+'</b><small>propuestas con los datos del estudio</small></div>'+
+  '<div class="'+(nA?'av':'')+'"><span>Riesgo alto o crítico</span><b>'+nA+'</b><small>exigen pruebas con muestra amplia</small></div>'+
+  '<div class="'+(conR<D.length?'av':'ok')+'"><span>Con respuesta escrita</span><b>'+conR+' de '+D.length+'</b><small>'+(conR<D.length?'faltan respuestas':'análisis completo')+'</small></div>'+
+  '<div><span>Pruebas planificadas</span><b>'+V.pruebas.length+'</b><small>materialidad '+fmt(v3Mat(),1)+' % de '+esc(E.base.que||'la cifra')+'</small></div></div>';
+ /* mapa de riesgos */
+ var cel={}; D.forEach(function(x){ (cel[x.r.ri+'|'+x.r.rc]=cel[x.r.ri+'|'+x.r.rc]||[]).push(x); });
+ h+='<div class="tarjeta"><h3>Mapa de riesgos <small>riesgo inherente frente a riesgo de control</small></h3><div class="cuerpo"><div class="rsg-mapa">'+
+  '<div class="rsg-eje"></div>'+['bajo','medio','alto'].map(function(c){ return '<div class="rsg-eje">Control '+c+'</div>'; }).join('');
+ ['alto','medio','bajo'].forEach(function(ri){ h+='<div class="rsg-eje rsg-eje-v">Inherente '+ri+'</div>';
+  ['bajo','medio','alto'].forEach(function(rc){ var s=rsgPunt(ri,rc), n=rsgNivel(s), L=cel[ri+'|'+rc]||[];
+   h+='<div class="rsg-c '+n[1]+'" data-rsgc="'+ri+'|'+rc+'"><small>'+n[0]+' · '+rsgMuestra(s)+'</small>'+L.map(function(x){ return '<span class="rsg-chip'+(x.ajust?' aj':'')+'"'+(ed?' draggable="true" data-rsgk="'+esc(x.a.k)+'" title="Arrástrela para cambiar sus riesgos"':'')+'>'+esc(x.a.et)+'</span>'; }).join('')+'</div>'; }); });
+ h+='</div><p class="pista">Cada área se ubica por sus dos riesgos. El color va del verde, donde basta revisar, al rojo, donde el error importante es más probable y la muestra es más grande.'+(ed?' Arrastre un área a otra casilla para cambiar sus riesgos; el cambio queda en el informe y en la bitácora.':'')+'</p></div></div>';
+ /* evaluación por área */
+ var sel=function(path,val){ return '<select data-v3="'+path+'"'+dis+'>'+Object.keys(V3_RIESGO).map(function(k){ return '<option value="'+k+'"'+(val===k?' selected':'')+'>'+V3_RIESGO[k]+'</option>'; }).join('')+'</select>'; };
+ h+='<div class="tarjeta"><h3>Evaluación por área</h3><div class="cuerpo"><div class="cx-tabla"><table class="tg rsg-tab"><thead><tr><th>Área</th><th>Dato del estudio</th><th>Riesgo inherente</th><th>Riesgo de control</th><th>Nivel y muestra</th><th>Respuesta de la verificación</th></tr></thead><tbody>'+
+  (D.length?D.map(function(x){ var k=esc(x.a.k); return '<tr><td><b>'+esc(x.a.et)+'</b>'+(x.ajust?'<br><small class="rsg-ajt">ajustado por el equipo; propuesto '+V3_RIESGO[x.a.ri].toLowerCase()+' y '+V3_RIESGO[x.a.rc].toLowerCase()+'</small>':'')+'</td><td>'+esc(x.a.dato)+'</td><td>'+sel('riesgo.'+k+'.ri',x.r.ri)+'</td><td>'+sel('riesgo.'+k+'.rc',x.r.rc)+'</td><td><span class="rsg-niv '+x.niv[1]+'">'+x.niv[0]+'</span><br><small>'+rsgMuestra(x.s)+'</small></td><td><textarea rows="2" data-v3="riesgo.'+k+'.resp" placeholder="prueba o revisión que responde a este riesgo"'+dis+'>'+esc(x.r.resp||'')+'</textarea></td></tr>'; }).join(''):'<tr><td colspan="6">Todavía no hay datos para analizar.</td></tr>')+
+  '</tbody></table></div></div></div>';
+ /* cómo se calcula */
+ h+='<details class="rsg-metodo"><summary>Cómo calcula ARRAIGO el riesgo</summary><div class="cuerpo"><ol>'+
+  '<li><b>Áreas.</b> En la huella y en el inventario, las fuentes de mayor peso; en la ISO 14064-2, la medición de campo, la especie, las ecuaciones, el muestreo, la ubicación y los descuentos; en la neutralidad, además, los créditos, el balance, las reducciones, las remociones y la declaración.</li>'+
+  '<li><b>Riesgo inherente.</b> Por el peso del área: alto si es el 20 % o más de la cifra declarada, medio del 5 al 20 % y bajo por debajo del 5 %. En la biomasa y la neutralidad, por la naturaleza del área.</li>'+
+  '<li><b>Riesgo de control.</b> Por la solidez de los controles: en la huella, la calidad del dato de la matriz de significancia; en la biomasa, las alertas graves de campo; en la neutralidad, los créditos que no cumplen, las reducciones sin evidencia y la falta de ajuste conservador.</li>'+
+  '<li><b>Nivel y muestra.</b> Se suman los dos riesgos (bajo 1, medio 2, alto 3). Con 6 la muestra es del 30 %, mínimo 10; con 5, del 20 %, mínimo 8; con 4, del 10 %, mínimo 5; con 3, del 5 %, mínimo 3; con 2 no se prueba. La muestra se elige al azar con semilla registrada y el error se proyecta a la población y se compara con la materialidad.</li></ol>'+
+  '<p class="pista">El equipo puede cambiar cualquier riesgo; la propuesta de ARRAIGO queda a la vista para el verificador.</p></div></details>';
+ /* pruebas vinculadas */
+ h+='<div class="tarjeta"><h3>Pruebas que responden a los riesgos <small>se ejecutan en el informe interno</small></h3><div class="cuerpo">'+
+  (V.pruebas.length?'<table class="tg"><thead><tr><th>N.º</th><th>Prueba</th><th>Área</th><th>Muestra</th><th>Resultado</th></tr></thead><tbody>'+V.pruebas.map(function(p,i){ var res='pendiente'; try{ res=v3ResP(p); }catch(e){} return '<tr><td>'+(i+1)+'</td><td>'+esc(p.prueba||'')+'</td><td>'+esc(p.area||'')+'</td><td>'+esc(p.sel?(p.sel.it.length+' de '+p.sel.N):(p.muestra||''))+'</td><td>'+esc(V3_RES[res]||res)+'</td></tr>'; }).join('')+'</tbody></table>':'<p class="pista">Todavía no hay pruebas planificadas. Al proponerlas, ARRAIGO arma una prueba por cada área que no sea de riesgo mínimo.</p>')+
+  '<div class="acciones">'+(ed?'<button type="button" class="primario" data-v3act="proponer">'+(V.pruebas.length?'Volver a proponer las pruebas con los riesgos':'Proponer las pruebas con los riesgos')+'</button>':'')+'<button type="button" data-vista="ici" data-rsgir="ici-v3pruebas">Ejecutar las pruebas en el informe</button></div></div></div>';
+ return h; }
+document.addEventListener('click',function(ev){ var b=ev.target.closest&&ev.target.closest('[data-rsgir]'); if(!b)return; var id=b.dataset.rsgir; setTimeout(function(){ try{ if(typeof iciIr==='function')iciIr(id); else { var e=document.getElementById(id); if(e)e.scrollIntoView({block:'start'}); } }catch(e){} },350); });
+document.addEventListener('dragstart',function(ev){ var c=ev.target.closest&&ev.target.closest('[data-rsgk]'); if(!c)return; ev.dataTransfer.setData('text/plain','rsg:'+c.dataset.rsgk); ev.dataTransfer.effectAllowed='move'; c.classList.add('sx-arrastra'); });
+document.addEventListener('dragover',function(ev){ var d=ev.target.closest&&ev.target.closest('[data-rsgc]'); if(!d)return; ev.preventDefault(); document.querySelectorAll('.sx-sobre').forEach(function(x){ if(x!==d)x.classList.remove('sx-sobre'); }); d.classList.add('sx-sobre'); });
+document.addEventListener('drop',function(ev){ var d=ev.target.closest&&ev.target.closest('[data-rsgc]'); if(!d)return; ev.preventDefault(); var v=ev.dataTransfer.getData('text/plain'); if(v.indexOf('rsg:')!==0||!iciEditable())return;
+ var k=v.slice(4), q=d.dataset.rsgc.split('|'), V=v3(), R=V.riesgo[k]=V.riesgo[k]||{}, ant=(R.ri||'')+' y '+(R.rc||''); R.ri=q[0]; R.rc=q[1];
+ iciGuardar('verificación ISO 14064-3 · riesgos del área '+k,ant,q[0]+' y '+q[1]); pintar(); });
 function iciEditable(){ return puedeEditar()&&ici().flujo.estado==='BORRADOR'; }
 function iciFirma(){ return {nombre:quienEdita(),fecha:new Date().toISOString()}; }
 function iciLogo(){ var lg=logoOrg(); if(lg)return lg; var o=perV('razon')||S.perfil.organizacion||''; if(/cafico/i.test(o))return location.origin+'/marca/cafico.png'; return ''; }
@@ -33450,6 +33517,7 @@ var NAV_GRUPOS=[
   ['dsh','Dashboard',['dsh','evo']],
   ['calc','Calculadora',['calc']],
   ['sig','Intensidad y significancia',['sig']],
+  ['rsg','Análisis de riesgos',['rsg']],
   ['ici','Informe interno de control',['ici']],
   ['inf','Informe ISO 14067',['inf']],
   ['rep14','Informe ISO 14064-1',['rep']],
@@ -33473,6 +33541,7 @@ var NAV_GRUPOS_INV=[
  ['Resultados',[
   ['dsh','Dashboard',['dsh']],
   ['invcat','Inventario por categoría',['invcat']],
+  ['rsg','Análisis de riesgos',['rsg']],
   ['ici','Informe interno de control',['ici']],
   ['rep14','Informe ISO 14064-1',['rep']],
   ['ver','Verificación externa',['ver','con']]]],
@@ -33531,7 +33600,7 @@ ICO.b_map='<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/
 ICO.b_tab='<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>';
 ICO.b_cal='<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>';
 function navBioLev(){ var n={}; try{ var Q=bioLevParcelas(); n.lev=String(Q.length); n.par=String(Q.filter(bioLevCerrada).length); var g=bioLevAlertas().filter(function(a){ return a.n==='r'; }).length; n.cal=g?String(g):''; }catch(e){}
- return navBioLevItems(n)+'<button type="button" data-vista="ici" style="--mod:var(--s2)"'+(vista==='ici'?' aria-current="page"':'')+'><span class="nv-ico">'+svgIco('b_ici')+'</span><span class="nv-txt">Informe interno de control</span><span class="nv-num"></span></button>'; }
+ return navBioLevItems(n)+'<button type="button" data-vista="rsg" style="--mod:var(--s2)"'+(vista==='rsg'?' aria-current="page"':'')+'><span class="nv-ico">'+svgIco('rsg')+'</span><span class="nv-txt">Análisis de riesgos</span><span class="nv-num"></span></button>'+'<button type="button" data-vista="ici" style="--mod:var(--s2)"'+(vista==='ici'?' aria-current="page"':'')+'><span class="nv-ico">'+svgIco('b_ici')+'</span><span class="nv-txt">Informe interno de control</span><span class="nv-num"></span></button>'; }
 ICO.b_ici='<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h5"/><path d="M9 16l2 2 4-4"/>';
 function navBioLevItems(n){
  return NAV_BIO_LEV.map(function(x){ var act=vista==='bio'&&BIO.tab===x[0];
@@ -38095,6 +38164,7 @@ function pintarBase(){
  else if(vista==='sig')$('v-sig').innerHTML=vistaSignificancia();
  else if(vista==='ici')$('v-ici').innerHTML=vistaInformeInterno();
  else if(vista==='neu')$('v-neu').innerHTML=vistaNeu();
+ else if(vista==='rsg')$('v-rsg').innerHTML=vistaRiesgos();
  else if(vista==='fot')$('v-fot').innerHTML=vistaFotos();
  else if(vista==='ing')$('v-ing').innerHTML=vistaIngreso();
  else if(vista==='per')$('v-per').innerHTML=vistaPerfil();
