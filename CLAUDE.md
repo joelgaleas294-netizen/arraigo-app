@@ -269,3 +269,12 @@ como borrador y no declara conformidad.
   borrosos (`body.conf-pend`, salvo confidencialidad, Sistema de gestión y proyectos) y una franja (`confFranja`, llamada
   en cada `pintar`) ofrece «Leer y firmar el acuerdo». La constancia firmada trae «Cerrar y volver a ARRAIGO».
   Prueba: `pruebas/confidencialidad.cjs`.
+
+## Combustión estacionaria frente a móvil (15/12/2026, pedido de Joel Galeas)
+- El diésel y la gasolina de bombas y plantas generadoras son combustión estacionaria (IPCC 2006, vol. 2, cap. 2) y van en
+  su propio renglón: organización `diesel_gen` y `gasolina_gen` (cuadro 2.3: CH₄ 3 y N₂O 0,6 kg/TJ); fincas
+  `diesel_est_finca` y `gasolina_est_finca` (cuadro 2.5: CH₄ 10 y N₂O 0,6 kg/TJ). Vehículos (`diesel_org`, `gasolina_org`,
+  cuadros 3.2.1 y 3.2.2) y maquinaria móvil de finca (`diesel_finca`, `gasolina_finca`, cuadro 3.3.1) siguen aparte.
+- Los clasificadores (`SINON_REN`, `CAP_CLAVES`) revisan primero lo estacionario (generador, planta eléctrica, motobomba,
+  bomba con combustible). `anomaliasRaw` avisa cuando una factura de un renglón móvil dice bomba o planta generadora, y la
+  carga de tablas lo marca en la fila (no bloquea). Prueba: `pruebas/combustion-estacionaria.cjs`.
