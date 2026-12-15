@@ -191,3 +191,12 @@ como borrador y no declara conformidad.
   de árbol (crecimiento, pérdida, ingreso). Contabilizable: límite inferior al 90 % de los pares válidos (boleta revisada,
   parcela 2026 cerrada, al menos medio año), nunca negativo (`abRemocion`). Se informa aparte, sin restarse.
 - Prueba: `pruebas/anio-base-2025.cjs`.
+- Límites de campo en la Medición 2026 (15/12/2026): más de 400 cm de circunferencia, más de 35 m o menos de 1,3 m de altura
+  no se guardan sin justificación escrita (`t.justMedida`, bitácora); la Calidad marca en rojo el árbol que pesa más de la
+  mitad de su parcela.
+- Constancia interna de remociones (`cirHTML`, `cirEmitir`, `cirDocHTML`, en «Remedición y remoción»): remoción
+  contabilizable por ha por la superficie de sombra, menos la reserva por reversión (20 % por defecto), y registro de uso
+  (neutralidad, terceros, sin asignar). Se guarda en `S.perfil.remConst` del estudio ISO 14064-2; la neutralidad la trae
+  con `neuTraerConstancia` (pestaña Remociones) y avisa si la cifra está escrita a mano sin constancia.
+- Las funciones de este módulo no pueden llamarse como las del año base del inventario (`abGuardar`, `abTraer`…): por eso
+  la de las boletas es `a25Guardar`.

@@ -32572,7 +32572,8 @@ function neuVHuella(){ var N=neu(), B=neuBalance(), H=B.H;
   '<p class="pista">El ajuste aumenta la huella por compensar según la incertidumbre del estudio; así no se compensa de menos. Si el estudio aún tiene facturas pendientes, la huella subirá al completarlas.</p>'+
   '<div class="acciones"><button type="button" data-vista="'+(neuEsOrg()?'dsh':'inf')+'">'+(neuEsOrg()?'Ver los resultados del estudio':'Abrir el informe ISO 14067')+'</button></div>'); }
 function neuRemociones(){ var N=neu(), otro=null; try{ otro=pryOtroPrograma(); }catch(e){}
- return neuCab('Remociones · ISO 14064-2')+neuQue('Las remociones de la sombra del cafetal se miden en el estudio ISO 14064-2 de la misma empresa, con parcelas permanentes. Aquí solo se registra la cifra del período para informarla.','ISO 14064-2:2019; ISO 14068:2026, cláusula 10.2, aumento de remociones.','Cuantificar el aumento de remociones con su incertidumbre y su riesgo de reversión, sin contarlo dos veces.')+
+ return neuCab('Remociones · ISO 14064-2')+neuQue('Las remociones de la sombra del cafetal se miden en el estudio ISO 14064-2 de la misma empresa, con parcelas permanentes. Aquí se registra la cifra del período, tomada de la constancia interna de remociones que emite ese estudio.','ISO 14064-2:2019; ISO 14068:2026, cláusula 10.2, aumento de remociones.','Cuantificar el aumento de remociones con su incertidumbre y su riesgo de reversión, sin contarlo dos veces.')+
+  neuTarjeta('Constancia que respalda la cifra','documento interno',neuConstHTML())+
   neuTarjeta('Remociones del período','se informan aparte',
   '<div class="campos">'+campo('Estudio ISO 14064-2 (código)','neu.estudioBio','text',N.estudioBio||(otro&&otro.tipo==='biomasa'?otro.codigo:''))+campo('Remociones del período, t CO₂e','neu.remPeriodo','number',N.remPeriodo)+campo('Existencias de referencia, t CO₂e','neu.existencias','number',N.existencias)+'</div>'+
   '<div class="campos">'+campoArea('Origen de la cifra y riesgo de reversión','neu.remNota',N.remNota||'')+'</div>'+
@@ -36376,31 +36377,31 @@ function abFormHTML(q,ed){ abPrep(q); var E=abEstados(), e=E[q.estado||'tabuland
  return h; }
 function abTotHTML(q){ var C=abCalcQ(q).T, n=(q.individuos||[]).length, av=0; (q.individuos||[]).forEach(function(t){ if(abAvisos(q,t).length)av++; });
  return '<b>'+C.n+' árboles completos</b> de '+n+' renglones · '+fmt(C.t,3)+' t CO₂e en la parcela · <b>'+fmt(C.n?C.t*C.fha:0,2)+' t CO₂e/ha</b> (parcela de '+fmt(nv(q.superficie)||900,0)+' m²)'+(av?' · '+av+' renglones con aviso':''); }
-function abGuardar(q,que,de,a){ q.modif=new Date().toISOString(); marcar('parcelas/'+q.id); guardarLocal(); if(que)try{ anotar('dato','Año base 2025 · '+que,de==null?'':String(de).slice(0,120),a==null?'':String(a).slice(0,120),q.codigo||''); }catch(e){} }
-function abReabrirSiHace(q){ if(q.estado==='revisada'||q.estado==='tabulada'){ var ant=q.estado; q.estado='tabulando'; q.revisor=''; q.revisadaEl=''; abGuardar(q,'corrección después de '+(ant==='revisada'?'la revisión':'tabular'),ant,'borrador'); return true; } return false; }
+function a25Guardar(q,que,de,a){ q.modif=new Date().toISOString(); marcar('parcelas/'+q.id); guardarLocal(); if(que)try{ anotar('dato','Año base 2025 · '+que,de==null?'':String(de).slice(0,120),a==null?'':String(a).slice(0,120),q.codigo||''); }catch(e){} }
+function abReabrirSiHace(q){ if(q.estado==='revisada'||q.estado==='tabulada'){ var ant=q.estado; q.estado='tabulando'; q.revisor=''; q.revisadaEl=''; a25Guardar(q,'corrección después de '+(ant==='revisada'?'la revisión':'tabular'),ant,'borrador'); return true; } return false; }
 function abNueva(){ S.ab25=S.ab25||[]; var q={id:uid('ab25'),ab25:true,codigo:'',fecha:'',superficie:'900',medida:'circ',estado:'tabulando',tabulador:quienEdita(),individuos:[],creada:new Date().toISOString()};
- for(var i=1;i<=10;i++)q.individuos.push({placa:String(i),clase:'I0'}); S.ab25.push(q); AB.abId=q.id; abGuardar(q,'boleta nueva','',''); }
+ for(var i=1;i<=10;i++)q.individuos.push({placa:String(i),clase:'I0'}); S.ab25.push(q); AB.abId=q.id; a25Guardar(q,'boleta nueva','',''); }
 document.addEventListener('click',function(ev){ var b=ev.target.closest&&ev.target.closest('[data-ab]'); if(!b)return; var a=b.getAttribute('data-ab'), q=abQ();
  if(a==='abrir'){ AB.abId=b.getAttribute('data-id'); AB.borrar=''; AB.borrarFila=-1; pintar(); window.scrollTo(0,0); return; }
  if(a==='lista'){ AB.abId=''; AB.borrar=''; AB.borrarFila=-1; pintar(); return; }
  if(!puedeEditar())return;
  if(a==='nueva'){ abNueva(); pintar(); window.scrollTo(0,0); setTimeout(function(){ var e=$('ab-codigo'); if(e)e.focus(); },60); return; }
  if(!q)return;
- if(a==='fila'){ var n=+b.getAttribute('data-n')||1, mx=0; q.individuos.forEach(function(x){ var k=parseInt(x.placa,10); if(k>mx)mx=k; }); for(var i=1;i<=n;i++)q.individuos.push({placa:String(mx+i),clase:'I0'}); abGuardar(q); pintar(); return; }
- if(a==='quitar'){ var k=+b.getAttribute('data-i'); if(AB.borrarFila!==k){ AB.borrarFila=k; pintar(); return; } var t=q.individuos[k]; q.individuos.splice(k,1); AB.borrarFila=-1; abReabrirSiHace(q); abGuardar(q,'renglón quitado',t?(t.placa+' '+(t.nombre||'')):'',''); pintar(); return; }
- if(a==='vincular'){ q.vinc=b.getAttribute('data-v'); abGuardar(q,'vinculada con la parcela 2026','',(abLev(q.vinc)||{}).codigo||''); pintar(); return; }
+ if(a==='fila'){ var n=+b.getAttribute('data-n')||1, mx=0; q.individuos.forEach(function(x){ var k=parseInt(x.placa,10); if(k>mx)mx=k; }); for(var i=1;i<=n;i++)q.individuos.push({placa:String(mx+i),clase:'I0'}); a25Guardar(q); pintar(); return; }
+ if(a==='quitar'){ var k=+b.getAttribute('data-i'); if(AB.borrarFila!==k){ AB.borrarFila=k; pintar(); return; } var t=q.individuos[k]; q.individuos.splice(k,1); AB.borrarFila=-1; abReabrirSiHace(q); a25Guardar(q,'renglón quitado',t?(t.placa+' '+(t.nombre||'')):'',''); pintar(); return; }
+ if(a==='vincular'){ q.vinc=b.getAttribute('data-v'); a25Guardar(q,'vinculada con la parcela 2026','',(abLev(q.vinc)||{}).codigo||''); pintar(); return; }
  if(a==='tabulada'){ var falta=[]; if(!String(q.codigo||'').trim())falta.push('el código'); if(!q.fecha)falta.push('la fecha'); if(!(nv(q.superficie)>0))falta.push('la superficie'); if(!abArboles(q).length)falta.push('al menos un árbol completo');
-  if(falta.length){ msg('Falta '+falta.join(', ')); return; } q.estado='tabulada'; q.tabulador=q.tabulador||quienEdita(); q.tabuladaEl=hoy(); abGuardar(q,'tabulada','borrador','tabulada'); pintar(); msg('Parcela '+q.codigo+' tabulada · falta la revisión contra la boleta'); return; }
+  if(falta.length){ msg('Falta '+falta.join(', ')); return; } q.estado='tabulada'; q.tabulador=q.tabulador||quienEdita(); q.tabuladaEl=hoy(); a25Guardar(q,'tabulada','borrador','tabulada'); pintar(); msg('Parcela '+q.codigo+' tabulada · falta la revisión contra la boleta'); return; }
  if(a==='revisada'){ var yo=quienEdita(); if(normTxt(yo)===normTxt(q.tabulador||'')){ msg('La revisión la hace una persona distinta de quien tabuló ('+q.tabulador+')'); return; }
-  q.estado='revisada'; q.revisor=yo; q.revisadaEl=hoy(); abGuardar(q,'revisada contra la boleta','tabulada','revisada'); pintar(); return; }
- if(a==='reabrir'){ var ant=q.estado; q.estado='tabulando'; q.revisor=''; q.revisadaEl=''; abGuardar(q,'vuelve a borrador',ant,'borrador'); pintar(); return; }
- if(a==='borrar'){ if(AB.borrar!==q.id){ AB.borrar=q.id; pintar(); return; } q.borrada=true; q.borradaEl=new Date().toISOString(); abGuardar(q,'parcela eliminada',q.codigo,''); AB.abId=''; AB.borrar=''; pintar(); return; }
+  q.estado='revisada'; q.revisor=yo; q.revisadaEl=hoy(); a25Guardar(q,'revisada contra la boleta','tabulada','revisada'); pintar(); return; }
+ if(a==='reabrir'){ var ant=q.estado; q.estado='tabulando'; q.revisor=''; q.revisadaEl=''; a25Guardar(q,'vuelve a borrador',ant,'borrador'); pintar(); return; }
+ if(a==='borrar'){ if(AB.borrar!==q.id){ AB.borrar=q.id; pintar(); return; } q.borrada=true; q.borradaEl=new Date().toISOString(); a25Guardar(q,'parcela eliminada',q.codigo,''); AB.abId=''; AB.borrar=''; pintar(); return; }
 });
 document.addEventListener('change',function(ev){ var t=ev.target; if(!t||!t.getAttribute)return; var q=abQ(); if(!q||!puedeEditar())return;
  var kf=t.getAttribute('data-abf'), kt=t.getAttribute('data-abt'), v=String(t.value||'').trim().slice(0,200);
- if(kf){ var ant=q[kf]; if(String(ant||'')===v)return; q[kf]=v; var reab=(['superficie','medida','fecha'].indexOf(kf)>=0)&&abReabrirSiHace(q); abGuardar(q,'dato de la boleta · '+kf,ant,v); if(reab||['medida','superficie','vinc','fecha','productor','aldea'].indexOf(kf)>=0)pintar(); return; }
+ if(kf){ var ant=q[kf]; if(String(ant||'')===v)return; q[kf]=v; var reab=(['superficie','medida','fecha'].indexOf(kf)>=0)&&abReabrirSiHace(q); a25Guardar(q,'dato de la boleta · '+kf,ant,v); if(reab||['medida','superficie','vinc','fecha','productor','aldea'].indexOf(kf)>=0)pintar(); return; }
  if(kt){ var i=+t.getAttribute('data-i'), r=q.individuos[i]; if(!r)return; var ant2=r[kt]; if(String(ant2||'')===v)return; r[kt]=v; var reab2=abReabrirSiHace(q); abPrep(q);
-  if(q.estado!=='tabulando'||reab2)abGuardar(q,'árbol '+(r.placa||i+1)+' · '+kt,ant2,v); else abGuardar(q);
+  if(q.estado!=='tabulando'||reab2)a25Guardar(q,'árbol '+(r.placa||i+1)+' · '+kt,ant2,v); else a25Guardar(q);
   if(reab2){ pintar(); return; }
   var l=$('ab-l'+i); if(l)l.innerHTML=abFilaLectura(q,r); var to=$('ab-tot'); if(to)to.innerHTML=abTotHTML(q);
   if(kt==='placa')(q.individuos||[]).forEach(function(x,j){ var lj=$('ab-l'+j); if(lj&&j!==i)lj.innerHTML=abFilaLectura(q,x); }); }
@@ -36421,8 +36422,77 @@ function abVistaRmd(){ var R=abRemocion(), E=R.E, A=abStats();
  h+=bioTar('Remoción del período',bioTablaH(['Concepto','Valor'],est.map(function(x,i){ return i===est.length-1?['<b>'+x[0]+'</b>','<b>'+x[1]+'</b>']:x; })),
   E.n<2?'Hacen falta al menos dos pares válidos para calcular el intervalo.':(E.u!=null&&E.u>bioMetaU()?'La incertidumbre pasa la meta de ± '+fmt(bioMetaU(),0)+' %: conviene remedir más parcelas del año base.':''));
  var S1=A.S, S2=bioLevStats().S;
+ h+=cirHTML();
  h+=bioTar('Comparación de existencias medias (referencia)',bioTablaH(['Medición','Parcelas','Media, t CO₂e/ha','Límite inferior al 90 %'],[['Año base 2025',String(S1.n),bioF(S1.m,2),bioF(S1.li,2)],['Medición 2026',String(S2.n),bioF(S2.m,2),bioF(S2.li,2)]]),'Sirve de contraste. La remoción se calcula con los pares de la misma parcela, que es más precisa que restar dos promedios de parcelas distintas.');
  return h; }
+/* ---------- Constancia interna de remociones (15/12/2026, pedido de Joel Galeas) ----------
+   Documento que respalda, ante el verificador y ante el estudio de neutralidad, que la remoción existe: sale de los pares
+   año base 2025 y remedición 2026 (abRemocion), la lleva a toneladas del proyecto con la superficie declarada, descuenta
+   una reserva por riesgo de reversión y registra a qué se asigna, para que nunca se cuente dos veces. Se guarda en el
+   perfil del estudio ISO 14064-2 (S.perfil.remConst); el estudio de neutralidad la lee de ahí. Es medición propia: no es
+   un crédito de carbono ni se resta de ninguna huella. */
+function cirLista(){ var P=S.perfil=S.perfil||{}; P.remConst=P.remConst||[]; return P.remConst; }
+function cirBorr(){ var P=S.perfil=S.perfil||{}; var f=pryActual()||{}; P.remBorr=P.remBorr||{}; var B=P.remBorr;
+ if(B.ha==null||B.ha==='')B.ha=numDe(f.bioArea)>0?String(numDe(f.bioArea)):''; if(B.reserva==null||B.reserva==='')B.reserva='20'; return B; }
+function cirVigente(L){ L=L||cirLista(); var v=L.filter(function(c){ return !c.anulada; }); return v.length?v[v.length-1]:null; }
+function cirCalc(){ var R=abRemocion(), B=cirBorr(), ha=numDe(B.ha), res=Math.min(100,Math.max(0,numDe(B.reserva)||0)), E=R.E;
+ var tAnio=R.cont!=null&&ha>0?R.cont*ha:null, reserva=tAnio!=null?tAnio*res/100:null, neta=tAnio!=null?tAnio-reserva:null, aN=numDe(B.neu)||0, aT=numDe(B.terceros)||0;
+ return {R:R,E:E,ha:ha,res:res,tAnio:tAnio,reserva:reserva,neta:neta,aN:aN,aT:aT,libre:neta!=null?neta-aN-aT:null}; }
+function cirFaltas(C){ var F=[]; if((C.E.n||0)<2)F.push('al menos dos pares válidos de año base y remedición'); if(!(C.ha>0))F.push('la superficie de sombra del proyecto, en hectáreas');
+ if(C.neta!=null&&C.aN+C.aT>C.neta+1e-9)F.push('que lo asignado no pase de la remoción neta ('+fmt(C.neta,2)+' t CO₂e)'); return F; }
+function cirCampo(et,k,v,ph){ var ed=puedeEditar()?'':' disabled'; return '<div class="campo"><label for="cir-'+k+'">'+et+'</label><input id="cir-'+k+'" type="text" inputmode="decimal" data-cir="'+k+'" value="'+esc(v==null?'':v)+'"'+(ph?' placeholder="'+esc(ph)+'"':'')+ed+'></div>'; }
+function cirHTML(){ var C=cirCalc(), B=cirBorr(), L=cirLista(), ed=puedeEditar(), F=cirFaltas(C), vig=cirVigente(L);
+ var h='<div class="campos">'+cirCampo('Superficie de sombra del proyecto, ha','ha',B.ha)+cirCampo('Reserva por riesgo de reversión, %','reserva',B.reserva)+cirCampo('Asignada a la neutralidad, t CO₂e','neu',B.neu,'0')+cirCampo('Asignada a terceros, t CO₂e','terceros',B.terceros,'0')+'</div>'+
+  '<div class="campos"><div class="campo ancho"><label for="cir-destino">A quién se asigna lo de terceros (cliente, programa, comprador)</label><input id="cir-destino" type="text" data-cir="destino" value="'+esc(B.destino||'')+'"'+(ed?'':' disabled')+'></div></div>';
+ h+=bioTablaH(['Concepto','Valor'],[['Remoción contabilizable por hectárea',C.R.cont!=null?fmt(C.R.cont,2)+' t CO₂e/ha/año':'—'],['Remoción del período en el proyecto',C.tAnio!=null?fmt(C.tAnio,2)+' t CO₂e/año':'—'],
+  ['Reserva por riesgo de reversión ('+fmt(C.res,0)+' %)',C.reserva!=null?fmt(C.reserva,2)+' t CO₂e':'—'],['<b>Remoción neta disponible</b>','<b>'+(C.neta!=null?fmt(C.neta,2)+' t CO₂e':'—')+'</b>'],
+  ['Asignada a la neutralidad',fmt(C.aN,2)+' t CO₂e'],['Asignada a terceros',fmt(C.aT,2)+' t CO₂e'+(B.destino?' · '+esc(B.destino):'')],['Sin asignar',C.libre!=null?fmt(C.libre,2)+' t CO₂e':'—']]);
+ h+=F.length?'<p class="pista">Para emitir la constancia falta '+esc(F.join(', '))+'.</p>':'';
+ if(ed)h+='<div class="bio-acc"><button type="button" class="primario" data-cir-a="emitir"'+(F.length?' disabled':'')+'>Emitir la constancia</button></div>';
+ if(L.length)h+='<div class="tabla-scroll"><table class="tabla m26-t"><thead><tr><th>Código</th><th>Fecha</th><th class="n">Neta, t CO₂e</th><th class="n">A la neutralidad</th><th>Estado</th><th></th></tr></thead><tbody>'+
+  L.map(function(c,i){ return '<tr><td><b>'+esc(c.codigo)+'</b></td><td>'+esc(fechaCorta(c.fecha))+'<br><small>'+esc(c.emitidaPor||'')+'</small></td><td class="n">'+fmt(c.neta,2)+'</td><td class="n">'+fmt(c.aN,2)+'</td><td>'+(c.anulada?'<span class="bio-e a">Anulada</span><br><small>'+esc(c.motivo||'')+'</small>':(vig===c?'<span class="bio-e ok">Vigente</span>':'<span class="bio-e v">Reemplazada</span>'))+'</td>'+
+   '<td><button type="button" class="mini" data-cir-a="ver" data-i="'+i+'">Ver e imprimir</button>'+(ed&&!c.anulada?' <button type="button" class="mini peligro" data-cir-a="anular" data-i="'+i+'">'+(AB.cirAnular===i?'Toque otra vez para anularla':'Anular')+'</button>':'')+'</td></tr>'; }).join('')+'</tbody></table></div>';
+ return bioTar('Constancia interna de remociones',h,'La constancia congela las cifras del día en que se emite. El estudio de neutralidad toma la vigente; si cambian los datos, se emite una nueva y la anterior queda reemplazada.'); }
+function cirEmitir(){ var C=cirCalc(), F=cirFaltas(C); if(F.length){ msg('Falta '+F.join(', ')); return; } var f=pryActual()||{}, L=cirLista(), B=cirBorr();
+ var c={codigo:'CIR-'+(f.codigo||'BIO')+'-'+String(L.length+1).padStart(2,'0'),fecha:hoy(),emitidaPor:quienEdita(),estudio:f.codigo||'',estudioId:PRY,
+  pares:C.R.V.map(function(p){ return {base:p.q.codigo,boleta:p.q.boleta||'',rem26:p.q2.codigo,f1:p.q.fecha,f2:abFecha26(p.q2),anios:p.anios,e1:p.e1,e2:p.e2,rem:p.rem,revisor:p.q.revisor||''}; }),
+  n:C.E.n,m:C.E.m,sd:C.E.sd,li:C.E.li,ls:C.E.ls,u:C.E.u,cont:C.R.cont,ha:C.ha,res:C.res,tAnio:C.tAnio,reserva:C.reserva,neta:C.neta,aN:C.aN,aT:C.aT,destino:B.destino||'',libre:C.libre};
+ L.push(c); marcar('org/perfil'); guardarLocal(); try{ anotar('dato','Constancia interna de remociones emitida',c.codigo,fmt(c.neta,2)+' t CO₂e netas, '+fmt(c.aN,2)+' a la neutralidad',''); }catch(e){} msg('Constancia '+c.codigo+' emitida'); pintar(); }
+function cirDocHTML(c){ var f=fmt, T='Constancia interna de remociones de la sombra', tab=function(cab,filas){ return '<table><thead><tr>'+cab.map(function(x){ return '<th>'+x+'</th>'; }).join('')+'</tr></thead><tbody>'+filas.map(function(r){ return '<tr>'+r.map(function(x,i){ return '<td'+(i&&/^[\d−\-.,\s%]+$/.test(String(x).replace(/<[^>]+>/g,''))?' class="n"':'')+'>'+x+'</td>'; }).join('')+'</tr>'; }).join('')+'</tbody></table>'; };
+ var css='body{font-family:"Times New Roman",Times,serif;color:#000;font-size:12pt;line-height:1.5;margin:0}main{max-width:180mm;margin:0 auto}p{text-align:justify}h1{font-size:16pt;margin:10pt 0 4pt}h2{font-size:12pt;margin:16pt 0 6pt}'+
+  '.mb-hoja{width:100%;border-collapse:collapse}.mb-hoja>thead>tr>td,.mb-hoja>tfoot>tr>td,.mb-hoja>tbody>tr>td{border:0;padding:0}@media print{.mb-hoja>thead{display:table-header-group}.mb-hoja>tfoot{display:table-footer-group}}@media screen{.mb-hoja{max-width:180mm;margin:12px auto}}'+isoCSS()+
+  'table{border-collapse:collapse;width:100%;margin:6pt 0;font:10.5pt "Times New Roman",Times,serif}th,td{border:1pt solid #000;padding:3pt 5pt;text-align:left;vertical-align:top}td.n{text-align:right}.fir td{height:46pt;vertical-align:bottom}';
+ var cuerpo='<h1>'+T+'</h1><p>Código '+esc(c.codigo)+', emitida el '+esc(fechaCorta(c.fecha))+' por '+esc(c.emitidaPor)+(c.anulada?'. <b>Anulada</b> el '+esc(fechaCorta(c.anuladaEl||''))+': '+esc(c.motivo||''):'')+'.</p>'+
+  '<h2>1. Objeto</h2><p>Esta constancia deja registro de la remoción de dióxido de carbono que la sombra de los cafetales logró entre la medición del año base 2025 y la remedición de 2026, dentro del estudio '+esc(c.estudio)+' del Programa ARRAIGO, cuantificado según ISO 14064-2:2019. Indica además a qué se asigna esa remoción, para que no se cuente dos veces.</p>'+
+  '<h2>2. Parcelas que la sustentan</h2><p>Se usaron '+c.pares.length+' parcelas permanentes medidas en las dos fechas. Cada boleta del año base fue tabulada y revisada contra el papel por una persona distinta de quien la tabuló, y cada parcela de 2026 estaba cerrada.</p>'+
+  tab(['Año base (boleta)','Remedición','Fechas','Años','2025, t CO₂e/ha','2026, t CO₂e/ha','Remoción, t CO₂e/ha/año'],c.pares.map(function(p){ return [esc(p.base)+(p.boleta?' ('+esc(p.boleta)+')':''),esc(p.rem26),esc(fechaCorta(p.f1))+' a '+esc(fechaCorta(p.f2)),f(p.anios,2),f(p.e1,2),f(p.e2,2),f(p.rem,2)]; }))+
+  '<h2>3. Resultado estadístico</h2>'+tab(['Concepto','Valor'],[['Pares válidos',String(c.n)],['Remoción media, t CO₂e/ha/año',f(c.m,2)],['Desviación estándar',f(c.sd,2)],['Intervalo al 90 %',f(c.li,2)+' a '+f(c.ls,2)],['Incertidumbre',c.u!=null?f(c.u,1)+' %':'—'],['Remoción contabilizable (límite inferior, nunca negativa), t CO₂e/ha/año',f(c.cont,2)]])+
+  '<h2>4. Remoción del período en el proyecto</h2>'+tab(['Concepto','Valor'],[['Superficie de sombra del proyecto',f(c.ha,2)+' ha'],['Remoción del período',f(c.tAnio,2)+' t CO₂e/año'],['Reserva por riesgo de reversión ('+f(c.res,0)+' %)',f(c.reserva,2)+' t CO₂e/año'],['Remoción neta disponible',f(c.neta,2)+' t CO₂e/año']])+
+  '<h2>5. Registro de uso</h2>'+tab(['Destino','t CO₂e/año'],[['Neutralidad de carbono de la organización (ISO 14068)',f(c.aN,2)],['Terceros'+(c.destino?': '+esc(c.destino):''),f(c.aT,2)],['Sin asignar',f(c.libre,2)]])+
+  '<h2>6. Condiciones</h2><p>La cifra es una medición propia de la organización y no ha sido evaluada por un organismo de verificación independiente. No es un crédito de carbono ni puede venderse o transferirse como tal. Se informa aparte y no se resta de la huella de carbono de ningún producto ni del inventario de la organización. Una misma tonelada no puede asignarse a más de un destino; si los datos cambian, esta constancia se reemplaza por una nueva.</p>'+
+  '<h2>7. Firmas</h2><table class="fir"><tr><th>Elaboró</th><th>Revisó</th><th>Aprobó</th></tr><tr><td>'+esc(c.emitidaPor)+'</td><td></td><td></td></tr></table>';
+ return '<!doctype html><html lang="es"><head><meta charset="utf-8"><title>'+esc(c.codigo)+'</title><style>'+css+'</style></head><body><table class="mb-hoja"><thead><tr><td>'+isoCabHTML({titulo:T,codigo:c.codigo,version:'01',vigencia:fechaDMA(c.fecha)})+'</td></tr></thead><tfoot><tr><td>'+isoPieHTML(esc(c.estudio)+'.')+'</td></tr></tfoot><tbody><tr><td><main>'+cuerpo+'</main></td></tr></tbody></table><script>setTimeout(function(){ print(); },400);<\/script></body></html>'; }
+document.addEventListener('change',function(ev){ var t=ev.target; if(!t||!t.getAttribute)return; var k=t.getAttribute('data-cir'); if(!k||!puedeEditar())return; var B=cirBorr(), ant=B[k]; B[k]=String(t.value||'').trim().slice(0,160); if(ant===B[k])return; marcar('org/perfil'); guardarLocal(); pintar(); });
+document.addEventListener('click',function(ev){ var b=ev.target.closest&&ev.target.closest('[data-cir-a]'); if(!b)return; var a=b.getAttribute('data-cir-a'), L=cirLista(), i=+b.getAttribute('data-i');
+ if(a==='ver'){ var c=L[i]; if(!c)return; var w=window.open(URL.createObjectURL(new Blob([cirDocHTML(c)],{type:'text/html'})),'_blank'); if(!w)msg('Permita las ventanas emergentes para ver la constancia'); return; }
+ if(!puedeEditar())return;
+ if(a==='emitir'){ cirEmitir(); return; }
+ if(a==='anular'){ if(AB.cirAnular!==i){ AB.cirAnular=i; pintar(); return; } var c2=L[i]; if(!c2)return; c2.anulada=true; c2.anuladaEl=hoy(); c2.anuladaPor=quienEdita(); c2.motivo='Anulada por '+quienEdita(); AB.cirAnular=null; marcar('org/perfil'); guardarLocal(); try{ anotar('dato','Constancia interna de remociones anulada',c2.codigo,'',''); }catch(e){} pintar(); }
+});
+/* Lado de la neutralidad: trae la constancia vigente del estudio ISO 14064-2 de la misma empresa */
+async function neuTraerConstancia(){ var otro=null; try{ otro=pryOtroPrograma(); }catch(e){} if(!otro||otro.tipo!=='biomasa'){ msg('No hay un estudio ISO 14064-2 de la misma empresa'); return; }
+ var L=null; try{ var d=db&&await db.doc('org/'+otro.id).get(); L=d&&d.exists&&d.data&&d.data.perfil&&d.data.perfil.remConst; }catch(e){}
+ if(!L){ try{ var loc=JSON.parse(localStorage.getItem(claveLS(otro.id))||'null'); L=loc&&loc.perfil&&loc.perfil.remConst; }catch(e){} }
+ var c=cirVigente(L||[]); if(!c){ msg('El estudio '+otro.codigo+' todavía no tiene una constancia de remociones vigente'); return; }
+ var N=neu(), ant=N.remPeriodo; N.remConst={codigo:c.codigo,fecha:c.fecha,estudio:c.estudio,neta:c.neta,aN:c.aN,aT:c.aT,cont:c.cont,ha:c.ha,res:c.res,u:c.u,n:c.n,traida:hoy(),por:quienEdita()};
+ N.estudioBio=c.estudio; N.remPeriodo=String(Math.round(c.aN*100)/100);
+ N.remNota='Cifra tomada de la constancia interna '+c.codigo+' del '+fechaCorta(c.fecha)+': remoción neta de '+fmt(c.neta,2)+' t CO₂e, después de una reserva del '+fmt(c.res,0)+' % por riesgo de reversión; de ella se asignan '+fmt(c.aN,2)+' t CO₂e a la neutralidad. Se informa aparte y no se resta de la huella.';
+ marcar('gestion/ici'); guardarLocal(); try{ anotar('dato','Remociones tomadas de la constancia '+c.codigo,ant||'',N.remPeriodo,''); }catch(e){} msg('Constancia '+c.codigo+' vinculada'); pintar(); }
+function neuConstHTML(){ var N=neu(), c=N.remConst, ed=puedeEditar();
+ if(c)return '<p>Cifra respaldada por la <b>constancia interna '+esc(c.codigo)+'</b> del estudio '+esc(c.estudio)+', emitida el '+esc(fechaCorta(c.fecha))+': '+c.n+' parcelas remedidas, remoción contabilizable de '+fmt(c.cont,2)+' t CO₂e/ha/año en '+fmt(c.ha,2)+' ha, reserva del '+fmt(c.res,0)+' %, remoción neta de '+fmt(c.neta,2)+' t CO₂e y '+fmt(c.aN,2)+' t CO₂e asignadas a la neutralidad.</p>'+(numDe(N.remPeriodo)!==Math.round(c.aN*100)/100?'<p class="aviso">La cifra del período no coincide con la constancia. Vuelva a traerla o corrija la cifra.</p>':'')+
+  (ed?'<div class="acciones"><button type="button" class="mini" data-neu-const="1">Traer de nuevo la constancia vigente</button></div>':'');
+ return (numDe(N.remPeriodo)>0?'<p class="aviso">La cifra de remociones está escrita a mano y no tiene constancia que la respalde: un verificador no podría aceptarla.</p>':'<p>Todavía no hay constancia vinculada.</p>')+(ed?'<div class="acciones"><button type="button" class="primario" data-neu-const="1">Traer la constancia vigente del estudio ISO 14064-2</button></div>':''); }
+document.addEventListener('click',function(ev){ var b=ev.target.closest&&ev.target.closest('[data-neu-const]'); if(!b)return; if(!puedeEditar())return; neuTraerConstancia(); });
 function bioLevTitulo(){ var x=null; for(var i=0;i<NAV_BIO_LEV.length;i++)if(NAV_BIO_LEV[i][0]===BIO.tab)x=NAV_BIO_LEV[i]; return x?'<div class="m26-sec-tit"><span>'+svgIco(x[2])+'</span><b>'+esc(x[1])+'</b></div>':''; }
 function bioLevVacio(t){ return '<div class="m26-card m26-vac"><b>Todavía sin datos</b><p>'+t+'</p></div>'; }
 function bioEsNum(c){ return /^[−\-±+]?\s?[\d.,]+(\s?%)?$|^—$/.test(String(c).replace(/<[^>]+>/g,'').trim()); }
@@ -36487,6 +36557,8 @@ function bioLevAlertas(){
    if(c.D>120)ad('a','Árbol '+esc(t.placa||'?')+': DAP de '+fmt(c.D,1)+' cm, confirmar la medida');
    if(!c.hEst&&(c.H>40||c.H<1.3))ad('a','Árbol '+esc(t.placa||'?')+': altura de '+fmt(c.H,1)+' m, confirmar la medida');
    var k=String(t.placa||''); if(k){ if(pl[k])ad('r','Placa '+esc(k)+' repetida en la parcela'); pl[k]=1; } });
+  /* Un solo árbol que pesa más de la mitad de la parcela: casi siempre es una medida mal anotada */
+  if(n>1&&P.T.t>0)P.A.forEach(function(a){ var w=a.c.t/P.T.t; if(w>0.5)ad('r','Árbol '+esc(a.t.placa||'?')+' ('+esc(a.t.nombre||'')+') pesa el '+fmt(w*100,0)+' % de la parcela: '+fmt(a.c.t,2)+' t CO₂e con DAP de '+fmt(a.c.D,1)+' cm y '+fmt(a.c.H,1)+' m. Confirme la medida'+(a.t.justMedida?' (justificada: '+esc(String(a.t.justMedida).slice(0,80))+')':'')); });
   if(sinEsp)ad('a',plural(sinEsp,'árbol','árboles')+' sin especie del catálogo: se calcula con la ecuación general');
   if(hEst)ad('a',plural(hEst,'árbol','árboles')+' sin altura medida: se usa la altura estimada');
  });
@@ -36676,7 +36748,7 @@ function bioLevArbolHTML(q,t,ed){
  h+='<label for="bio-cap">Circunferencia a 1,30 m · desde '+fmt(bioCapMin(),1)+' cm (DAP '+fmt(bioUmbral(),0)+' cm)</label><div class="bio-in"><input id="bio-cap" type="text" inputmode="decimal" value="'+esc(capV)+'" autocomplete="off"><span>cm</span></div>'+
   '<div class="bio-dapf" id="bio-dapc">'+bioDapFormula(capV)+'</div>'+
   '<label for="bio-alt">Altura</label><div class="bio-in"><input id="bio-alt" type="text" inputmode="decimal" value="'+esc(altV)+'" autocomplete="off"><span>m</span></div>'+(ed?bioHmHTML('bio-alt',q.id+'|'+BIO.i):'');
- if(BIO.aviso)h+='<p class="bio-alerta">'+esc(BIO.aviso)+' <button type="button" class="mini" data-bio="lev-forzar">Guardar igual</button></p>';
+ if(BIO.aviso)h+='<div class="bio-alerta"><p>'+esc(BIO.aviso)+'</p><label for="lev-just">Justificación de la medida (obligatoria para guardarla así)</label><textarea id="lev-just" rows="2" placeholder="Por ejemplo: ceiba vieja, medida dos veces con cinta">'+esc(BIO.levJust||'')+'</textarea><button type="button" class="mini" data-bio="lev-forzar">Guardar con la justificación</button></div>';
  var cl=BIO.clase||t.clase||'I0';
  h+=bioLevIntHTML(BIO.levNom!=null?BIO.levNom:(t.nombre||''),cl);
 
@@ -36695,12 +36767,16 @@ function bioLevGuardarArbol(forzar,sig){
  if(!(H>0)){ msg('Escriba la altura'); return; }
  var D=Math.round(C/Math.PI*10)/10, Uu=bioUmbral();
 if(bioBajoUmbral(C)){ msg('DAP de '+fmt(D,1)+' cm: menor de '+fmt(Uu,0)+' cm, este árbol no se registra'); bioUmbralMarcar(); var ic=$('bio-cap'); if(ic)ic.focus(); return; }
- if(!forzar&&C>950){ BIO.aviso='Una circunferencia de '+fmt(C,1)+' cm (DAP de '+fmt(D,1)+' cm) está fuera de lo común. Revise la medida; si está bien, toque «Guardar igual».'; pintar(); return; }
- if(!forzar&&(H<1.3||H>45)){ BIO.aviso='Una altura de '+fmt(H,1)+' m está fuera de lo común para un árbol de sombra. Revise la lectura; si está bien, toque «Guardar igual».'; pintar(); return; }
+ /* Límites de campo (15/12/2026, pedido de Joel Galeas): más de 400 cm de circunferencia (DAP de 127 cm) o más de 35 m de altura
+    no se guardan sin una justificación escrita, que queda en el árbol y en la bitácora */
+ var fuera=[]; if(C>400)fuera.push('una circunferencia de '+fmt(C,1)+' cm (DAP de '+fmt(D,1)+' cm)'); if(H>35||H<1.3)fuera.push('una altura de '+fmt(H,1)+' m');
+ var just=String(($('lev-just')||{}).value||'').trim(); BIO.levJust=just;
+ if(fuera.length&&(!forzar||just.length<10)){ BIO.aviso=(forzar?'Escriba una justificación de al menos 10 letras. ':'')+'El árbol tiene '+fuera.join(' y ')+', fuera de lo común para un árbol de sombra. Revise la boleta o vuelva a medir; si la medida es correcta, explique por qué.'; pintar(); return; }
  var e=bioEspecieDe(nom);
  t.placa=pl; t.nombre=nom; t.especie=e?e[1]:''; t.grupo=e?e[2]:'A'; t.grupoSinEspecie=!e; t.rho=e?String(e[3]):''; t.cap=String(C); t.dap=String(D); t.altura=String(H); t.medidaCon='circunferencia';
+ if(fuera.length){ t.justMedida=just; t.justPor=quienEdita(); t.justEl=new Date().toISOString(); try{ anotar('dato','Medida fuera de lo común justificada',fuera.join(' y '),just.slice(0,120),q.codigo+' · árbol '+pl); }catch(e){} } else { delete t.justMedida; delete t.justPor; delete t.justEl; }
  t.altMetodo=bioHmMetodo(q.id+'|'+BIO.i,H); t.caso='normal'; t.estrato='sombra'; t.clase=BIO.clase||t.clase||'I0'; t.cohorte='Medición 2026'; t.fecha=hoy(); t.medidor=tecnico()||quienEdita(); if(!t.token)t.token=tokenArbol(q,BIO.i); delete t.pendiente;
- BIO.clase=''; BIO.aviso=''; BIO.tmp=''; BIO.tmpH=''; BIO.levPlaca=null; BIO.levNom=null; BIO.levBorrar=null;
+ BIO.clase=''; BIO.aviso=''; BIO.levJust=''; BIO.tmp=''; BIO.tmpH=''; BIO.levPlaca=null; BIO.levNom=null; BIO.levBorrar=null;
  bioLevSync(q); marcar('parcelas/'+q.id); limpiarMemo(); guardarLocal(); var Ub=umbralDe(t); msg('Árbol '+pl+' guardado'+(Ub>0&&D<Ub?' · DAP bajo el umbral de '+fmt(Ub,0)+' cm: se registra, no suma a la existencia':'')+(e?'':' · nombre fuera del catálogo: se calcula con la densidad de la especie no identificada'));
  if(sig){ bioLevNuevoArbol(q); } else { BIO.levArbol=false; } pintar();
 }
@@ -40353,7 +40429,7 @@ window.__nucleo=(function(){ var O={
  sgUrl:function(r){return sgUrl(r);},
  grupoDeNombre:function(n){ var G=bioGrupoDeNombre(n); return {g:G.g,conocido:G.conocido,esp:G.e?G.e[1]:''}; },
  especieDe:function(n){ return bioEspecieDe(n); },
- usuarioPrueba:function(u){ if(SES)SES.usuario=u; },
+ usuarioPrueba:function(u){ if(SES)SES.usuario=u; }, cirDoc:function(c){ return cirDocHTML(c); },
  abStats:function(){ var A=abStats(); return {n:A.Q.length,rev:A.rev,m:A.S.m,li:A.S.li}; }, abRemocion:function(){ var R=abRemocion(); return {pares:R.P.length,validos:R.V.length,m:R.E.m,li:R.E.li,cont:R.cont,u:R.E.u,rem:R.P.map(function(p){ return p.rem; }),D:R.P.map(function(p){ return p.D; })}; },
  pintar:function(){return pintar();}};
  var W={}; for(var k in O){ (function(k){ var f=O[k];
