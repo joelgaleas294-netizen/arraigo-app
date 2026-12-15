@@ -303,3 +303,10 @@ como borrador y no declara conformidad.
   cálculo, tablero, panel, declaración al cliente, figura del límite, memoria, Excel de la calculadora y del verificador,
   informe interno h67 y taller de exclusiones por etapa o por procesos (`catCab`, `catCol`, `etiquetaFuente`, `TALLER_GRP_HUE`).
   El inventario sigue con sus categorías. Prueba: `pruebas/huella-ciclo-vida.cjs`.
+
+## Regla de categoría de producto declarada (15/12/2026, pedido de Joel Galeas)
+- En «Estudio ISO 14067», tarjeta 8, se elige la RCP adoptada (`PCR_CAT`, `pcrSel`): PCR 2025:03 Alimentos y bebidas del
+  International EPD System (por defecto), INTE/RCP 01:2020 Café verde de Costa Rica, otra (nombre, programa y vigencia) o
+  ninguna; referencia complementaria (`pcrComp`, por defecto la INTE/RCP 01:2020), justificación (ISO 14067, 6.2) y
+  desviaciones. Va al informe ISO 14067, apartado 3.6 (7.3 s), y a la narrativa `nPCR` con `pcrBloques`/`pcrTexto`.
+  La opción antigua «Se adoptó…» se lee como «otra». Prueba: `pruebas/pcr-declarada.cjs`.

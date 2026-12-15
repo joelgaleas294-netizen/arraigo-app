@@ -8533,6 +8533,8 @@ document.addEventListener('change',function(ev){
   setTimeout(function(){ if(vista==='ver')pintar(); },30);
  if(t&&t.dataset&&t.dataset.ruta&&/^(prod|cred|verif|comp)\./.test(t.dataset.ruta))
   setTimeout(function(){ if(vista==='ver')pintar(); },30);
+ if(t&&t.dataset&&/^prod\.(pcr_id|pcr_comp|pcr)$/.test(t.dataset.ruta||''))
+  setTimeout(function(){ if(vista==='hcp')pintar(); },30);
  if(!esCampoDeDatos(t))return;
  var antes=VALOR_PREVIO.has(t)?VALOR_PREVIO.get(t):'';
  var ahora=(t.type==='checkbox')?(t.checked?'sí':'no'):t.value;
@@ -9006,7 +9008,7 @@ function narrDefecto(k,C){
   case 'nObjetivo': return 'El estudio cuantifica la huella de carbono del café verde oro de '+org+' en sus presentaciones de exportación ('+nomP+'), puestas en el puerto de destino en '+nomD+'. Se realiza para informar a los compradores la huella de cada presentación con su incertidumbre, comparar el efecto del empaque y de la ruta marítima, e identificar las etapas donde la reducción tiene mayor efecto. No se elabora para hacer afirmaciones comparativas públicas frente a productos de otras organizaciones.';
   case 'nAudiencia': return 'El informe se dirige a los compradores de café de '+org+', a su gerencia y al organismo que, en su caso, verifique el estudio. Se entrega en versión completa a esas partes; cualquier comunicación abreviada debe citar la unidad declarada, el límite del sistema, el intervalo de confianza y la condición de medición propia.';
   case 'nProducto': return 'Café verde oro de exportación producido por las fincas de '+org+', beneficiado en húmedo, secado y trillado en sus instalaciones, y despachado desde Puerto Cortés. Las presentaciones difieren solo en el empaque: '+pres.map(function(x){ return String(x.nom||'').toLowerCase()+' ('+(x.mat||[]).map(function(m){return ((MAT_EMP[m.m]||{}).nom||'').toLowerCase()+' de '+fmt(nv(m.kg),3)+' kg';}).join(', ')+')'; }).join('; ')+'.';
-  case 'nPCR': return 'No existe una regla de categoría de producto publicada y vigente para café verde que la organización haya adoptado; el estudio sigue directamente ISO 14067:2018 y, para las etapas agrícolas, las Directrices del IPCC 2006 con su Refinamiento de 2019. Si el comprador exige una regla de categoría de producto, el estudio debe revisarse frente a ella antes de comunicarse.';
+  case 'nPCR': return pcrTexto();
   case 'nPeriodo': return 'Los datos corresponden al ciclo '+ciclo+'. La producción, los insumos, los combustibles y la electricidad son los registrados en ese período; las masas de empaque y las distancias marítimas son las vigentes en las exportaciones del ciclo.';
   case 'nDatos': return 'Datos primarios: producción del ciclo, insumos aplicados en las fincas, combustibles, electricidad y refrigerantes del beneficio y la bodega, kilómetros de transporte terrestre a puerto, masa de los empaques y rutas de exportación. Datos secundarios: factores de emisión de la biblioteca del programa, cada uno con su fuente, año, nivel y estado de cotejo (apartado de datos y calidad).';
   case 'nElectricidad': return 'La electricidad de la red se cuantifica con el factor promedio de la red del país del ciclo, publicado por la autoridad nacional, sin certificados de atributos. Si la organización adquiere certificados o genera energía propia, se declara aparte y no se descuenta sin evidencia.';
@@ -29732,6 +29734,67 @@ function hcpArea(et,k,ayuda,filas,sug){
   '<textarea id="c-prod.'+k+'" data-ruta="prod.'+k+'" rows="'+(filas||3)+'" spellcheck="true" lang="es"'+bloq('prod.'+k)+'>'+esc(v)+'</textarea>'+
   (sug&&puedeEditar()&&!String(v).trim()?'<button type="button" class="mini" data-hcp-sug="'+esc(k)+'">Usar el texto base</button>':'')+'</div>';
 }
+/* Regla de categoría de producto (ISO 14067:2018, 6.2 y 7.3 s). Pedido de Joel Galeas, 15/12/2026: la RCP queda declarada. */
+var PCR_CAT={
+ pcr2503:{nom:'PCR 2025:03 Productos alimenticios y bebidas, versión 1.0.1',op:'International EPD System (EPD International AB), conforme a ISO 14025',vig:'Publicada el 06/11/2025, vigente hasta el 14/07/2030',
+  alc:'Productos alimenticios y bebidas; define el café verde como el grano crudo de la planta de café e incluye reglas de asignación propias para café verde (anexos II y III)',
+  reglas:['Unidad declarada de 1 kg de producto, sin empaque.','En cultivos asociados (café con banano, frutales u otros cultivos de renta bajo la sombra) se asigna en este orden: subdivisión con datos primarios, estimación del fertilizante aplicado a cada cultivo, tablas de absorción de nitrógeno de los anexos y, al final, asignación económica. Si el otro cultivo no figura en las tablas o hay más de uno, todo se asigna al café; la asignación por masa no se usa para el café.']},
+ inte0120:{nom:'INTE/RCP 01:2020 Regla de categoría de producto. Café verde',op:'Programa Nacional de Etiquetado Ambiental de Costa Rica (MINAE, INTECO), bajo INTE B12:2017 para declaraciones tipo III',vig:'Norma nacional de Costa Rica; no es obligatoria fuera de ese programa',
+  alc:'Café verde de exportación; desarrollada por el Tecnológico de Costa Rica con el ICAFE a partir del ciclo de vida del café costarricense',
+  reglas:['Resultados expresados por kilogramo de café verde exportado.']},
+ otra:{nom:'',op:'',vig:'',alc:'',reglas:[]},
+ ninguna:{nom:'',op:'',vig:'',alc:'',reglas:[]}
+};
+var PCR_OPC=[['pcr2503','PCR 2025:03 Alimentos y bebidas (International EPD System)'],['inte0120','INTE/RCP 01:2020 Café verde (Costa Rica)'],['otra','Otra regla de categoría de producto'],['ninguna','Ninguna: el estudio sigue solo ISO 14067']];
+var PCR_COMP=[['inte0120','INTE/RCP 01:2020 Café verde (Costa Rica)'],['pcr2503','PCR 2025:03 Alimentos y bebidas (International EPD System)'],['','Ninguna']];
+function pcrSel(){ /* valor vigente, con migración de la opción antigua sí o no */
+ var v=pv('pcr_id');
+ if(v&&PCR_CAT[v]) return v;
+ if(pv('pcr')==='Se adoptó una regla de categoría de producto') return 'otra';
+ return 'pcr2503';
+}
+function pcrComp(){ var P=S.prod||{}; if(P.pcr_comp==null) return pcrSel()==='pcr2503'?'inte0120':''; return P.pcr_comp; }
+function pcrNombre(id){ return id==='otra'?pv('pcr_nombre','[nombre y versión pendientes]'):(PCR_CAT[id]||{}).nom||''; }
+function pcrJustBase(){
+ var id=pcrSel();
+ if(id==='pcr2503') return 'Se adopta la PCR 2025:03 porque está vigente, pertenece a un programa internacional de declaraciones conforme a ISO 14025 y cubre expresamente el café verde, con reglas propias para repartir las emisiones cuando el café se cultiva junto con otros cultivos bajo sombra. La INTE/RCP 01:2020 de Costa Rica se usa como referencia regional complementaria por tratarse del mismo producto y de un sistema de producción comparable en Centroamérica; no es de cumplimiento obligatorio fuera de su programa nacional.';
+ if(id==='inte0120') return 'Se adopta la INTE/RCP 01:2020 por ser la regla publicada para café verde en Centroamérica, con un sistema de producción comparable al del estudio. Se reconoce que es una norma nacional de Costa Rica y que su uso fuera de ese programa es voluntario.';
+ if(id==='ninguna') return 'No se adopta una regla de categoría de producto porque el comprador no la exige y el estudio no se usará para comparaciones públicas; se siguen directamente ISO 14067:2018 y las Directrices del IPCC 2006 con su Refinamiento de 2019.';
+ return '';
+}
+function pcrDesvBase(){
+ var u=pv('unidad','quintal de café oro');
+ return /kg|kilogramo/i.test(u)?'Sin desviaciones declaradas respecto a la regla adoptada.':'La unidad del estudio es '+u+'; para la comparación con la regla adoptada el resultado se expresa también por kilogramo de café verde.';
+}
+function pcrFaltan(){ var f=[], id=pcrSel(); if(id==='otra'&&!pv('pcr_nombre')) f.push('nombre y versión de la regla de categoría de producto'); if(id==='otra'&&!pv('pcr_operador')) f.push('programa u operador de la regla'); return f; }
+function pcrBloques(){ /* párrafos para los informes */
+ var id=pcrSel(), C=PCR_CAT[id]||{}, comp=pcrComp(), B=[];
+ if(id==='ninguna'){ B.push({p:'No se adoptó una regla de categoría de producto (RCP) ni otros requisitos complementarios. '+pv('pcr_justif',pcrJustBase())}); return B; }
+ B.push({p:'El estudio aplica la regla de categoría de producto '+pcrNombre(id)+(id==='otra'?(pv('pcr_operador')?', del programa '+pv('pcr_operador'):''):', del '+C.op)+'. '+(id==='otra'?pv('pcr_vigencia',''):(C.vig+'.'))});
+ if(C.alc) B.push({p:'Alcance de la regla: '+C.alc+'.'});
+ if((C.reglas||[]).length) B.push({p:'Requisitos de la regla aplicados en el estudio: '+C.reglas.join(' ')});
+ if(comp&&comp!==id&&PCR_CAT[comp]) B.push({p:'Referencia complementaria: '+PCR_CAT[comp].nom+', del '+PCR_CAT[comp].op+'. '+PCR_CAT[comp].vig+'.'});
+ B.push({p:'Justificación de la elección (ISO 14067:2018, apartado 6.2): '+pv('pcr_justif',pcrJustBase())});
+ B.push({p:'Desviaciones respecto a la regla: '+pv('pcr_desv',pcrDesvBase())});
+ return B;
+}
+function pcrTexto(){ return pcrBloques().map(function(b){return b.p;}).join(' '); }
+function pcrCamposHTML(){
+ var id=pcrSel(), comp=pcrComp(), dis=bloq('prod.pcr_id');
+ var sel=function(k,ops,v){ return '<select id="c-prod.'+k+'" data-ruta="prod.'+k+'"'+bloq('prod.'+k)+'>'+ops.map(function(o){return '<option value="'+esc(o[0])+'"'+(o[0]===v?' selected':'')+'>'+esc(o[1])+'</option>';}).join('')+'</select>'; };
+ var h='<div class="campo ancho"><label for="c-prod.pcr_id">Regla de categoría de producto adoptada (ISO 14067, 6.2)</label>'+sel('pcr_id',PCR_OPC,id)+'</div>';
+ if(id==='otra') h+=hcpTx('pcr_nombre',['Nombre y versión de la regla',''])+hcpTx('pcr_operador',['Programa u operador',''])+hcpTx('pcr_vigencia',['Vigencia','']);
+ else if(id!=='ninguna'){ var C=PCR_CAT[id]; h+='<div class="campo ancho"><span class="pista">'+esc(C.op)+'. '+esc(C.vig)+'.</span></div>'; }
+ if(id!=='ninguna'&&id!=='otra') h+='<div class="campo ancho"><label for="c-prod.pcr_comp">Referencia complementaria</label>'+sel('pcr_comp',PCR_COMP.filter(function(o){return o[0]!==id;}),comp)+'</div>';
+ h+=hcpAreaPcr('Justificación de la elección','pcr_justif',pcrJustBase());
+ if(id!=='ninguna') h+=hcpAreaPcr('Desviaciones respecto a la regla','pcr_desv',pcrDesvBase());
+ return h;
+}
+function hcpAreaPcr(et,k,base){
+ var v=pv(k);
+ return '<div class="campo ancho"><label for="c-prod.'+k+'">'+esc(et)+'</label><span class="pista">Si queda vacío, el informe usa: '+esc(base)+'</span>'+
+  '<textarea id="c-prod.'+k+'" data-ruta="prod.'+k+'" rows="3" spellcheck="true" lang="es"'+bloq('prod.'+k)+'>'+esc(v)+'</textarea></div>';
+}
 function hcpSel(et,k,ops,def){
  var v=pv(k,def);
  return '<div class="campo"><label for="c-prod.'+k+'">'+esc(et)+'</label><select id="c-prod.'+k+'" data-ruta="prod.'+k+'"'+bloq('prod.'+k)+'>'+
@@ -29837,8 +29900,7 @@ function vistaEstudio(){
   hcpSel('Tratamiento de la electricidad','dat_elec',HCP_OPC.elec,HCP_OPC.elec[0])+
   hcpSel('Cambio directo de uso del suelo','dluc',HCP_OPC.dluc,HCP_OPC.dluc[0])+
   hcpSel('Transporte aéreo','aereo',HCP_OPC.aereo,HCP_OPC.aereo[0])+
-  hcpSel('Regla de categoría de producto (PCR)','pcr',HCP_OPC.pcr,HCP_OPC.pcr[0])+
-  (pv('pcr')===HCP_OPC.pcr[1]?hcpTx('pcr_nombre',['Nombre y versión de la PCR','']):'')+
+  pcrCamposHTML()+
   '</div></div></div>';
  h+='<div class="tarjeta"><h3>9. Revisión, limitaciones y seguimiento <small class="cl">6.3.2 y 8</small></h3><div class="cuerpo"><div class="campos">'+
   hcpSel('Tipo de revisión','rev_tipo',HCP_OPC.rev,HCP_OPC.rev[2])+hcpTx('rev_organismo',['Organismo verificador',''])+
@@ -30123,9 +30185,7 @@ function infSecciones(){
  sec('per','3.5','Período de tiempo','7.3 r)',ok(pv('per_inicio')&&pv('per_fin')),[
   {p:'El resultado representa el período '+(pv('per_inicio')?('del '+fechaLarga(pv('per_inicio'))+' al '+fechaLarga(pv('per_fin'))):'del ciclo '+(S.perfil.ciclo||''))+'. '+pv('per_justif',hcpBase('per_justif'))}
  ],pv('per_inicio')?[]:['fechas del período']);
- sec('pcr','3.6','Reglas de categoría de producto','7.3 s)','cumple',[
-  {p:pv('pcr')===HCP_OPC.pcr[1]?('Se aplicó la regla de categoría de producto '+pv('pcr_nombre','[nombre pendiente]')+'.'):'No se adoptó una regla de categoría de producto (PCR) ni otros requisitos complementarios; el estudio sigue directamente los requisitos de ISO 14067:2018.'}
- ]);
+ sec('pcr','3.6','Reglas de categoría de producto','7.3 s)',pcrFaltan().length?'falta':'cumple',pcrBloques(),pcrFaltan());
  /* 4 · datos */
  var conF=D.regs.length, conc=D.C.filter(function(c){return c.est==='conciliado';}).length;
  sec('dat','4.1','Recolección de datos y fuentes','7.3 d)',D.filas.length?'cumple':'falta',[
@@ -41035,7 +41095,7 @@ window.__central={
 window.__nucleo=(function(){ var O={
  bioParcelaCalc:function(q){ return bioParcelaCalc(q); }, bioExcel:function(){ return bioExcel(); },
  ir:function(v){return ir(v);}, pryActual:function(){return pryActual();}, capPosibleRepetida:function(r){return capPosibleRepetida(r);}, capRepPendientes:function(){return capRepPendientes();}, capRepResolver:function(id,si){return capRepResolver(id,si);}, capSinEvidencia:function(){return capSinEvidencia();}, bioNReq:function(c,m){return bioNReq(c,m);}, fincasN:function(){ return (S.fincas||[]).length+'/bio'+bioFincas().length+'/mod'+!!(S.perfil&&S.perfil.modBio); }, abrirProyecto:function(id){ abrirProyecto(id); pintarNav(); }, cds:function(){return CDS;}, cdsConciliacion:function(){return cdsConciliacion();}, cdsSustentos:function(){return cdsSustentos();}, cdsVerificar:function(){return cdsVerificar();}, cap:function(){return CAP;}, capSubir:function(f){return capSubir(f);}, capConfirmar:function(){return capConfirmar();}, capAnular:function(i,m){return capAnular(i,m);},
- capNormalizar:function(r,c){return capNormalizar(r,c);}, combEst:function(){ var o={}; ['diesel_org','diesel_gen','gasolina_org','gasolina_gen','diesel_finca','diesel_est_finca','gasolina_finca','gasolina_est_finca'].forEach(function(id){ var l=capLinea(/finca/.test(id)?'finca':'org',id); o[id]=l?{et:l.et,f:l.f}:null; });
+ capNormalizar:function(r,c){return capNormalizar(r,c);}, pcrEst:function(){ var d=infSecciones().filter(function(x){return x.id==='pcr';})[0]; return {sel:pcrSel(),comp:pcrComp(),txt:pcrTexto(),est:d?d.est:'',b:d?JSON.stringify(d.b):'',html:pcrCamposHTML()}; }, combEst:function(){ var o={}; ['diesel_org','diesel_gen','gasolina_org','gasolina_gen','diesel_finca','diesel_est_finca','gasolina_finca','gasolina_est_finca'].forEach(function(id){ var l=capLinea(/finca/.test(id)?'finca':'org',id); o[id]=l?{et:l.et,f:l.f}:null; });
   o.sug=['Diesel planta generadora','Gasolina para motobomba','Diesel de vehiculo','Gasolina regular','Diesel para bomba de riego','Bomba de mochila'].map(function(t){ var a=capSugerir(t,'org'), b=capSugerir(t,'finca'); return [t,a,b]; });
   o.ren=[['Diesel planta generadora',false],['Gasolina motobomba',true],['Diesel',false],['Gasolina regular',true]].map(function(x){ var r=renglonQueDiga(x[0],x[1]); return [x[0],r&&r.x&&r.x.l.id]; });
   o.gas=['gasolina_gen','diesel_est_finca','gasolina_est_finca'].map(function(id){ for(var i=0;i<GAS_EXACTO.length;i++)if(GAS_EXACTO[i][0].test(id))return id; return null; });
