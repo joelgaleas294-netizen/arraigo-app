@@ -68,6 +68,9 @@ function servir(p,DB){ return p.route('**/arraigo-app/**', async r=>{ const path
  const [pop]=await Promise.all([ctx.waitForEvent('page'),p.click('#v-ici [data-ici="imprimir"]')]); await pop.waitForLoadState(); await pop.waitForTimeout(600);
  const tp=await pop.evaluate(()=>document.body.innerText); await pop.screenshot({path:'/home/claude/capturas/26-informe-neutralidad-impreso.png'}); await pop.close();
  ch.impreso=/INFORME DE NEUTRALIDAD DE CARBONO/i.test(tp)&&/Informe preparatorio/.test(tp)&&!/Informe interno de control/i.test(tp.split('\n').slice(0,40).join(' '));
+ // 15/12/2026: el análisis de riesgos de la neutralidad incluye sus áreas propias, calculadas con los datos de la ruta
+ const triesgos=await p.evaluate(()=>{ const e=document.getElementById('ici-v3riesgos'); return e?e.textContent:''; });
+ ch.riesgos=/Créditos de carbono: criterios de calidad/.test(triesgos)&&/Balance: huella por compensar/.test(triesgos)&&/1 de 1 créditos cumplen/.test(triesgos);
  // 14/12/2026: el botón Acta funciona siempre; antes de aprobar sale como proyecto de acta en borrador
  const [pa]=await Promise.all([ctx.waitForEvent('page'),p.click('#v-ici [data-ici="acta"]')]); await pa.waitForLoadState(); await pa.waitForTimeout(400);
  const ta=await pa.evaluate(()=>document.body.innerText); await pa.close();

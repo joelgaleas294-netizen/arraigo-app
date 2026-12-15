@@ -32740,6 +32740,14 @@ function v3Areas(){
       {k:'b:ubi',et:'Ubicación de las parcelas y evidencia fotográfica',dato:plural(gr,'alerta grave','alertas graves'),ri:'medio',rc:gr?'alto':'bajo'},
       {k:'b:des',et:'Descuentos por intervención de la sombra',dato:'JJG-ARR-POE-006',ri:'medio',rc:'bajo'}]; }
   if(ICI_VAR[v].neu)A=A.slice(0,4).concat([{k:'n:cred',et:'Créditos de carbono: calidad y retiro en el registro',dato:String(ici().datos.registro||'sin registro declarado'),ri:'alto',rc:'alto'},{k:'n:red',et:'Reducciones declaradas frente al año base',dato:'evidencia de las acciones',ri:'medio',rc:'medio'},{k:'n:decl',et:'Texto y alcance de la declaración',dato:'ISO 14068-1',ri:'alto',rc:'medio'}]);
+  /* 15/12/2026: la neutralidad (n68) suma sus riesgos propios con los datos de su ruta: créditos, reducciones, remociones y declaración */
+  if(v==='n68'){ var N=neu(), BN=neuBalance(), cr=N.cred||[], crOk=cr.filter(neuCredOk).length, red=(N.red||[]), redImp=red.filter(function(r){ return /Implementada/.test(r.estado||''); }), sinEv=red.filter(function(r){ return !String(r.evidencia||'').trim(); }).length;
+   A=A.slice(0,4).concat([
+    {k:'n:cred',et:'Créditos de carbono: criterios de calidad y retiro en el registro',dato:crOk+' de '+cr.length+' créditos cumplen; '+fmt(BN.Cv,2)+' de '+fmt(BN.Ec,2)+' t cubiertas',ri:'alto',rc:!cr.length||crOk<cr.length?'alto':'medio'},
+    {k:'n:bal',et:'Balance: huella por compensar frente a créditos válidos',dato:'diferencia '+fmt(BN.falta,2)+' t; ajuste conservador '+fmt(BN.aj,1)+' %',ri:'alto',rc:BN.aj>0?'medio':'alto'},
+    {k:'n:red',et:'Reducciones declaradas frente al año base',dato:plural(redImp.length,'medida implementada','medidas implementadas')+(sinEv?(', '+plural(sinEv,'sin evidencia','sin evidencia')):''),ri:'medio',rc:sinEv||!red.length?'alto':'medio'},
+    {k:'n:rem',et:'Remociones informadas aparte y existencias fuera del balance',dato:fmt(BN.rem,2)+' t del período',ri:'medio',rc:'bajo'},
+    {k:'n:decl',et:'Texto y alcance de la declaración',dato:'ISO 14068:2026, cláusula 13',ri:'alto',rc:neuDeclarable()?'medio':'alto'}]); }
  }catch(e){}
  return A;
 }
@@ -32755,7 +32763,7 @@ function v3Proponer(){
    else if(a.k==='b:ubi')P.push({prueba:'Verificar coordenadas, precisión del GPS y fotografías de las parcelas',area:a.et,muestra:m});
    else P.push({prueba:'Revisar la aplicación del procedimiento en una muestra',area:a.et,muestra:m}); }
   else if(a.k==='n:cred'){ P.push({prueba:'Verificar en el registro el retiro de cada crédito a nombre de la organización',area:a.et,muestra:'todos los créditos declarados',tipo:'credito',ri:r.ri,rc:r.rc}); }
-  else if(a.k.indexOf('n:')===0){ P.push({prueba:a.k==='n:cred'?'Verificar en el registro el retiro de los créditos a nombre de la organización':(a.k==='n:red'?'Cotejar las reducciones declaradas con el año base y sus evidencias':'Revisar el texto de la declaración contra los requisitos de ISO 14068-1'),area:a.et,muestra:'todos'}); }
+  else if(a.k.indexOf('n:')===0){ P.push({prueba:a.k==='n:red'?'Cotejar las reducciones declaradas con el año base y sus evidencias':(a.k==='n:bal'?'Recalcular el balance: huella por compensar, ajuste por incertidumbre y créditos válidos':(a.k==='n:rem'?'Comprobar que las remociones no se restan y que las existencias no entran al balance':'Revisar el texto de la declaración contra los requisitos de ISO 14068:2026')),area:a.et,muestra:'todos'}); }
   else { P.push({prueba:'Cotejar con su documento una muestra de facturas o registros elegida al azar',area:a.et,muestra:m,tipo:(a.lids&&a.lids.length)?'cotejo':'',lineas:a.lids||[],ri:r.ri,rc:r.rc}); P.push({prueba:'Recalcular las emisiones con el factor, la unidad y el potencial de calentamiento declarados',area:a.et,muestra:'el renglón completo'}); }
  });
  if(v!=='b64'&&!ICI_VAR[v].neu)P.push({prueba:'Revisar el origen, el año y el documento de los factores de emisión (JJG-ARR-POE-007)',area:'Factores de emisión',muestra:'fuentes de magnitud alta'},{prueba:'Comprobar que cada mes del período tenga sus facturas',area:'Integridad del período',muestra:'los 12 meses'});
