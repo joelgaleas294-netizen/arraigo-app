@@ -278,3 +278,8 @@ como borrador y no declara conformidad.
 - Los clasificadores (`SINON_REN`, `CAP_CLAVES`) revisan primero lo estacionario (generador, planta eléctrica, motobomba,
   bomba con combustible). `anomaliasRaw` avisa cuando una factura de un renglón móvil dice bomba o planta generadora, y la
   carga de tablas lo marca en la fila (no bloquea). Prueba: `pruebas/combustion-estacionaria.cjs`.
+- Se informa así (pedido de Joel Galeas): `combTipo(lid)` da el tipo de fuente de la categoría 1 del anexo B (1.1 estacionaria,
+  1.2 móvil, 1.3 procesos, 1.4 fugitivas, 1.5 suelo; `COMB_TIPOS`). Tarjeta «Emisiones directas por tipo de fuente» en
+  «Inventario por categoría» (`invCat1HTML`), tabla en el informe ISO 14064-1 (9.3) y, en el informe ISO 14067, tabla de
+  combustión estacionaria y móvil con el factor usado en la sección 4.1 (`combResumenFilas`). JJG-ARR-POE-008, apartado 7.3,
+  lleva la regla (versión 01, fecha única).
