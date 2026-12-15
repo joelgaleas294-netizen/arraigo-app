@@ -78,6 +78,8 @@ como borrador y no declara conformidad.
 - `pruebas/medicion2026-panel.cjs`, `pruebas/inventario-14064.cjs`, `pruebas/biomasa-informe-14064-2.cjs`, `pruebas/yute-consolidado.cjs` y el resto de
   `pruebas/` se corren con Playwright antes de publicar.
 - Cada publicación sube la versión de caché en `sw.js`.
+- `pruebas/nombres-unicos.cjs` (15/12/2026) falla si dos funciones de nivel superior comparten nombre: la segunda
+  reemplaza a la primera sin aviso. Las cinco repeticiones antiguas están anotadas en la prueba (JJG-ARR-INF-001, brecha 4).
 
 ## Informe interno de control (vista `ici`, 14/12/2026, pedido de Joel Galeas)
 - Existe en los tres estudios, como el informe interno de Origen para Fairtrade u orgánico: criterio por criterio de la
