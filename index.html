@@ -2207,6 +2207,9 @@ table.inv-cad-t{width:100%!important;display:table!important;table-layout:fixed}
 .sgd-menu>div button,.sgd-menu>div label{all:unset;cursor:pointer;padding:7px 10px;border-radius:6px;font-size:13.5px;color:#1d2522;text-transform:none;letter-spacing:0;font-weight:400}.sgd-menu>div button:hover,.sgd-menu>div label:hover{background:#eef3f0}.sgd-menu .peligro-t{color:#a1281c}#v-sgd .sgd-menu>div>button,#v-sgd .sgd-menu>div>label{border:0!important;background:transparent!important;box-shadow:none!important;text-align:left!important;justify-content:flex-start!important;display:block;width:auto;min-height:0;font:inherit;font-size:13.5px}#v-sgd .sgd-menu>div>button:hover,#v-sgd .sgd-menu>div>label:hover{background:#eef3f0!important}#v-sgd .sgd-t td.sgd-acc{width:1%;min-width:210px}#v-sgd .sgd-acc .adj-acc{display:inline-flex;gap:4px;flex-wrap:wrap}
 .sgd-marca{display:inline-block;margin-top:3px;padding:1px 8px;border-radius:10px;background:#fbeee0;color:#7a4a12;font-size:12px}.sgd-marca.ok{background:#e4f1ea;color:#1f5c46}.sgd-file{cursor:pointer}.sgd-agregar{display:inline-block;margin-top:8px;padding:5px 12px;border:1px solid #1f5c46;border-radius:6px;color:#1f5c46;text-transform:none;letter-spacing:0}
 .sgd-edf{background:#f7f9f8;border:1px solid #dbe3de;border-radius:8px;padding:12px}.sgd-apl{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0;font-size:13.5px}.sgd-apl label{display:flex;gap:6px;align-items:center;text-transform:none;letter-spacing:0;font-weight:400}
+#conf-gate .conf-barra{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#fff;border:1px solid #d6ded9;border-radius:8px;padding:8px 12px;margin-bottom:10px;position:sticky;top:0;z-index:2}#conf-gate .conf-barra b{flex:1;font-size:15px}#conf-gate .conf-salir{opacity:.75}
+#conf-franja{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#fff7e6;border:1px solid #e3c27a;border-left:5px solid #c9a227;border-radius:8px;padding:10px 14px;margin:0 0 14px}#conf-franja p{margin:0;flex:1;min-width:260px}
+body.conf-pend:not(.conf-libre) #contenido>section{filter:blur(7px);pointer-events:none;user-select:none}
 #conf-gate{position:fixed;inset:0;z-index:9000;background:#eef2f0;overflow:auto;padding:24px 12px}body.conf-bloq{overflow:hidden}
 .conf-gate-in{max-width:860px;margin:0 auto}.conf-aviso{background:#fff7e6;border:1px solid #e3c27a;border-left:5px solid #c9a227;border-radius:8px;padding:12px 14px;margin-bottom:12px;font-size:15px}
 .conf-tipos{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin:0 0 10px;font-size:14px}.conf-tipos label{white-space:nowrap;width:auto;flex:0 0 auto}.conf-tipos input{width:auto;margin:0}.conf-papel .iso-cab td{border:1px solid #000!important}.conf-papel .iso-cab{margin-bottom:4px}
@@ -15897,15 +15900,27 @@ function confFormHTML(tipo,donde){
   '<div class="conf-firma"><span>Firma (dibújela con el dedo o el ratón)</span><canvas width="560" height="160" data-confcanvas="1" aria-label="Espacio para firmar"></canvas><button type="button" class="mini" data-confact="borrar">Borrar la firma</button></div>'+
   '<label class="conf-acepta"><input type="checkbox" data-cf="acepta"> Leí el acuerdo completo y lo acepto. Entiendo que la firma electrónica registra mi cuenta, la fecha y la hora del servidor y la huella del texto aceptado.</label>'+
   '<p class="conf-err" data-conferr hidden></p>'+
-  '<div class="conf-acc"><button type="button" class="primario" data-confact="firmar" data-tipo="'+tipo+'">Firmar el acuerdo</button>'+(donde==='gate'?'<button type="button" class="mini" data-confact="salir">Cerrar sesión</button>':'<button type="button" class="mini" data-confact="cancelar">Cancelar</button>')+'</div></div></div>';
+  '<div class="conf-acc"><button type="button" class="primario" data-confact="firmar" data-tipo="'+tipo+'">Firmar el acuerdo</button>'+(donde==='gate'?'<button type="button" class="mini" data-confact="volver">Cerrar y volver al panel de ARRAIGO</button>':'<button type="button" class="mini" data-confact="cancelar">Cancelar</button>')+'</div></div></div>';
 }
+/* «Cerrar y volver al panel» (15/12/2026, pedido de Joel Galeas): el acuerdo ya no obliga a cerrar la sesión. Se cierra la
+   ventana del acuerdo y se vuelve al panel de ARRAIGO; mientras no se firme, los datos del estudio siguen ocultos (body.conf-pend)
+   y una franja ofrece firmar. El menú, el cambio de estudio, el Sistema de gestión y la pantalla de confidencialidad siguen
+   disponibles. */
+function confPendiente(){ return confBloquea()&&CONF.pospuesto===PRY; }
+function confFranja(){ var f=document.getElementById('conf-franja'), c=document.getElementById('contenido');
+ if(!confPendiente()){ if(f)f.remove(); document.body.classList.remove('conf-pend'); return; }
+ document.body.classList.add('conf-pend'); document.body.classList.toggle('conf-libre',vista==='conf'||vista==='sgd'||vista==='pry');
+ if(!f&&c){ f=document.createElement('div'); f.id='conf-franja'; f.setAttribute('role','status');
+  f.innerHTML='<p><b>Los datos de este estudio están ocultos hasta que firme el acuerdo de confidencialidad.</b> Puede seguir usando el menú, cambiar de estudio o consultar el Sistema de gestión.</p><div><button type="button" class="primario" data-confact="reabrir">Leer y firmar el acuerdo</button></div>';
+  c.insertBefore(f,c.firstChild); } }
 function confGate(){
  var g=document.getElementById('conf-gate');
- if(!confBloquea()){ if(g){ g.remove(); document.body.classList.remove('conf-bloq'); } return; }
+ if(!confBloquea()||CONF.pospuesto===PRY){ if(g){ g.remove(); document.body.classList.remove('conf-bloq'); } confFranja(); return; }
+ confFranja();
  if(g)return;
  g=document.createElement('div'); g.id='conf-gate'; g.setAttribute('role','dialog'); g.setAttribute('aria-modal','true');
  var t=confTipoPorDefecto();
- g.innerHTML='<div class="conf-gate-in"><div class="conf-aviso"><b>Antes de consultar los datos de este estudio debe firmar el acuerdo de confidencialidad.</b> Es un requisito del programa para toda persona con acceso. Mientras no lo firme, la información del estudio permanece oculta en esta pantalla.</div>'+
+ g.innerHTML='<div class="conf-gate-in"><div class="conf-barra"><b>Acuerdo de confidencialidad y uso de datos</b><button type="button" class="mini" data-confact="volver">Cerrar y volver al panel</button><button type="button" class="mini conf-salir" data-confact="salir">Cerrar sesión</button></div><div class="conf-aviso"><b>Antes de consultar los datos de este estudio debe firmar el acuerdo de confidencialidad.</b> Es un requisito del programa para toda persona con acceso. Mientras no lo firme, la información del estudio permanece oculta en esta pantalla.</div>'+
   '<div class="conf-tipos">Firmo como: '+['usuario','verificador'].map(function(k){ return '<label><input type="radio" name="conf-tipo" data-conftipo="'+k+'"'+(k===t?' checked':'')+'> '+esc(CONF_TIPOS[k])+'</label>'; }).join(' ')+'</div>'+
   '<div data-confcuerpo>'+confFormHTML(t,'gate')+'</div></div>';
  document.body.appendChild(g); document.body.classList.add('conf-bloq'); confCanvasPrep(g);
@@ -15938,7 +15953,7 @@ function confConstancia(sello){
  var f=CONF.firmas.filter(function(x){ return x.sello===sello; })[0]; if(!f)return;
  var P=pryActual()||{}, T=confTexto(f.tipo);
  var h='<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>'+CONF_COD+' · '+esc(f.nombre||'')+'</title><style>'+iciCssDoc()+isoCSS()+'.firma img{max-width:260px;border-bottom:1px solid #000}.sello{font-family:monospace;font-size:9pt;word-break:break-all}</style></head><body>'+
-  '<div class="barra no-imprimir" style="display:flex;gap:8px;padding:8px;background:#f2f4f3"><b style="flex:1">'+CONF_COD+' · acuerdo firmado</b><button onclick="window.print()">Imprimir o guardar en PDF</button></div><main>'+
+  '<div class="barra no-imprimir" style="display:flex;gap:8px;padding:8px;background:#f2f4f3;position:sticky;top:0"><b style="flex:1">'+CONF_COD+' · acuerdo firmado</b><button onclick="window.print()">Imprimir o guardar en PDF</button><button onclick="try{window.close()}catch(e){} setTimeout(function(){ history.length>1?history.back():location.replace(\''+esc(location.href.split('#')[0])+'\'); },150)">Cerrar y volver a ARRAIGO</button></div><main>'+
   isoCabHTML({titulo:'Acuerdo de confidencialidad y uso de datos',codigo:CONF_COD,version:'0'+f.version,vigencia:fechaDMA(CONF_VIG)})+
   '<h1 style="text-align:center">Acuerdo de confidencialidad y uso de datos</h1><p style="text-align:center">'+esc(CONF_TIPOS[f.tipo]||'')+' · estudio '+esc((P.codigo||'')+(P.empresa?(' · '+P.empresa):''))+'</p>'+
   T.map(function(s){ return '<h3>'+esc(s.t)+'</h3>'+s.p.map(function(p){ return '<p>'+esc(p)+'</p>'; }).join(''); }).join('')+
@@ -15975,6 +15990,8 @@ document.addEventListener('click',function(ev){ var b=ev.target.closest&&ev.targ
  if(a==='firmar'){ confFirmar(b); return; }
  if(a==='borrar'){ var c=b.closest('.conf-firma').querySelector('canvas'); c.getContext('2d').clearRect(0,0,c.width,c.height); CONF.trazo=false; return; }
  if(a==='salir'){ try{ cerrarSesion(); }catch(e){ location.reload(); } return; }
+ if(a==='volver'){ CONF.pospuesto=PRY; confGate(); try{ ir('portada'); }catch(e){ pintar(); } window.scrollTo(0,0); return; }
+ if(a==='reabrir'){ CONF.pospuesto=''; confGate(); return; }
  if(a==='nueva'){ CONF.tipo=b.dataset.tipo; pintar(); setTimeout(function(){ var v=document.getElementById('v-conf'); if(v)confCanvasPrep(v); },50); return; }
  if(a==='cancelar'){ CONF.tipo=''; pintar(); return; }
  if(a==='constancia'){ confConstancia(b.dataset.sello); return; }
@@ -32238,7 +32255,7 @@ var ODS_CAB=['Objetivo','Meta','Descripción de la meta','Indicador del estudio'
 function odsParrafo(S7){ var n=odshResumen(S7), L=ODSH.filter(function(f){return odshEstado(f,S7).est==='aplica';});
  return 'El estudio se vincula con '+n+' de '+ODSH.length+' metas de los Objetivos de Desarrollo Sostenible'+(L.length?(': '+L.map(function(f){return 'meta '+f.meta+' (ODS '+f.ods+')';}).join(', ')):'')+'. Una meta se vincula solo cuando su indicador tiene dato del período; las demás se declaran sin dato o como no aplicables, con su justificación. La vinculación es informativa: no cambia la huella ni constituye una declaración de impacto.'; }
 
-function pintar(){ try{ arcLista(); }catch(e){} /* La pantalla visible siempre es la de la vista activa: si un arranque o un inicio de sesión fijó la vista sin pasar por ir(), aquí se alinean, para que las pestañas (Campo, Parcelas, Mapa, Tablero) no repinten una sección oculta */ try{ if(vista==='portada'&&esEstudioBio()){ vista='bio'; if(esLev()){ BIO.tab='pan'; BIO.pid=''; } } if(vista==='portada'&&modoInv())vista='inv'; if(/^inv/.test(vista)&&!modoInv())vista='portada'; var _sv=$('v-'+vista); if(_sv&&_sv.hidden&&VISTAS.indexOf(vista)>=0){ VISTAS.forEach(function(x){ var e=$('v-'+x); if(e)e.hidden=(x!==vista); }); document.body.classList.toggle('vista-bio',vista==='bio'); try{ pintarNav(); }catch(e){} } }catch(e){} migrarLitros(); try{ periodoVigilar(); }catch(e){} pintarBase.apply(this,arguments); try{ if(vista==='portada'||vista==='dsh'||vista==='calc')setTimeout(function(){ evoFoto(false); },400); }catch(e){} try{ ponSubpestanas(); }catch(e){} try{ limpiarRemo(document.getElementById('v-'+vista)); }catch(e){} }
+function pintar(){ try{ arcLista(); }catch(e){} /* La pantalla visible siempre es la de la vista activa: si un arranque o un inicio de sesión fijó la vista sin pasar por ir(), aquí se alinean, para que las pestañas (Campo, Parcelas, Mapa, Tablero) no repinten una sección oculta */ try{ if(vista==='portada'&&esEstudioBio()){ vista='bio'; if(esLev()){ BIO.tab='pan'; BIO.pid=''; } } if(vista==='portada'&&modoInv())vista='inv'; if(/^inv/.test(vista)&&!modoInv())vista='portada'; var _sv=$('v-'+vista); if(_sv&&_sv.hidden&&VISTAS.indexOf(vista)>=0){ VISTAS.forEach(function(x){ var e=$('v-'+x); if(e)e.hidden=(x!==vista); }); document.body.classList.toggle('vista-bio',vista==='bio'); try{ pintarNav(); }catch(e){} } }catch(e){} migrarLitros(); try{ periodoVigilar(); }catch(e){} pintarBase.apply(this,arguments); try{ if(vista==='portada'||vista==='dsh'||vista==='calc')setTimeout(function(){ evoFoto(false); },400); }catch(e){} try{ ponSubpestanas(); }catch(e){} try{ limpiarRemo(document.getElementById('v-'+vista)); }catch(e){} try{ confFranja(); }catch(e){} }
 function ponSubpestanas(){
  var cv=document.getElementById('v-'+vista); if(!cv||vista==='portada')return;
  var html=subPestanas()+leyendaMedicion(); if(!html)return;

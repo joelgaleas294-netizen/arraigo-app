@@ -250,3 +250,10 @@ como borrador y no declara conformidad.
   de la carpeta 10. Los informes citan la lista vigente (`sgSustentos`). Todo va a la bitácora. Prueba: `pruebas/sg-gestion.cjs`.
 - JJG-ARR-MAN-001: manual de uso de la plataforma (generador /home/claude/poe/man1.js, cuerpoM1.js, capturas en poe/man
   con un proyecto de ejemplo, nunca con datos de un cliente). Si cambia una pantalla importante, se actualiza el manual.
+
+## Acuerdo de confidencialidad: cerrar y volver (15/12/2026, pedido de Joel Galeas)
+- La ventana del acuerdo (`confGate`) tiene «Cerrar y volver al panel» arriba y junto a «Firmar»; ya no obliga a cerrar la
+  sesión (queda como botón secundario). Al cerrar, `CONF.pospuesto=PRY`: se va al panel, los datos del estudio quedan
+  borrosos (`body.conf-pend`, salvo confidencialidad, Sistema de gestión y proyectos) y una franja (`confFranja`, llamada
+  en cada `pintar`) ofrece «Leer y firmar el acuerdo». La constancia firmada trae «Cerrar y volver a ARRAIGO».
+  Prueba: `pruebas/confidencialidad.cjs`.

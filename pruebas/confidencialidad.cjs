@@ -19,6 +19,16 @@ function servir(p,DB){ return p.route('**/arraigo-app/**', async r=>{ const path
  await p.goto('http://localhost/arraigo-app/'); await p.waitForTimeout(9000);
  const gate=await p.evaluate(()=>{ const g=document.getElementById('conf-gate'); return g?{vis:getComputedStyle(g).display!=='none',txt:g.innerText.slice(0,300)}:null; });
  await p.screenshot({path:'/home/claude/capturas/33-confidencialidad-bloqueo.png'});
+ // cerrar el acuerdo y volver al panel: el programa sigue abierto, los datos ocultos, la franja ofrece firmar
+ const tieneVolver=await p.evaluate(()=>!!document.querySelector('#conf-gate [data-confact="volver"]'));
+ await p.click('#conf-gate .conf-barra [data-confact="volver"]'); await p.waitForTimeout(600);
+ const volver=await p.evaluate(()=>{ const f=document.getElementById('conf-franja'), s=document.querySelector('#contenido>section:not([hidden])');
+  return {sinPuerta:!document.getElementById('conf-gate'),franja:!!f&&/ocultos hasta que firme/.test(f.innerText),borroso:!!s&&/blur/.test(getComputedStyle(s).filter),sesion:!!document.getElementById('nav')}; });
+ await p.screenshot({path:'/home/claude/capturas/33b-confidencialidad-volver.png'});
+ await p.evaluate(()=>window.__nucleo.ir('sgd')); await p.waitForTimeout(400);
+ const sgLibre=await p.evaluate(()=>{ const s=document.getElementById('v-sgd'); return !/blur/.test(getComputedStyle(s).filter); });
+ await p.click('#conf-franja [data-confact="reabrir"]'); await p.waitForTimeout(500);
+ const reabre=await p.evaluate(()=>!!document.getElementById('conf-gate'));
  // intentar firmar sin aceptar
  await p.fill('#conf-gate [data-cf="identidad"]','0401-1990-00001');
  await p.click('#conf-gate [data-confact="firmar"]'); await p.waitForTimeout(300);
@@ -28,7 +38,7 @@ function servir(p,DB){ return p.route('**/arraigo-app/**', async r=>{ const path
  await p.mouse.move(bx.x+30,bx.y+100); await p.mouse.down(); for(let i=0;i<12;i++)await p.mouse.move(bx.x+40+i*25,bx.y+60+(i%2?30:-10)); await p.mouse.up();
  await p.check('#conf-gate [data-cf="acepta"]');
  await p.click('#conf-gate [data-confact="firmar"]'); await p.waitForTimeout(1200);
- const libre=await p.evaluate(()=>!document.getElementById('conf-gate'));
+ const libre=await p.evaluate(()=>!document.getElementById('conf-gate')&&!document.getElementById('conf-franja')&&!document.body.classList.contains('conf-pend'));
  await p.evaluate(()=>window.__nucleo.ir('conf')); await p.waitForTimeout(800);
  const vistaTxt=await p.evaluate(()=>document.getElementById('v-conf').innerText);
  await p.screenshot({path:'/home/claude/capturas/34-confidencialidad-modulo.png'});
@@ -43,10 +53,11 @@ function servir(p,DB){ return p.route('**/arraigo-app/**', async r=>{ const path
  console.log(JSON.stringify({gate,err,libre,firma:firmarPedido&&{tipo:firmarPedido.tipo,sha:firmarPedido.textoSha256,trazo:(firmarPedido.trazo||'').slice(0,30)}}));
  ch.bloquea=!!gate&&gate.vis&&/firmar el acuerdo de confidencialidad/i.test(gate.txt);
  ch.validaAcepta=/acepta/i.test(err);
+ ch.volverAlPanel=tieneVolver&&volver.sinPuerta&&volver.franja&&volver.borroso&&volver.sesion&&sgLibre&&reabre; console.log('volver',JSON.stringify(volver),sgLibre,reabre);
  ch.firma=libre&&/^[a-f0-9]{64}$/.test(firmarPedido.textoSha256)&&FIRMAS.length===2&&FIRMAS[0].trazo.startsWith('data:image/png');
  ch.modulo=/Registro de firmas/.test(vistaTxt)&&/Firmado el 15\/12\/2026/.test(vistaTxt);
  ch.organizacion=/Representante de la organización/.test(vista2)&&/Gerente general/.test(vista2)&&FIRMAS[1].tipo==='organizacion';
- ch.constancia=/Código de verificación/.test(cons)&&/JJG-ARR-FOR-001/.test(cons);
+ ch.constancia=/Código de verificación/.test(cons)&&/JJG-ARR-FOR-001/.test(cons)&&/Cerrar y volver a ARRAIGO/.test(cons);
  ch.formato=/JJG-ARR-FOR-001/.test(sg)&&/Formatos/.test(sg);
  ch.sinErrores=!errs.length; if(errs.length)console.log(errs.slice(0,3));
  await b.close(); console.log(JSON.stringify(ch)); process.exit(Object.values(ch).every(Boolean)?0:1); })();
