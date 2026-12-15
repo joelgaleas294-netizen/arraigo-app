@@ -25,8 +25,20 @@ async function abrir(b,F,norma,DB){ const p=await (await b.newContext({viewport:
  const crit=await p.evaluate(()=>window.__nucleo.iciCaso().crit); console.log('CRIT',JSON.stringify(crit), await p.evaluate(()=>{ const x=document.querySelector('#v-ici select[data-icicrit="la"]'); return x?(x.value+' dis='+x.disabled):'sin select'; }));
  await p.fill('#v-ici textarea[data-icired="periodo"]','Texto propio del período.'); await p.press('#v-ici textarea[data-icired="periodo"]','Tab'); await p.waitForTimeout(600);
  const t2=await p.evaluate(()=>document.getElementById('v-ici').innerText+' '+[].map.call(document.querySelectorAll('#v-ici textarea'),x=>x.value).join(' '));
+ // el índice lleva a la sección marcada, con su título visible debajo de la barra superior
+ const saltos=[];
+ for(const id of ['ici-s-periodo','ici-s-metodos','ici-s-dictamen','ici-v3errores','ici-s-introduccion']){
+  await p.click('#v-ici .ici-nav a[href="#'+id+'"]'); await p.waitForTimeout(900);
+  saltos.push(await p.evaluate((id)=>{ const el=document.getElementById(id), tb=document.querySelector('.topbar'); const top=el.getBoundingClientRect().top, bar=tb?tb.getBoundingClientRect().bottom:0; return {id, ok: top>=bar-2 && top<=bar+60, top:Math.round(top), bar:Math.round(bar)}; },id)); }
+ console.log('SALTOS',JSON.stringify(saltos));
+ ch.indice=saltos.every(x=>x.ok);
+ await p.selectOption('#v-ici select[data-icirev="limitesInforme"]','obs'); await p.waitForTimeout(500);
+ await p.fill('#v-ici textarea[data-icirev="limitesInforme"]','Falta la justificación escrita de la categoría 6.'); await p.press('#v-ici textarea[data-icirev="limitesInforme"]','Tab'); await p.waitForTimeout(500);
+ const rev=await p.evaluate(()=>window.__nucleo.iciCaso().rev||null);
+ await p.evaluate(()=>{ const e=document.getElementById('ici-s-limitesInforme'); if(e)e.scrollIntoView({block:'start'}); window.scrollBy(0,-110); }); await p.waitForTimeout(400); await p.screenshot({path:'/home/claude/capturas/27-seccion-profesional.png'});
+ ch.revision=!!rev&&rev.limitesInforme&&rev.limitesInforme.estado==='obs'&&/categoría 6/.test(rev.limitesInforme.nota);
  const per=await p.evaluate(()=>{ const x=document.querySelector('#v-ici textarea[data-icired="periodo"]'); return x?x.value:''; });
- await p.evaluate(()=>{ const e=document.getElementById('ici-limitesInforme'); if(e)e.scrollIntoView({block:'start'}); }); await p.waitForTimeout(400); await p.evaluate(()=>window.scrollTo(0,0)); await p.waitForTimeout(300); await p.screenshot({path:'/home/claude/capturas/21-informe-interno-inventario.png'});
+ await p.evaluate(()=>{ const e=document.getElementById('ici-s-limitesInforme'); if(e)e.scrollIntoView({block:'start'}); }); await p.waitForTimeout(400); await p.evaluate(()=>window.scrollTo(0,0)); await p.waitForTimeout(300); await p.screenshot({path:'/home/claude/capturas/21-informe-interno-inventario.png'});
  // verificación ISO 14064-3 dentro del informe
  const navV=await p.evaluate(()=>document.querySelector('#v-ici .ici-nav').innerText);
  await p.click('#v-ici [data-v3act="proponer"]'); await p.waitForTimeout(600);

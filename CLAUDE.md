@@ -84,6 +84,12 @@ como borrador y no declara conformidad.
   (`v3Errores`) y opinión con revisión independiente y hechos posteriores (`v3OpinionTexto`); y siete secciones
   (`ICI_SEC_V3`) antes de «Decisión del comité». Datos en `I.v3`. Sin opinión no se envía a revisión. Es verificación
   interna: no sustituye al organismo acreditado (ISO 14065, ISO/IEC 17029).
+- Cada sección se presenta como hoja de trabajo de un organismo certificador (14/12/2026, pedido de Joel Galeas):
+  número, título, cláusula de la norma (`iciClausula`), estado y última edición (`I.edit`); «Lo que exige la norma» siempre
+  visible; texto en hoja Times New Roman justificada con conteo de palabras y de datos entre corchetes (`iciCuenta`);
+  evidencia de soporte y revisión de la sección (Conforme, Con observación, No conformidad, `I.rev`, también en revisión).
+- Las secciones usan el id `ici-s-<sección>` (no chocan con las tarjetas). El índice salta con `iciIr`, que descuenta la
+  barra superior, y resalta la parte a la vista al desplazarse.
 
 ## Sistema de gestión (vista `sgd`, menú lateral, 14/12/2026)
 - Grupo «Sistema de gestión» en el menú de todos los estudios: POE (`SG_DOCS` con tipo 'poe'), manuales (tipo 'man') y
