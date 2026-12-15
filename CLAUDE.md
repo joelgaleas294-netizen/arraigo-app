@@ -164,6 +164,9 @@ como borrador y no declara conformidad.
   El informe declara cómo se hizo con los datos del estudio (`fuentesSeleccionTexto`, `fuentesSeleccionTabla`): apartado 5.2 del
   informe ISO 14064-1, límite del sistema (3.2) del informe ISO 14067 y sección «Límites de informe» del informe interno.
   Generador en /home/claude/poe (poe8.js, cuerpo8.js). Prueba: `pruebas/seleccion-fuentes.cjs`.
+- Los POE, manuales y textos del programa son generales para todos los proyectos (15/12/2026, pedido de Joel Galeas): no
+  mencionan ni toman como ejemplo a una organización ni a un país en particular; los ejemplos se escriben para café y cacao
+  en general. Solo el pie del membrete lleva los datos de JJ Global.
 - JJG-ARR-POE-001: evaluación de la significancia de las emisiones indirectas (ISO 14064-1, 5.2.4).
 
 ## Neutralidad de carbono · ISO 14068 (estudio `neu`, 14/12/2026, pedido de Joel Galeas)
