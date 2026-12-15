@@ -108,6 +108,12 @@ como borrador y no declara conformidad.
 - `ARB_HN` (14/12/2026): 93 árboles registrados en Honduras con nombre común y científico, de ICF (Inventario 2005-2006),
   ESNACIFOR/UNACIFOR con la OIMT, COHDEFOR/FAO y Zamorano; `bioArbHN` los busca después del catálogo. Si la especie no
   está en `ESP`, se usa la densidad media del grupo (`rhoGrupo`) y queda declarado.
+- Fuentes del catálogo de especies (14/12/2026, pedido de Joel Galeas: nada con «Catálogo de ARRAIGO» como única fuente):
+  densidad de la Global Wood Density Database v2 (Fischer y otros 2026, conjunto wsg_estimates de BIOMASS 3.0.2), especie,
+  si falta media del género y si falta de la familia; Pinus oocarpa y Grevillea robusta conservan su publicación regional.
+  En `ESP` el campo 4 es la fuente de la densidad y el 5 la del nombre; en `ARB_HN` el 3 es la fuente del nombre, el 4 la
+  densidad y el 5 su fuente. Solo se citan documentos cotejados (ICF 2006 y 2019, FAO, ESNACIFOR/OIMT, PROINEL, FHIA,
+  Zamorano, Ceiba 2018, Winrock); un nombre sin registro se declara así. `bioLevSync` actualiza la densidad guardada.
 - JJG-ARR-LST-001 (carpeta Manuales, bio): listado de especies por grupo funcional con nombre común, científico, densidad y
   fuente, en hoja membretada. Si cambian `ESP`, `ARB_HN` o un grupo, se regenera y sube de versión.
 - La vista Sistema de gestión muestra solo los documentos del estudio abierto.
