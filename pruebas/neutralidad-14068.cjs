@@ -53,7 +53,7 @@ function servir(p,DB){ return p.route('**/arraigo-app/**', async r=>{ const path
  await p.evaluate(()=>{ const e=document.getElementById('ici-balance'); if(e)e.scrollIntoView({block:'start'}); }); await p.waitForTimeout(300);
  await p.screenshot({path:'/home/claude/capturas/25-informe-neutralidad.png'});
  console.log(JSON.stringify({a:/Informe de neutralidad de carbono/.test(t),b:/ISO 14068:2026/.test(t),c:/Sergio Romero/.test(tx),d:/no constituye declaración de neutralidad/i.test(tx)}));
- ch.informe=/Informe de neutralidad de carbono/.test(t)&&/ISO 14068:2026/.test(t)&&ci.tipo==='neu'&&ci.var_==='n68'&&ci.n===19&&ci.red===19&&/^INF-NEU-/.test(ci.codigo)&&/NEU-FOR-003$/.test(ci.formato)&&/Sergio Romero/.test(tx)&&/no constituye declaración de neutralidad/i.test(tx);
+ ch.informe=/Informe de neutralidad de carbono/.test(t)&&/ISO 14068:2026/.test(t)&&ci.tipo==='neu'&&ci.var_==='n68'&&ci.n===26&&ci.red===26 /* 19 de ISO 14068 más 7 de la verificación ISO 14064-3 */&&/^INF-NEU-/.test(ci.codigo)&&/NEU-FOR-003$/.test(ci.formato)&&/Sergio Romero/.test(tx)&&/no constituye declaración de neutralidad/i.test(tx);
  const [pop]=await Promise.all([ctx.waitForEvent('page'),p.click('#v-ici [data-ici="imprimir"]')]); await pop.waitForLoadState(); await pop.waitForTimeout(600);
  const tp=await pop.evaluate(()=>document.body.innerText); await pop.screenshot({path:'/home/claude/capturas/26-informe-neutralidad-impreso.png'}); await pop.close();
  ch.impreso=/INFORME DE NEUTRALIDAD DE CARBONO/i.test(tp)&&/Informe preparatorio/.test(tp)&&!/Informe interno de control/i.test(tp.split('\n').slice(0,40).join(' '));

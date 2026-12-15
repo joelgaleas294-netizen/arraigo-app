@@ -2198,6 +2198,7 @@ button.enlace{background:none;border:0;padding:0;font:inherit;color:inherit;text
 .ici-nav a{display:flex;gap:8px;padding:5px 8px;border-radius:8px;color:inherit;text-decoration:none;line-height:1.25}.ici-nav a:hover{background:#f3f7f2}.ici-nav-ley{margin:10px 8px 2px;font-size:11.5px;color:#7a847f}
 .ici-nav .m,.ici-sec h3 .m,.ici-nav-ley .m{display:inline-block;width:11px;height:11px;border-radius:50%;flex:none;margin-top:3px;border:2px solid #b9c3bd;box-sizing:border-box}.ici-nav a.e-ok .m,.ici-sec h3 .m.e-ok,.ici-nav-ley .m.l-ok{background:#23533f;border-color:#23533f}.ici-nav a.e-parcial .m,.ici-sec h3 .m.e-parcial,.ici-nav-ley .m.l-par{background:#d9a441;border-color:#d9a441}.ici-sec h3 .m{margin-right:8px;vertical-align:middle}
 #v-ici table.ici-crit{width:100%;table-layout:fixed}#v-ici .ici-crit th,#v-ici .ici-crit td{vertical-align:top;white-space:normal;overflow-wrap:anywhere}#v-ici .ici-crit th:nth-child(1){width:30%}#v-ici .ici-crit th:nth-child(2){width:11%}#v-ici .ici-crit th:nth-child(3){width:26%}#v-ici .ici-crit select{width:100%;min-width:0;font-size:14px;padding:6px 4px}#v-ici .ici-crit textarea{width:100%;min-width:0;box-sizing:border-box}.ici-nav-ley .m{margin:0 2px 0 6px;vertical-align:-1px}.ici-sug{font-size:12.5px;padding:2px 8px;border-radius:6px;background:#eef1ef;white-space:nowrap}.ici-sug.s-ok{background:#eaf3de;color:#27500a}.ici-sug.s-falta{background:#fbe3df;color:#8a1f12}.ici-sug.s-aviso{background:#faeeda;color:#633806}
+#v-ici table.v3-tab{width:100%;table-layout:fixed}#v-ici .v3-tab td{vertical-align:top;overflow-wrap:anywhere}#v-ici .v3-tab select,#v-ici .v3-tab input,#v-ici .v3-tab textarea{width:100%;min-width:0;box-sizing:border-box;font-size:14px}#v-ici .v3-tab small{display:block;color:#6b7570;margin-top:2px}#v-ici .v3-pr{border:1px solid #e4dfd2;border-radius:10px;padding:10px 12px;margin:0 0 10px;background:#fcfcfa}#v-ici .v3-pr-cab{display:flex;gap:10px;align-items:center;margin-bottom:6px}#v-ici .v3-pr-cab span{flex:1;color:#5f6b66;font-size:13px}#v-ici .v3-pr textarea,#v-ici .v3-pr input,#v-ici .v3-pr select{width:100%;box-sizing:border-box;font-size:14px}#v-ici .v3-pr label{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:#6b7570;margin:6px 0 2px}#v-ici .v3-pr-g{display:grid;grid-template-columns:1.4fr 1fr .8fr;gap:10px}#v-ici .v3-pr-g select+select{margin-top:4px}#v-ici .v3-pru th:nth-child(1){width:33%}#v-ici .v3-pru th:nth-child(2){width:17%}#v-ici .v3-pru th:nth-child(3){width:15%}#v-ici .v3-pru th:nth-child(4){width:10%}#v-ici .v3-pru th:nth-child(6){width:76px}#v-ici .v3-pru td:last-child .mini{white-space:nowrap;padding:4px 6px}#v-ici .v3-ries th:nth-child(1){width:26%}#v-ici .v3-ries th:nth-child(2){width:15%}#v-ici .v3-ries th:nth-child(3),#v-ici .v3-ries th:nth-child(4){width:13%}.v3-opi{background:#f6f8f6;border-left:4px solid #23533f;padding:10px 12px;margin:10px 0;text-align:justify;font-family:'Times New Roman',Times,serif;font-size:15.5px}
 @media (max-width:900px){.ici-layout{grid-template-columns:1fr}.ici-nav{position:static;max-height:none}}
 .ici-sec textarea{width:100%;font:15px/1.55 "Times New Roman",Times,serif;text-align:justify;padding:8px}.ici-h4{margin:12px 0 4px}
 .ici-est{font-size:15px;padding:2px 10px;border-radius:6px}.ici-BORRADOR{background:#eeeee8}.ici-EN_REVISION{background:#faeeda;color:#633806}.ici-APROBADO{background:#eaf3de;color:#27500a}
@@ -31939,7 +31940,7 @@ var ICI_META={
  bio:{clave:'ici',pref:'INF-CI-BIO-',form:'-BIO-FOR-001',sub:'Medición de biomasa de sombra',norma:'ISO 14064-2:2019 · IPCC 2006 y Refinamiento 2019, volumen 4',sis:'Control interno de la medición de biomasa de sombra',tit:'Biomasa de sombra'}};
 function iciTipo(){ try{ return sgTipoEstudio(); }catch(e){ return 'huella'; } }
 function iciMeta(){ return ICI_VAR[iciVar()]; }
-function iciSec(){ return ICI_VAR[iciVar()].sec(); }
+function iciSec(){ var b=ICI_VAR[iciVar()].sec().slice(), k=b.findIndex(function(x){ return x[0]==='comite'; }); if(k<0)k=b.length; return b.slice(0,k).concat(ICI_SEC_V3,b.slice(k)); }
 function iciBioDatos(){
  var f=pryActual()||{}, P=[], R=null, E=null, Q=[], al=[], org=S.perfil.organizacion||f.empresa||'la organización', fechas=[];
  try{ P=bioParcelasAnt(); R=bioResumen(); fechas=P.map(function(x){ return String(x.p.fecha||''); }).filter(Boolean).sort(); }catch(e){}
@@ -32170,6 +32171,8 @@ function iciIndice(){
   {id:'ici-recomendaciones',t:'Recomendaciones',g:'Datos y tablas',e:(I.recomendaciones||[]).filter(function(r){ return lleno(r.texto); }).length?'ok':'vacio'},
   {id:'ici-dictamen',t:'Dictamen y acta',g:'Datos y tablas',e:(I.dictamen.resultado&&I.acta&&I.acta.numero)?'ok':(I.dictamen.resultado?'parcial':'vacio')}];
  var secs=SEC.map(function(s,i){ var t=I.redaccion[s[0]]; return {id:'ici-'+s[0],t:(i+1)+'. '+s[1],g:'Redacción',e:!lleno(t)?'vacio':(pend(t)?'parcial':'ok')}; });
+ var ev=v3Estados(), v3i=[{id:'ici-v3plan',t:'Planificación',g:'Verificación ISO 14064-3',e:ev.plan},{id:'ici-v3riesgos',t:'Análisis estratégico y riesgos',g:'Verificación ISO 14064-3',e:ev.riesgos},{id:'ici-v3pruebas',t:'Plan de muestreo y pruebas',g:'Verificación ISO 14064-3',e:ev.pruebas},{id:'ici-v3errores',t:'Errores frente a la materialidad',g:'Verificación ISO 14064-3',e:ev.errores},{id:'ici-v3opinion',t:'Opinión y revisión independiente',g:'Verificación ISO 14064-3',e:ev.opinion}];
+ tablas=tablas.concat(v3i);
  var cierre=[{id:'ici-flujo',t:'Revisión y aprobación',g:'Cierre',e:fl.estado==='APROBADO'?'ok':(fl.estado==='EN_REVISION'?'parcial':'vacio')}];
  var todo=tablas.concat(secs,cierre), pts=todo.reduce(function(a,x){ return a+(x.e==='ok'?1:(x.e==='parcial'?0.5:0)); },0);
  return {todo:todo,tablas:tablas,secs:secs,avance:Math.round(pts/todo.length*100),okSec:secs.filter(function(x){ return x.e==='ok'; }).length,okTab:tablas.filter(function(x){ return x.e==='ok'; }).length};
@@ -32200,6 +32203,7 @@ function iciKpis(){
       ['Requisitos que cumplen',cum+' de '+C.length,'lista de cierre ISO 14067'],['No conformidades abiertas',String(nc),plural((S.nc||[]).length,'registrada','registradas'),nc?'mal':'']];
   }
  }catch(e){}
+ try{ var E3=v3Errores(), o3=v3().opi.tipo||v3OpinionSugerida(); K.push(['Opinión de la verificación interna',V3_OPI[o3],(v3().opi.tipo?'':'sugerida · ')+'errores sin corregir '+fmt(E3.sinCorr,2)+' de '+fmt(E3.tMat,2)+' '+E3.base.u,E3.material||o3==='adversa'?'mal':(o3!=='sin'?'aviso':'')]); }catch(e){}
  return K;
 }
 function iciResultados(){
@@ -32222,6 +32226,9 @@ function iciFaltantes(){
  if(!I.dictamen.resultado)out.push('Falta el dictamen del control interno.');
  var nc=ncAbiertas().length; if(nc)out.push(plural(nc,'no conformidad abierta','no conformidades abiertas')+'.');
  if(iciVar()==='n68'&&!neuDeclarable())out.push(neuLeyenda());
+ var E3=v3Errores(), V3=v3(); if(!V3.pruebas.length)out.push('Falta planificar las pruebas de la verificación ISO 14064-3.'); else if(E3.pend)out.push(plural(E3.pend,'prueba de la verificación sin realizar','pruebas de la verificación sin realizar')+'.');
+ if(E3.material)out.push('Los errores sin corregir superan la materialidad: la opinión sería adversa.');
+ if(!V3.opi.tipo)out.push('Falta la opinión de la verificación interna (ISO 14064-3).');
  if(iciEsNeu())out.push('La declaración de neutralidad no se emite en ARRAIGO: requiere la verificación de un organismo independiente.');
  return out;
 }
@@ -32247,8 +32254,7 @@ function iciBorradorNeu(id){
  }
  return '';
 }
-/* ====== Neutralidad de carbono · ISO 14068 (14/12/2026, pedido de Joel Galeas) ===============================
-   Cuarto estudio del selector «Estudio», sobre el mismo proyecto y la misma captura de la huella. Recorre la ruta de
+/* ====== Neutralidad de carbono · ISO 14068 (14/12/2026, pedido de Joel Galeas) ========================   Cuarto estudio del selector «Estudio», sobre el mismo proyecto y la misma captura de la huella. Recorre la ruta de
    ISO 14068:2026 (sustituye a ISO 14068-1:2023 y a PAS 2060) en un orden de proceso: comprometerse, delimitar,
    cuantificar (ISO 14067 o ISO 14064-1, y remociones por ISO 14064-2), planificar, reducir, compensar con créditos
    que cumplan los criterios, informar, verificar (ISO 14064-3 con un organismo según ISO 14065 e ISO 14066) y,
@@ -32532,6 +32538,162 @@ function ntBloque(id,imp){
   if(id==='verificacion')return tab(['Dato','Valor'],[['Tipo de evaluación',esc(N.verTipo||'—')],['Organismo',esc(N.verOrg||'—')],['Acreditación ISO 14065',esc(N.verAcred||'—')],['Nivel de aseguramiento',esc(N.verNivel||'—')],['Materialidad',N.verMat?fmt(nv(N.verMat),1)+' %':'—'],['Conclusión',esc(N.verConcl||'—')],['Declaración de verificación',esc(N.verNum||'—')]]);
  }catch(e){}
  return ''; }
+/* ====== Verificación interna con la estructura de ISO 14064-3:2019 (14/12/2026, pedido de Joel Galeas) ======
+   Todo informe interno, de cualquier norma, termina en el proceso de verificación de ISO 14064-3: planificación (nivel de
+   aseguramiento, objetivos, criterios, alcance, materialidad e independencia), análisis estratégico y riesgos, plan de
+   muestreo y pruebas, errores frente a la materialidad, y opinión con revisión independiente y hechos posteriores.
+   ARRAIGO propone con los datos y el equipo confirma. Es una verificación interna (preverificación): no sustituye la de un
+   organismo independiente acreditado (ISO 14065, ISO/IEC 17029). */
+var ICI_SEC_V3=[
+ ['v3plan','Planificación de la verificación interna (ISO 14064-3)','Nivel de aseguramiento, objetivos, criterios, alcance, materialidad, equipo, competencia e independencia.'],
+ ['v3riesgos','Análisis estratégico y evaluación de riesgos','Dónde puede haber errores importantes en la declaración, por qué, y cómo responde la verificación.'],
+ ['v3evid','Plan de recolección de evidencias y muestreo','Qué se revisa, con qué tamaño de muestra y cómo se eligió, según el riesgo de cada área.'],
+ ['v3pruebas','Pruebas realizadas y resultados','Cotejos, recálculos, remediciones y revisiones hechas, con su resultado y su evidencia.'],
+ ['v3errores','Errores y discrepancias frente a la materialidad','Errores encontrados, cuánto pesan, cuáles se corrigieron y si los no corregidos son materiales.'],
+ ['v3opinion','Opinión de la verificación interna','Opinión con la redacción de ISO 14064-3 según el nivel de aseguramiento: sin salvedades, con salvedades, adversa o abstención.'],
+ ['v3posteriores','Revisión independiente y hechos posteriores','Quién revisó la verificación sin haberla hecho, y hechos conocidos después de la opinión que puedan cambiarla.']
+];
+var V3_NIVEL={limitado:'Limitado',razonable:'Razonable'};
+var V3_RIESGO={alto:'Alto',medio:'Medio',bajo:'Bajo'};
+var V3_RES={conforme:'Conforme',error:'Con error',pendiente:'No realizada'};
+var V3_OPI={sin:'Favorable sin salvedades',con:'Con salvedades',adversa:'Adversa',abst:'Abstención de opinión'};
+function v3(){ var I=ici(); I.v3=I.v3||{}; var V=I.v3; V.plan=V.plan||{}; V.riesgo=V.riesgo||{}; V.pruebas=V.pruebas||[]; V.opi=V.opi||{}; return V; }
+/* La cifra declarada que se verifica, y su unidad */
+function v3Base(){
+ var v=iciVar(), t=0, u='t CO₂e', que='';
+ try{ if(v==='i64'||v==='i68'){ t=inventario14064().total; que='el total del inventario'; }
+  else if(v==='b64'){ var S0=iciBioDatos().E; S0=S0?S0.S:null; t=S0&&S0.n?S0.li:0; u='t CO₂e/ha'; que='la existencia contabilizable por hectárea'; }
+  else { t=sxDatos().total; que='la huella del producto'; } }catch(e){}
+ return {t:t,u:u,que:que};
+}
+function v3Mat(){ var P=v3().plan, m=numDe(P.mat); if(!(m>0)){ try{ m=iciVar()==='i64'?umbralMaterialidad():5; }catch(e){ m=5; } } return m; }
+/* Áreas de riesgo propuestas con los datos */
+function v3Areas(){
+ var v=iciVar(), A=[];
+ try{
+  if(v==='h67'||v==='h68'){ var X=sxDatos(), tot=X.total||1; X.filas.slice().sort(function(a,b){ return b.t-a.t; }).slice(0,8).forEach(function(r){ var p=r.t/tot*100; A.push({k:'f:'+r.id,et:r.et,dato:fmt(r.t,2)+' t ('+fmt(p,1)+' %)',ri:p>=20?'alto':(p>=5?'medio':'bajo'),rc:r.cal==='baja'?'alto':(r.cal==='alta'?'bajo':'medio')}); }); }
+  else if(v==='i64'||v==='i68'){ var F=invPorFuente(), T=inventario14064().bruto||1; F.slice(0,8).forEach(function(r){ var p=r.t/T*100; A.push({k:'i:'+r.et+'|'+r.cat,et:r.et+', categoría '+r.cat,dato:fmt(r.t,2)+' t ('+fmt(p,1)+' %)',ri:p>=20?'alto':(p>=5?'medio':'bajo'),rc:'medio'}); }); }
+  else if(v==='b64'){ var B=iciBioDatos(), gr=B.al.filter(function(a){ return a.n==='r'; }).length, S0=B.E?B.E.S:null;
+   A=[{k:'b:dap',et:'Medición de diámetro y altura en campo',dato:B.cerr.length+' parcelas cerradas',ri:'alto',rc:gr?'alto':'medio'},
+      {k:'b:esp',et:'Identificación de la especie y grupo funcional',dato:'ecuación y densidad por especie',ri:'medio',rc:'medio'},
+      {k:'b:ecu',et:'Ecuaciones alométricas y su nivel',dato:'JJG-ARR-POE-005',ri:'medio',rc:'bajo'},
+      {k:'b:mue',et:'Tamaño de la muestra y error de muestreo',dato:S0&&S0.u!=null?('± '+bioF(S0.u,1)+' %'):'sin calcular',ri:S0&&B.E&&S0.u>B.E.meta?'alto':'medio',rc:'bajo'},
+      {k:'b:ubi',et:'Ubicación de las parcelas y evidencia fotográfica',dato:plural(gr,'alerta grave','alertas graves'),ri:'medio',rc:gr?'alto':'bajo'},
+      {k:'b:des',et:'Descuentos por intervención de la sombra',dato:'JJG-ARR-POE-006',ri:'medio',rc:'bajo'}]; }
+  if(ICI_VAR[v].neu)A=A.slice(0,4).concat([{k:'n:cred',et:'Créditos de carbono: calidad y retiro en el registro',dato:String(ici().datos.registro||'sin registro declarado'),ri:'alto',rc:'alto'},{k:'n:red',et:'Reducciones declaradas frente al año base',dato:'evidencia de las acciones',ri:'medio',rc:'medio'},{k:'n:decl',et:'Texto y alcance de la declaración',dato:'ISO 14068-1',ri:'alto',rc:'medio'}]);
+ }catch(e){}
+ return A;
+}
+function v3RiesgoDe(a){ var R=v3().riesgo[a.k]||{}; return {ri:R.ri||a.ri,rc:R.rc||a.rc,resp:R.resp||''}; }
+function v3Muestra(ri,rc){ var n={alto:3,medio:2,bajo:1}; var s=n[ri]+n[rc]; return s>=5?'10 elementos o todos si son menos':(s>=4?'5 elementos':'2 elementos'); }
+/* Pruebas propuestas según las áreas de mayor riesgo */
+function v3Proponer(){
+ var v=iciVar(), A=v3Areas(), P=[];
+ A.forEach(function(a){ var r=v3RiesgoDe(a); if(r.ri==='bajo'&&r.rc==='bajo')return; var m=v3Muestra(r.ri,r.rc);
+  if(v==='b64'){ if(a.k==='b:dap')P.push({prueba:'Remedir en campo el diámetro y la altura de una muestra de árboles',area:a.et,muestra:'10 % de las parcelas cerradas, mínimo 2'});
+   else if(a.k==='b:esp')P.push({prueba:'Confirmar en campo la especie de una muestra de árboles y su ecuación',area:a.et,muestra:m});
+   else if(a.k==='b:mue')P.push({prueba:'Recalcular la existencia y el error de muestreo con las parcelas cerradas',area:a.et,muestra:'todas las parcelas cerradas'});
+   else if(a.k==='b:ubi')P.push({prueba:'Verificar coordenadas, precisión del GPS y fotografías de las parcelas',area:a.et,muestra:m});
+   else P.push({prueba:'Revisar la aplicación del procedimiento en una muestra',area:a.et,muestra:m}); }
+  else if(a.k.indexOf('n:')===0){ P.push({prueba:a.k==='n:cred'?'Verificar en el registro el retiro de los créditos a nombre de la organización':(a.k==='n:red'?'Cotejar las reducciones declaradas con el año base y sus evidencias':'Revisar el texto de la declaración contra los requisitos de ISO 14068-1'),area:a.et,muestra:'todos'}); }
+  else { P.push({prueba:'Cotejar facturas o registros con la cantidad registrada',area:a.et,muestra:m}); P.push({prueba:'Recalcular las emisiones con el factor, la unidad y el potencial de calentamiento declarados',area:a.et,muestra:'el renglón completo'}); }
+ });
+ if(v!=='b64'&&!ICI_VAR[v].neu)P.push({prueba:'Revisar el origen, el año y el documento de los factores de emisión (JJG-ARR-POE-007)',area:'Factores de emisión',muestra:'fuentes de magnitud alta'},{prueba:'Comprobar que cada mes del período tenga sus facturas',area:'Integridad del período',muestra:'los 12 meses'});
+ return P.map(function(p){ p.res='pendiente'; p.err=''; p.corr=''; p.evid=''; return p; });
+}
+function v3Errores(){
+ var V=v3(), B=v3Base(), m=v3Mat(), tMat=B.t*m/100, tot=0, sinCorr=0, pend=0, hechas=0;
+ V.pruebas.forEach(function(p){ var e=Math.abs(numDe(p.err)||0); if(p.res==='error'){ tot+=e; if(p.corr!=='si')sinCorr+=e; } if(p.res==='pendiente'||!p.res)pend++; else hechas++; });
+ return {tot:tot,sinCorr:sinCorr,tMat:tMat,mat:m,base:B,pend:pend,hechas:hechas,material:sinCorr>tMat,pct:B.t>0?sinCorr/B.t*100:0};
+}
+function v3OpinionSugerida(){ var E=v3Errores(), V=v3(); if(!V.pruebas.length||E.hechas===0)return 'abst'; if(E.pend>0)return 'abst'; if(E.material)return 'adversa'; if(E.sinCorr>0)return 'con'; return 'sin'; }
+function v3OpinionTexto(){
+ var V=v3(), M=iciMeta(), o=V.opi.tipo||v3OpinionSugerida(), niv=V.plan.nivel||'limitado', E=v3Errores(), org=S.perfil.organizacion||(pryActual()&&pryActual().empresa)||'la organización';
+ var obj='la declaración sobre '+E.base.que+' de '+org+' ('+fmt(E.base.t,2)+' '+E.base.u+')', crit=M.norma.split(' · ')[0];
+ var t={
+  sin:niv==='razonable'?('En opinión del equipo de verificación interna, '+obj+' se presenta razonablemente, en todos los aspectos materiales, de conformidad con '+crit+'.'):('Con base en los procedimientos realizados y la evidencia obtenida, no ha llegado al conocimiento del equipo de verificación interna nada que le haga pensar que '+obj+' no se presenta, en todos los aspectos materiales, de conformidad con '+crit+'.'),
+  con:'Excepto por los efectos de los errores no corregidos descritos en este informe, que suman '+fmt(E.sinCorr,2)+' '+E.base.u+' y no superan la materialidad, '+obj+' se presenta de conformidad con '+crit+'.',
+  adversa:'Debido a la importancia de los errores no corregidos, que suman '+fmt(E.sinCorr,2)+' '+E.base.u+' frente a una materialidad de '+fmt(E.tMat,2)+' '+E.base.u+', '+obj+' no se presenta de conformidad con '+crit+'.',
+  abst:'El equipo de verificación interna no emite opinión sobre '+obj+', porque '+(E.pend?plural(E.pend,'prueba planificada no se realizó','pruebas planificadas no se realizaron'):'no se realizaron pruebas')+' y la evidencia obtenida no es suficiente.'}[o];
+ return t+' Esta es una verificación interna con la estructura de ISO 14064-3:2019 y nivel de aseguramiento '+V3_NIVEL[niv].toLowerCase()+'; no sustituye la verificación de un organismo independiente acreditado.';
+}
+function v3Estados(){
+ var V=v3(), P=V.plan, lleno=function(x){ return !!String(x||'').trim(); }, n=function(a,t){ return a===0?'vacio':(a>=t?'ok':'parcial'); };
+ var A=v3Areas(), conResp=A.filter(function(a){ return lleno(v3RiesgoDe(a).resp)||V.riesgo[a.k]; }).length, E=v3Errores();
+ return {plan:n(['nivel','objetivos','alcance','equipo','independencia'].filter(function(k){ return lleno(P[k]); }).length,5),
+  riesgos:A.length?n(conResp,A.length):'vacio',
+  pruebas:V.pruebas.length?(E.pend===0?'ok':(E.hechas?'parcial':'vacio')):'vacio',
+  errores:V.pruebas.length&&E.pend===0?'ok':(E.hechas?'parcial':'vacio'),
+  opinion:V.opi.tipo&&lleno(V.opi.revisor)?'ok':(V.opi.tipo?'parcial':'vacio')};
+}
+/* Tarjetas de trabajo de la verificación */
+function v3TarjetasHTML(ed){
+ var V=v3(), P=V.plan, dis=ed?'':' disabled', E=v3Errores(), es=v3Estados(), M=iciMeta();
+ var inp=function(path,val,ph,tipo){ return '<input type="'+(tipo||'text')+'" data-v3="'+path+'" value="'+esc(val||'')+'"'+(ph?' placeholder="'+esc(ph)+'"':'')+dis+'>'; };
+ var sel=function(path,val,opts,vacio){ return '<select data-v3="'+path+'"'+dis+'>'+(vacio?'<option value="">'+vacio+'</option>':'')+Object.keys(opts).map(function(k){ return '<option value="'+k+'"'+(val===k?' selected':'')+'>'+opts[k]+'</option>'; }).join('')+'</select>'; };
+ var ta=function(path,val,ph){ return '<textarea rows="2" data-v3="'+path+'"'+dis+(ph?' placeholder="'+esc(ph)+'"':'')+'>'+esc(val||'')+'</textarea>'; };
+ var h='';
+ h+='<div class="tarjeta" id="ici-v3plan"><h3>Planificación de la verificación <small>ISO 14064-3</small></h3><div class="cuerpo"><div class="campos">'+
+  '<div class="campo"><label>Nivel de aseguramiento</label>'+sel('plan.nivel',P.nivel,V3_NIVEL,'Elegir')+'</div>'+
+  '<div class="campo"><label>Materialidad, %</label>'+inp('plan.mat',P.mat,fmt(v3Mat(),1))+'<small>'+fmt(E.tMat,2)+' '+esc(E.base.u)+' sobre '+fmt(E.base.t,2)+' '+esc(E.base.u)+'</small></div></div>'+
+  '<div class="campos"><div class="campo ancho"><label>Objetivos de la verificación</label>'+ta('plan.objetivos',P.objetivos,'Ej.: confirmar que la declaración cumple '+M.norma.split(' · ')[0]+' antes de la verificación externa')+'</div></div>'+
+  '<div class="campos"><div class="campo"><label>Criterios</label><input type="text" value="'+esc(M.norma)+'" disabled></div><div class="campo"><label>Alcance</label>'+inp('plan.alcance',P.alcance,'límites, período y fuentes cubiertas')+'</div></div>'+
+  '<div class="campos"><div class="campo"><label>Equipo de verificación interna</label>'+inp('plan.equipo',P.equipo,'nombres')+'</div><div class="campo"><label>Independencia declarada</label>'+sel('plan.independencia',P.independencia,{si:'Sí: no participaron en preparar la declaración',no:'No: participaron en prepararla'},'Elegir')+'</div></div>'+
+  '<div class="campos"><div class="campo ancho"><label>Competencia del equipo</label>'+ta('plan.competencia',P.competencia,'formación en la norma, en el sector y en verificación')+'</div></div>'+
+  (P.independencia==='no'?'<p class="aviso">Si el equipo participó en preparar la declaración, su opinión no es independiente y así debe decirse en el informe.</p>':'')+'</div></div>';
+ var A=v3Areas();
+ h+='<div class="tarjeta" id="ici-v3riesgos"><h3>Análisis estratégico y riesgos</h3><div class="cuerpo"><p class="pista">ARRAIGO propone el riesgo inherente por el peso de cada área y el riesgo de control por la calidad del dato; el equipo lo confirma y escribe su respuesta.</p>'+
+  '<table class="tg v3-tab v3-ries"><thead><tr><th>Área</th><th>Dato</th><th>Riesgo inherente</th><th>Riesgo de control</th><th>Respuesta de la verificación</th></tr></thead><tbody>'+
+  (A.length?A.map(function(a){ var r=v3RiesgoDe(a), k=esc(a.k); return '<tr><td><b>'+esc(a.et)+'</b></td><td>'+esc(a.dato)+'</td><td>'+sel('riesgo.'+k+'.ri',r.ri,V3_RIESGO)+'</td><td>'+sel('riesgo.'+k+'.rc',r.rc,V3_RIESGO)+'</td><td>'+ta('riesgo.'+k+'.resp',r.resp,'prueba o revisión que responde a este riesgo')+'</td></tr>'; }).join(''):'<tr><td colspan="5">Todavía no hay datos para analizar.</td></tr>')+'</tbody></table></div></div>';
+ h+='<div class="tarjeta" id="ici-v3pruebas"><h3>Plan de muestreo y pruebas</h3><div class="cuerpo"><p class="pista">Cada prueba responde a un riesgo. El tamaño de la muestra sube con el riesgo. Si una prueba encuentra un error, se anota cuánto pesa, con signo, en '+esc(E.base.u)+'.</p>'+
+  (V.pruebas.length?V.pruebas.map(function(p,i){ return '<div class="v3-pr"><div class="v3-pr-cab"><b>Prueba '+(i+1)+'</b><span>'+esc(p.area||'')+'</span>'+(ed?'<button type="button" class="mini" data-v3act="del" data-i="'+i+'">Quitar</button>':'')+'</div>'+
+    ta('prueba.'+i+'.prueba',p.prueba,'qué se revisa y cómo')+
+    '<div class="v3-pr-g"><div><label>Muestra</label>'+ta('prueba.'+i+'.muestra',p.muestra)+'</div><div><label>Resultado</label>'+sel('prueba.'+i+'.res',p.res||'pendiente',V3_RES)+(p.res==='error'?sel('prueba.'+i+'.corr',p.corr,{si:'Corregido',no:'Sin corregir'},'¿Se corrigió?'):'')+'</div><div><label>Error, '+esc(E.base.u)+'</label>'+inp('prueba.'+i+'.err',p.err,'0')+'</div></div>'+
+    '<label>Evidencia revisada</label>'+ta('prueba.'+i+'.evid',p.evid,'documentos, registros o parcelas revisados')+'</div>'; }).join(''):'<p>Todavía no hay pruebas planificadas.</p>')+
+  (ed?'<div class="acciones"><button type="button" class="primario" data-v3act="proponer">'+(V.pruebas.length?'Volver a proponer las pruebas con los riesgos':'Proponer las pruebas con los riesgos')+'</button><button type="button" class="mini" data-v3act="add">Agregar prueba</button></div>':'')+'</div></div>';
+ h+='<div class="tarjeta" id="ici-v3errores"><h3>Errores frente a la materialidad</h3><div class="cuerpo"><table class="tg ici-res"><tbody>'+
+  '<tr><th>Cifra verificada</th><td>'+fmt(E.base.t,2)+' '+esc(E.base.u)+', '+esc(E.base.que.replace(/^(el|la) /,''))+'</td></tr><tr><th>Materialidad</th><td>'+fmt(E.mat,1)+' %, '+fmt(E.tMat,2)+' '+esc(E.base.u)+'</td></tr>'+
+  '<tr><th>Pruebas realizadas</th><td>'+E.hechas+' de '+V.pruebas.length+(E.pend?(', '+E.pend+' sin realizar'):'')+'</td></tr><tr><th>Errores encontrados</th><td>'+fmt(E.tot,2)+' '+esc(E.base.u)+'</td></tr>'+
+  '<tr><th>Errores sin corregir</th><td><b>'+fmt(E.sinCorr,2)+' '+esc(E.base.u)+'</b> ('+fmt(E.pct,2)+' % de la cifra)</td></tr><tr><th>Conclusión</th><td><b>'+(E.material?'Los errores sin corregir son materiales':'Los errores sin corregir no son materiales')+'</b></td></tr></tbody></table></div></div>';
+ var sug=v3OpinionSugerida();
+ h+='<div class="tarjeta" id="ici-v3opinion"><h3>Opinión, revisión independiente y hechos posteriores</h3><div class="cuerpo"><div class="campos">'+
+  '<div class="campo"><label>Opinión</label>'+sel('opi.tipo',V.opi.tipo,V3_OPI,'Sugerida: '+V3_OPI[sug])+'</div><div class="campo"><label>Revisión independiente (quién y fecha)</label>'+inp('opi.revisor',V.opi.revisor,'persona que no participó en la verificación')+'</div></div>'+
+  '<p class="v3-opi">'+esc(v3OpinionTexto())+'</p>'+
+  '<div class="campos"><div class="campo ancho"><label>Hechos posteriores a la opinión</label>'+ta('opi.posteriores',V.opi.posteriores,'hechos conocidos después de la opinión que podrían cambiarla, o «ninguno»')+'</div></div></div></div>';
+ return h;
+}
+function v3Borrador(id){
+ var V=v3(), P=V.plan, E=v3Errores(), A=v3Areas(), M=iciMeta();
+ switch(id){
+ case 'v3plan': return 'La verificación interna se hizo con la estructura de ISO 14064-3:2019, con nivel de aseguramiento '+(P.nivel?V3_NIVEL[P.nivel].toLowerCase():'[elegir: limitado o razonable]')+'. Su objetivo es '+(P.objetivos||'[objetivos]')+'. Los criterios son los de '+M.norma+', y el alcance cubre '+(P.alcance||'[alcance]')+'. Se fijó una materialidad del '+fmt(E.mat,1)+' %, equivalente a '+fmt(E.tMat,2)+' '+E.base.u+'. El equipo estuvo formado por '+(P.equipo||'[equipo]')+(P.independencia==='si'?', que no participó en preparar la declaración.':(P.independencia==='no'?'; el equipo participó en preparar la declaración, por lo que su opinión no es independiente.':'. [declare la independencia del equipo]'));
+ case 'v3riesgos': var al=A.filter(function(a){ return v3RiesgoDe(a).ri==='alto'||v3RiesgoDe(a).rc==='alto'; }); return 'El análisis estratégico revisó '+plural(A.length,'área','áreas')+' de la declaración. '+(al.length?('Se consideraron de riesgo alto: '+al.map(function(a){ return a.et.toLowerCase(); }).join('; ')+'. '):'Ninguna área resultó de riesgo alto. ')+'El riesgo inherente se estimó por el peso de cada área en la cifra declarada, y el riesgo de control por la calidad del dato y de su evidencia.';
+ case 'v3evid': return V.pruebas.length?('El plan de recolección de evidencias tiene '+plural(V.pruebas.length,'prueba','pruebas')+', con muestras que crecen con el riesgo: '+V.pruebas.slice(0,5).map(function(p){ return p.prueba.toLowerCase()+' ('+p.muestra+')'; }).join('; ')+(V.pruebas.length>5?'; entre otras':'')+'.'):'Todavía no hay plan de pruebas. Use «Proponer las pruebas con los riesgos» en la tarjeta del plan de muestreo.';
+ case 'v3pruebas': var con=V.pruebas.filter(function(p){ return p.res==='conforme'; }).length, er=V.pruebas.filter(function(p){ return p.res==='error'; }).length; return 'Se realizaron '+E.hechas+' de '+plural(V.pruebas.length,'prueba planificada','pruebas planificadas')+': '+con+' conformes y '+er+' con error.'+(E.pend?(' Quedan '+E.pend+' sin realizar.'):'');
+ case 'v3errores': return 'Las pruebas encontraron errores por '+fmt(E.tot,2)+' '+E.base.u+'. Después de las correcciones, quedan '+fmt(E.sinCorr,2)+' '+E.base.u+' sin corregir, el '+fmt(E.pct,2)+' % de la cifra declarada, frente a una materialidad de '+fmt(E.tMat,2)+' '+E.base.u+'. '+(E.material?'Los errores sin corregir son materiales.':'Los errores sin corregir no son materiales.');
+ case 'v3opinion': return v3OpinionTexto();
+ case 'v3posteriores': return (V.opi.revisor?('La verificación fue revisada de forma independiente por '+V.opi.revisor+'. '):'La revisión independiente de la verificación está pendiente. [revisor] ')+(String(V.opi.posteriores||'').trim()?('Hechos posteriores a la opinión: '+V.opi.posteriores+'.'):'No se conocen hechos posteriores a la opinión que la modifiquen.');
+ }
+ return '';
+}
+function v3BloqueImp(id){
+ var V=v3(), E=v3Errores(), t=function(cab,f){ return '<table class="datos"><thead><tr>'+cab.map(function(c){ return '<th>'+esc(c)+'</th>'; }).join('')+'</tr></thead><tbody>'+f.map(function(r){ return '<tr>'+r.map(function(c){ return '<td>'+esc(c)+'</td>'; }).join('')+'</tr>'; }).join('')+'</tbody></table>'; };
+ if(id==='v3riesgos'){ var A=v3Areas(); return A.length?t(['Área','Dato','Riesgo inherente','Riesgo de control','Respuesta'],A.map(function(a){ var r=v3RiesgoDe(a); return [a.et,a.dato,V3_RIESGO[r.ri],V3_RIESGO[r.rc],r.resp]; })):''; }
+ if(id==='v3evid'||id==='v3pruebas')return V.pruebas.length?t(['Prueba','Área','Muestra','Resultado','Error'],V.pruebas.map(function(p){ return [p.prueba,p.area||'',p.muestra,V3_RES[p.res||'pendiente'],p.res==='error'?(fmt(numDe(p.err)||0,2)+(p.corr==='si'?', corregido':', sin corregir')):'']; })):'';
+ if(id==='v3errores')return t(['Concepto','Valor'],[['Materialidad',fmt(E.mat,1)+' %, '+fmt(E.tMat,2)+' '+E.base.u],['Errores encontrados',fmt(E.tot,2)+' '+E.base.u],['Errores sin corregir',fmt(E.sinCorr,2)+' '+E.base.u],['Conclusión',E.material?'Materiales':'No materiales']]);
+ return '';
+}
+document.addEventListener('change',function(ev){ var t=ev.target; if(!t||!t.dataset||!t.dataset.v3||!iciEditable())return;
+ var V=v3(), p=t.dataset.v3.split('.'), val=String(t.value).slice(0,1500), a='';
+ if(p[0]==='plan'||p[0]==='opi'){ a=V[p[0]][p[1]]||''; V[p[0]][p[1]]=val; }
+ else if(p[0]==='riesgo'){ var k=p.slice(1,-1).join('.'), c=p[p.length-1], R=V.riesgo[k]=V.riesgo[k]||{}; if(!R.ri||!R.rc){ var ar=v3Areas().filter(function(x){ return x.k===k; })[0]; if(ar){ R.ri=R.ri||ar.ri; R.rc=R.rc||ar.rc; } } a=R[c]||''; R[c]=val; }
+ else if(p[0]==='prueba'){ var P=V.pruebas[+p[1]]; if(!P)return; a=P[p[2]]||''; P[p[2]]=val; }
+ iciGuardar('verificación ISO 14064-3 · '+t.dataset.v3,a,val);
+ if(t.tagName==='SELECT'||p[2]==='err'||p[1]==='mat')pintar(); });
+document.addEventListener('click',function(ev){ var b=ev.target.closest&&ev.target.closest('[data-v3act]'); if(!b||!iciEditable())return; var V=v3(), a=b.dataset.v3act;
+ if(a==='proponer'){ if(V.pruebas.length&&!window.confirm('Se reemplazarán las pruebas planificadas por las propuestas con los riesgos actuales. ¿Continuar?'))return; V.pruebas=v3Proponer(); iciGuardar('verificación ISO 14064-3 · pruebas propuestas',String(V.pruebas.length),''); msg(plural(V.pruebas.length,'prueba propuesta','pruebas propuestas')); }
+ if(a==='add'){ V.pruebas.push({prueba:'',area:'',muestra:'',res:'pendiente',err:'',corr:'',evid:''}); iciGuardar('verificación ISO 14064-3 · prueba agregada','',''); }
+ if(a==='del'){ var x=V.pruebas.splice(+b.dataset.i,1)[0]; iciGuardar('verificación ISO 14064-3 · prueba quitada',x&&x.prueba,''); }
+ pintar(); });
 function ici(){
  var MI=iciMeta(), kI=MI.clave; S[kI]=S[kI]||{}; var I=S[kI];
  if(!I.codigo){ var an=anioEstudio(); I.anio=an; I.codigo=MI.pref+an; I.formato=(siglasOrg()||'ORG')+MI.form; I.creado=new Date().toISOString(); }
@@ -32554,6 +32716,7 @@ function iciFirma(){ return {nombre:quienEdita(),fecha:new Date().toISOString()}
 function iciLogo(){ var lg=logoOrg(); if(lg)return lg; var o=perV('razon')||S.perfil.organizacion||''; if(/cafico/i.test(o))return location.origin+'/marca/cafico.png'; return ''; }
 /* Borrador de cada sección a partir de los datos del estudio */
 function iciBorrador(id){
+ if(/^v3/.test(id))return v3Borrador(id);
  if(iciVar()==='n68')return ntBorrador(id);
  if(iciEsNeu())return iciBorradorNeu(id);
  var tI=iciTipo(); if(tI==='inv')return iciBorradorInv(id); if(tI==='bio')return iciBorradorBio(id);
@@ -32597,6 +32760,7 @@ function iciBorrador(id){
 }
 /* Bloques de datos, tablas y gráficos de cada sección (pantalla e impresión) */
 function iciBloque(id,imp){
+ if(/^v3/.test(id))return imp?v3BloqueImp(id):'';
  if(iciVar()!=='h67'&&id!=='recomendaciones'&&id!=='dictamen')return iciBloqueGen(id,imp);
  var X=sxDatos(), cls=imp?'datos':'tabla sx-tab', I=ici(), L=sxLineas();
  function tab(cab,filas,num){ return '<table class="'+cls+'"><thead><tr>'+cab.map(function(c,i){return '<th'+((num||[]).indexOf(i)>=0?' class="n num"':'')+'>'+c+'</th>';}).join('')+'</tr></thead><tbody>'+filas.map(function(f){return '<tr>'+f.map(function(c,i){return '<td'+((num||[]).indexOf(i)>=0?' class="n num"':'')+'>'+c+'</td>';}).join('')+'</tr>';}).join('')+'</tbody></table>'; }
@@ -32667,7 +32831,7 @@ function vistaInformeInterno(){
  h+='<div class="ici-2c"><div class="tarjeta"><h3>Resultados del período</h3><div class="cuerpo"><table class="tg ici-res"><tbody>'+iciResultados().map(function(r){ return '<tr><th>'+esc(r[0])+'</th><td>'+esc(r[1])+'</td></tr>'; }).join('')+'</tbody></table></div></div>'+
   '<div class="tarjeta"><h3>Lo que falta para cerrar el informe</h3><div class="cuerpo">'+(F.length?'<ul class="ici-falta">'+F.map(function(x){ return '<li>'+esc(x)+'</li>'; }).join('')+'</ul>':'<p>No quedan pendientes: el informe puede enviarse a revisión.</p>')+'</div></div></div>';
  /* dos columnas: índice fijo y contenido */
- var grupos=['Datos y tablas','Redacción','Cierre'];
+ var grupos=['Datos y tablas','Verificación ISO 14064-3','Redacción','Cierre'];
  h+='<div class="ici-layout"><nav class="ici-nav" aria-label="Índice del informe">'+grupos.map(function(g){ return '<p class="ici-nav-g">'+g+'</p>'+IX.todo.filter(function(x){ return x.g===g; }).map(function(x){ return '<a href="#'+x.id+'" class="e-'+x.e+'"><span class="m" aria-hidden="true"></span><span>'+esc(x.t)+'</span></a>'; }).join(''); }).join('')+
   '<p class="ici-nav-ley"><span class="m l-ok"></span> completa <span class="m l-par"></span> en curso <span class="m"></span> vacía</p></nav><div class="ici-cont">';
  /* datos generales */
@@ -32685,6 +32849,7 @@ function vistaInformeInterno(){
    return '<tr><td><b>'+esc(c.cl)+'</b><br>'+esc(c.t)+(c.nota?'<br><small>'+esc(String(c.nota).slice(0,140))+'</small>':'')+'</td><td>'+(c.sug?'<span class="ici-sug s-'+c.sug+'">'+(sugTxt[c.sug]||c.sug)+'</span>':'—')+'</td>'+
     '<td><select data-icicrit="'+esc(c.id)+'" data-campo="estado"'+dis+'><option value="">Sin evaluar</option>'+Object.keys(ICI_CRIT_EST).map(function(k){ return '<option value="'+k+'"'+(e===k?' selected':'')+'>'+ICI_CRIT_EST[k]+'</option>'; }).join('')+'</select>'+(r.estado?'':(e?'<br><small>propuesto</small>':''))+'</td>'+
     '<td><textarea rows="2" data-icicrit="'+esc(c.id)+'" data-campo="evid"'+dis+'>'+esc(r.evid||'')+'</textarea></td></tr>'; }).join('')+'</tbody></table></div></div>';
+ h+=v3TarjetasHTML(ed);
  /* secciones */
  ICI_SEC.forEach(function(s,i){
   var txt=I.redaccion[s[0]]; if(txt==null)txt=''; var est=IX.secs[i].e;
@@ -32716,6 +32881,9 @@ function iciExcel(){
   t(['Dato','Valor'],[['Código',I.codigo],['Formato',I.formato],['Norma',M.norma],['Estado',ICI_EST[fl.estado]],['Responsable',D.responsable||''],['Revisor',D.revisor||''],['Comité',D.comite||''],['Sesión del comité',D.fechaComite||''],['Acta del comité',D.actaComite||''],['Verificador previsto',D.verificador||'']].concat(iciResultados()))+
   t(['Requisito','Contenido','Según los datos','Evaluación del control interno','Evidencia'],C.map(function(c){ var r=(I.crit||{})[c.id]||{}; return [c.cl,c.t,c.sug,ICI_CRIT_EST[iciCritEstado(c)]||'Sin evaluar',r.evid||'']; }))+
   t(['N.º','Sección','Redacción'],iciSec().map(function(s,i){ return [i+1,s[1],I.redaccion[s[0]]||'']; }))+
+  t(['Área de riesgo','Dato','Riesgo inherente','Riesgo de control','Respuesta'],v3Areas().map(function(a){ var r=v3RiesgoDe(a); return [a.et,a.dato,V3_RIESGO[r.ri],V3_RIESGO[r.rc],r.resp]; }))+
+  t(['Prueba','Área','Muestra','Resultado','Error','Corregido','Evidencia'],v3().pruebas.map(function(p){ return [p.prueba,p.area,p.muestra,V3_RES[p.res||'pendiente'],p.err,p.corr==='si'?'Sí':(p.res==='error'?'No':''),p.evid]; }))+
+  t(['Opinión ISO 14064-3','Texto'],[[V3_OPI[v3().opi.tipo||v3OpinionSugerida()],v3OpinionTexto()]])+
   t(['Recomendación','Responsable','Plazo','Prioridad','Estado'],(I.recomendaciones||[]).map(function(r){ return [r.texto,r.resp,r.plazo,r.prio,r.estado]; }))+
   t(['Elaboró','Revisó','Aprobó'],[[fl.elaboro?fl.elaboro.nombre+' '+fl.elaboro.fecha.slice(0,10):'',fl.reviso?fl.reviso.nombre+' '+fl.reviso.fecha.slice(0,10):'',fl.aprobo?fl.aprobo.nombre+' '+fl.aprobo.fecha.slice(0,10):'']])+'</body></html>';
  var b=new Blob(['﻿'+h],{type:'application/vnd.ms-excel'}), a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=I.codigo+'.xls'; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },500);
@@ -32761,6 +32929,7 @@ function iciCabControl(titulo,sub){
 }
 async function iciImprimir(){
  if(iciVar()!=='h67')return iciImprimirGen();
+ var ICI_SEC=iciSec();
  var I=ici(), fl=I.flujo, X=sxDatos(), D=I.datos, org=perV('razon')||S.perfil.organizacion||'', lg=iciLogo(), A=areasH();
  var fotos=[]; for(var k=0;k<AREAS_HUELLA.length;k++){ var a=AREAS_HUELLA[k]; var ad=(A[a[0]].adjuntos||[]).filter(function(m){return String(m.mime||'').indexOf('image/')===0;});
   for(var j=0;j<ad.length;j++){ var u=''; try{ u=await fuenteAdjunto(ad[j]); }catch(e){} if(u)fotos.push({u:u,a:a[1],m:ad[j]}); } }
@@ -32833,6 +33002,7 @@ document.addEventListener('click',function(ev){
  if(a==='borradores'){ if(!iciEditable())return; var n=0; ICI_SEC.forEach(function(s){ if(!String(I.redaccion[s[0]]||'').trim()){ I.redaccion[s[0]]=iciBorrador(s[0]); n++; } }); iciGuardar('secciones vacías completadas',String(n),''); msg(n+' secciones completadas con los datos'); pintar(); return; }
  if(a==='enviar'){ if(!iciEditable())return; var vac=ICI_SEC.filter(function(s){return !String(I.redaccion[s[0]]||'').trim();}); if(vac.length){ msg('Complete las secciones: '+vac.map(function(s){return s[1];}).join(', ')); return; }
   if(!I.dictamen.resultado){ msg('Seleccione el dictamen antes de enviar'); return; }
+  if(!v3().opi.tipo){ msg('Elija la opinión de la verificación interna (ISO 14064-3) antes de enviar'); return; }
   fl.estado='EN_REVISION'; fl.elaboro=iciFirma(); fl.reviso=null; fl.aprobo=null; fl.observaciones=''; iciGuardar('enviado a revisión','BORRADOR','EN_REVISION'); pintar(); return; }
  if(a==='revisar'){ if(fl.estado!=='EN_REVISION')return; if(fl.elaboro&&fl.elaboro.nombre===q){ msg('Quien elaboró el informe no puede revisarlo'); return; } if(!puedeGestionar()){ msg('Su rol no permite firmar la revisión'); return; }
   fl.reviso=iciFirma(); iciGuardar('revisión firmada','',q); pintar(); return; }
@@ -39560,7 +39730,7 @@ window.__nucleo=(function(){ var O={
   return o; },
  sigCaso:function(){ limpiarMemo(); tocaEstado(); return sigFuentes().map(function(x){ return {key:x.key,cat:x.cat,sig:x.sig,pts:x.pts,p:x.p}; }); },
  sigRev:function(){ limpiarMemo(); return sigRevisadas(); },
- abDatos:function(){ return JSON.parse(JSON.stringify(abDatos())); }, neuCaso:function(){ var B=neuBalance(), R=neuRequisitos(); return {modo:modoNeu(),tipo:sgTipoEstudio(),E:B.E,Ec:B.Ec,Cv:B.Cv,cubre:B.cubre,req:R.map(function(r){ return r.ok; }),declarable:neuDeclarable(),neu:JSON.parse(JSON.stringify(neu()))}; },
+ abDatos:function(){ return JSON.parse(JSON.stringify(abDatos())); }, v3Caso:function(){ var E=v3Errores(); return {pruebas:v3().pruebas.length,areas:v3Areas().length,tMat:E.tMat,sinCorr:E.sinCorr,material:E.material,sug:v3OpinionSugerida(),texto:v3OpinionTexto(),est:v3Estados()}; }, neuCaso:function(){ var B=neuBalance(), R=neuRequisitos(); return {modo:modoNeu(),tipo:sgTipoEstudio(),E:B.E,Ec:B.Ec,Cv:B.Cv,cubre:B.cubre,req:R.map(function(r){ return r.ok; }),declarable:neuDeclarable(),neu:JSON.parse(JSON.stringify(neu()))}; },
  iciCaso:function(){ var I=ici(); return {var_:iciVar(),crit:I.crit||{},avance:iciIndice().avance,tipo:iciTipo(),n:iciSec().length,red:Object.keys(I.redaccion||{}).filter(function(k){ return String(I.redaccion[k]||'').trim(); }).length,codigo:I.codigo,formato:I.formato,inv:Object.keys(((S.iciInv||{}).redaccion)||{}).length,neuInv:Object.keys(((S.iciNeuInv||{}).redaccion)||{}).length,cumple:iciCumple()}; }, invResumen:function(){ return invResumenCalc(); }, abTraer:function(id){ return abTraer(id); },
  matCaso:function(ex,ab,rec){ (S.excl=[]); (ex||[]).forEach(function(p,i){ nuevaExclusion({fuente:'Exclusión '+(i+1),razon:'prueba',peso:String(p)}); }); if(ab)S.perfil.anioBaseInv={anio:'2024',cats:{1:String(ab)},fuentes:[],origen:'manual'}; if(rec)S.recalculo=rec; limpiarMemo(); tocaEstado(); var M=matInvEstado(); return {mat:M.mat,base:M.base,tMat:M.tMat,exPct:M.ex.pct,exT:M.ex.t,supera:M.ex.supera,mb:M.MB.t,ab:M.MB.ab,recSobre:M.recSobre,recSinDec:M.recSinDec}; },
  invCaso:function(){ limpiarMemo(); tocaEstado(); var IV=inventario14064(); return {modo:normaEst(),T:IV.T.slice(),total:IV.total,fuera:IV.fuera,bruto:IV.bruto,cons:consolidacion(),fincasFuera:IV.fincasFuera,esq:esqActivo('i14064')}; },

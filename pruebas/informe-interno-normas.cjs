@@ -27,15 +27,30 @@ async function abrir(b,F,norma,DB){ const p=await (await b.newContext({viewport:
  const t2=await p.evaluate(()=>document.getElementById('v-ici').innerText+' '+[].map.call(document.querySelectorAll('#v-ici textarea'),x=>x.value).join(' '));
  const per=await p.evaluate(()=>{ const x=document.querySelector('#v-ici textarea[data-icired="periodo"]'); return x?x.value:''; });
  await p.evaluate(()=>{ const e=document.getElementById('ici-limitesInforme'); if(e)e.scrollIntoView({block:'start'}); }); await p.waitForTimeout(400); await p.evaluate(()=>window.scrollTo(0,0)); await p.waitForTimeout(300); await p.screenshot({path:'/home/claude/capturas/21-informe-interno-inventario.png'});
+ // verificación ISO 14064-3 dentro del informe
+ const navV=await p.evaluate(()=>document.querySelector('#v-ici .ici-nav').innerText);
+ await p.click('#v-ici [data-v3act="proponer"]'); await p.waitForTimeout(600);
+ const v0=await p.evaluate(()=>window.__nucleo.v3Caso());
+ await p.selectOption('#v-ici select[data-v3="prueba.0.res"]','conforme'); await p.waitForTimeout(400);
+ for(let i=1;i<v0.pruebas;i++){ await p.selectOption('#v-ici select[data-v3="prueba.'+i+'.res"]','conforme'); await p.waitForTimeout(250); }
+ const v1=await p.evaluate(()=>window.__nucleo.v3Caso());
+ await p.selectOption('#v-ici select[data-v3="prueba.0.res"]','error'); await p.waitForTimeout(400);
+ await p.fill('#v-ici input[data-v3="prueba.0.err"]','5'); await p.press('#v-ici input[data-v3="prueba.0.err"]','Tab'); await p.waitForTimeout(500);
+ const v2=await p.evaluate(()=>window.__nucleo.v3Caso());
+ await p.selectOption('#v-ici select[data-v3="plan.nivel"]','razonable'); await p.waitForTimeout(400);
+ await p.evaluate(()=>{ const e=document.getElementById('ici-v3pruebas'); if(e)e.scrollIntoView({block:'start'}); window.scrollBy(0,-100); }); await p.waitForTimeout(300);
+ await p.screenshot({path:'/home/claude/capturas/25-verificacion-14064-3.png'}); await p.evaluate(()=>{ const e=document.getElementById('ici-v3errores'); if(e)e.scrollIntoView({block:'start'}); window.scrollBy(0,-100); }); await p.waitForTimeout(300); await p.screenshot({path:'/home/claude/capturas/26-opinion-14064-3.png'});
+ console.log(JSON.stringify({v0:{p:v0.pruebas,a:v0.areas,sug:v0.sug},v1:{sug:v1.sug,est:v1.est},v2:{tMat:v2.tMat,sin:v2.sinCorr,mat:v2.material,sug:v2.sug}}));
+ ch.v3=/Verificación ISO 14064-3/i.test(navV)&&v0.pruebas>0&&v0.sug==='abst'&&v1.sug==='sin'&&v1.est.pruebas==='ok'&&v2.sinCorr===5&&v2.material===(5>v2.tMat)&&(v2.material?v2.sug==='adversa':v2.sug==='con');
  // 14/12/2026: la neutralidad vive solo en su estudio; el inventario ya no muestra la pestaña ISO 14068-1
  ch.neu=!(await p.$('#v-ici [data-icivar]'));
  // la huella del mismo proyecto conserva su propio informe
  await p.evaluate(()=>{ localStorage.setItem('arraigo-norma-pry-inv','i14067'); window.__nucleo.ir('ici'); }); await p.waitForTimeout(800);
  const ch_=await p.evaluate(()=>window.__nucleo.iciCaso());
  console.log(JSON.stringify({a:/Informe interno de control/.test(nav),b:/Organización informante y responsable del informe/.test(t),c:/9\.3\.1/.test(t),d:/control operacional/.test(t2),e:/% completo/.test(t2)&&/Datos y tablas/i.test(t2)&&/Cumplimiento de la norma/.test(t2)&&/ISO 14068-1/.test(t2)&&crit.la&&crit.la.estado==='parcial'}));
- ch.inv=/Informe interno de control/.test(nav)&&/Organización informante y responsable del informe/.test(t)&&/9\.3\.1/.test(t)&&ci.tipo==='inv'&&ci.n===21&&ci.red===21&&/^INF-CI-INV-/.test(ci.codigo)&&/GEI-FOR-001$/.test(ci.formato)&&/control operacional/.test(t2)&&/% completo/.test(t2)&&/Cumplimiento de la norma/.test(t2)&&crit.la&&crit.la.estado==='parcial';
+ ch.inv=/Informe interno de control/.test(nav)&&/Organización informante y responsable del informe/.test(t)&&/9\.3\.1/.test(t)&&ci.tipo==='inv'&&ci.n===28&&ci.red===28&&/^INF-CI-INV-/.test(ci.codigo)&&/GEI-FOR-001$/.test(ci.formato)&&/control operacional/.test(t2)&&/% completo/.test(t2)&&/Cumplimiento de la norma/.test(t2)&&crit.la&&crit.la.estado==='parcial';
  ch.guarda=per==='Texto propio del período.';
- ch.huellaAparte=ch_.tipo==='huella'&&ch_.var_==='h67'&&ch_.n===26&&ch_.red===0&&ch_.inv===21;
+ ch.huellaAparte=ch_.tipo==='huella'&&ch_.var_==='h67'&&ch_.n===33&&ch_.red===0&&ch_.inv===28;
  ch.errInv=!errs.length; if(errs.length)console.log(errs.slice(0,3));
  await p.context().close();
  // biomasa
@@ -49,7 +64,7 @@ async function abrir(b,F,norma,DB){ const p=await (await b.newContext({viewport:
  const t3=await p.evaluate(()=>document.getElementById('v-ici').innerText+' '+[].map.call(document.querySelectorAll('#v-ici textarea'),x=>x.value).join(' '));
  await p.screenshot({path:'/home/claude/capturas/22-informe-interno-biomasa.png'});
  console.log(JSON.stringify({a:!!boton,b:/Informe interno de control/.test(navB),c:/ISO 14064-2/.test(t),d:/Proponente del proyecto/.test(t),e:/remociones se informan aparte/.test(t3)}));
- ch.bio=!!boton&&/Informe interno de control/.test(navB)&&/ISO 14064-2/.test(t)&&/Proponente del proyecto/.test(t)&&cb.tipo==='bio'&&cb.n===19&&cb.red===19&&/^INF-CI-BIO-/.test(cb.codigo)&&/remociones se informan aparte/.test(t3);
+ ch.bio=!!boton&&/Informe interno de control/.test(navB)&&/ISO 14064-2/.test(t)&&/Proponente del proyecto/.test(t)&&cb.tipo==='bio'&&cb.n===26&&cb.red===26&&/^INF-CI-BIO-/.test(cb.codigo)&&/remociones se informan aparte/.test(t3);
  ch.errBio=!errs.length; if(errs.length)console.log(errs.slice(0,3));
  await b.close(); console.log(JSON.stringify({ci,ch_,cb})); console.log(JSON.stringify(ch));
  const ok=Object.values(ch).every(Boolean); console.log(ok?'OK: informe interno de control por norma en huella, inventario y biomasa':'FALLA'); process.exit(ok?0:1); })();

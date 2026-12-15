@@ -78,6 +78,12 @@ como borrador y no declara conformidad.
   del menú el 14/12/2026 por pedido de Joel Galeas: la neutralidad vive en un solo lugar. La tabla «Cumplimiento de la norma»
   (`iciCriterios`, `I.crit`) propone el estado con los datos y el control interno lo confirma.
 - La neutralidad se trabaja solo en el estudio `neu`; las remociones no se restan.
+- Todo informe interno se amarra a ISO 14064-3:2019 (pedido de Joel Galeas): grupo «Verificación ISO 14064-3» en el
+  índice con planificación (nivel de aseguramiento, objetivos, criterios, alcance, materialidad, equipo e independencia),
+  análisis estratégico y riesgos (`v3Areas`), plan de muestreo y pruebas (`v3Proponer`), errores frente a la materialidad
+  (`v3Errores`) y opinión con revisión independiente y hechos posteriores (`v3OpinionTexto`); y siete secciones
+  (`ICI_SEC_V3`) antes de «Decisión del comité». Datos en `I.v3`. Sin opinión no se envía a revisión. Es verificación
+  interna: no sustituye al organismo acreditado (ISO 14065, ISO/IEC 17029).
 
 ## Sistema de gestión (vista `sgd`, menú lateral, 14/12/2026)
 - Grupo «Sistema de gestión» en el menú de todos los estudios: POE (`SG_DOCS` con tipo 'poe'), manuales (tipo 'man') y
