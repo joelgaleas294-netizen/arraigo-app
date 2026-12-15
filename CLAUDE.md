@@ -164,6 +164,14 @@ como borrador y no declara conformidad.
 - La descripción de cada fuente (pie de la tabla de cálculo, `cxFactorTexto`, y fichas, `capFormula`) dice el factor exacto
   utilizado con su unidad (kg CO₂e por unidad), la conversión y el ajuste si los hay, y luego la fuente, el año y el nivel
   (15/12/2026, pedido de Joel Galeas). Prueba: `pruebas/factor-en-fuente.cjs`.
+- «Cómo se obtuvo este factor» (`facComoHTML`, `facComoPasos`, 15/12/2026, pedido de Joel Galeas): en la ficha de la fuente y en el
+  pie de la tabla de cálculo. La red de Honduras (`RED_HN` por año) muestra la cuenta completa del promedio con el IEASEN:
+  generación neta, combustible, energía, emisiones con el IPCC 2006 y el AR6, y división (0,364 en 2025; 0,397 en 2024).
+  Si cambia el IEASEN o el factor, se actualizan juntos el catálogo y `RED_HN`. Los demás factores muestran su campo `doc`.
+- Evidencias de la ficha de cada fuente (15/12/2026): Origen suma los adjuntos de `evi` por identificador (`unirEvidencia`)
+  y respeta `quitados`, que `quitarAdjunto` anota; `eviRecuperar` devuelve a su fuente, una vez por estudio, los archivos que
+  quedaron fuera (en el equipo o en el almacén con la etiqueta de la fuente) y lo deja en la bitácora. La ficha muestra
+  además las facturas de la fuente en «Facturas y registros» (`eviFacturasHTML`). Prueba: `pruebas/evidencia-fuente.cjs`.
 - JJG-ARR-POE-008: identificación, clasificación y selección de las fuentes de emisión (límites, búsqueda por flujograma,
   compras y catálogo, clasificación por categoría, subcategoría del anexo B y sentido, significancia, exclusiones, vacíos).
   El informe declara cómo se hizo con los datos del estudio (`fuentesSeleccionTexto`, `fuentesSeleccionTabla`): apartado 5.2 del

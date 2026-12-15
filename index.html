@@ -2210,6 +2210,8 @@ table.inv-cad-t{width:100%!important;display:table!important;table-layout:fixed}
 #conf-gate .conf-barra{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#fff;border:1px solid #d6ded9;border-radius:8px;padding:8px 12px;margin-bottom:10px;position:sticky;top:0;z-index:2}#conf-gate .conf-barra b{flex:1;font-size:15px}#conf-gate .conf-salir{opacity:.75}
 #conf-franja{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#fff7e6;border:1px solid #e3c27a;border-left:5px solid #c9a227;border-radius:8px;padding:10px 14px;margin:0 0 14px}#conf-franja p{margin:0;flex:1;min-width:260px}
 body.conf-pend:not(.conf-libre) #contenido>section,body.conf-pend:not(.conf-libre) #apartados{display:none!important}body.conf-pend:not(.conf-libre) #conf-franja{max-width:760px;margin:60px auto;flex-direction:column;align-items:flex-start;padding:22px 26px;border-left-width:6px}body.conf-pend:not(.conf-libre) #conf-franja p{font-size:16px;line-height:1.55}
+.fac-como{margin:6px 0 2px;font-size:13.5px;line-height:1.5;font-family:inherit}.fac-como summary{cursor:pointer;color:#1f5c46;font-weight:600}.fac-como ol{margin:6px 0 6px 18px;padding:0}.fac-como li{margin:0 0 5px}.fac-como p{margin:6px 0}.fac-como .fac-nota{color:#4b5a54}
+.evi-fact{margin-top:12px}table.evi-fact-t{width:100%;table-layout:fixed;font-size:13.5px}table.evi-fact-t td{overflow-wrap:anywhere}
 #conf-gate{position:fixed;inset:0;z-index:9000;background:#eef2f0;overflow:auto;padding:24px 12px}body.conf-bloq{overflow:hidden}
 .conf-gate-in{max-width:860px;margin:0 auto}.conf-aviso{background:#fff7e6;border:1px solid #e3c27a;border-left:5px solid #c9a227;border-radius:8px;padding:12px 14px;margin-bottom:12px;font-size:15px}
 .conf-tipos{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin:0 0 10px;font-size:14px}.conf-tipos label{white-space:nowrap;width:auto;flex:0 0 auto}.conf-tipos input{width:auto;margin:0}.conf-papel .iso-cab td{border:1px solid #000!important}.conf-papel .iso-cab{margin-bottom:4px}
@@ -6879,6 +6881,7 @@ async function quitarAdjunto(ref,id){
  var c=contenedor(ref); if(!c)return;
  var meta=(c.obj.adjuntos||[]).find(function(x){return x.id===id;});
  c.obj.adjuntos=(c.obj.adjuntos||[]).filter(function(x){return x.id!==id;});
+ if(/^linea:/.test(ref))c.obj.quitados=(c.obj.quitados||[]).concat([id]).slice(-500); /* el servidor ya no lo devuelve al sumar */
  try{ await archivoBorrar(id); }catch(e){}
  if(meta&&meta.assetId&&assets){ try{ await assets.delete(meta.assetId); }catch(e){} }
  if(urlsCache[id]){ URL.revokeObjectURL(urlsCache[id]); delete urlsCache[id]; }
@@ -19233,7 +19236,7 @@ function bloqueCategorias(cat,fid,desde,hasta,esOrg){
     (YA?'<span class="ayuda"><b>'+esc(empAutoTexto(YA))+'</b></span>':'')+
     (esDirecta(l)?'':
       (cv!==1?('<span class="conv">1 '+esc(singular(l.un))+' = <input type="text" inputmode="decimal" data-num="1" step="any" min="0" data-conv="'+esc(l.id)+'" value="'+(YA?numTxt(cv,4):cv)+'" aria-label="Conversión de '+esc(l.et)+'"'+(((esOrg&&!puedeEditar())||YA)?' disabled':'')+(YA?' title="Masa de yute por saco de la lista de materiales de la presentación"':'')+'> '+esc(l.unTec)+'</span>'):''))+
-    '<span class="fac">× '+factor(l,cat,fid)+' kg CO₂e por '+esc(unidadFactor(unTecDe(l,cat,fid)))+' · '+esc(fuenteDe(l))+(anioDe(l)?(', '+esc(anioDe(l))):'')+'</span>'+
+    '<span class="fac">× '+factor(l,cat,fid)+' kg CO₂e por '+esc(unidadFactor(unTecDe(l,cat,fid)))+'. Fuente: '+esc(fuenteDe(l))+(anioDe(l)?(', '+esc(anioDe(l))):'')+'</span>'+(esDirecta(l)?'':facComoHTML(l))+
     (l.cat2?('<span class="fac2">Su fabricación suma aparte en la categoría '+l.cat2+', × '+factor2(l)+' kg CO₂e por '+esc(unidadFactor(l.unTec))+(t2>0?(' = <b>'+fmt(t2)+' t CO₂e</b>'):'')+'</span>'):'')+
     accionesLinea(l,cat,fid,q)+
     '</span>'+
@@ -19263,6 +19266,74 @@ function accionesLinea(l,cat,fid,q){
     return mm?('Calidad '+mm+' de 5'):'Calidad · falta';})()+'</button>'):'')+
   '</span>';
 }
+/* ====== Cómo se obtuvo cada factor (15/12/2026, pedido de Joel Galeas) ======
+   La ficha de la fuente y el pie de la tabla de cálculo explican el factor paso a paso. Para la red eléctrica de Honduras,
+   que es un promedio calculado por el programa con el informe anual de la Secretaría de Energía (IEASEN), se muestra la
+   cuenta completa: generación del sistema, combustible quemado, energía, emisiones y división. Los valores se verificaron
+   al escribir este bloque (0,364 en 2025 y 0,397 en 2024, con eficiencia del coque de 30 %). */
+var RED_HN={
+ '2025':{gen:'10 818,51',bGal:'239 373 098',bMl:'906,13',dGal:'12 373 292',dMl:'46,84',coque:'859,53',bTj:'36 058',dTj:'1 692',cTj:'10 314',co2b:'2 790,9',co2d:'125,4',co2c:'1 005,7',co2:'3 921,9',ch4:'3,7',n2o:'10,4',tot:'3 936,0',f:'0,364',f36:'0,348'},
+ '2024':{gen:'10 935,67',bGal:'273 173 680',bMl:'1 034,08',dGal:'11 981 200',dMl:'45,35',coque:'871,85',bTj:'41 150',dTj:'1 638',cTj:'10 462',co2b:'3 185,0',co2d:'121,4',co2c:'1 020,1',co2:'4 326,5',ch4:'4,1',n2o:'11,3',tot:'4 341,9',f:'0,397',f36:'0,381'}};
+function facComoPasos(l){
+ var a=admisibleFactor(l), anio=String(a.anio||''), R=RED_HN[anio];
+ if(/^elec_/.test(l.id)&&R&&/IEASEN/.test(a.fuente||'')&&paisProyecto()==='HN'){
+  return {intro:'Este factor es el promedio de la red eléctrica nacional del año '+anio+': las emisiones de todas las plantas que queman combustible, divididas entre toda la electricidad que entregó el sistema. Las plantas hidroeléctricas, solares, eólicas, geotérmicas y de biomasa no emiten gases de origen fósil, pero su energía sí cuenta en la generación total; por eso el promedio queda muy por debajo de lo que emite una planta térmica por sí sola.',
+   pasos:[
+    ['Generación neta del sistema',R.gen+' GWh, según el informe anual del subsector eléctrico (IEASEN '+anio+', tabla 2).'],
+    ['Combustible quemado para generar','Búnker: '+R.bGal+' galones ('+R.bMl+' millones de litros). Diésel: '+R.dGal+' galones ('+R.dMl+' millones de litros). Ambos de las gráficas 9 y 10 del informe. Además, las plantas de coque de petróleo generaron '+R.coque+' GWh.'],
+    ['Energía de ese combustible','Litros por densidad (búnker 0,985 kg por litro; diésel 0,84) por poder calorífico (40,4 y 43 TJ por cada mil toneladas): '+R.bTj+' TJ de búnker y '+R.dTj+' TJ de diésel. El informe no publica las toneladas de coque, así que se estima con la energía generada entre la eficiencia de la planta, 30 %: '+R.coque+' GWh entre 0,30 por 3,6 = '+R.cTj+' TJ.'],
+    ['Emisiones de la generación','Energía por el factor del IPCC 2006 para cada combustible (búnker 77,4 t de CO₂ por TJ; diésel 74,1; coque 97,5): '+R.co2b+' + '+R.co2d+' + '+R.co2c+' = '+R.co2+' miles de toneladas de CO₂. Se suman el metano ('+R.ch4+') y el óxido nitroso ('+R.n2o+') con los potenciales del Sexto Informe del IPCC: '+R.tot+' miles de toneladas de CO₂e.'],
+    ['Factor promedio',R.tot+' miles de t CO₂e entre '+R.gen+' GWh = '+R.f+' t CO₂e por MWh, que es lo mismo que '+R.f+' kg CO₂e por kWh.']],
+   nota:'Si la planta de coque fuera más eficiente (36 %), el factor sería '+R.f36+'; se toma '+R.f+', el valor más alto, para no subestimar las emisiones. El factor no incluye las pérdidas de transmisión y distribución, y las importaciones del mercado eléctrico regional, cerca del 1 %, no lo cambian. El margen combinado del MDL (0,6092, datos de 2012 a 2014) venció en 2022 y solo se usa como referencia de sensibilidad. Cada año se recalcula con el informe nuevo.'};
+ }
+ var P=null; try{ P=facPaisDe(l.id); }catch(e){}
+ if(P&&P.doc&&String(P.fuente||'')===String(a.fuente||''))return {intro:P.alcance?('Alcance del factor: '+P.alcance+'.'):'',pasos:[['Cómo se calculó',P.doc]],nota:P.nota||''};
+ var r=null; try{ r=regDe(l); }catch(e){}
+ if(r&&(r.doc||r.nota)&&a.via==='declarado')return {intro:'',pasos:[['Documento y cálculo',r.doc||'']],nota:r.nota||''};
+ return null;
+}
+function facComoHTML(l){
+ var X=facComoPasos(l); if(!X)return '';
+ return '<details class="fac-como"><summary>Cómo se obtuvo este factor</summary>'+(X.intro?'<p>'+esc(X.intro)+'</p>':'')+
+  '<ol>'+X.pasos.filter(function(p){ return p[1]; }).map(function(p){ return '<li><b>'+esc(p[0])+'.</b> '+esc(p[1])+'</li>'; }).join('')+'</ol>'+(X.nota?'<p class="fac-nota">'+esc(X.nota)+'</p>':'')+'</details>';
+}
+/* ====== Evidencias de cada fuente que no se perdían en el equipo pero sí al sincronizar (15/12/2026) ======
+   Hasta hoy el servidor reemplazaba la lista de archivos de una fuente con la que llegaba del último equipo, y los archivos
+   cargados en otra sesión desaparecían de la ficha (seguían guardados en el almacén). Origen ya los suma; aquí se devuelven
+   a su fuente los que quedaron fuera: los que siguen en este equipo y los que están respaldados en el almacén del estudio. */
+var EVI_REC={pry:null};
+async function eviRecuperar(){
+ if(!PRY||EVI_REC.pry===PRY||!puedeEditar())return; EVI_REC.pry=PRY;
+ var presentes={}, n=0, donde={};
+ try{ adjuntosParaRespaldo().forEach(function(x){ presentes[x.a.id]=1; }); registros().forEach(function(r){ if(r&&r.adjuntoId)presentes[String(r.adjuntoId).split('#')[0]]=1; }); }catch(e){ return; }
+ var etiquetas={};
+ try{ lineasDe('org').forEach(function(l){ etiquetas[normTxt('Beneficio · '+l.et)]='linea:org::'+l.id; });
+  (S.fincas||[]).forEach(function(f){ lineasDe('finca').forEach(function(l){ etiquetas[normTxt((f.codigo||'Finca')+' · '+l.et)]='linea:finca:'+f.id+':'+l.id; }); }); }catch(e){}
+ var poner=function(ref,meta){ var c=contenedor(ref); if(!c)return; if((c.obj.quitados||[]).indexOf(meta.id)>=0)return; c.obj.adjuntos=c.obj.adjuntos||[];
+  if(c.obj.adjuntos.some(function(a){ return a.id===meta.id; }))return; c.obj.adjuntos.push(meta); presentes[meta.id]=1; n++; donde[c.ruta]=1; marcar(c.ruta); };
+ try{ var L=await idbOp('readonly',function(st){ return st.getAll(); });
+  (L||[]).forEach(function(x){ if(!x||!x.id||presentes[x.id]||!/^linea:/.test(String(x.ref||''))||!x.blob)return;
+   var t=parseInt(String(x.id).split('-')[1]||'',36);
+   poner(x.ref,{id:x.id,tipo:'documento',nombre:x.blob.name||'Documento recuperado',mime:x.blob.type||'application/octet-stream',bytes:x.blob.size||0,fecha:isFinite(t)&&t>0?new Date(t).toISOString():new Date().toISOString(),tecnico:tecnico(),lat:null,lon:null,acc:null,assetId:null,recuperado:true}); }); }catch(e){}
+ try{ var I=await srvIndice();
+  (I||[]).forEach(function(x){ if(!x||x.mes!=='documentos'||!x.adjuntoId||presentes[x.adjuntoId])return; var ref=etiquetas[normTxt(x.fuente||'')]; if(!ref)return;
+   poner(ref,{id:x.adjuntoId,tipo:'documento',nombre:x.nombre||'Documento recuperado',mime:x.mime||'application/octet-stream',bytes:x.bytes||0,fecha:x.cuando||'',tecnico:x.por||'',lat:null,lon:null,acc:null,assetId:'srv:'+x.clave,claveSrv:x.clave,recuperado:true}); }); }catch(e){}
+ if(n){ anotar('dato','Evidencias de las fuentes · archivos devueltos a su fuente','',String(n),'se habían quedado fuera de la ficha al sincronizar');
+  guardarLocal(); pintar(); msg(n===1?'Se devolvió a su fuente 1 archivo de evidencia que no aparecía en la ficha':'Se devolvieron a sus fuentes '+n+' archivos de evidencia que no aparecían en las fichas'); }
+}
+setInterval(function(){ try{ if(PRY&&EVI_REC.pry!==PRY&&S&&S.beneficio&&(!db||modo==='edicion'))eviRecuperar(); }catch(e){} },4000);
+/* Facturas de la fuente cargadas en «Facturas y registros»: se muestran junto a la evidencia propia de la ficha */
+function eviFacturasHTML(l,cat,fid){
+ var R=[]; try{ R=registros().filter(function(r){ return r&&r.linea===l.id&&r.estado!=='anulado'&&(cat==='org'?r.cat!=='finca':(r.cat==='finca'&&(!r.fid||r.fid===fid))); }); }catch(e){}
+ if(!R.length)return '';
+ R.sort(function(a,b){ return String(b.fecha||'').localeCompare(String(a.fecha||'')); });
+ var conArch=R.filter(function(r){ return r.adjuntoId; }).length;
+ return '<div class="adj evi-fact"><div class="adj-cab"><span class="adj-tit">Facturas de esta fuente en «Facturas y registros»</span><span class="adj-n">'+plural(R.length,'factura','facturas')+(conArch<R.length?(', '+conArch+' con archivo'):'')+'</span></div>'+
+  '<table class="tg evi-fact-t"><thead><tr><th>Fecha</th><th>Número</th><th>Proveedor</th><th class="n">Cantidad</th><th></th></tr></thead><tbody>'+
+  R.slice(0,60).map(function(r){ return '<tr><td>'+esc(String(r.fecha||'').slice(0,10)||'—')+'</td><td>'+esc(r.numero||'—')+'</td><td>'+esc(String(r.proveedor||'—').slice(0,40))+'</td><td class="n">'+fmt(numDe(r.cantidad)||0,2)+' '+esc(r.unidad||'')+'</td><td>'+(r.adjuntoId?'<button type="button" class="mini" data-foto-ver="'+esc(r.id)+'">Ver</button>':'<span class="pista">sin archivo</span>')+'</td></tr>'; }).join('')+
+  '</tbody></table>'+(R.length>60?'<p class="pista">Se muestran 60 de '+R.length+'. Todas están en «Facturas y registros».</p>':'')+
+  '<p class="pista">Estas facturas sostienen la cantidad de la fuente. Arriba quedan los documentos que se adjuntan directamente a la ficha.</p></div>';
+}
 function panelLinea(l,cat,fid){
  var ref=refLinea(l,cat,fid);
  if(sel.linRef!==ref)return '';
@@ -19270,7 +19341,7 @@ function panelLinea(l,cat,fid){
   return '<div class="lin-panel">'+
    '<p class="lin-nota"><b>Evidencia admisible para este dato.</b> '+esc(evidenciaAdmisible(l))+
    ' Un dato sin evidencia recuperable no es cuantificable bajo el protocolo, por razonable que parezca su valor.</p>'+
-   adjuntosHTML(ref,'Respaldo de este dato',[['comprobante','Fotografiar el comprobante']],'')+
+   adjuntosHTML(ref,'Respaldo de este dato',[['comprobante','Fotografiar el comprobante']],'')+eviFacturasHTML(l,cat,fid)+
    '<div class="acciones"><button type="button" class="mini" data-accion="lin-cerrar">Cerrar</button></div></div>';
  }
  if(sel.linModo==='tr'&&esTransporte(l))return panelTransporte(l,cat,fid,ref);
@@ -31302,7 +31373,7 @@ function cxFactorTexto(x){
  if(x.conv!=null&&Math.abs(x.conv-1)>1e-9)h+=', con una conversión de '+fmt(x.conv,4)+' '+esc(x.ut||'')+' por '+esc(x.l.un||'unidad');
  if(x.aj!=null&&Math.abs(x.aj-1)>1e-9)h+=' y un ajuste de '+fmt(x.aj,3)+(x.adm.nivel==='defecto'&&conservador()?' (descuento conservador y calidad del dato)':' (calidad del dato)');
  h+='. Fuente: '+esc(x.adm.fuente||x.l.or||'sin fuente declarada')+(x.adm.anio?(' · '+esc(String(x.adm.anio))):'')+' · '+esc(nivelNom(x.adm.nivel))+'.';
- return h;
+ return h+(x.l?facComoHTML(x.l):'');
 }
 function cxRespaldo(x){
  if(x.dir)return '<span class="tg-chip">valor directo</span>';
@@ -40903,6 +40974,9 @@ window.__nucleo=(function(){ var O={
  sigCaso:function(){ limpiarMemo(); tocaEstado(); return sigFuentes().map(function(x){ return {key:x.key,cat:x.cat,sig:x.sig,pts:x.pts,p:x.p}; }); },
  sigRev:function(){ limpiarMemo(); return sigRevisadas(); },
  abDatos:function(){ return JSON.parse(JSON.stringify(abDatos())); }, v3Caso:function(){ var E=v3Errores(); return {pruebas:v3().pruebas.length,areas:v3Areas().length,tMat:E.tMat,sinCorr:E.sinCorr,material:E.material,sug:v3OpinionSugerida(),texto:v3OpinionTexto(),est:v3Estados()}; }, neuCaso:function(){ var B=neuBalance(), R=neuRequisitos(); return {modo:modoNeu(),tipo:sgTipoEstudio(),E:B.E,Ec:B.Ec,Cv:B.Cv,cubre:B.cubre,req:R.map(function(r){ return r.ok; }),declarable:neuDeclarable(),neu:JSON.parse(JSON.stringify(neu()))}; },
+ eviN:function(id){ var c=contenedor('linea:org::'+id); return c?(c.obj.adjuntos||[]).length:-1; },
+ facComo:function(id){ var l=capLinea('org',id); return l?facComoHTML(l):''; },
+ eviFact:function(id){ var l=capLinea('org',id); return l?eviFacturasHTML(l,'org',null):''; },
  rep14064:function(){ return repInforme14064(); },
  fuSel:function(){ limpiarMemo(); return {txt:fuentesSeleccionTexto(),tab:fuentesSeleccionTabla()}; },
  cadena:function(){ limpiarMemo(); var R=invCadena(), o={arriba:R.arriba,abajo:R.abajo,fueraA:R.fueraA,fueraB:R.fueraB,subs:{}}; [3,4,5,6].forEach(function(c){ Object.keys(R.porCat[c].subs).forEach(function(k){ var z=R.porCat[c].subs[k]; o.subs[k]={t:z.t,sent:z.info.sent}; }); }); return o; },
