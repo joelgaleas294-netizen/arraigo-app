@@ -170,3 +170,16 @@ como borrador y no declara conformidad.
   documentos propios de la carpeta 10 quedan marcados con el estudio en que se cargan (`arcNuevo().estudio`,
   `arcDelEstudio`); los anteriores, sin marca, son de la huella y del inventario.
 - Prueba: `pruebas/neutralidad-14068.cjs`.
+
+## Año base 2025 y remedición (biomasa, 15/12/2026, pedido de Joel Galeas)
+- Las boletas en papel del año base 2025 se tabulan en «Año base 2025» (menú lateral de la Medición 2026, BIO.tab 'ab',
+  `abVistaTab`, `abFormHTML`); la remoción por pares está en «Remedición y remoción» (BIO.tab 'rmd', `abVistaRmd`).
+- Cada boleta es una parcela con id «ab25-…» y la marca `ab25`, guardada en la colección de parcelas pero apartada en
+  `S.ab25` (no en `S.parcelas`), para que no entre en ningún otro cálculo. El cálculo es el mismo de la Medición 2026
+  (`abCalcQ` sobre `bioParcelaCalc`); la medida se anota como circunferencia o DAP según la boleta (`q.medida`).
+- Estados: borrador, tabulada y revisada; la revisa una persona distinta de quien tabuló. Toda corrección de una boleta
+  tabulada o revisada la devuelve a borrador y queda en la bitácora.
+- Remoción por parcela = (existencia 2026 − existencia 2025) por ha ÷ años entre fechas (`abPar`), con desglose por número
+  de árbol (crecimiento, pérdida, ingreso). Contabilizable: límite inferior al 90 % de los pares válidos (boleta revisada,
+  parcela 2026 cerrada, al menos medio año), nunca negativo (`abRemocion`). Se informa aparte, sin restarse.
+- Prueba: `pruebas/anio-base-2025.cjs`.
