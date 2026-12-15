@@ -105,6 +105,8 @@ como borrador y no declara conformidad.
 - `ARB_HN` (14/12/2026): 93 árboles registrados en Honduras con nombre común y científico, de ICF (Inventario 2005-2006),
   ESNACIFOR/UNACIFOR con la OIMT, COHDEFOR/FAO y Zamorano; `bioArbHN` los busca después del catálogo. Si la especie no
   está en `ESP`, se usa la densidad media del grupo (`rhoGrupo`) y queda declarado.
+- JJG-ARR-LST-001 (carpeta Manuales, bio): listado de especies por grupo funcional con nombre común, científico, densidad y
+  fuente, en hoja membretada. Si cambian `ESP`, `ARB_HN` o un grupo, se regenera y sube de versión.
 - La vista Sistema de gestión muestra solo los documentos del estudio abierto.
 - JJG-ARR-POE-007: selección del factor de emisión por origen (dato propio, N1 nacional, N2 regional, N3 IPCC con descuento
   conservador) y por Tier; modo estricto de país (`admisibleFactor`, `derivadaKm`, `proxyAut`). Si cambia esa lógica, se
