@@ -29,6 +29,12 @@ como borrador y no declara conformidad.
   Si el año base ya está en ARRAIGO, sus cifras se traen de ese estudio: cada estudio guarda al cargarse su resumen con
   las reglas de ISO 14064-1 (`S.perfil.invResumen`, `invResumenCalc`); `abTraer` lo lee del servidor o, si falta, abre ese
   estudio, lo calcula y vuelve. Siempre con vista previa y confirmación.
+- Indirectas aguas arriba y aguas abajo (15/12/2026, pedido de Joel Galeas): cada fuente de las categorías 3 a 6 se
+  ubica en su subcategoría del anexo B (`INV_SUB`, propuesta por tipo de fuente en `INV_SUB_ID`, la fabricación de
+  insumos y las fincas de productores en 4 a) bienes comprados) y con ella en su sentido en la cadena. El responsable la
+  confirma o la cambia en «Inventario por categoría» (`S.perfil.invSub`, con bitácora). `invCadena()` da los totales
+  aguas arriba y aguas abajo (solo categorías que se informan; las no significativas aparte); va en la vista, en el
+  informe ISO 14064-1 (9.3, literal j) y en el informe interno. Prueba: `pruebas/inventario-aguas.cjs`.
 - Categorías 3 a 6 según la matriz de significancia (cláusula 5.2.4, POE-001); CO₂ biogénico aparte (anexo D).
 - El flujograma de emisiones va siempre en el inventario, igual que en la huella: en el menú «Definir el inventario» y
   como apartado del informe ISO 14064-1, para dar contexto al lector y al verificador.
@@ -66,6 +72,9 @@ como borrador y no declara conformidad.
   para las justificaciones.
 
 ## Pruebas
+- Todo el programa vive en un solo archivo con funciones globales: antes de crear una función, buscar que el nombre no
+  exista (`grep -o "^function nombre" index.html`). El 15/12/2026 dos `abGuardar` (año base del inventario y año base 2025 de
+  la biomasa) se pisaban; la del inventario pasó a `abInvGuardar`.
 - `pruebas/medicion2026-panel.cjs`, `pruebas/inventario-14064.cjs`, `pruebas/biomasa-informe-14064-2.cjs`, `pruebas/yute-consolidado.cjs` y el resto de
   `pruebas/` se corren con Playwright antes de publicar.
 - Cada publicación sube la versión de caché en `sw.js`.
