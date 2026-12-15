@@ -24,7 +24,8 @@ function servir(p,DB){ return p.route('**/arraigo-app/**', async r=>{ const path
  const tieneVolver=await p.evaluate(()=>!!document.querySelector('#conf-gate [data-confact="volver"]'));
  await p.click('#conf-gate .conf-barra [data-confact="volver"]'); await p.waitForTimeout(600);
  const volver=await p.evaluate(()=>{ const f=document.getElementById('conf-franja'), s=document.querySelector('#contenido>section:not([hidden])');
-  return {sinPuerta:!document.getElementById('conf-gate'),franja:!!f&&/ocultos hasta que firme/.test(f.innerText),borroso:!!s&&/blur/.test(getComputedStyle(s).filter),sesion:!!document.getElementById('nav')}; });
+  return {sinPuerta:!document.getElementById('conf-gate'),franja:!!f&&/Falta firmar el acuerdo/.test(f.innerText)&&/No es un error/.test(f.innerText),borroso:!!s&&getComputedStyle(s).display==='none',sesion:!!document.getElementById('nav')}; });
+ await p.screenshot({path:'/home/claude/capturas/38-confidencialidad-volver.png'});
  await p.screenshot({path:'/home/claude/capturas/33b-confidencialidad-volver.png'});
  await p.evaluate(()=>window.__nucleo.ir('sgd')); await p.waitForTimeout(400);
  const sgLibre=await p.evaluate(()=>{ const s=document.getElementById('v-sgd'); return !/blur/.test(getComputedStyle(s).filter); });

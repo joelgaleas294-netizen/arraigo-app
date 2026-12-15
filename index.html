@@ -2209,7 +2209,7 @@ table.inv-cad-t{width:100%!important;display:table!important;table-layout:fixed}
 .sgd-edf{background:#f7f9f8;border:1px solid #dbe3de;border-radius:8px;padding:12px}.sgd-apl{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0;font-size:13.5px}.sgd-apl label{display:flex;gap:6px;align-items:center;text-transform:none;letter-spacing:0;font-weight:400}
 #conf-gate .conf-barra{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#fff;border:1px solid #d6ded9;border-radius:8px;padding:8px 12px;margin-bottom:10px;position:sticky;top:0;z-index:2}#conf-gate .conf-barra b{flex:1;font-size:15px}#conf-gate .conf-salir{opacity:.75}
 #conf-franja{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#fff7e6;border:1px solid #e3c27a;border-left:5px solid #c9a227;border-radius:8px;padding:10px 14px;margin:0 0 14px}#conf-franja p{margin:0;flex:1;min-width:260px}
-body.conf-pend:not(.conf-libre) #contenido>section{filter:blur(7px);pointer-events:none;user-select:none}
+body.conf-pend:not(.conf-libre) #contenido>section,body.conf-pend:not(.conf-libre) #apartados{display:none!important}body.conf-pend:not(.conf-libre) #conf-franja{max-width:760px;margin:60px auto;flex-direction:column;align-items:flex-start;padding:22px 26px;border-left-width:6px}body.conf-pend:not(.conf-libre) #conf-franja p{font-size:16px;line-height:1.55}
 #conf-gate{position:fixed;inset:0;z-index:9000;background:#eef2f0;overflow:auto;padding:24px 12px}body.conf-bloq{overflow:hidden}
 .conf-gate-in{max-width:860px;margin:0 auto}.conf-aviso{background:#fff7e6;border:1px solid #e3c27a;border-left:5px solid #c9a227;border-radius:8px;padding:12px 14px;margin-bottom:12px;font-size:15px}
 .conf-tipos{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin:0 0 10px;font-size:14px}.conf-tipos label{white-space:nowrap;width:auto;flex:0 0 auto}.conf-tipos input{width:auto;margin:0}.conf-papel .iso-cab td{border:1px solid #000!important}.conf-papel .iso-cab{margin-bottom:4px}
@@ -15912,7 +15912,7 @@ function confFranja(){ var f=document.getElementById('conf-franja'), c=document.
  if(!confPendiente()){ if(f)f.remove(); document.body.classList.remove('conf-pend'); return; }
  document.body.classList.add('conf-pend'); document.body.classList.toggle('conf-libre',vista==='conf'||vista==='sgd'||vista==='pry');
  if(!f&&c){ f=document.createElement('div'); f.id='conf-franja'; f.setAttribute('role','status');
-  f.innerHTML='<p><b>Los datos de este estudio están ocultos hasta que firme el acuerdo de confidencialidad.</b> Puede seguir usando el menú, cambiar de estudio o consultar el Sistema de gestión.</p><div><button type="button" class="primario" data-confact="reabrir">Leer y firmar el acuerdo</button></div>';
+  f.innerHTML='<p><b>Falta firmar el acuerdo de confidencialidad del Programa ARRAIGO.</b><br>Por eso esta sección no muestra datos. No es un error: en cuanto firme, la información aparece. Mientras tanto puede usar el menú, cambiar de estudio o consultar el Sistema de gestión y la sección de confidencialidad.</p><div><button type="button" class="primario" data-confact="reabrir">Leer y firmar el acuerdo</button></div>';
   c.insertBefore(f,c.firstChild); } }
 function confGate(){
  var g=document.getElementById('conf-gate');
