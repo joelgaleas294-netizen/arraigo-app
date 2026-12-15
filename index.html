@@ -27741,7 +27741,7 @@ function capFormula(P,corta){
  if(P.ac!==1)s+='<span class="cap-op">×</span><span class="cap-f"><b>'+fmt(P.ac,3)+'</b> <small>descuento conservador</small></span>';
  if(Math.abs(P.ad-1)>1e-9)s+='<span class="cap-op">×</span><span class="cap-f"><b>'+fmt(P.ad,3)+'</b> <small>calidad e incertidumbre del dato</small></span>';
  s+='<span class="cap-op">=</span><span class="cap-f cap-res"><b>'+fmt(P.t,3)+'</b> <small>t CO₂e</small></span>';
- return '<div class="cap-formula">'+s+'</div>'+(corta?'':'<p class="cap-fuente">Factor: '+esc(P.fuente||'sin fuente declarada')+(P.anio?(' · '+esc(P.anio)):'')+' · '+esc(nivelNom(P.nivel))+'</p>');
+ return '<div class="cap-formula">'+s+'</div>'+(corta?'':'<p class="cap-fuente"><b>Factor utilizado: '+fmt(P.f,P.f>0&&P.f<0.01?6:4)+' kg CO₂e por '+esc(String(P.ut||'unidad').replace(/s$/,''))+'</b>. Fuente: '+esc(P.fuente||'sin fuente declarada')+(P.anio?(' · '+esc(P.anio)):'')+' · '+esc(nivelNom(P.nivel))+'</p>');
 }
 function capRenglonesConDato(cat,fid){
  return lineasDe(cat==='finca'?'finca':'org').filter(function(l){
@@ -30306,9 +30306,9 @@ function cxFuentes(){
  var repIds={}; calcRepetidas({filas:todas}).forEach(function(r){ repIds[r.id]=1; });
  function fila(l,cat,fids){
   if(l.tipo==='r')return;
-  var q=0,t=0,t2=0,usados=[], conv=null, fac=null, aj=null;
+  var q=0,t=0,t2=0,usados=[], conv=null, fac=null, aj=null, ut='';
   fids.forEach(function(fid){ var qi=cantidad(l,cat,fid); if(!(qi>0))return; usados.push(fid); q+=qi; t+=tco2Linea(l,cat,fid)||0; t2+=tco2Linea2(l,cat,fid)||0;
-   if(conv==null){ conv=conver(l,cat,fid); fac=factor(l,cat,fid); aj=ajusteCons(l)*ajusteDato(l,cat,fid); } });
+   if(conv==null){ conv=conver(l,cat,fid); fac=factor(l,cat,fid); aj=ajusteCons(l)*ajusteDato(l,cat,fid); ut=unTecDe(l,cat,fid); } });
   if(!(q>0))return;
   var amb=(cat==='finca')?'finca':(EX[l.id]?'expo':'org'), pasa=G[amb]&&(!FLETE_INTL[l.id]||G.flete);
   var F=cxFacturas(l,cat,usados,repIds), adm=admisibleFactor(l);
@@ -30319,7 +30319,7 @@ function cxFuentes(){
      reporte está adjunto al renglón de yute, a un renglón de flete de exportación o vinculado en el archivo. */
   var yAuto=empAuto(l,cat);
   if(yAuto&&!respDoc)respDoc=empRespaldado(l.id);
-  out.push({l:l,cat:cat,amb:amb,fids:usados,q:q,conv:conv,f:fac,aj:aj,t:t,t2:t2,dir:esDirecta(l),
+  out.push({l:l,cat:cat,amb:amb,fids:usados,q:q,conv:conv,f:fac,ut:ut,aj:aj,t:t,t2:t2,dir:esDirecta(l),
    enLim:pasa&&G.cats.indexOf(l.cat)>=0, enLim2:pasa&&!!l.cat2&&G.cats.indexOf(l.cat2)>=0,
    F:F, respDoc:respDoc, sinFact:respDoc?0:Math.max(0,q-F.suma), adm:adm, porque:cxPorQue(l,adm)});
  }
@@ -30779,6 +30779,16 @@ function cxEstadoReg(r,x,rep,PE){
  if(!(x.tLim>0))return ['fuera del límite','tg-e-av'];
  return ['suma al total','tg-e-ok'];
 }
+/* 15/12/2026 (pedido de Joel Galeas): la descripción de cada fuente dice el factor exacto que se usó, con su unidad,
+   además de la fuente, el año y el nivel; si hay descuento conservador o ajuste por calidad, también se dice. */
+function cxFactorTexto(x){
+ if(x.dir)return 'Valor anotado directamente en t CO₂e: no se aplica factor de emisión.';
+ var f=numDe(x.f), d=f>0&&f<0.01?6:4, h='<b>Factor utilizado: '+fmt(f,d)+' kg CO₂e por '+esc(String(x.ut||x.l.un||'unidad').replace(/s$/,''))+'</b>';
+ if(x.conv!=null&&Math.abs(x.conv-1)>1e-9)h+=', con una conversión de '+fmt(x.conv,4)+' '+esc(x.ut||'')+' por '+esc(x.l.un||'unidad');
+ if(x.aj!=null&&Math.abs(x.aj-1)>1e-9)h+=' y un ajuste de '+fmt(x.aj,3)+(x.adm.nivel==='defecto'&&conservador()?' (descuento conservador y calidad del dato)':' (calidad del dato)');
+ h+='. Fuente: '+esc(x.adm.fuente||x.l.or||'sin fuente declarada')+(x.adm.anio?(' · '+esc(String(x.adm.anio))):'')+' · '+esc(nivelNom(x.adm.nivel))+'.';
+ return h;
+}
 function cxRespaldo(x){
  if(x.dir)return '<span class="tg-chip">valor directo</span>';
  var p=x.q>0?Math.max(0,100-x.sinFact/x.q*100):0, h='<b>'+x.F.n+'</b> ';
@@ -30798,7 +30808,7 @@ function cxSubFacturas(x,rep,PE){
  if(F.lista.length>400)h+='<tr><td colspan="8" class="tg-nota">Se muestran 400 de '+F.lista.length+'. Todas están en «Datos cargados» y en el Excel para el auditor.</td></tr>';
  if(!x.dir&&x.sinFact>0.005)h+='<tr class="tg-fila-mal"><td colspan="3"><b>Anotado sin factura</b></td><td class="n">—</td><td class="n">'+fmt(x.sinFact,3)+'</td><td class="n">'+fmt(x.tSin,4)+'</td><td>—</td><td><span class="tg-chip tg-e-mal">sin respaldo</span></td></tr>';
  if(!F.lista.length&&!(x.sinFact>0.005))h+='<tr><td colspan="8" class="tg-nota">'+(x.dir?'Valor anotado directamente en t CO₂e.':(x.respDoc?(EMP_LINEA_INV[x.l.id]?'Respaldado por el reporte de exportaciones: unidades exportadas por presentación.':'Respaldado por el documento de embarque adjunto a la línea (reporte de exportaciones o conocimiento de embarque).'):'Sin facturas registradas.'))+'</td></tr>';
- h+='<tr class="tg-pie"><td colspan="4">Factor: '+esc(x.adm.fuente||x.l.or||'sin fuente declarada')+(x.adm.anio?(' · '+esc(String(x.adm.anio))):'')+'</td><td colspan="4" style="text-align:right"><button type="button" class="mini" data-vista="pai">Cambiar el factor</button> <button type="button" class="mini" data-vista="cap">Subir facturas</button></td></tr>';
+ h+='<tr class="tg-pie"><td colspan="4">'+cxFactorTexto(x)+'</td><td colspan="4" style="text-align:right"><button type="button" class="mini" data-vista="pai">Cambiar el factor</button> <button type="button" class="mini" data-vista="cap">Subir facturas</button></td></tr>';
  return h+'</tbody></table></div></td></tr>';
 }
 function cxTablaCalculo(dentro,fuera,totLim){

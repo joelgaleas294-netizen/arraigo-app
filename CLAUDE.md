@@ -139,6 +139,9 @@ como borrador y no declara conformidad.
 - JJG-ARR-POE-007: selección del factor de emisión por origen (dato propio, N1 nacional, N2 regional, N3 IPCC con descuento
   conservador) y por Tier; modo estricto de país (`admisibleFactor`, `derivadaKm`, `proxyAut`). Si cambia esa lógica, se
   actualiza este POE. Antes de numerar un POE nuevo, revisar `SG_DOCS` en origin/main: varias sesiones publican POE.
+- La descripción de cada fuente (pie de la tabla de cálculo, `cxFactorTexto`, y fichas, `capFormula`) dice el factor exacto
+  utilizado con su unidad (kg CO₂e por unidad), la conversión y el ajuste si los hay, y luego la fuente, el año y el nivel
+  (15/12/2026, pedido de Joel Galeas). Prueba: `pruebas/factor-en-fuente.cjs`.
 - JJG-ARR-POE-001: evaluación de la significancia de las emisiones indirectas (ISO 14064-1, 5.2.4).
 
 ## Neutralidad de carbono · ISO 14068 (estudio `neu`, 14/12/2026, pedido de Joel Galeas)
