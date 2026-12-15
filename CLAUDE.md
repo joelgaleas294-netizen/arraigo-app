@@ -9,10 +9,12 @@ como borrador y no declara conformidad.
 |---|---|---|
 | Huella de producto | ISO 14067:2018, cláusula 7.3, literales a) en adelante | `vistaInforme()`, informe ISO 14067 |
 | Inventario de la organización | ISO 14064-1:2018, cláusula 9.3.1, literales a) a t) | `contenido9311()`, `repInforme14064()` |
-| Biomasa de sombra | ISO 14064-2:2019, cláusula 6.13 b), contenidos 1 a 15 | `contenido613()`, `reporteBiomasa()` |
+| ISO 14064-2 (antes «Biomasa de sombra») | ISO 14064-2:2019, cláusula 6.13 b), contenidos 1 a 15 | `contenido613()`, `reporteBiomasa()` |
+| Neutralidad · ISO 14068 | ISO 14068:2026, cláusula 12, con ISO 14067 o 14064-1, 14064-2 y 14064-3 | `neuRequisitos()`, informe `ici` variante `n68` |
 
 - Al agregar o cambiar un informe, se actualiza su tabla de cumplimiento y su prueba en `pruebas/`.
-- PAS 2060 fue retirada por BSI el 30/11/2025; la sustituye ISO 14068-1:2023. Ningún informe declara neutralidad de
+- PAS 2060 fue retirada por BSI el 30/11/2025; la sustituyó ISO 14068-1:2023, a su vez reemplazada por ISO 14068:2026
+  (septiembre de 2026). Ningún informe declara neutralidad de
   carbono: las remociones se informan aparte y nunca se restan de las emisiones.
 
 ## Inventario ISO 14064-1 (control operacional)
@@ -112,3 +114,19 @@ como borrador y no declara conformidad.
   conservador) y por Tier; modo estricto de país (`admisibleFactor`, `derivadaKm`, `proxyAut`). Si cambia esa lógica, se
   actualiza este POE. Antes de numerar un POE nuevo, revisar `SG_DOCS` en origin/main: varias sesiones publican POE.
 - JJG-ARR-POE-001: evaluación de la significancia de las emisiones indirectas (ISO 14064-1, 5.2.4).
+
+## Neutralidad de carbono · ISO 14068 (estudio `neu`, 14/12/2026, pedido de Joel Galeas)
+- Cuarta opción del selector «Estudio» (`normaEst()==='i14068'`, `modoNeu()`), sobre el proyecto y la captura de la huella.
+  La biomasa se muestra como «ISO 14064-2» en el selector, el interruptor y el menú.
+- Menú propio por etapas del proceso (`NT_PASOS`, `navNeuHTML`), vista `neu` con `NT.tab`: ruta (etapas, requisitos,
+  normas de referencia y conceptos), compromiso (cl. 6), objeto y límite (cl. 7), huella (cl. 8, ISO 14067 o 14064-1),
+  remociones ISO 14064-2, plan (cl. 9), reducciones (cl. 10), créditos (cl. 11, criterios `NT_CRIT`), balance,
+  informe (vista `ici`, variante `n68`, secciones `ICI_SEC_N68`), validación y verificación (ISO 14064-3, 14065, 14066,
+  ISO/IEC 17029) y declaración (cl. 13, ISO 14021).
+- Datos en `S.neu`; informe en `S.iciN68`; ambos en el documento gestion/ici. Campos con `data-ruta="neu.x"`.
+- Reglas: existencias nunca en el balance; remociones aparte, sin restar; ajuste conservador por incertidumbre; un
+  crédito cuenta solo con los seis criterios, serie y fecha de retiro. La declaración se habilita sola cuando los ocho
+  requisitos se cumplen, incluida la verificación de tercera parte favorable; si no, todo es informe preparatorio.
+- No confundir con las pestañas h68 e i68 del informe interno de control de la huella y del inventario (otra sesión):
+  aquellas evalúan la ruta como control interno; el estudio `neu` es el proceso y el informe de neutralidad.
+- Prueba: `pruebas/neutralidad-14068.cjs`.

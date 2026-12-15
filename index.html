@@ -2531,6 +2531,14 @@ table.bio-levt{width:100%;font-size:14px}table.bio-levt th,table.bio-levt td{pad
 .pan-etapas li.ok i{background:#2f7d55;border-color:#2f7d55;color:#fff}.pan-etapas li.cur i{border-color:#b8902f;color:#8a6a1c;background:#fbf6e6}
 .pan-etapas b{font-size:13px;color:#14382a}.pan-etapas small{font-size:11.5px;color:var(--ink-2,#4C5B53);line-height:1.3}
 .pan-svg{width:100%;height:auto;color:var(--ink,#14211B)}
+.neu-et{background:none;border:0;padding:0;font:inherit;font-weight:700;color:#14382a;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.neu-jer{margin:0 0 6px 18px;padding:0;line-height:1.55}.neu-jer li{margin:4px 0}
+.neu-que .cuerpo p{margin:4px 0;text-align:justify}
+.neu-ficha{border:1px solid var(--line,#dfe3dd);border-radius:6px;padding:10px 12px;margin:0 0 12px;background:var(--surface,#fff)}
+.neu-ficha-cab{display:flex;align-items:center;gap:10px;margin-bottom:6px}.neu-ficha-cab b{flex:1}
+.neu-crit{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;margin-top:6px;font-size:13px}.neu-crit>span{font-weight:600;width:100%;color:var(--ink-2,#4C5B53)}
+.neu-chk{display:inline-flex;gap:6px;align-items:center;cursor:pointer}.neu-chk input{width:auto;margin:0}
+@media (max-width:900px){#v-neu .pan-etapas{grid-template-columns:repeat(2,1fr)!important}}
 .pan-ley{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--ink-2,#4C5B53);margin:0 0 8px}.pan-ley i{display:inline-block;width:12px;height:10px;border-radius:2px;margin-right:6px;vertical-align:middle}.pan-ley i.lin{width:18px;height:0;border-top:2px dashed;border-radius:0}
 .pan-nota{font-size:12px;color:var(--ink-3,#6f7a74);margin:8px 0 0;line-height:1.45}
 .pan-anillo{display:grid;justify-items:center;gap:4px}.pan-anillo svg{width:150px;height:150px;color:var(--ink,#14211B)}.pan-anillo small{font-size:12.5px;color:var(--ink-2,#4C5B53)}
@@ -3117,6 +3125,7 @@ try{ if(navigator.onLine!==false)document.getElementById('arranque').hidden=fals
    <section id="v-exc" hidden></section>
    <section id="v-sig" hidden></section>
    <section id="v-ici" hidden></section>
+   <section id="v-neu" hidden></section>
    <section id="v-fot" hidden></section>
    <section id="v-ing" hidden></section>
    <section id="v-per" hidden></section>
@@ -7165,7 +7174,7 @@ function pestanas(clave,ops,actual){
 }
 function plural(n,s1,s2){return n+' '+(n===1?s1:s2);}
 function modulo(id){for(var i=0;i<MODULOS.length;i++)if(MODULOS[i].id===id)return MODULOS[i];return null;}
-function nomMod(m){return (m&&m.id==='pry'&&proyectoBloqueado())?'La empresa':(m?m.nom:'');}
+function nomMod(m){ if(m&&m.id==='ici'){ try{ if(modoNeu())return 'Informe de neutralidad de carbono'; }catch(e){} } return (m&&m.id==='pry'&&proyectoBloqueado())?'La empresa':(m?m.nom:'');}
 function datoModulo(m){
  var R=resumenGlobal();
  if(m.id==='ici'){ var Ii=ici(); return [ICI_EST[Ii.flujo.estado],'versión '+String(Ii.flujo.version||0).padStart(2,'0'),Ii.flujo.estado==='APROBADO']; }
@@ -7723,7 +7732,7 @@ function docDe(ruta){
  if(ruta==='gestion/muestreo')return {muestreo:S.muestreo||null,proy:S.proy||{}};
  if(ruta==='gestion/cargas')return {cargas:S.cargas||[]};
  if(ruta==='gestion/archivo')return {archivo:S.archivo||{docs:[]}};
- if(ruta==='gestion/ici')return {ici:S.ici||{},iciInv:S.iciInv||{},iciNeu:S.iciNeu||{},iciNeuInv:S.iciNeuInv||{}};
+ if(ruta==='gestion/ici')return {ici:S.ici||{},iciInv:S.iciInv||{},iciNeu:S.iciNeu||{},iciNeuInv:S.iciNeuInv||{},iciN68:S.iciN68||{},neu:S.neu||{}};
  if(ruta==='gestion/nivel3')return {n3:n3()};
  if(ruta==='gestion/cultivo')return {cultivo:cultivo()};
  if(ruta==='gestion/cohortes')return {cohortes:cohortes()};
@@ -7982,7 +7991,7 @@ async function cargarDeLaBaseAhora(){
     var dg=await db.doc(dbr(GES[ig][0])).get();
     if(dg&&dg.exists&&dg.data&&dg.data[GES[ig][1]]!=null)S[GES[ig][1]]=dg.data[GES[ig][1]];
     if(GES[ig][0]==='gestion/muestreo'&&dg&&dg.exists&&dg.data&&dg.data.proy)S.proy=dg.data.proy;
-    if(GES[ig][0]==='gestion/ici'&&dg&&dg.exists&&dg.data){ ['iciInv','iciNeu','iciNeuInv'].forEach(function(k){ if(dg.data[k])S[k]=dg.data[k]; }); }
+    if(GES[ig][0]==='gestion/ici'&&dg&&dg.exists&&dg.data){ ['iciInv','iciNeu','iciNeuInv','iciN68','neu'].forEach(function(k){ if(dg.data[k])S[k]=dg.data[k]; }); }
    }catch(e){}
   }
   /* Archivo de evidencias (06/12/2026): antes no se traía del servidor y un documento cargado podía perderse al
@@ -8960,7 +8969,7 @@ function repCFPPresentaciones(){
 }
 
 /* ====== navegación ====== */
-var VISTAS=['bio','sgd','inv','invlim','invab','invcat','invsig','sigm','evo','fla','usu','rvm','calc','dsh','flu','exc','sig','ici','fot','ing','per','hcp','inf','portada','cap','cds','pre','asi','aju','map','rep','apr','org','pry','pai','bib','cfg','tal','fincas','pod','ins','ben','cal','ods','car','con','evi','arc','dia','res','mit','ver','aui','iai','vqr'];
+var VISTAS=['neu','bio','sgd','inv','invlim','invab','invcat','invsig','sigm','evo','fla','usu','rvm','calc','dsh','flu','exc','sig','ici','fot','ing','per','hcp','inf','portada','cap','cds','pre','asi','aju','map','rep','apr','org','pry','pai','bib','cfg','tal','fincas','pod','ins','ben','cal','ods','car','con','evi','arc','dia','res','mit','ver','aui','iai','vqr'];
 var VISTA_HIST=[];
 /* Botón «Regresar» en la barra superior (13/12/2026, pedido de Joel Galeas): en toda pantalla que no es Inicio vuelve a la
    pantalla anterior; si no hay anterior, a Inicio. */
@@ -8971,6 +8980,8 @@ function ir(v,atras){
  if(!atras&&vista&&vista!==v&&VISTAS.indexOf(vista)>=0){ VISTA_HIST.push(vista); if(VISTA_HIST.length>30)VISTA_HIST.shift(); }
  if(v==='portada'&&esEstudioBio()){ v='bio'; if(esLev()){ try{ bioLevLimpiar(bioParcela()); }catch(e){} BIO.tab='pan'; BIO.pid=''; } }
  if(v==='portada'&&modoInv())v='inv';
+ if(v==='portada'&&modoNeu()){ v='neu'; NT.tab='ruta'; }
+ if(v==='neu'&&!modoNeu())v='portada';
  if(/^inv/.test(v)&&!modoInv())v='portada';
  vista=v;
  VISTAS.forEach(function(x){ $('v-'+x).hidden=(x!==v); });
@@ -8996,7 +9007,7 @@ function selFinca(sel_, incluirVacio){
 }
 function tarjetaCifra(t,v,u){return '<div class="cifra"><dt>'+t+'</dt><dd class="valor">'+v+'</dd><dd class="u">'+u+'</dd></div>';}
 function bloq(ruta){
- var g=(ruta.indexOf('perfil.')===0||ruta.indexOf('prod.')===0||ruta.indexOf('cred.')===0);
+ var g=(ruta.indexOf('perfil.')===0||ruta.indexOf('prod.')===0||ruta.indexOf('cred.')===0||ruta.indexOf('neu.')===0);
  return (g&&!puedeEditar())?' disabled':'';
 }
 /* ---- revisión de redacción -------------------------------------------
@@ -9118,10 +9129,10 @@ function medidor(pct,et,nota){
    ocurre en fincas que no están bajo su control (las de los productores proveedores) pasa a la categoría 4, bienes
    comprados. Las categorías 3 a 6 entran según la evaluación de significancia de la cláusula 5.2.4.           */
 function normaClave(){ return 'arraigo-norma-'+String(PRY||''); }
-function normaEst(){ if(typeof esEstudioBio==='function'&&esEstudioBio())return 'bio'; var v=''; try{ v=localStorage.getItem(normaClave())||''; }catch(e){} return v==='i14064'?'i14064':'i14067'; }
+function normaEst(){ if(typeof esEstudioBio==='function'&&esEstudioBio())return 'bio'; var v=''; try{ v=localStorage.getItem(normaClave())||''; }catch(e){} return (v==='i14064'||v==='i14068')?v:'i14067'; }
 function modoInv(){ if(INV_FORZAR)return true; return normaEst()==='i14064'; }
 function ponerNorma(n){
- try{ if(n==='i14064')localStorage.setItem(normaClave(),'i14064'); else localStorage.removeItem(normaClave()); }catch(e){}
+ try{ if(n==='i14064'||n==='i14068')localStorage.setItem(normaClave(),n); else localStorage.removeItem(normaClave()); }catch(e){}
  if(n==='i14064'&&!consolidacion()&&puedeEditar()){ S.perfil.consolidacion='Control operacional'; marcar('org/perfil'); anotar('dato','Enfoque de consolidación','', 'Control operacional','Al elegir el inventario de la organización, ISO 14064-1'); }
  try{ limpiarMemo(); tocaEstado(); }catch(e){}
 }
@@ -15554,8 +15565,14 @@ var SG_VINCULANTES=[
  {cod:'ISO 14064-1:2018',tit:'Gases de efecto invernadero. Parte 1: especificación para la cuantificación y el informe de las emisiones y remociones a nivel de organización',aplica:['inv']},
  {cod:'ISO 14067:2018',tit:'Gases de efecto invernadero. Huella de carbono de productos: requisitos y directrices para la cuantificación',aplica:['huella']},
  {cod:'IPCC AR6',tit:'Potenciales de calentamiento global (GWP a 100 años) del Sexto Informe de Evaluación',aplica:['huella','inv']}];
-var SG_ESTUDIO={huella:'Huella de producto · ISO 14067',inv:'Inventario de la organización · ISO 14064-1',bio:'Biomasa de sombra · ISO 14064-2'};
-function sgTipoEstudio(){ try{ if(esEstudioBio())return 'bio'; if(modoInv())return 'inv'; }catch(e){} return 'huella'; }
+var SG_ESTUDIO={huella:'Huella de producto · ISO 14067',inv:'Inventario de la organización · ISO 14064-1',bio:'ISO 14064-2',neu:'Neutralidad de carbono · ISO 14068'};
+/* 14/12/2026: la neutralidad se apoya en los sustentos de la huella y del inventario, y suma sus normas de referencia */
+SG_VINCULANTES.forEach(function(d){ if((d.aplica.indexOf('huella')>=0||d.aplica.indexOf('inv')>=0)&&d.aplica.indexOf('neu')<0)d.aplica.push('neu'); });
+[['ISO 14068:2026','Gestión del cambio climático. Neutralidad de carbono (sustituye a ISO 14068-1:2023 y a PAS 2060)'],['ISO 14064-3:2019','Gases de efecto invernadero. Parte 3: especificación con orientación para la verificación y la validación de declaraciones de gases de efecto invernadero'],
+ ['ISO 14065:2020','Principios generales y requisitos para los organismos que validan y verifican información ambiental'],['ISO 14066:2023','Requisitos de competencia para los equipos de validación y verificación de información ambiental'],
+ ['ISO/IEC 17029:2019','Evaluación de la conformidad. Principios generales y requisitos para los organismos de validación y verificación'],['ISO 14021:2016','Etiquetas y declaraciones ambientales. Autodeclaraciones ambientales']].forEach(function(x){ SG_VINCULANTES.push({cod:x[0],tit:x[1],aplica:['neu']}); });
+try{ SG_DOCS.forEach(function(d){ if(d.aplica&&(d.aplica.indexOf('huella')>=0||d.aplica.indexOf('inv')>=0)&&d.aplica.indexOf('neu')<0)d.aplica.push('neu'); }); }catch(e){}
+function sgTipoEstudio(){ try{ if(esEstudioBio())return 'bio'; if(modoInv())return 'inv'; if(modoNeu())return 'neu'; }catch(e){} return 'huella'; }
 /* Sustentos metodológicos del estudio: los del programa y los que el usuario cargue en la carpeta 10 */
 function sgSustentos(tipo){
  tipo=tipo||sgTipoEstudio();
@@ -31931,7 +31948,7 @@ function iciBioDatos(){
 /* Cuánto del contenido obligatorio de la norma está cubierto */
 function iciCumple(){
  var v=iciVar(), C=iciCriterios(), ok=C.filter(function(c){ var e=iciCritEstado(c); return e==='cumple'||e==='na'; }).length;
- var et={h67:'requisitos de ISO 14067',h68:'requisitos de ISO 14068-1',i64:'contenidos de ISO 14064-1, 9.3.1',i68:'requisitos de ISO 14068-1',b64:'contenidos de ISO 14064-2, 6.13 b)'}[v];
+ var et={n68:'requisitos de ISO 14068 para declarar',h67:'requisitos de ISO 14067',h68:'requisitos de ISO 14068-1',i64:'contenidos de ISO 14064-1, 9.3.1',i68:'requisitos de ISO 14068-1',b64:'contenidos de ISO 14064-2, 6.13 b)'}[v];
  return {ok:ok,total:C.length,et:et};
 }
 function iciComun(id){
@@ -31998,6 +32015,7 @@ function iciBorradorBio(id){
 /* Tablas de apoyo de cada sección del inventario y de la biomasa */
 function iciBloqueGen(id,imp){
  var cls=imp?'datos':'tabla sx-tab', t={i64:'inv',b64:'bio'}[iciVar()]||'';
+ if(iciVar()==='n68'&&id!=='hallazgos')return ntBloque(id,imp);
  function tab(cab,filas,num){ return '<table class="'+cls+'"><thead><tr>'+cab.map(function(c,i){return '<th'+((num||[]).indexOf(i)>=0?' class="n num"':'')+'>'+esc(c)+'</th>';}).join('')+'</tr></thead><tbody>'+filas.map(function(f){return '<tr>'+f.map(function(c,i){return '<td'+((num||[]).indexOf(i)>=0?' class="n num"':'')+'>'+c+'</td>';}).join('')+'</tr>';}).join('')+'</tbody></table>'; }
  try{
  if(t==='inv'){
@@ -32022,17 +32040,18 @@ function iciBloqueGen(id,imp){
 /* Impresión del informe interno del inventario y de la biomasa */
 function iciImprimirGen(){
  var I=ici(), fl=I.flujo, D=I.datos, M=iciMeta(), org=perV('razon')||S.perfil.organizacion||(pryActual()&&pryActual().empresa)||'', lg=iciLogo(), CU=iciCumple(), SEC=iciSec();
- var vv=iciVar(), per=(vv==='i64'||vv==='i68')?periodoInv().texto:(vv==='h68')?((pv('per_inicio')||'?')+' a '+(pv('per_fin')||'?')):(function(){ var B=iciBioDatos(); return B.fechas.length?(B.fechas[0]+' a '+B.fechas[B.fechas.length-1]):'Año '+(I.anio||''); })();
- var h='<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>'+esc(I.codigo)+' · Informe interno de control</title><style>'+iciCssDoc()+'</style></head><body>'+
+ var DOC=M.doc||'Informe interno de control', LEY=iciVar()==='n68'?neuLeyenda():'Medición propia de la organización, sin verificación de un organismo de certificación independiente. No constituye declaración de neutralidad de carbono.';
+ var vv=iciVar(), per=vv==='n68'?neuPeriodo().texto:(vv==='i64'||vv==='i68')?periodoInv().texto:(vv==='h68')?((pv('per_inicio')||'?')+' a '+(pv('per_fin')||'?')):(function(){ var B=iciBioDatos(); return B.fechas.length?(B.fechas[0]+' a '+B.fechas[B.fechas.length-1]):'Año '+(I.anio||''); })();
+ var h='<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>'+esc(I.codigo)+' · '+esc(DOC)+'</title><style>'+iciCssDoc()+'</style></head><body>'+
   '<div class="barra"><b style="flex:1">'+esc(I.codigo)+' · '+ICI_EST[fl.estado]+'</b><button onclick="window.print()">Imprimir o guardar en PDF</button></div>'+
   (fl.estado!=='APROBADO'?'<div class="borrador">BORRADOR</div>':'')+'<main>';
  h+='<section class="portada">'+(lg?'<img src="'+esc(lg)+'" alt="Logo">':'')+'<p class="org">'+esc(org)+'</p><p class="sis">'+esc(M.sis)+'</p>'+
-  '<h1>Informe interno de control<br>'+esc(M.tit)+' · '+esc(I.anio)+'</h1><p class="sub">'+esc(M.norma)+'</p><p class="per">Período: '+esc(per)+'</p>'+
+  '<h1>'+esc(DOC)+'<br>'+esc(vv==='n68'?neu().objeto.replace(/\s*\(.*\)$/,''):M.tit)+' · '+esc(I.anio)+'</h1><p class="sub">'+esc(M.norma)+'</p><p class="per">Período: '+esc(per)+'</p>'+
   '<table><tbody><tr><th>Código</th><td>'+esc(I.codigo)+'</td><th>Formato</th><td>'+esc(I.formato)+'</td></tr><tr><th>Versión</th><td>'+String(fl.version||0).padStart(2,'0')+'</td><th>Estado</th><td>'+ICI_EST[fl.estado]+'</td></tr></tbody></table>'+
   '<table class="firmas"><thead><tr><th>Elaboró</th><th>Revisó</th><th>Aprobó</th></tr></thead><tbody><tr>'+[fl.elaboro,fl.reviso,fl.aprobo].map(function(f){return '<td>'+(f?('<b>'+esc(f.nombre)+'</b><br>'+esc(f.fecha.slice(0,10))):'—')+'</td>';}).join('')+'</tr></tbody></table>'+
-  '<p class="leyenda">Medición propia de la organización, sin verificación de un organismo de certificación independiente. No constituye declaración de neutralidad de carbono.</p></section>';
- h+='<section class="indice">'+iciCabControl('INFORME INTERNO DE CONTROL '+I.anio,M.sub)+'<h2>Contenido</h2><ol><li><span></span>Datos generales</li>'+SEC.map(function(s,i){return '<li><span>'+(i+1)+'.</span>'+esc(s[1])+'</li>';}).join('')+'<li><span></span>Control de firmas</li></ol></section>';
- h+=iciCabControl('INFORME INTERNO DE CONTROL '+I.anio,M.sub);
+  '<p class="leyenda">'+esc(LEY)+'</p></section>';
+ h+='<section class="indice">'+iciCabControl(DOC.toUpperCase()+' '+I.anio,M.sub)+'<h2>Contenido</h2><ol><li><span></span>Datos generales</li>'+SEC.map(function(s,i){return '<li><span>'+(i+1)+'.</span>'+esc(s[1])+'</li>';}).join('')+'<li><span></span>Control de firmas</li></ol></section>';
+ h+=iciCabControl(DOC.toUpperCase()+' '+I.anio,M.sub);
  h+='<h2>Datos generales</h2><table class="ficha"><tbody>'+
   '<tr><th>Organización</th><td>'+esc(org)+'</td><th>Período</th><td>'+esc(per)+'</td></tr>'+
   '<tr><th>Responsable</th><td>'+esc(D.responsable||perV('responsable')||'—')+'</td><th>Revisor</th><td>'+esc(D.revisor||'—')+'</td></tr>'+
@@ -32046,13 +32065,14 @@ function iciImprimirGen(){
    (dsop?'<p style="font-size:10pt;color:#5f6b66">Documento de soporte: '+esc(dsop.carpeta+' · '+(dsop.nombre||''))+'</p>':'')+'</section>';
  });
  h+='<section class="sec"><h2>Control de firmas</h2><div class="firmas-fin">'+[['Elaboró',fl.elaboro],['Revisó',fl.reviso],['Aprobó',fl.aprobo]].map(function(x){return '<div><b>'+x[0]+'</b><br>'+(x[1]?esc(x[1].nombre)+'<br>'+esc(x[1].fecha.slice(0,10)):'&nbsp;<br>&nbsp;')+'</div>';}).join('')+'</div>'+
-  '<p class="leyenda">Medición propia de la organización, sin verificación de un organismo de certificación independiente. No constituye declaración de neutralidad de carbono.</p></section></main></body></html>';
+  '<p class="leyenda">'+esc(LEY)+'</p></section></main></body></html>';
  var w=window.open('','_blank'); if(!w){ msg('El navegador bloqueó la ventana: permita las ventanas emergentes'); return; }
  w.document.open(); w.document.write(h); w.document.close();
 }
 function iciActaGen(){
  var I=ici(), fl=I.flujo, D=I.datos, M=iciMeta(), org=perV('razon')||S.perfil.organizacion||(pryActual()&&pryActual().empresa)||'', CU=iciCumple();
- var cifra=''; try{ if(iciEsNeu()){ cifra='Este informe evalúa la ruta de neutralidad con ISO 14068-1; no constituye la declaración de neutralidad, que requiere la verificación de un organismo independiente.'; } else if(iciTipo()==='inv'){ var IV=inventario14064(); cifra='El inventario cuantifica '+fmt(IV.total,2)+' t CO₂e con las categorías incluidas, y '+fmt(IV.bruto,2)+' t CO₂e con todas. El CO₂ biogénico se informa aparte.'; }
+ var cifra=''; try{ if(iciVar()==='n68'){ var BN=neuBalance(); cifra='La huella por compensar es de '+fmt(BN.Ec,2)+' t CO₂e y los créditos válidos retirados suman '+fmt(BN.Cv,2)+' t CO₂e. Las remociones se informan aparte y no se restan. '+neuLeyenda(); }
+ else if(iciEsNeu()){ cifra='Este informe evalúa la ruta de neutralidad con ISO 14068-1; no constituye la declaración de neutralidad, que requiere la verificación de un organismo independiente.'; } else if(iciTipo()==='inv'){ var IV=inventario14064(); cifra='El inventario cuantifica '+fmt(IV.total,2)+' t CO₂e con las categorías incluidas, y '+fmt(IV.bruto,2)+' t CO₂e con todas. El CO₂ biogénico se informa aparte.'; }
   else { var S0=iciBioDatos().E.S; cifra=S0&&S0.n?('La medición registra un valor contabilizable de '+bioF(S0.li,2)+' t CO₂e por hectárea en la sombra, con '+plural(S0.n,'parcela cerrada','parcelas cerradas')+'. Las remociones se informan aparte y no se restan de ninguna huella.'):''; } }catch(e){}
  var h='<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Acta '+esc((I.acta||{}).numero||'')+'</title><style>'+iciCssDoc()+'</style></head><body>'+
   '<div class="barra"><b style="flex:1">Acta de aprobación interna '+esc((I.acta||{}).numero||'')+'</b><button onclick="window.print()">Imprimir o guardar en PDF</button></div><main>'+
@@ -32112,7 +32132,8 @@ var ICI_VAR={
  i64:{tipo:'inv',sec:function(){ return ICI_SEC_INV; },clave:'iciInv',pref:'INF-CI-INV-',form:'-GEI-FOR-001',pest:'ISO 14064-1 · Inventario',sub:'Inventario de gases de efecto invernadero de la organización',norma:'ISO 14064-1:2018 · IPCC 2006 y Refinamiento 2019 · AR6',sis:'Control interno del inventario de gases de efecto invernadero',tit:'Inventario de la organización'},
  i68:{tipo:'inv',neu:true,sec:function(){ return ICI_SEC_NEU; },clave:'iciNeuInv',pref:'INF-CI-NEU-ORG-',form:'-NEU-FOR-002',pest:'ISO 14068-1 · Neutralidad de la organización',sub:'Evaluación de la ruta de neutralidad de carbono de la organización',norma:'ISO 14068-1:2023 · ISO 14064-1:2018',sis:'Control interno de la ruta de neutralidad de carbono',tit:'Neutralidad de carbono de la organización'},
  b64:{tipo:'bio',sec:function(){ return ICI_SEC_BIO; },clave:'ici',pref:'INF-CI-BIO-',form:'-BIO-FOR-001',pest:'ISO 14064-2 · Biomasa de sombra',sub:'Medición de biomasa de sombra',norma:'ISO 14064-2:2019 · IPCC 2006 y Refinamiento 2019, volumen 4',sis:'Control interno de la medición de biomasa de sombra',tit:'Biomasa de sombra'}};
-var ICI_VARS_TIPO={huella:['h67','h68'],inv:['i64','i68'],bio:['b64']};
+ICI_VAR.n68={tipo:'neu',sec:function(){ return ICI_SEC_N68; },clave:'iciN68',pref:'INF-NEU-',form:'-NEU-FOR-003',pest:'ISO 14068 · Informe de neutralidad',sub:'Gestión de la neutralidad de carbono',norma:'ISO 14068:2026 · ISO 14067:2018 o ISO 14064-1:2018 · ISO 14064-2:2019 · ISO 14064-3:2019',sis:'Gestión de la neutralidad de carbono',tit:'objeto de la neutralidad',doc:'Informe de neutralidad de carbono'};
+var ICI_VARS_TIPO={huella:['h67','h68'],inv:['i64','i68'],bio:['b64'],neu:['n68']};
 function iciVariantes(){ return ICI_VARS_TIPO[iciTipo()]||['h67']; }
 function iciVar(){ var L=iciVariantes(), v=''; try{ v=localStorage.getItem('arraigo-ici-var-'+PRY+'-'+iciTipo())||''; }catch(e){} return L.indexOf(v)>=0?v:L[0]; }
 function iciPonerVar(v){ try{ localStorage.setItem('arraigo-ici-var-'+PRY+'-'+iciTipo(),v); }catch(e){} }
@@ -32121,6 +32142,7 @@ function iciEsNeu(){ return !!ICI_VAR[iciVar()].neu; }
 function iciCriterios(){
  var v=iciVar(), out=[];
  try{
+  if(v==='n68'){ neuRequisitos().forEach(function(r,i){ out.push({id:'r'+i,cl:r.cl==='ISO 14064-3'?r.cl:('ISO 14068, '+r.cl),t:r.t,sug:r.ok?'ok':'falta',nota:r.d}); }); return out; }
   if(ICI_VAR[v].neu){ var tot=iciTipo()==='inv'?inventario14064().total:sxDatos().total, ab=iciTipo()==='inv'?abTotal(abDatos()):0, D=ici().datos;
    var sug={huella:tot>0?'ok':'falta',huellaVer:S.perfil.verificado?'ok':'falta',anioBase:(ab>0||S.perfil.anioBase)?'ok':'falta',creditos:numDe(D.creditos)>0?'aviso':'falta',retiro:String(D.registro||'').trim()?'aviso':'falta',declaracion:'falta',verifDecl:'falta'};
    NEU_CRIT.forEach(function(c){ out.push({id:c[0],cl:'ISO 14068-1',t:c[1],sug:sug[c[0]]||'',nota:''}); }); return out; }
@@ -32160,6 +32182,10 @@ function iciKpis(){
    K=[['Parcelas cerradas',String(B.cerr.length),'de '+(B.Q.length||B.P.length)+' levantadas'],['t CO₂e/ha contabilizables',S0&&S0.n?bioF(S0.li,2):'—','límite inferior al 90 %'],
       ['Error de muestreo al 90 %',S0&&S0.u!=null?'± '+bioF(S0.u,1)+' %':'—','meta ± '+fmt(B.E?B.E.meta:10,0)+' %',S0&&S0.u!=null&&B.E&&S0.u>B.E.meta?'aviso':''],['Alertas graves de campo',String(gr),'en la sección Calidad',gr?'mal':''],
       ['Contenidos que cumplen',cum+' de '+C.length,'cláusula 6.13 b)'],['No conformidades abiertas',String(nc),plural((S.nc||[]).length,'registrada','registradas'),nc?'mal':'']];
+  } else if(v==='n68'){ var BN=neuBalance(), RN=neuRequisitos(), okN=RN.filter(function(r){ return r.ok; }).length;
+   K=[['Huella por compensar, t CO₂e',fmt(BN.Ec,2),BN.H.norma],['Créditos válidos retirados, t CO₂e',fmt(BN.Cv,2),fmt(BN.cob,0)+' % de la huella',BN.cubre?'':'aviso'],
+      ['Diferencia por cubrir, t CO₂e',fmt(BN.falta,2),'las remociones no se restan',BN.falta>0?'aviso':''],['Requisitos para declarar',okN+' de '+RN.length,'ISO 14068:2026'],
+      ['Declaración de neutralidad',neuDeclarable()?'Habilitada':'No habilitada',neuDeclarable()?'verificada por un tercero':'requiere verificación independiente',neuDeclarable()?'':'aviso'],['No conformidades abiertas',String(nc),plural((S.nc||[]).length,'registrada','registradas'),nc?'mal':'']];
   } else if(ICI_VAR[v].neu){ var tot=v==='i68'?inventario14064().total:sxDatos().total, cr=numDe(I.datos.creditos)||0;
    K=[['Huella del sujeto, t CO₂e',fmt(tot,2),v==='i68'?'inventario ISO 14064-1':'huella ISO 14067'],['Créditos retirados, t CO₂e',cr?fmt(cr,2):'—',String(I.datos.registro||'sin registro declarado')],
       ['Emisiones sin cubrir, t CO₂e',fmt(Math.max(0,tot-cr),2),'las remociones no se restan',tot-cr>0?'aviso':''],['Requisitos que cumplen',cum+' de '+C.length,'ISO 14068-1:2023'],
@@ -32178,6 +32204,7 @@ function iciResultados(){
   if(v==='i64'){ var IV=inventario14064(), PI=periodoInv(); F=[['Período',PI.texto],['Enfoque de consolidación',(consolidacionNom(consolidacion())||['','Sin declarar'])[1]],['Total incluido',fmt(IV.total,2)+' t CO₂e'],['Inventario bruto',fmt(IV.bruto,2)+' t CO₂e'],['Fuera del total (no significativo)',fmt(IV.fuera,2)+' t CO₂e'],['CO₂ biogénico, aparte',fmt(IV.bio||0,2)+' t']];
    CATS.forEach(function(k){ if((IV.T[k.n]||0)>0)F.push(['Categoría '+k.n+' · '+k.t,fmt(IV.T[k.n],2)+' t'+(IV.inc[k.n]?'':', se informa aparte')]); }); }
   else if(v==='b64'){ var B=iciBioDatos(), S0=B.E?B.E.S:{}; F=[['Período de medición',B.fechas.length?(B.fechas[0]+' a '+B.fechas[B.fechas.length-1]):'Sin parcelas medidas'],['Parcelas levantadas',String(B.Q.length||B.P.length)],['Parcelas cerradas',String(B.cerr.length)],['Existencia media',S0&&S0.n?bioF(S0.m,2)+' t CO₂e/ha':'—'],['Valor contabilizable',S0&&S0.n?bioF(S0.li,2)+' t CO₂e/ha':'—'],['Coeficiente de variación',S0&&S0.cv!=null?bioF(S0.cv,1)+' %':'—'],['Parcelas que faltan para la meta',B.E&&B.E.faltan!=null?String(B.E.faltan):'—']]; }
+  else if(v==='n68'){ var BN=neuBalance(), NN=neu(); F=[['Objeto',NN.objeto],['Período',neuPeriodo().texto],['Huella',fmt(BN.E,2)+' t CO₂e con '+BN.H.norma],['Huella por compensar',fmt(BN.Ec,2)+' t CO₂e'],['Créditos válidos retirados',fmt(BN.Cv,2)+' t CO₂e'],['Diferencia por cubrir',fmt(BN.falta,2)+' t CO₂e'],['Remociones del período, aparte',fmt(BN.rem,2)+' t CO₂e'],['Verificación',NN.verConcl||'Sin verificación']]; }
   else if(ICI_VAR[v].neu){ var I=ici(), tot=v==='i68'?inventario14064().total:sxDatos().total; F=[['Sujeto',v==='i68'?'La organización':'El producto del estudio'],['Huella',fmt(tot,2)+' t CO₂e'],['Meta de reducción',String(I.datos.meta||'Sin declarar')],['Créditos retirados',numDe(I.datos.creditos)?fmt(numDe(I.datos.creditos),2)+' t CO₂e':'Ninguno declarado'],['Estándar y registro',String(I.datos.registro||'Sin declarar')],['Declaración','No emitida: ARRAIGO no declara neutralidad sin verificación independiente']]; }
   else { var X=sxDatos(); F=[['Período',(pv('per_inicio')||'?')+' a '+(pv('per_fin')||'?')],['Huella',fmt(X.total,2)+' t CO₂e'],['CO₂ biogénico, aparte',fmt(X.bio,1)+' t'],['Emisiones sin factura',fmt(X.tSin,2)+' t CO₂e']]; }
  }catch(e){}
@@ -32190,6 +32217,7 @@ function iciFaltantes(){
  if(vac)out.push(plural(vac,'sección sin redactar','secciones sin redactar')+'.'); if(par)out.push(plural(par,'sección con datos por completar entre corchetes','secciones con datos por completar entre corchetes')+'.');
  if(!I.dictamen.resultado)out.push('Falta el dictamen del control interno.');
  var nc=ncAbiertas().length; if(nc)out.push(plural(nc,'no conformidad abierta','no conformidades abiertas')+'.');
+ if(iciVar()==='n68'&&!neuDeclarable())out.push(neuLeyenda());
  if(iciEsNeu())out.push('La declaración de neutralidad no se emite en ARRAIGO: requiere la verificación de un organismo independiente.');
  return out;
 }
@@ -32215,6 +32243,291 @@ function iciBorradorNeu(id){
  }
  return '';
 }
+/* ====== Neutralidad de carbono · ISO 14068 (14/12/2026, pedido de Joel Galeas) ===============================
+   Cuarto estudio del selector «Estudio», sobre el mismo proyecto y la misma captura de la huella. Recorre la ruta de
+   ISO 14068:2026 (sustituye a ISO 14068-1:2023 y a PAS 2060) en un orden de proceso: comprometerse, delimitar,
+   cuantificar (ISO 14067 o ISO 14064-1, y remociones por ISO 14064-2), planificar, reducir, compensar con créditos
+   que cumplan los criterios, informar, verificar (ISO 14064-3 con un organismo según ISO 14065 e ISO 14066) y,
+   solo entonces, declarar. Reglas del programa: las existencias de carbono nunca entran al balance y las remociones
+   se informan aparte, sin restarse de las emisiones; mientras no haya verificación independiente favorable no se
+   declara neutralidad. El informe se redacta criterio por criterio en la vista `ici` (variante n68, S.iciN68). */
+var NT={tab:'ruta'};
+var NT_PASOS=[
+ ['Comprometerse y delimitar',[['ruta','Ruta hacia la neutralidad','neu'],['compromiso','Compromiso de la dirección','n_com'],['objeto','Objeto y límite','n_obj']]],
+ ['Cuantificar',[['huella','Huella del objeto','n_hue'],['remociones','Remociones · ISO 14064-2','n_rem']]],
+ ['Planificar y reducir',[['plan','Plan de gestión de la neutralidad','n_pla'],['reducciones','Reducciones y remociones','n_red']]],
+ ['Compensar',[['creditos','Créditos de carbono','n_cre'],['balance','Balance de neutralidad','n_bal']]],
+ ['Informar, verificar y declarar',[['__ici','Informe de neutralidad','b_ici'],['verificacion','Validación y verificación','n_ver'],['declaracion','Declaración de neutralidad','n_dec']]]
+];
+ICO.neu='<circle cx="12" cy="12" r="9"/><path d="M7 12h10"/><path d="M12 7v10" opacity=".35"/>';
+ICO.n_com='<path d="M4 20h16"/><path d="M6 16l4-10 4 6 4-4"/>';
+ICO.n_obj='<rect x="4" y="4" width="16" height="16" rx="2" stroke-dasharray="3 2"/><circle cx="12" cy="12" r="3"/>';
+ICO.n_hue='<path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z"/>';
+ICO.n_rem='<path d="M12 22V12"/><path d="M12 12c0-4 3-7 7-7 0 4-3 7-7 7z"/>';
+ICO.n_pla='<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h4"/>';
+ICO.n_red='<path d="M4 6h16"/><path d="M7 12h10"/><path d="M10 18h4"/>';
+ICO.n_cre='<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/>';
+ICO.n_bal='<path d="M12 4v16"/><path d="M5 8h14"/><path d="M5 8l-3 6h6z"/><path d="M19 8l-3 6h6z"/>';
+ICO.n_ver='<circle cx="11" cy="11" r="7"/><path d="M16 16l5 5"/><path d="M8 11l2 2 4-4"/>';
+ICO.n_dec='<path d="M5 4h14v16l-7-4-7 4z"/>';
+var NT_OBJETOS=['Producto: café oro exportado (ISO 14067)','Organización (ISO 14064-1, control operacional)'];
+var NT_CRIT=[['adicional','Adicional','La reducción o remoción no habría ocurrido sin el ingreso por los créditos.'],
+ ['permanente','Permanente','El riesgo de reversión está gestionado, con reserva o garantía del programa.'],
+ ['unico','Sin doble conteo','El crédito se usa una sola vez y nadie más lo reclama, ni otra empresa ni el país sin ajuste.'],
+ ['verificado','Verificado por un tercero','La reducción o remoción fue verificada por un organismo independiente.'],
+ ['reconocido','Programa reconocido','El programa de créditos tiene reglas públicas, registro y gobernanza (cláusula 11.3).'],
+ ['retirado','Retirado a nombre del objeto','El crédito está cancelado en el registro público, con número de serie, a nombre de la organización y del objeto.']];
+var NT_NORMAS=[
+ ['ISO 14068:2026','Gestión del cambio climático. Neutralidad de carbono','Rige toda la ruta: compromiso, objeto, plan, reducciones, compensación, informe y declaración.','Todas'],
+ ['ISO 14067:2018','Huella de carbono de productos','Cuantifica la huella cuando el objeto es el café exportado.','Cuantificar'],
+ ['ISO 14064-1:2018','Inventario de gases de la organización','Cuantifica la huella cuando el objeto es la organización.','Cuantificar'],
+ ['ISO 14064-2:2019','Reducciones y remociones a nivel de proyecto','Mide las remociones de la sombra; se informan aparte y no se restan.','Cuantificar y reducir'],
+ ['ISO 14064-3:2019','Validación y verificación de declaraciones de gases','Define cómo el verificador revisa la huella, el plan y el balance.','Verificar'],
+ ['ISO 14065:2020','Requisitos para organismos de validación y verificación','Asegura que el verificador esté acreditado para este trabajo.','Verificar'],
+ ['ISO 14066:2023','Competencia de los equipos de validación y verificación','Asegura que el equipo verificador sepa de gases y del sector.','Verificar'],
+ ['ISO/IEC 17029:2019','Principios generales de validación y verificación','Marco común de imparcialidad y de proceso del organismo.','Verificar'],
+ ['ISO 14021:2016','Autodeclaraciones ambientales','Orienta cómo comunicar la declaración sin exagerar su alcance.','Declarar']];
+var NT_CONCEPTOS=[
+ ['Neutralidad de carbono','Estado en que la huella del objeto, después de reducir lo posible, queda equilibrada con créditos de carbono de calidad durante un período definido.'],
+ ['Objeto','Lo que se declara neutral: un producto o la organización. Todo el proceso se refiere siempre al mismo objeto y al mismo período.'],
+ ['Huella de carbono','Total de gases de efecto invernadero del objeto en el período, expresado en toneladas de CO₂ equivalente.'],
+ ['Jerarquía de gestión','Orden obligatorio: primero reducir emisiones, después aumentar remociones y, solo con lo que queda, compensar.'],
+ ['Reducción','Disminución real de emisiones frente al año base, lograda con cambios en la operación.'],
+ ['Remoción','CO₂ que los árboles de sombra sacan de la atmósfera en un período. Se mide con ISO 14064-2 y, en ARRAIGO, se informa aparte.'],
+ ['Existencia de carbono','Carbono ya almacenado en la sombra. Es un saldo, no un flujo del período, y nunca entra al balance.'],
+ ['Huella residual','Lo que queda de la huella después de las reducciones; es lo único que se puede compensar.'],
+ ['Crédito de carbono','Certificado de una tonelada de CO₂ equivalente reducida o removida por un proyecto externo, emitido por un programa con registro público.'],
+ ['Retiro del crédito','Cancelación del crédito en el registro, a nombre del objeto, para que nadie más lo use.'],
+ ['Plan de gestión','Documento con las metas de corto y largo plazo, las medidas, los responsables y la forma de revisarlo.'],
+ ['Validación','Evaluación de lo que se planea, por ejemplo el plan de gestión y sus metas, antes de ejecutarlo.'],
+ ['Verificación','Evaluación de lo que ya ocurrió: la huella, las reducciones y el balance del período, frente a la evidencia.'],
+ ['Nivel de aseguramiento','Grado de confianza del verificador: razonable, el más alto, o limitado.'],
+ ['Declaración de neutralidad','Afirmación pública de que el objeto fue neutral en el período. Solo se hace con todos los pasos cumplidos y verificados.']];
+function modoNeu(){ try{ return !esEstudioBio()&&normaEst()==='i14068'; }catch(e){ return false; } }
+function neu(){ var N=S.neu=S.neu||{}; N.red=N.red||[]; N.cred=N.cred||[]; if(!N.objeto)N.objeto=NT_OBJETOS[0]; return N; }
+function neuEsOrg(){ return /^Organizaci/.test(neu().objeto); }
+function neuPeriodo(){ var N=neu(), P=S.prod||{}, d=String(N.desde||P.per_inicio||'').slice(0,10), h=String(N.hasta||P.per_fin||'').slice(0,10);
+ return {desde:d,hasta:h,texto:(d&&h)?('del '+fechaLarga(d)+' al '+fechaLarga(h)):'período sin declarar',completo:!!(d&&h)}; }
+function neuHuella(){
+ return memo('neuhue',function(){
+  if(neuEsOrg()){ var ant=INV_FORZAR, IV=null; INV_FORZAR=true; limpiarMemo(); try{ IV=inventario14064(); }catch(e){} finally{ INV_FORZAR=ant; limpiarMemo(); }
+   IV=IV||{total:0,bio:0}; return {E:+IV.total||0,bio:+IV.bio||0,norma:'ISO 14064-1:2018',base:'inventario de la organización con enfoque de control operacional',porU:null,unidad:''}; }
+  var HP={emisAsig:0,porKg:0,porU:0,unidad:''}; try{ HP=huellaProducto(); }catch(e){}
+  return {E:+HP.emisAsig||0,bio:null,norma:'ISO 14067:2018',base:'huella de carbono del café exportado, con el límite y la asignación del estudio',porU:+HP.porU||0,porKg:+HP.porKg||0,unidad:HP.unidad||'quintal de café oro',prod:+HP.prod||0};
+ }); }
+function neuCredOk(c){ return NT_CRIT.every(function(k){ return c[k[0]]===true||c[k[0]]==='si'; })&&nv(c.cantidad)>0&&String(c.serie||'').trim()&&String(c.fechaRetiro||'').trim(); }
+function neuBalance(){
+ var N=neu(), H=neuHuella(), aj=Math.max(0,nv(N.ajuste)||0), Ec=H.E*(1+aj/100);
+ var Ct=0, Cv=0; N.cred.forEach(function(c){ var q=nv(c.cantidad)||0; Ct+=q; if(neuCredOk(c))Cv+=q; });
+ var red=0; N.red.forEach(function(r){ if(/Implementada/.test(r.estado||''))red+=nv(r.t)||0; });
+ return {E:H.E,aj:aj,Ec:Ec,Ct:Ct,Cv:Cv,falta:Math.max(0,Ec-Cv),cubre:Ec>0&&Cv>=Ec,cob:Ec>0?Cv/Ec*100:0,red:red,rem:nv(N.remPeriodo)||0,exist:nv(N.existencias)||0,H:H}; }
+function neuVerOk(){ var N=neu(); return /tercera parte/i.test(N.verTipo||'')&&String(N.verOrg||'').trim()&&String(N.verAcred||'').trim()&&/^Favorable/.test(N.verConcl||''); }
+function neuRequisitos(){
+ var N=neu(), B=neuBalance(), P=neuPeriodo(), I=null; try{ var tA=S.iciN68||{}; I=tA.redaccion||{}; }catch(e){ I={}; }
+ var nSec=ICI_SEC_N68.length, nRed=ICI_SEC_N68.filter(function(s){ return String(I[s[0]]||'').trim(); }).length;
+ var hayRed=N.red.some(function(r){ return String(r.medida||'').trim(); });
+ return [
+  {cl:'6',t:'Compromiso de la alta dirección con la neutralidad',ok:!!(String(N.firmante||'').trim()&&N.fechaCompromiso&&String(N.compromiso||'').trim()),d:N.firmante?('Firmado por '+N.firmante+(N.cargo?(', '+N.cargo):'')):'Falta el compromiso firmado',tab:'compromiso'},
+  {cl:'7',t:'Objeto de la neutralidad, período y límite',ok:!!(N.objeto&&P.completo&&String(N.limite||'').trim()),d:N.objeto+' · '+P.texto,tab:'objeto'},
+  {cl:'8',t:'Huella cuantificada con '+B.H.norma,ok:B.E>0,d:B.E>0?(fmt(B.E,2)+' t CO₂e'):'Sin huella cuantificada en el estudio',tab:'huella'},
+  {cl:'9',t:'Plan de gestión con metas de corto y largo plazo',ok:!!(String(N.metaCorta||'').trim()&&String(N.metaLarga||'').trim()&&String(N.anioBase||'').trim()&&String(N.responsablePlan||'').trim()),d:N.metaCorta?('Meta de corto plazo: '+N.metaCorta):'Faltan metas, año base o responsable',tab:'plan'},
+  {cl:'10',t:'Reducciones de emisiones documentadas',ok:hayRed,d:hayRed?plural(N.red.length,'medida registrada','medidas registradas'):'Sin medidas de reducción registradas',tab:'reducciones'},
+  {cl:'11',t:'Créditos que cumplen los criterios y cubren la huella residual',ok:B.cubre,d:fmt(B.Cv,2)+' t válidas de '+fmt(B.Ec,2)+' t por compensar',tab:'creditos'},
+  {cl:'12',t:'Informe de neutralidad redactado',ok:nRed===nSec,d:nRed+' de '+nSec+' secciones redactadas',tab:'__ici'},
+  {cl:'ISO 14064-3',t:'Verificación independiente con conclusión favorable',ok:neuVerOk(),d:N.verConcl||'Sin verificación',tab:'verificacion'}
+ ]; }
+function neuDeclarable(){ return neuRequisitos().every(function(r){ return r.ok; }); }
+function neuLeyenda(){ return neuDeclarable()?'Declaración de neutralidad respaldada por verificación independiente para el objeto y el período indicados.':'Informe preparatorio. Mientras falte un requisito o la verificación independiente, no constituye declaración de neutralidad de carbono.'; }
+/* Menú lateral de la neutralidad: cada paso es una sección del menú, en el orden del proceso */
+function navNeuHTML(){
+ var h='', R={}; try{ neuRequisitos().forEach(function(r){ R[r.tab]=r.ok; }); }catch(e){}
+ NT_PASOS.forEach(function(g,gi){
+  h+='<div class="nv-bloque"><span class="nv-grupo">'+(gi+1)+'. '+esc(g[0])+'</span>';
+  g[1].forEach(function(x){ var ici_=x[0]==='__ici', act=ici_?vista==='ici':(vista==='neu'&&NT.tab===x[0]), est=R[x[0]];
+   h+='<button type="button" '+(ici_?'data-vista="ici"':'data-neutab="'+x[0]+'"')+' style="--mod:var(--s8)"'+(act?' aria-current="page"':'')+'><span class="nv-ico">'+svgIco(x[2])+'</span><span class="nv-txt">'+esc(x[1])+'</span><span class="nv-num'+(est===false?' nv-alerta':'')+'">'+(est===true?'listo':(est===false?'falta':''))+'</span></button>'; });
+  h+='</div>'; });
+ h+='<div class="nv-bloque"><span class="nv-grupo">Sistema de gestión</span><button type="button" data-vista="sgd" style="--mod:var(--s6)"'+(vista==='sgd'?' aria-current="page"':'')+'><span class="nv-ico">'+svgIco('sgd')+'</span><span class="nv-txt">POE, manuales y vinculantes</span><span class="nv-num"></span></button></div>';
+ return h; }
+function neuCab(tit,sub){
+ return '<div class="modcab" style="--mod:var(--m8)"><span class="mod-ico">'+svgIco('neu')+'</span><span><span class="mod-cod">MOD-NEU · ISO 14068:2026</span><h1>'+esc(tit)+'</h1></span>'+
+  (puedeEditar()?'<button type="button" class="mini" data-accion="guardar-ya" title="Fuerza el guardado en este equipo y confirma">Guardar</button>':'')+'</div>'+
+  barraRegresar(tit)+(sub?'<p class="vista-sub">'+sub+'</p>':''); }
+function neuTabla(cab,filas,num){ num=num||[]; return '<table class="tg"><thead><tr>'+cab.map(function(c,i){ return '<th'+(num.indexOf(i)>=0?' class="n"':'')+'>'+esc(c)+'</th>'; }).join('')+'</tr></thead><tbody>'+
+ filas.map(function(f){ return '<tr>'+f.map(function(c,i){ return '<td'+(num.indexOf(i)>=0?' class="n"':'')+'>'+c+'</td>'; }).join('')+'</tr>'; }).join('')+'</tbody></table>'; }
+function neuTarjeta(t,sub,cuerpo){ return '<div class="tarjeta"><h3>'+esc(t)+(sub?' <small>'+esc(sub)+'</small>':'')+'</h3><div class="cuerpo">'+cuerpo+'</div></div>'; }
+function neuQue(que,norma,pide){ return '<div class="tarjeta neu-que"><div class="cuerpo"><p><b>Qué es este paso.</b> '+que+'</p><p><b>Qué pide la norma.</b> '+pide+'</p><p class="pista">'+esc(norma)+'</p></div></div>'; }
+function vistaNeu(){
+ if(!modoNeu())return '<p class="pista">Elija «Neutralidad · ISO 14068» en el selector «Estudio» de la barra superior.</p>';
+ var t=NT.tab, f=({ruta:neuRuta,compromiso:neuCompromiso,objeto:neuObjeto,huella:neuVHuella,remociones:neuRemociones,plan:neuPlan,reducciones:neuReducciones,creditos:neuCreditos,balance:neuVBalance,verificacion:neuVerificacion,declaracion:neuDeclaracion})[t]||neuRuta;
+ try{ return f(); }catch(e){ try{ console.error(e); }catch(e2){} return neuCab('Neutralidad de carbono','')+'<p class="aviso">Esta pantalla no se pudo mostrar: '+esc(String(e&&e.message||e))+'</p>'; } }
+function neuRuta(){
+ var R=neuRequisitos(), nOk=R.filter(function(r){ return r.ok; }).length, B=neuBalance(), P=neuPeriodo(), fp=pryActual()||{};
+ var h=neuCab('Ruta hacia la neutralidad','Neutralidad de carbono de '+esc(S.perfil.organizacion||fp.empresa||'la organización')+' conforme a ISO 14068:2026. La ruta sigue el orden que exige la norma: primero comprometerse y medir, después reducir, y solo al final compensar, verificar y declarar. Cada paso del menú lateral corresponde a una etapa.');
+ var est=function(tabs){ var rr=R.filter(function(r){ return tabs.indexOf(r.tab)>=0; }); return rr.length&&rr.every(function(r){ return r.ok; })?'ok':''; };
+ var ET=[['Comprometerse y delimitar',est(['compromiso','objeto']),'Compromiso firmado, objeto, período y límite','compromiso'],['Cuantificar',est(['huella']),'Huella con ISO 14067 o 14064-1; remociones aparte','huella'],['Planificar y reducir',est(['plan','reducciones']),'Metas, medidas y responsables','plan'],['Compensar',est(['creditos']),'Créditos válidos que cubren la huella residual','creditos'],['Informar, verificar y declarar',est(['__ici','verificacion']),'Informe, verificación ISO 14064-3 y declaración','verificacion']];
+ var cur=ET.findIndex(function(x){ return x[1]!=='ok'; }); if(cur>=0)ET[cur][1]='cur';
+ h+=neuTarjeta('Etapas del proceso','','<ol class="pan-etapas" style="grid-template-columns:repeat(5,1fr)">'+ET.map(function(x,i){ return '<li class="'+x[1]+'"><i>'+(i+1)+'</i><b><button type="button" class="neu-et" data-neutab="'+x[3]+'">'+esc(x[0])+'</button></b><small>'+esc(x[2])+'</small></li>'; }).join('')+'</ol>');
+ h+='<div class="calc cx"><div class="cx-res">'+
+  '<div class="cx-tile"><span>Huella por compensar</span><b>'+fmt(B.Ec,2)+'</b><small>t CO₂e · '+esc(P.texto)+'</small></div>'+
+  '<div class="cx-tile"><span>Créditos válidos retirados</span><b>'+fmt(B.Cv,2)+'</b><small>t CO₂e · '+fmt(B.cob,0)+' % de la huella</small></div>'+
+  '<div class="cx-tile"><span>Estado de la declaración</span><b>'+(neuDeclarable()?'Habilitada':'No habilitada')+'</b><small>'+(neuDeclarable()?'todos los requisitos verificados':'faltan '+(R.length-nOk)+' requisitos')+'</small></div></div></div>';
+ h+=neuTarjeta('Requisitos para poder declarar','',neuTabla(['Cláusula','Requisito','Estado','Detalle',''],R.map(function(r){ return [esc(r.cl),esc(r.t),pastillaEstado(r.ok?'ok':'falta'),esc(r.d),'<button type="button" class="mini" '+(r.tab==='__ici'?'data-vista="ici"':'data-neutab="'+r.tab+'"')+'>Abrir</button>']; }))+
+  '<p class="pista">La declaración solo se habilita cuando los ocho requisitos están cumplidos, incluida la verificación independiente favorable. Mientras tanto, todo lo que se emite es un informe preparatorio.</p>');
+ h+=neuTarjeta('Cómo se llega a la neutralidad','',
+  '<ol class="neu-jer"><li><b>Reducir.</b> Bajar las emisiones de la operación frente al año base: energía, combustibles, compostaje, empaque y transporte.</li><li><b>Aumentar remociones.</b> Mantener y ampliar la sombra del cafetal. Se mide con ISO 14064-2 y, por regla del programa, se informa aparte.</li><li><b>Compensar solo lo residual.</b> Lo que queda se equilibra con créditos de carbono que cumplen los criterios de la norma, retirados a nombre del objeto.</li></ol>'+
+  '<p class="pista">Las existencias de carbono de la sombra nunca entran al balance: son un saldo acumulado, no una remoción del período.</p>');
+ h+=neuTarjeta('Normas que intervienen y para qué','',neuTabla(['Norma','Tema','Para qué se usa en este proceso','Etapa'],NT_NORMAS.map(function(n){ return ['<b>'+esc(n[0])+'</b>',esc(n[1]),esc(n[2]),esc(n[3])]; })));
+ h+=neuTarjeta('Conceptos del proceso','',neuTabla(['Término','Qué significa'],NT_CONCEPTOS.map(function(c){ return ['<b>'+esc(c[0])+'</b>',esc(c[1])]; })));
+ return h; }
+function neuCompromiso(){ var N=neu();
+ return neuCab('Compromiso de la dirección')+neuQue('La alta dirección asume por escrito el compromiso de alcanzar y mantener la neutralidad del objeto, no como un hecho aislado sino de forma continua.','ISO 14068:2026, cláusula 6, y principios de rendición de cuentas y ambición (cláusula 4).','Un compromiso documentado, firmado por la alta dirección, con el objeto, el plazo para alcanzar la neutralidad y la intención de mantenerla.')+
+  neuTarjeta('Compromiso firmado','',
+  '<div class="campos">'+campo('Nombre de quien firma','neu.firmante','text',N.firmante)+campo('Cargo','neu.cargo','text',N.cargo)+campo('Fecha de la firma','neu.fechaCompromiso','date',N.fechaCompromiso)+'</div>'+
+  '<div class="campos">'+campo('Plazo para alcanzar la neutralidad','neu.plazo','text',N.plazo)+campo('Documento firmado (código o nombre)','neu.docCompromiso','text',N.docCompromiso)+'</div>'+
+  '<div class="campos">'+campoArea('Texto del compromiso','neu.compromiso',N.compromiso||'')+'</div>'+
+  '<p class="pista">Ejemplo de redacción: la gerencia general se compromete a alcanzar la neutralidad de carbono del café exportado en el período indicado y a mantenerla en los períodos siguientes, priorizando la reducción de emisiones y compensando solo la huella residual con créditos de calidad.</p>'); }
+function neuObjeto(){ var N=neu(), P=neuPeriodo();
+ return neuCab('Objeto y límite')+neuQue('Se define qué se declarará neutral, en qué período y qué incluye. Todo el resto del proceso se refiere a este mismo objeto.','ISO 14068:2026, cláusula 7, y anexo B para casos específicos.','Identificar el objeto (producto u organización), su límite, el período y la justificación de lo que queda fuera.')+
+  neuTarjeta('Objeto de la neutralidad','',
+  '<div class="campos">'+campoSel('Objeto','neu.objeto',NT_OBJETOS,N.objeto)+campo('Desde','neu.desde','date',N.desde||P.desde)+campo('Hasta','neu.hasta','date',N.hasta||P.hasta)+'</div>'+
+  '<div class="campos">'+campoArea('Descripción del objeto','neu.descObjeto',N.descObjeto||'')+'</div>'+
+  '<div class="campos">'+campoArea('Límite: qué incluye y qué queda fuera, con su razón','neu.limite',N.limite||'')+'</div>'+
+  '<p class="pista">Con el producto, el límite es el del estudio ISO 14067 (de la finca al puerto de destino). Con la organización, es el del inventario ISO 14064-1 con control operacional. El período se toma del estudio si no se escribe otro.</p>'); }
+function neuVHuella(){ var N=neu(), B=neuBalance(), H=B.H;
+ var filas=[['Norma de cuantificación',esc(H.norma)],['Base',esc(H.base)],['Huella del período','<b>'+fmt(H.E,2)+' t CO₂e</b>']];
+ if(H.porU!=null)filas.push(['Por unidad declarada',fmt(H.porU,2)+' kg CO₂e por '+esc(H.unidad)+' · '+fmt(H.porKg,3)+' kg CO₂e por kg']);
+ if(H.bio!=null)filas.push(['CO₂ biogénico, aparte',fmt(H.bio,2)+' t CO₂ · no se suma']);
+ filas.push(['Ajuste conservador por incertidumbre',fmt(B.aj,1)+' %'],['Huella por compensar','<b>'+fmt(B.Ec,2)+' t CO₂e</b>']);
+ return neuCab('Huella del objeto')+neuQue('La huella se toma del estudio de ARRAIGO que corresponde al objeto, con la misma captura de facturas y evidencias. No se recalcula aparte.','ISO 14068:2026, cláusula 8; ISO 14067:2018 para el producto; ISO 14064-1:2018 para la organización.','Cuantificar todas las emisiones y remociones del objeto con la norma de cuantificación que le corresponde y con el principio de conservadurismo.')+
+  neuTarjeta('Huella cuantificada','se actualiza sola con los datos del estudio',neuTabla(['Concepto','Valor'],filas)+
+  '<div class="campos">'+campo('Ajuste conservador por incertidumbre (%)','neu.ajuste','number',N.ajuste)+'</div>'+
+  '<p class="pista">El ajuste aumenta la huella por compensar según la incertidumbre del estudio; así no se compensa de menos. Si el estudio aún tiene facturas pendientes, la huella subirá al completarlas.</p>'+
+  '<div class="acciones"><button type="button" data-vista="'+(neuEsOrg()?'dsh':'inf')+'">'+(neuEsOrg()?'Ver los resultados del estudio':'Abrir el informe ISO 14067')+'</button></div>'); }
+function neuRemociones(){ var N=neu(), otro=null; try{ otro=pryOtroPrograma(); }catch(e){}
+ return neuCab('Remociones · ISO 14064-2')+neuQue('Las remociones de la sombra del cafetal se miden en el estudio ISO 14064-2 de la misma empresa, con parcelas permanentes. Aquí solo se registra la cifra del período para informarla.','ISO 14064-2:2019; ISO 14068:2026, cláusula 10.2, aumento de remociones.','Cuantificar el aumento de remociones con su incertidumbre y su riesgo de reversión, sin contarlo dos veces.')+
+  neuTarjeta('Remociones del período','se informan aparte',
+  '<div class="campos">'+campo('Estudio ISO 14064-2 (código)','neu.estudioBio','text',N.estudioBio||(otro&&otro.tipo==='biomasa'?otro.codigo:''))+campo('Remociones del período, t CO₂e','neu.remPeriodo','number',N.remPeriodo)+campo('Existencias de referencia, t CO₂e','neu.existencias','number',N.existencias)+'</div>'+
+  '<div class="campos">'+campoArea('Origen de la cifra y riesgo de reversión','neu.remNota',N.remNota||'')+'</div>'+
+  '<p class="aviso"><b>Regla del programa.</b> Las remociones se informan aparte y no se restan de la huella. Las existencias son un saldo acumulado y nunca entran al balance. ISO 14068 admite contar remociones dentro del límite, pero el protocolo de ARRAIGO adopta el criterio más conservador hasta que un verificador las evalúe.</p>'+
+  (otro&&otro.tipo==='biomasa'?'<div class="acciones"><button type="button" data-prog="'+esc(otro.id)+'">Abrir el estudio ISO 14064-2</button></div>':'')); }
+function neuPlan(){ var N=neu();
+ return neuCab('Plan de gestión de la neutralidad')+neuQue('El plan dice cómo se llegará y cómo se mantendrá la neutralidad: desde qué año se mide, cuánto se reducirá y en qué plazo, quién responde y cada cuánto se revisa.','ISO 14068:2026, cláusula 9 (contenido, ambición y revisión del plan) y anexo D sobre la ambición.','Metas de reducción de corto y de largo plazo coherentes con la ciencia, medidas, responsables, recursos y una revisión periódica del plan.')+
+  neuTarjeta('Línea de partida','',
+  '<div class="campos">'+campo('Año base','neu.anioBase','text',N.anioBase)+campo('Huella del año base, t CO₂e','neu.huellaBase','number',N.huellaBase)+campo('Responsable del plan','neu.responsablePlan','text',N.responsablePlan)+'</div>')+
+  neuTarjeta('Metas','',
+  '<div class="campos">'+campo('Meta de corto plazo (por ejemplo, reducir 20 % al 2030)','neu.metaCorta','text',N.metaCorta,'ancho')+'</div>'+
+  '<div class="campos">'+campo('Meta de largo plazo (cero neto y año)','neu.metaLarga','text',N.metaLarga,'ancho')+'</div>'+
+  '<div class="campos">'+campoArea('Por qué la meta es ambiciosa y coherente con la ciencia','neu.ambicion',N.ambicion||'')+'</div>')+
+  neuTarjeta('Revisión del plan','',
+  '<div class="campos">'+campoSel('Frecuencia de revisión','neu.frecuencia',['','Anual','Semestral','Cada dos años'],N.frecuencia||'')+campo('Fecha de la última revisión','neu.revisionFecha','date',N.revisionFecha)+'</div>'+
+  '<div class="campos">'+campoArea('Cambios del plan y su motivo','neu.revisionCambios',N.revisionCambios||'')+'</div>'); }
+function neuFilas(tipo){ var N=neu(), L=tipo==='red'?N.red:N.cred, ed=puedeEditar()?'':' disabled';
+ var inp=function(i,k,v,ph,et,tp){ return '<div class="campo"><label>'+esc(et||ph)+'</label><input type="'+(tp||'text')+'" data-neufila="'+tipo+'" data-i="'+i+'" data-k="'+k+'" value="'+esc(v||'')+'"'+(ph&&!tp?' placeholder="'+esc(ph)+'"':'')+(tp?'':' inputmode="'+(/^(t|cantidad|anada)$/.test(k)?'decimal':'text')+'"')+ed+'></div>'; };
+ var sel=function(i,k,v,ops,et){ return '<div class="campo"><label>'+esc(et)+'</label><select data-neufila="'+tipo+'" data-i="'+i+'" data-k="'+k+'"'+ed+'>'+ops.map(function(o){ return '<option'+(o===v?' selected':'')+'>'+esc(o)+'</option>'; }).join('')+'</select></div>'; };
+ return {L:L,inp:inp,sel:sel,ed:!ed}; }
+function neuReducciones(){ var F=neuFilas('red'), B=neuBalance();
+ var h=neuCab('Reducciones y remociones')+neuQue('Antes de compensar hay que reducir. Aquí se registran las medidas que bajan las emisiones o aumentan las remociones, con su efecto y su evidencia.','ISO 14068:2026, cláusula 10 (10.1 reducciones de emisiones, 10.2 aumento de remociones).','Medidas implementadas o planificadas, su efecto cuantificado en t CO₂e, su responsable y su evidencia. Las reducciones ya se reflejan en la huella medida: no se restan otra vez.');
+ var fichas=F.L.map(function(r,i){ return '<div class="neu-ficha"><div class="neu-ficha-cab"><b>Medida '+(i+1)+'</b>'+(F.ed?'<button type="button" class="mini" data-neuacc="quitar" data-tipo="red" data-i="'+i+'">Quitar</button>':'')+'</div>'+
+  '<div class="campos">'+F.inp(i,'medida',r.medida,'qué se hace','Medida')+F.inp(i,'fuente',r.fuente,'fuente de emisión','Fuente que reduce')+F.sel(i,'tipo',r.tipo||'Reducción de emisiones',['Reducción de emisiones','Aumento de remociones'],'Tipo')+'</div>'+
+  '<div class="campos">'+F.inp(i,'t',r.t,'t CO₂e','Efecto, t CO₂e por año')+F.sel(i,'estado',r.estado||'Planificada',['Planificada','En ejecución','Implementada'],'Estado')+F.inp(i,'responsable',r.responsable,'nombre','Responsable')+F.inp(i,'evidencia',r.evidencia,'documento o registro','Evidencia')+'</div></div>'; }).join('');
+ h+=neuTarjeta('Medidas',plural(F.L.length,'medida','medidas')+' · '+fmt(B.red,2)+' t CO₂e por año implementadas',(F.L.length?fichas:'<p class="pista">Todavía no hay medidas registradas. Empiece por las fuentes de mayor peso de la huella.</p>')+
+  (F.ed?'<div class="acciones"><button type="button" data-neuacc="agregar" data-tipo="red">Agregar medida</button></div>':''));
+ return h; }
+function neuCreditos(){ var F=neuFilas('cred'), B=neuBalance(), ed=puedeEditar()?'':' disabled';
+ var h=neuCab('Créditos de carbono')+neuQue('La huella residual se equilibra con créditos de carbono de proyectos externos. Cada crédito debe cumplir los criterios de la norma y quedar retirado a nombre del objeto.','ISO 14068:2026, cláusula 11 (11.2 criterios para los créditos, 11.3 criterios para los programas de créditos).','Créditos adicionales, permanentes, sin doble conteo, verificados por un tercero, emitidos por un programa reconocido y retirados en un registro público.');
+ var fichas=F.L.map(function(c,i){ return '<div class="neu-ficha"><div class="neu-ficha-cab"><b>Crédito '+(i+1)+'</b>'+pastillaEstado(neuCredOk(c)?'ok':'falta')+(F.ed?'<button type="button" class="mini" data-neuacc="quitar" data-tipo="cred" data-i="'+i+'">Quitar</button>':'')+'</div>'+
+  '<div class="campos">'+F.inp(i,'programa',c.programa,'Verra, Gold Standard u otro','Programa')+F.inp(i,'proyecto',c.proyecto,'nombre y número','Proyecto')+F.inp(i,'registro',c.registro,'enlace o referencia','Registro público')+'</div>'+
+  '<div class="campos">'+F.inp(i,'serie',c.serie,'del certificado de retiro','Números de serie')+F.inp(i,'anada',c.anada,'año','Añada')+F.inp(i,'cantidad',c.cantidad,'t CO₂e','Cantidad, t CO₂e')+F.inp(i,'fechaRetiro',c.fechaRetiro,'','Fecha de retiro','date')+'</div>'+
+  '<div class="neu-crit"><span>Criterios que cumple</span>'+NT_CRIT.map(function(k){ return '<label class="neu-chk" title="'+esc(k[2])+'"><input type="checkbox" data-neufila="cred" data-i="'+i+'" data-k="'+k[0]+'"'+(c[k[0]]===true?' checked':'')+ed+'><span>'+esc(k[1])+'</span></label>'; }).join('')+'</div></div>'; }).join('');
+ h+=neuTarjeta('Créditos registrados',fmt(B.Cv,2)+' t válidas de '+fmt(B.Ct,2)+' t registradas',(F.L.length?fichas:'<p class="pista">Todavía no hay créditos registrados.</p>')+
+  (F.ed?'<div class="acciones"><button type="button" data-neuacc="agregar" data-tipo="cred">Agregar crédito</button></div>':'')+
+  '<p class="pista">Un crédito solo cuenta para el balance si cumple los seis criterios, tiene número de serie y fecha de retiro. Conserve el certificado de retiro en el Archivo de evidencias.</p>');
+ h+=neuTarjeta('Qué significa cada criterio','',neuTabla(['Criterio','Qué se revisa'],NT_CRIT.map(function(k){ return ['<b>'+esc(k[1])+'</b>',esc(k[2])]; })));
+ return h; }
+function neuBalanceFilas(B){ return [['Huella del objeto ('+B.H.norma+')',fmt(B.E,2)],['Ajuste conservador por incertidumbre, '+fmt(B.aj,1)+' %',fmt(B.Ec-B.E,2)],['Huella por compensar',fmt(B.Ec,2)],['Créditos válidos retirados',fmt(B.Cv,2)],['Diferencia por cubrir',fmt(B.falta,2)]]; }
+function neuVBalance(){ var B=neuBalance();
+ var h=neuCab('Balance de neutralidad')+neuQue('El balance compara la huella del período con los créditos válidos retirados. Si los créditos cubren la huella por compensar, el balance queda en cero.','ISO 14068:2026, cláusulas 8 y 11; principio de conservadurismo (cláusula 4.3).','Que la huella residual quede totalmente equilibrada con créditos que cumplen los criterios, en el mismo período y para el mismo objeto.');
+ h+=neuTarjeta('Balance del período',B.cubre?'la huella está cubierta':'faltan '+fmt(B.falta,2)+' t CO₂e',neuTabla(['Concepto','t CO₂e'],neuBalanceFilas(B).map(function(f,i){ return [i===2||i===4?'<b>'+esc(f[0])+'</b>':esc(f[0]),i===2||i===4?'<b>'+f[1]+'</b>':f[1]]; }),[1]));
+ h+=neuTarjeta('Se informa aparte, sin entrar al balance','',neuTabla(['Concepto','t CO₂e'],[['Reducciones implementadas, por año (ya reflejadas en la huella)',fmt(B.red,2)],['Remociones del período, ISO 14064-2',fmt(B.rem,2)],['Existencias de carbono en la sombra (saldo)',fmt(B.exist,2)]],[1])+'<p class="pista">Las reducciones no se restan otra vez porque la huella medida ya las contiene. Las remociones y las existencias no se restan por regla del programa.</p>');
+ return h; }
+function neuVerificacion(){ var N=neu();
+ return neuCab('Validación y verificación')+neuQue('Un organismo independiente revisa, frente a la evidencia, la huella, las reducciones, los créditos y el balance. Sin esta revisión favorable no se declara.','ISO 14064-3:2019 (proceso), ISO 14065:2020 (organismo acreditado), ISO 14066:2023 (competencia del equipo) e ISO/IEC 17029:2019 (principios).','Verificación de la huella y del balance del período; validación del plan de gestión cuando se requiere; declaración de verificación con nivel de aseguramiento y materialidad acordados.')+
+  neuTarjeta('Diferencia entre validar y verificar','',neuTabla(['','Validación','Verificación'],[['Qué evalúa','Lo que se planea: el plan de gestión, sus metas y supuestos','Lo que ya ocurrió: la huella, las reducciones, los créditos y el balance'],['Cuándo','Antes de ejecutar el plan o al cambiarlo','Al cierre de cada período declarado'],['Resultado','Declaración de validación','Declaración de verificación con su nivel de aseguramiento']]))+
+  neuTarjeta('Evaluación independiente','',
+  '<div class="campos">'+campoSel('Tipo de evaluación','neu.verTipo',['','Verificación de tercera parte','Validación del plan de tercera parte','Revisión de segunda parte','Revisión interna'],N.verTipo||'')+campo('Organismo verificador','neu.verOrg','text',N.verOrg)+campo('Acreditación ISO 14065 (acreditador y número)','neu.verAcred','text',N.verAcred)+'</div>'+
+  '<div class="campos">'+campoSel('Nivel de aseguramiento','neu.verNivel',['','Razonable','Limitado'],N.verNivel||'')+campo('Materialidad acordada (%)','neu.verMat','number',N.verMat)+campo('Fecha de la declaración de verificación','neu.verFecha','date',N.verFecha)+'</div>'+
+  '<div class="campos">'+campoSel('Conclusión','neu.verConcl',['','Pendiente','Favorable sin salvedades','Favorable con salvedades','Desfavorable'],N.verConcl||'')+campo('Número de la declaración de verificación','neu.verNum','text',N.verNum)+'</div>'+
+  '<div class="campos">'+campoArea('Equipo verificador y su competencia (ISO 14066)','neu.verEquipo',N.verEquipo||'')+'</div>'+
+  '<p class="pista">Para que la declaración se habilite, la evaluación debe ser de tercera parte, con organismo acreditado y conclusión favorable.</p>'); }
+function neuTextoDeclaracion(){ var N=neu(), P=neuPeriodo(), B=neuBalance(), org=S.perfil.organizacion||(pryActual()||{}).empresa||'la organización';
+ return org+' declara que '+(neuEsOrg()?'la organización':'el café oro exportado')+' alcanzó la neutralidad de carbono '+P.texto+', conforme a ISO 14068:2026. La huella de '+fmt(B.Ec,2)+' t CO₂e, cuantificada con '+B.H.norma+', se redujo según el plan de gestión y la huella residual se compensó con '+fmt(B.Cv,2)+' t CO₂e en créditos de carbono retirados. La declaración fue verificada por '+(N.verOrg||'[organismo]')+' con un nivel de aseguramiento '+String(N.verNivel||'[nivel]').toLowerCase()+'.'; }
+function neuDeclaracion(){ var N=neu(), R=neuRequisitos(), ok=neuDeclarable();
+ var h=neuCab('Declaración de neutralidad')+neuQue('La declaración es la afirmación pública de que el objeto fue neutral en el período. Es el último paso y depende de todos los anteriores.','ISO 14068:2026, cláusula 13; ISO 14021:2016 para comunicarla sin exagerar su alcance.','Declarar solo con el objeto, el período, la norma, el tipo de verificación y el enlace al informe; mantener la neutralidad en los períodos siguientes.');
+ h+=neuTarjeta('Condiciones para declarar',R.filter(function(r){ return r.ok; }).length+' de '+R.length,neuTabla(['Requisito','Estado',''],R.map(function(r){ return [esc(r.t),pastillaEstado(r.ok?'ok':'falta'),'<button type="button" class="mini" '+(r.tab==='__ici'?'data-vista="ici"':'data-neutab="'+r.tab+'"')+'>Abrir</button>']; })));
+ if(!ok)h+='<p class="aviso"><b>La declaración no está habilitada.</b> '+esc(neuLeyenda())+' Complete los requisitos pendientes; la plataforma la habilita sola cuando todos estén cumplidos.</p>';
+ else h+=neuTarjeta('Texto de la declaración','revise antes de publicar',
+  '<div class="campos">'+campoArea('Declaración','neu.declaracion',N.declaracion||neuTextoDeclaracion())+'</div>'+
+  '<div class="campos">'+campo('Dónde se comunicará','neu.medio','text',N.medio,'ancho')+'</div>'+
+  '<p class="pista">Toda comunicación debe citar el objeto, el período, ISO 14068:2026 y dónde consultar el informe. No se extiende a otros productos ni a otros años.</p>');
+ return h; }
+/* Informe de neutralidad: secciones en el orden de ISO 14068:2026, cláusula 12, más la verificación */
+var ICI_SEC_N68=[
+ ['introduccion','Presentación del informe','Propósito, objeto, período, organización y a quién va dirigido. Al inicio, la tabla de requisitos con su estado.'],
+ ['principios','Principios aplicados','Cláusula 4: transparencia, conservadurismo, jerarquía, apoyo a la transición, ambición, urgencia, enfoque científico, evitar impactos adversos, rendición de cuentas y cadena de valor.'],
+ ['compromiso','Compromiso con la neutralidad','Cláusula 6: quién firmó, cuándo, el plazo y la intención de mantener la neutralidad.'],
+ ['objeto','Objeto de la neutralidad y su límite','Cláusula 7: objeto, período, límite y lo que queda fuera con su razón.'],
+ ['cuantificacion','Cuantificación de la huella','Cláusula 8: norma de cuantificación (ISO 14067 o ISO 14064-1), resultado, CO₂ biogénico aparte y ajuste conservador.'],
+ ['remociones','Remociones de la sombra','ISO 14064-2 y cláusula 10.2: remociones del período, existencias de referencia y por qué se informan aparte.'],
+ ['plan','Plan de gestión de la neutralidad','Cláusula 9.1: contenido del plan, año base, medidas, responsables y recursos.'],
+ ['ambicion','Ambición y metas','Cláusula 9.2 y anexo D: metas de corto y largo plazo y su coherencia con la ciencia.'],
+ ['revision','Evaluación y revisión del plan','Cláusula 9.3: frecuencia de revisión, última revisión y cambios.'],
+ ['reducciones','Reducciones de emisiones','Cláusula 10.1: medidas, efecto en t CO₂e, estado y evidencia.'],
+ ['compensacion','Compensación de la huella residual','Cláusula 11.1: huella residual, créditos usados y orden de la jerarquía.'],
+ ['creditos','Criterios de los créditos y de los programas','Cláusulas 11.2 y 11.3: cumplimiento de cada crédito y del programa que lo emite.'],
+ ['balance','Balance de neutralidad del período','Huella por compensar frente a créditos válidos retirados; diferencia por cubrir.'],
+ ['verificacion','Validación y verificación','ISO 14064-3, ISO 14065, ISO 14066 e ISO/IEC 17029: organismo, acreditación, nivel de aseguramiento, materialidad y conclusión.'],
+ ['declaracion','Declaración de neutralidad','Cláusula 13: estado de la declaración, texto y dónde se comunica.'],
+ ['comite','Decisión del comité','Fecha y acta del comité, criterio de decisión y lo resuelto.'],
+ ['conclusiones','Conclusiones y riesgos','Solidez del balance, riesgos para la declaración y prioridades del siguiente período.'],
+ ['recomendaciones','Recomendaciones','Recomendaciones con responsable, plazo y prioridad.'],
+ ['dictamen','Dictamen','Dictamen sobre si el objeto está listo para declararse y para la verificación.']
+];
+function ntBorrador(id){
+ var c=iciComun(id); if(c!=null){ if(id==='dictamen')return c.replace(/no constituye una declaración de neutralidad\./,neuDeclarable()?'la declaración queda respaldada por la verificación independiente.':'no constituye una declaración de neutralidad mientras falte la verificación independiente.'); return c; }
+ var N=neu(), P=neuPeriodo(), B=neuBalance(), H=B.H, R=neuRequisitos(), nOk=R.filter(function(r){ return r.ok; }).length, org=S.perfil.organizacion||(pryActual()||{}).empresa||'la organización';
+ var obj=neuEsOrg()?'la organización':'el café oro exportado';
+ switch(id){
+ case 'introduccion': return 'Este informe presenta la gestión de la neutralidad de carbono de '+obj+' de '+org+', '+P.texto+', conforme a ISO 14068:2026. Recorre, en el orden de la norma, el compromiso de la dirección, el objeto y su límite, la cuantificación de la huella, el plan de gestión, las reducciones, la compensación con créditos de carbono, la verificación y la declaración. Va dirigido al comité de aprobación y al organismo verificador.\n\nHoy se cumplen '+nOk+' de '+R.length+' requisitos para declarar. '+neuLeyenda();
+ case 'principios': return 'La gestión se rige por los principios de la norma. La transparencia se asegura con la evidencia del Archivo de evidencias y la bitácora del estudio. El conservadurismo, con el ajuste por incertidumbre y con no restar las remociones ni las existencias. La jerarquía, reduciendo antes de compensar. La rendición de cuentas, con el compromiso firmado y la verificación independiente. El enfoque de cadena de valor, porque la huella incluye las etapas de finca, beneficio, empaque y transporte.';
+ case 'compromiso': return N.firmante?(N.firmante+(N.cargo?(', '+N.cargo+','):'')+' firmó el '+fechaLarga(N.fechaCompromiso||'')+' el compromiso de alcanzar la neutralidad de carbono de '+obj+(N.plazo?(' en el plazo de '+N.plazo):'')+' y de mantenerla en los períodos siguientes. '+(N.docCompromiso?('El documento firmado es '+N.docCompromiso+'.'):'')):'El compromiso de la alta dirección todavía no está firmado. Se registra en el paso «Compromiso de la dirección».';
+ case 'objeto': return 'El objeto de la neutralidad es '+N.objeto.toLowerCase()+', '+P.texto+'. '+(N.descObjeto?(N.descObjeto+' '):'')+(N.limite?('Límite: '+N.limite):'El límite todavía no está descrito.');
+ case 'cuantificacion': return 'La huella se cuantificó con '+H.norma+', como '+H.base+'. Para el período, resulta en '+fmt(H.E,2)+' t CO₂e'+(H.porU?(', equivalentes a '+fmt(H.porU,2)+' kg CO₂e por '+H.unidad):'')+'.'+(H.bio!=null?(' El CO₂ biogénico, de '+fmt(H.bio,2)+' t, se informa aparte.'):'')+' Por conservadurismo se aplica un ajuste de '+fmt(B.aj,1)+' % por incertidumbre, de modo que la huella por compensar es de '+fmt(B.Ec,2)+' t CO₂e.';
+ case 'remociones': return (B.rem>0?('Las remociones del período, medidas en el estudio ISO 14064-2'+(N.estudioBio?(' '+N.estudioBio):'')+', son de '+fmt(B.rem,2)+' t CO₂e. '):'Todavía no se registran remociones del período, porque requieren la remedición de las parcelas permanentes. ')+'Por regla del programa se informan aparte y no se restan de la huella; las existencias de carbono de la sombra'+(B.exist>0?(', de '+fmt(B.exist,2)+' t CO₂e,'):'')+' son un saldo y nunca entran al balance.';
+ case 'plan': return N.anioBase?('El plan toma como año base '+N.anioBase+(N.huellaBase?(', con una huella de '+fmt(nv(N.huellaBase),2)+' t CO₂e'):'')+'. El responsable del plan es '+(N.responsablePlan||'[responsable]')+'. Las medidas se detallan en la sección de reducciones.'):'El plan de gestión todavía no declara su año base ni su responsable.';
+ case 'ambicion': return (N.metaCorta?('Meta de corto plazo: '+N.metaCorta+'. '):'Falta la meta de corto plazo. ')+(N.metaLarga?('Meta de largo plazo: '+N.metaLarga+'. '):'Falta la meta de largo plazo. ')+(N.ambicion||'');
+ case 'revision': return N.frecuencia?('El plan se revisa con frecuencia '+N.frecuencia.toLowerCase()+(N.revisionFecha?('; la última revisión fue el '+fechaLarga(N.revisionFecha)):'')+'. '+(N.revisionCambios||'')):'Indique la frecuencia de revisión del plan y la fecha de la última revisión.';
+ case 'reducciones': return N.red.length?('Se registraron '+plural(N.red.length,'medida','medidas')+' de reducción. Las implementadas suman '+fmt(B.red,2)+' t CO₂e por año; ya se reflejan en la huella medida y no se restan otra vez. El detalle va en la tabla.'):'Todavía no se registran medidas de reducción. La norma exige reducir antes de compensar.';
+ case 'compensacion': return 'La huella residual por compensar es de '+fmt(B.Ec,2)+' t CO₂e. Se registraron créditos por '+fmt(B.Ct,2)+' t CO₂e, de los cuales '+fmt(B.Cv,2)+' t cumplen todos los criterios y están retirados. '+(B.cubre?'La huella residual queda cubierta.':('Faltan '+fmt(B.falta,2)+' t CO₂e por cubrir.'));
+ case 'creditos': return 'Cada crédito se revisó frente a los criterios de la norma: adicionalidad, permanencia, ausencia de doble conteo, verificación por un tercero, programa reconocido y retiro a nombre del objeto. '+(N.cred.length?(plural(N.cred.filter(neuCredOk).length,'crédito cumple','créditos cumplen')+' todos los criterios de '+N.cred.length+' registrados.'):'Todavía no hay créditos registrados.');
+ case 'balance': return 'Huella por compensar: '+fmt(B.Ec,2)+' t CO₂e. Créditos válidos retirados: '+fmt(B.Cv,2)+' t CO₂e. Diferencia por cubrir: '+fmt(B.falta,2)+' t CO₂e. '+(B.cubre?'El balance del período queda en cero.':'El balance del período todavía no queda en cero.');
+ case 'verificacion': return N.verTipo?(N.verTipo+(N.verOrg?(' a cargo de '+N.verOrg):'')+(N.verAcred?(', acreditado '+N.verAcred):'')+'. '+(N.verNivel?('Nivel de aseguramiento '+N.verNivel.toLowerCase()+'. '):'')+(N.verMat?('Materialidad acordada de '+fmt(nv(N.verMat),1)+' %. '):'')+'Conclusión: '+(N.verConcl||'pendiente')+'.'):'Todavía no se registra la evaluación independiente. La verificación se hace con ISO 14064-3 por un organismo acreditado según ISO 14065, con un equipo competente según ISO 14066.';
+ case 'declaracion': return neuDeclarable()?(N.declaracion||neuTextoDeclaracion()):('La declaración de neutralidad no está habilitada. '+neuLeyenda());
+ case 'conclusiones': return 'Se cumplen '+nOk+' de '+R.length+' requisitos. '+(nOk<R.length?('Pendientes: '+R.filter(function(r){ return !r.ok; }).map(function(r){ return r.t.toLowerCase(); }).join('; ')+'. '):'')+'Las prioridades del siguiente período son reducir en las fuentes de mayor peso y mantener la evidencia de los créditos.';
+ }
+ return ''; }
+function ntBloque(id,imp){
+ var cls=imp?'datos':'tabla sx-tab';
+ function tab(cab,filas,num){ num=num||[]; return '<table class="'+cls+'"><thead><tr>'+cab.map(function(c,i){return '<th'+(num.indexOf(i)>=0?' class="n num"':'')+'>'+esc(c)+'</th>';}).join('')+'</tr></thead><tbody>'+filas.map(function(f){return '<tr>'+f.map(function(c,i){return '<td'+(num.indexOf(i)>=0?' class="n num"':'')+'>'+c+'</td>';}).join('')+'</tr>';}).join('')+'</tbody></table>'; }
+ try{ var N=neu(), B=neuBalance();
+  if(id==='introduccion')return tab(['Cláusula','Requisito','Estado','Detalle'],neuRequisitos().map(function(r){ return [esc(r.cl),esc(r.t),r.ok?'Cumple':'Pendiente',esc(r.d)]; }));
+  if(id==='principios')return tab(['Norma','Uso en este informe'],NT_NORMAS.map(function(n){ return [esc(n[0]),esc(n[2])]; }));
+  if(id==='balance'||id==='compensacion')return tab(['Concepto','t CO₂e'],neuBalanceFilas(B).map(function(f){ return [esc(f[0]),f[1]]; }),[1]);
+  if(id==='reducciones'&&N.red.length)return tab(['Medida','Tipo','t CO₂e por año','Estado','Responsable'],N.red.map(function(r){ return [esc(r.medida||''),esc(r.tipo||'Reducción de emisiones'),fmt(nv(r.t)||0,2),esc(r.estado||'Planificada'),esc(r.responsable||'')]; }),[2]);
+  if(id==='creditos'&&N.cred.length)return tab(['Programa','Proyecto','Serie','Añada','t CO₂e','Retiro','Criterios'],N.cred.map(function(c){ return [esc(c.programa||''),esc(c.proyecto||''),esc(c.serie||''),esc(c.anada||''),fmt(nv(c.cantidad)||0,2),esc(c.fechaRetiro||''),neuCredOk(c)?'Cumple':'Pendiente']; }),[4]);
+  if(id==='remociones')return tab(['Concepto','t CO₂e','Tratamiento'],[['Remociones del período',fmt(B.rem,2),'Se informan aparte'],['Existencias de referencia',fmt(B.exist,2),'Nunca entran al balance']],[1]);
+  if(id==='verificacion')return tab(['Dato','Valor'],[['Tipo de evaluación',esc(N.verTipo||'—')],['Organismo',esc(N.verOrg||'—')],['Acreditación ISO 14065',esc(N.verAcred||'—')],['Nivel de aseguramiento',esc(N.verNivel||'—')],['Materialidad',N.verMat?fmt(nv(N.verMat),1)+' %':'—'],['Conclusión',esc(N.verConcl||'—')],['Declaración de verificación',esc(N.verNum||'—')]]);
+ }catch(e){}
+ return ''; }
 function ici(){
  var MI=iciMeta(), kI=MI.clave; S[kI]=S[kI]||{}; var I=S[kI];
  if(!I.codigo){ var an=anioEstudio(); I.anio=an; I.codigo=MI.pref+an; I.formato=(siglasOrg()||'ORG')+MI.form; I.creado=new Date().toISOString(); }
@@ -32237,6 +32550,7 @@ function iciFirma(){ return {nombre:quienEdita(),fecha:new Date().toISOString()}
 function iciLogo(){ var lg=logoOrg(); if(lg)return lg; var o=perV('razon')||S.perfil.organizacion||''; if(/cafico/i.test(o))return location.origin+'/marca/cafico.png'; return ''; }
 /* Borrador de cada sección a partir de los datos del estudio */
 function iciBorrador(id){
+ if(iciVar()==='n68')return ntBorrador(id);
  if(iciEsNeu())return iciBorradorNeu(id);
  var tI=iciTipo(); if(tI==='inv')return iciBorradorInv(id); if(tI==='bio')return iciBorradorBio(id);
  var X=sxDatos(), HP=X.HP, P=S.prod||{}, org=perV('razon')||S.perfil.organizacion||'la organización', LC=listaCierre();
@@ -32335,7 +32649,7 @@ function iciDocsSel(id){
 var ICI_EST={BORRADOR:'Borrador',EN_REVISION:'En revisión',APROBADO:'Aprobado'};
 function vistaInformeInterno(){
  var I=ici(), fl=I.flujo, ed=iciEditable(), D=I.datos, ICI_SEC=iciSec(), M=iciMeta(), IX=iciIndice(), VV=iciVariantes(), v=iciVar(), q=quienEdita(), dis=ed?'':' disabled';
- var h='<div class="ici-top"><div><h2 class="ici-titulo">Informe interno de control '+esc(I.anio||'')+'</h2>'+
+ var h='<div class="ici-top"><div><h2 class="ici-titulo">'+esc(M.doc||'Informe interno de control')+' '+esc(I.anio||'')+'</h2>'+
   '<p class="ici-linea"><span class="ici-cod">'+esc(I.codigo)+'</span> · Formato '+esc(I.formato)+' · '+esc(M.norma)+' · <span class="ici-est ici-'+fl.estado+'">'+ICI_EST[fl.estado]+'</span></p></div>'+
   '<div class="acciones ici-acc"><button type="button" class="primario" data-ici="imprimir">Informe (PDF)</button>'+
   '<button type="button" data-ici="acta"'+(fl.estado==='APROBADO'?'':' disabled title="El acta se emite al aprobar el informe"')+'>Acta</button>'+
@@ -32495,6 +32809,14 @@ function iciActa(){
  var w=window.open('','_blank'); if(!w){ msg('El navegador bloqueó la ventana: permita las ventanas emergentes'); return; }
  w.document.open(); w.document.write(h); w.document.close();
 }
+document.addEventListener('change',function(ev){ var t=ev.target; if(!t||!t.dataset||!t.dataset.neufila||!puedeEditar())return;
+ var N=neu(), L=t.dataset.neufila==='red'?N.red:N.cred, r=L[+t.dataset.i]; if(!r)return; var k=t.dataset.k, a=r[k];
+ r[k]=t.type==='checkbox'?t.checked:String(t.value).slice(0,400); marcar('gestion/ici'); anotar('dato','Neutralidad · '+(t.dataset.neufila==='red'?'reducción':'crédito')+' '+(+t.dataset.i+1)+' · '+k,a==null?'':String(a),String(r[k]));
+ if(t.type==='checkbox'||t.tagName==='SELECT'||k==='cantidad'||k==='serie'||k==='fechaRetiro'||k==='t'){ try{ limpiarMemo(); }catch(e){} pintar(); try{ pintarNav(); }catch(e){} } });
+document.addEventListener('click',function(ev){ var b=ev.target.closest&&ev.target.closest('[data-neuacc]'); if(!b||!puedeEditar())return; var N=neu(), L=b.dataset.tipo==='red'?N.red:N.cred;
+ if(b.dataset.neuacc==='agregar'){ L.push(b.dataset.tipo==='red'?{tipo:'Reducción de emisiones',estado:'Planificada'}:{}); }
+ else if(b.dataset.neuacc==='quitar'){ L.splice(+b.dataset.i,1); }
+ marcar('gestion/ici'); anotar('dato','Neutralidad · '+(b.dataset.tipo==='red'?'medidas':'créditos'),'',b.dataset.neuacc); pintar(); try{ pintarNav(); }catch(e){} });
 function iciGuardar(que,de,a){ marcar('gestion/ici'); anotar('dato','Informe interno de control · '+que,de==null?'':String(de).slice(0,120),a==null?'':String(a).slice(0,120)); guardarLocal(); }
 document.addEventListener('click',function(ev){
  var b=ev.target.closest&&ev.target.closest('[data-ici]'); if(!b)return;
@@ -32560,7 +32882,7 @@ var NAV_GRUPOS=[
   ['cap','Facturas y registros',['cap','rvm','cds']],
   ['ben','Fuentes de emisión',['ben','fincas','ins']],
   ['arc','Archivo de evidencias',['arc','fot','flu']]]],
- ['Biomasa de sombra',[
+ ['ISO 14064-2',[
   ['bio','Parcelas permanentes',['bio']]]],
  ['Resultados',[
   ['dsh','Dashboard',['dsh','evo']],
@@ -32652,10 +32974,10 @@ function navBioLevItems(n){
   return '<button type="button" data-biotab="'+x[0]+'" style="--mod:var(--s2)"'+(act?' aria-current="page"':'')+'><span class="nv-ico">'+svgIco(x[2])+'</span><span class="nv-txt">'+esc(x[1])+'</span><span class="nv-num'+(x[0]==='cal'&&n.cal?' nv-alerta':'')+'">'+esc(n[x[0]]||'')+'</span></button>'; }).join(''); }
 function pintarNavNuevo(){
  var n=$('nav'); if(!n)return;
- var h='<button type="button" class="nv-panel" data-vista="portada"'+((vista==='portada'||vista==='inv'||(vista==='bio'&&BIO.tab==='pan'&&esLev()))?' aria-current="page"':'')+' style="--mod:var(--lat-marca)">'+
+ var h='<button type="button" class="nv-panel" data-vista="portada"'+((vista==='portada'||vista==='inv'||(vista==='neu'&&NT.tab==='ruta')||(vista==='bio'&&BIO.tab==='pan'&&esLev()))?' aria-current="page"':'')+' style="--mod:var(--lat-marca)">'+
   '<span class="nv-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICO_INICIO+'</svg></span>'+
-  '<span class="nv-txt">'+(modoInv()&&!esEstudioBio()?'Panel del inventario':'Panel')+'</span></button>'+selectorComponente();
- navGrupos().forEach(function(g){
+  '<span class="nv-txt">'+(modoInv()&&!esEstudioBio()?'Panel del inventario':(modoNeu()?'Panel de la neutralidad':'Panel'))+'</span></button>'+selectorComponente();
+ if(modoNeu())h+=navNeuHTML(); else navGrupos().forEach(function(g){
   var items=g[1].filter(function(it){ return navItemVisible(it)&&it[2].some(navMiembroVisible); });
   if(!items.length)return;
   h+='<div class="nv-bloque"><span class="nv-grupo">'+esc(g[0])+'</span>';
@@ -32720,10 +33042,11 @@ function pintarSelAnio(){
  /* Programa (09/12/2026): huella o biomasa de la empresa, sin buscar. 14/12/2026: la huella se lee como huella de
     producto (ISO 14067) o como inventario de la organización (ISO 14064-1); se elige aquí igual que el año. */
  var otro=esOperario()?null:pryOtroPrograma(fp), bioF=esEstudioBio(fp), hId=bioF?(otro&&otro.id):fp.id, bId=bioF?fp.id:(otro&&otro.id), nE=normaEst();
- e.innerHTML=((!esOperario()&&(hId||bId))?'<span class="tb-campo tb-campo-prog"><label for="sel-prog-pry">Estudio</label><select id="sel-prog-pry" data-sel-prog="1" class="sel-prog" title="Elegir el estudio: huella de producto, inventario de la organización o biomasa de sombra">'+
-   (hId?('<option value="'+esc(hId)+'|i14067"'+(!bioF&&nE!=='i14064'?' selected':'')+'>Huella de producto · ISO 14067</option>'+
+ e.innerHTML=((!esOperario()&&(hId||bId))?'<span class="tb-campo tb-campo-prog"><label for="sel-prog-pry">Estudio</label><select id="sel-prog-pry" data-sel-prog="1" class="sel-prog" title="Elegir el estudio: huella de producto, inventario de la organización, ISO 14064-2 o neutralidad">'+
+   (hId?('<option value="'+esc(hId)+'|i14067"'+(!bioF&&nE==='i14067'?' selected':'')+'>Huella de producto · ISO 14067</option>'+
     '<option value="'+esc(hId)+'|i14064"'+(!bioF&&nE==='i14064'?' selected':'')+'>Inventario · ISO 14064-1</option>'):'')+
-   (bId?('<option value="'+esc(bId)+'"'+(bioF?' selected':'')+'>Biomasa de sombra</option>'):'')+'</select></span>':'')+
+   (bId?('<option value="'+esc(bId)+'"'+(bioF?' selected':'')+'>ISO 14064-2</option>'):'')+
+   (hId?('<option value="'+esc(hId)+'|i14068"'+(!bioF&&nE==='i14068'?' selected':'')+'>Neutralidad · ISO 14068</option>'):'')+'</select></span>':'')+
   '<span class="tb-campo tb-campo-anio"><label for="sel-anio-pry">Año</label><select id="sel-anio-pry" data-sel-anio="1" title="Año de referencia y de datos: abre el estudio de ese año">'+
   L.map(function(p){ var a=anioPry(p), rep=L.filter(function(q){ return anioPry(q)===a; }).length>1;
    return '<option value="'+esc(p.id)+'"'+(p.id===PRY?' selected':'')+' title="'+esc(p.codigo)+'">'+esc((a||'Sin año')+(rep||!a?' · '+p.codigo:''))+'</option>'; }).join('')+
@@ -35934,14 +36257,15 @@ if(bioBajoUmbral(Cn)){ msg('DAP de '+fmt(D,1)+' cm: menor de '+fmt(bioUmbral(),0
 /* Cambio de programa visible en la pantalla (09/12/2026): Huella de carbono | Biomasa de sombra, cuando la empresa tiene los dos */
 function progSwitchHTML(){ var fp=pryActual(); if(!fp||esOperario())return ''; var o=pryOtroPrograma(fp); if(!o)return '';
  var bio=esEstudioBio(fp), hId=(bio?o.id:fp.id)+'|i14067', bId=bio?fp.id:o.id;
- return '<div class="prog-switch" role="tablist" aria-label="Programa"><button type="button" role="tab" data-prog="'+esc(hId)+'" class="'+(bio?'':'act')+'" aria-selected="'+(!bio)+'">Huella de carbono</button><button type="button" role="tab" data-prog="'+esc(bId)+'" class="'+(bio?'act':'')+'" aria-selected="'+bio+'">Biomasa de sombra</button></div>'; }
+ return '<div class="prog-switch" role="tablist" aria-label="Programa"><button type="button" role="tab" data-prog="'+esc(hId)+'" class="'+(bio?'':'act')+'" aria-selected="'+(!bio)+'">Huella de carbono</button><button type="button" role="tab" data-prog="'+esc(bId)+'" class="'+(bio?'act':'')+'" aria-selected="'+bio+'">ISO 14064-2</button></div>'; }
 function irPrograma(v){ if(!v)return; var pz=String(v).split('|'), id=pz[0], nor=pz[1]||'';
  if(id===PRY&&(!nor||nor===normaEst()))return;
  if(id!==PRY)abrirProyecto(id);
  var f=pryActual(); BIO.pid='';
  if(nor&&!esEstudioBio(f))ponerNorma(nor);
- ir(esEstudioBio(f)?'bio':(nor==='i14064'?'inv':'portada')); if(typeof pintarNav==='function')pintarNav(); try{ pintarSelAnio(); }catch(e){} window.scrollTo(0,0);
- msg((esEstudioBio(f)?'Biomasa de sombra':(modoInv()?'Inventario de la organización · ISO 14064-1':'Huella de producto · ISO 14067'))+' · '+(f?f.codigo:'')); }
+ if(nor==='i14068')NT.tab='ruta';
+ ir(esEstudioBio(f)?'bio':(nor==='i14064'?'inv':(nor==='i14068'?'neu':'portada'))); if(typeof pintarNav==='function')pintarNav(); try{ pintarSelAnio(); }catch(e){} window.scrollTo(0,0);
+ msg((esEstudioBio(f)?'ISO 14064-2':modoNeu()?'Neutralidad de carbono · ISO 14068':(modoInv()?'Inventario de la organización · ISO 14064-1':'Huella de producto · ISO 14067'))+' · '+(f?f.codigo:'')); }
 document.addEventListener('click',function(ev){ var b=ev.target.closest&&ev.target.closest('[data-prog]'); if(!b)return; ev.preventDefault(); irPrograma(b.getAttribute('data-prog')); });
 function vistaBiomasa(){ var h=progSwitchHTML()+vistaBiomasaCuerpo(); return (BIO.tab==='rem'&&BIO.pid)?h:h+'<div class="bio-act">'+botonesActualizar()+'</div>'; }
 function vistaBiomasaCuerpo(){
@@ -36933,6 +37257,7 @@ function pintarBase(){
  else if(vista==='exc')$('v-exc').innerHTML=vistaExclusiones();
  else if(vista==='sig')$('v-sig').innerHTML=vistaSignificancia();
  else if(vista==='ici')$('v-ici').innerHTML=vistaInformeInterno();
+ else if(vista==='neu')$('v-neu').innerHTML=vistaNeu();
  else if(vista==='fot')$('v-fot').innerHTML=vistaFotos();
  else if(vista==='ing')$('v-ing').innerHTML=vistaIngreso();
  else if(vista==='per')$('v-per').innerHTML=vistaPerfil();
@@ -37062,6 +37387,7 @@ function ponRuta(ruta,val){
  if(p[0]==='perfil'&&p[1]==='firmas'){ firmas()[p[2]]=val; marcar('org/perfil'); return;}
  if(p[0]==='perfil'&&p[1]==='rendim'){rendim()[p[2]]=val; marcar('org/perfil'); return;}
  if(p[0]==='perfil'){S.perfil[p[1]]=val; marcar('org/perfil'); return;}
+ if(p[0]==='neu'){ var Nn=neu(), an=Nn[p[1]]; Nn[p[1]]=val; marcar('gestion/ici'); anotar('dato','Neutralidad · '+p[1],an==null?'':String(an).slice(0,120),String(val).slice(0,120)); try{ limpiarMemo(); if(vista==='neu'&&/^(objeto|ajuste|verTipo|verConcl|verOrg|verAcred)$/.test(p[1]))setTimeout(pintar,0); pintarNav(); }catch(e){} return;}
  if(p[0]==='prod'){S.prod=S.prod||{}; S.prod[p[1]]=val; marcar('gestion/declaraciones'); return;}
  if(p[0]==='cred'){S.cred=S.cred||{}; S.cred[p[1]]=val; marcar('gestion/declaraciones'); return;}
  if(p[0]==='comp'){S.comp=S.comp||{}; S.comp[p[1]]=val; marcar('gestion/declaraciones'); return;}
@@ -37759,6 +38085,7 @@ document.addEventListener('click',function(ev){
  var bd=ev.target.closest&&ev.target.closest('[data-dlg]');
  if(bd){ respuestaDlg(bd.dataset.dlg==='si'); return; }
  var b=ev.target.closest('button'); if(!b)return;
+ if(b.dataset.neutab){ NT.tab=b.dataset.neutab; if(vista==='neu')pintar(); else ir('neu'); try{ pintarNav(); }catch(e){} document.body.classList.remove('menu-movil'); window.scrollTo(0,0); return; }
  if(b.dataset.biotab){ try{ if(esLev())bioLevLimpiar(bioParcela()); }catch(e){} BIO.tab=b.dataset.biotab; BIO.pid=''; if(vista==='bio')pintar(); else ir('bio'); try{ pintarNav(); }catch(e){} document.body.classList.remove('menu-movil'); window.scrollTo(0,0); return; }
  if(b.dataset.vista){ir(b.dataset.vista);return;}
  if(b.id==='btn-sync'||b.id==='btn-sync-cmp'){sincronizar();return;}
@@ -39229,7 +39556,8 @@ window.__nucleo=(function(){ var O={
   return o; },
  sigCaso:function(){ limpiarMemo(); tocaEstado(); return sigFuentes().map(function(x){ return {key:x.key,cat:x.cat,sig:x.sig,pts:x.pts,p:x.p}; }); },
  sigRev:function(){ limpiarMemo(); return sigRevisadas(); },
- abDatos:function(){ return JSON.parse(JSON.stringify(abDatos())); }, iciCaso:function(){ var I=ici(); return {var_:iciVar(),crit:I.crit||{},avance:iciIndice().avance,tipo:iciTipo(),n:iciSec().length,red:Object.keys(I.redaccion||{}).filter(function(k){ return String(I.redaccion[k]||'').trim(); }).length,codigo:I.codigo,formato:I.formato,inv:Object.keys(((S.iciInv||{}).redaccion)||{}).length,neuInv:Object.keys(((S.iciNeuInv||{}).redaccion)||{}).length,cumple:iciCumple()}; }, invResumen:function(){ return invResumenCalc(); }, abTraer:function(id){ return abTraer(id); },
+ abDatos:function(){ return JSON.parse(JSON.stringify(abDatos())); }, neuCaso:function(){ var B=neuBalance(), R=neuRequisitos(); return {modo:modoNeu(),tipo:sgTipoEstudio(),E:B.E,Ec:B.Ec,Cv:B.Cv,cubre:B.cubre,req:R.map(function(r){ return r.ok; }),declarable:neuDeclarable(),neu:JSON.parse(JSON.stringify(neu()))}; },
+ iciCaso:function(){ var I=ici(); return {var_:iciVar(),crit:I.crit||{},avance:iciIndice().avance,tipo:iciTipo(),n:iciSec().length,red:Object.keys(I.redaccion||{}).filter(function(k){ return String(I.redaccion[k]||'').trim(); }).length,codigo:I.codigo,formato:I.formato,inv:Object.keys(((S.iciInv||{}).redaccion)||{}).length,neuInv:Object.keys(((S.iciNeuInv||{}).redaccion)||{}).length,cumple:iciCumple()}; }, invResumen:function(){ return invResumenCalc(); }, abTraer:function(id){ return abTraer(id); },
  matCaso:function(ex,ab,rec){ (S.excl=[]); (ex||[]).forEach(function(p,i){ nuevaExclusion({fuente:'Exclusión '+(i+1),razon:'prueba',peso:String(p)}); }); if(ab)S.perfil.anioBaseInv={anio:'2024',cats:{1:String(ab)},fuentes:[],origen:'manual'}; if(rec)S.recalculo=rec; limpiarMemo(); tocaEstado(); var M=matInvEstado(); return {mat:M.mat,base:M.base,tMat:M.tMat,exPct:M.ex.pct,exT:M.ex.t,supera:M.ex.supera,mb:M.MB.t,ab:M.MB.ab,recSobre:M.recSobre,recSinDec:M.recSinDec}; },
  invCaso:function(){ limpiarMemo(); tocaEstado(); var IV=inventario14064(); return {modo:normaEst(),T:IV.T.slice(),total:IV.total,fuera:IV.fuera,bruto:IV.bruto,cons:consolidacion(),fincasFuera:IV.fincasFuera,esq:esqActivo('i14064')}; },
  compostCaso:function(){ var v=S.beneficio.valores, a=v.n_compost_fincas, b=v.fincas_c1; v.n_compost_fincas='1000'; v.fincas_c1='10'; limpiarMemo(); tocaEstado(); var T=porCategoria().slice(); var lc=capLinea('org','n_compost_fincas'), lf=capLinea('org','fincas_c1'); var o={T:T,tc:tco2Linea(lc,'org',null),tf:tco2Linea(lf,'org',null)}; if(a==null)delete v.n_compost_fincas; else v.n_compost_fincas=a; if(b==null)delete v.fincas_c1; else v.fincas_c1=b; limpiarMemo(); tocaEstado(); return o; },

@@ -53,7 +53,7 @@ const B='pry-i'; const fic=(id,cod,m)=>({id,codigo:cod,empresa:'Cafes Finos',cic
  await p.selectOption('#sel-prog-pry',{label:'Huella de producto · ISO 14067'}); await p.waitForTimeout(1200); await N(()=>window.__nucleo.ir('rep')); await p.waitForTimeout(800);
  const repHue=await N(()=>[...document.querySelectorAll('#v-rep [data-rep]')].map(b=>b.dataset.rep)); await p.selectOption('#sel-prog-pry',{label:'Inventario · ISO 14064-1'}); await p.waitForTimeout(1500); await N(()=>window.__nucleo.ir('rep')); await p.waitForTimeout(1500); const repInv=await N(()=>({ops:[...document.querySelectorAll('#v-rep [data-rep]')].map(b=>b.dataset.rep),act:(document.querySelector('#v-rep .rep-op.activo')||{}).dataset, tit:document.querySelector('#v-rep h3').textContent})); await p.screenshot({path:'/home/claude/capturas/6-reportes-inventario.png'});
  const near=(a,b)=>Math.abs(a-b)<1e-9;
- const ch={opciones:opts.length===2&&/ISO 14067/.test(opts[0])&&/ISO 14064-1/.test(opts[1]),
+ const ch={opciones:opts.length===3&&/ISO 14067/.test(opts[0])&&/ISO 14064-1/.test(opts[1])&&/Neutralidad · ISO 14068/.test(opts[2]), /* 14/12/2026: se suma la neutralidad */
   huella:h0.modo==='i14067'&&!h0.esq&&h0.T[1]>0&&h0.T[4]===0,
   inventario:i1.modo==='i14064'&&i1.esq&&i1.cons==='control_operacional'&&near(i1.T[1]+i1.T[4],h0.T[1]+h0.T[4])&&i1.T[4]>0&&i1.fincasFuera===1&&near(i1.fuera,i1.T[4])&&near(i1.total,i1.bruto-i1.T[4]),
   seleccion:/ISO 14064-1/.test(sel), tarjeta:/Inventario de la organización · ISO 14064-1:2018/.test(pInv.cat)&&/Control operacional/.test(pInv.cat)&&/Panel del inventario/.test(calc),
