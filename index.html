@@ -9714,12 +9714,52 @@ function invCadenaHTML(){
   filas.map(function(f,i){ var tot_=i>=filas.length-(R.fueraA+R.fueraB>0.0005?3:2); return '<tr'+(tot_?' class="tg-tot"':'')+'><td>'+esc(f[0])+'</td><td>'+esc(f[1])+'</td><td>'+esc(f[2])+'</td><td class="n">'+f[3]+'</td></tr>'; }).join('')+
   '</tbody></table><p class="pista">Aguas arriba es lo que entra a la organización: bienes y servicios comprados (incluido el café comprado a productores y lo que ocurre en sus fincas), su transporte, los residuos y el personal. Aguas abajo es lo que sale: el transporte y la distribución del café vendido, su uso, su fin de vida y las inversiones. La subcategoría se propone por el tipo de fuente y se confirma en la tabla de fuentes de cada categoría.</p></div></div>';
 }
+/* ====== Identificación y selección de las fuentes de emisión · JJG-ARR-POE-008 (15/12/2026, pedido de Joel Galeas) ======
+   El informe declara cómo se identificaron, clasificaron y seleccionaron las fuentes: límites, caminos de búsqueda,
+   fuentes por categoría (inventario) o por ámbito (huella), significativas, no significativas, exclusiones y vacíos. */
+function fuentesSeleccion(){ return memo('fuSel'+(modoInv()?'i':'h'),function(){
+ var R={porCat:{},n:0,nCuant:0,nDecl:0,ex:exclusiones(),vac:[],sig:0,noSig:0,amb:{finca:0,org:0,expo:0},dentro:0,fuera:0};
+ try{ R.vac=vaciosFactor(); }catch(e){}
+ if(modoInv()){ var F=invFuentesPorCat(), IV=inventario14064();
+  for(var c=1;c<=6;c++){ var L=F[c]||[], t=L.reduce(function(a,x){ return a+x.t; },0); R.porCat[c]={n:L.length,t:t,inc:!!IV.inc[c]}; R.n+=L.length; if(IV.inc[c])R.nCuant+=L.length; else R.nDecl+=L.length; }
+  sigFuentes().forEach(function(x){ if(x.sig)R.sig++; else R.noSig++; }); }
+ else { try{ cxFuentes().filas.forEach(function(x){ R.n++; R.amb[x.amb]=(R.amb[x.amb]||0)+1; if(x.enLim||x.enLim2)R.dentro++; else R.fuera++; }); }catch(e){} }
+ return R; }); }
+function fuentesSeleccionTexto(){
+ var R=fuentesSeleccion(), P=S.perfil||{}, ex=R.ex, M=null; try{ M=matInvEstado(); }catch(e){}
+ var t='Las fuentes de emisión se identificaron, clasificaron y seleccionaron con el procedimiento JJG-ARR-POE-008. ';
+ if(modoInv()){ var C=consolidacionNom(consolidacion()), u=0; if(C&&typeof C!=='string')C=C[1]||C[0]||''; C=String(C||''); try{ u=unidadesOp().length; }catch(e){}
+  t+='Primero se fijaron los límites de la organización'+(C?(' con el enfoque de '+C.toLowerCase()):'')+(u?(' y '+plural(u,'unidad operativa','unidades operativas')):'')+'; las fincas de los productores proveedores quedaron fuera de la organización, de modo que lo que ocurre en ellas se trata como indirecto. ';
+  t+='Después se buscaron las fuentes por tres caminos que se cruzan entre sí: el recorrido de cada etapa del flujograma de emisiones, la revisión de las compras y los gastos del período y la comparación con el catálogo de renglones del programa. ';
+  t+='Con ese recorrido se identificaron '+plural(R.n,'fuente con emisiones','fuentes con emisiones')+' en el período: '+[1,2,3,4,5,6].filter(function(c){ return R.porCat[c].n; }).map(function(c){ return R.porCat[c].n+' en la categoría '+c; }).join(', ')+'. ';
+  t+='Las categorías 1 y 2 se informan siempre. Las fuentes indirectas se calificaron con la matriz de significancia de JJG-ARR-POE-001: '+plural(R.sig,'resultó significativa','resultaron significativas')+' y '+plural(R.noSig,'no lo fue','no lo fueron')+'. ';
+  t+=R.nDecl?((R.nDecl===1?'La fuente de una categoría no significativa se declara con su cifra pero no se suma al total. ':('Las '+R.nDecl+' fuentes de categorías no significativas se declaran con su cifra pero no se suman al total. '))):'Todas las fuentes identificadas forman parte del total informado. ';
+  t+='Cada fuente indirecta se ubicó en la subcategoría del anexo B de ISO 14064-1 que le corresponde y, con ella, en su sentido en la cadena de valor, aguas arriba o aguas abajo. ';
+ } else {
+  t+='Primero se fijó el límite del sistema y la unidad declarada del estudio. Después se buscaron las fuentes por tres caminos que se cruzan entre sí: el recorrido de cada etapa del flujograma de emisiones, la revisión de las compras y los gastos del período y la comparación con el catálogo de renglones del programa. ';
+  t+='Se identificaron '+plural(R.n,'fuente con datos','fuentes con datos')+' en el período ('+[['finca','en las fincas'],['org','en el beneficio y la organización'],['expo','en la preparación para la exportación']].filter(function(a){ return R.amb[a[0]]; }).map(function(a){ return R.amb[a[0]]+' '+a[1]; }).join(', ')+'), de las cuales '+R.dentro+' quedan dentro del límite del sistema'+(R.fuera?(' y '+R.fuera+' fuera de él, que se declaran y no se suman'):'')+'. ';
+ }
+ t+=ex.length?('Se excluyeron '+plural(ex.length,'fuente','fuentes')+' con su razón escrita'+(M&&M.ex?(', que en conjunto pesan '+fmt(M.ex.pct,2)+' % del total, frente a una materialidad del '+fmt(M.mat,1)+' % (JJG-ARR-POE-002)'):'')+'. '):'No se excluyó ninguna fuente identificada. ';
+ t+=R.vac.length?(plural(R.vac.length,'fuente tiene','fuentes tienen')+' dato de actividad pero no factor de emisión admisible; se declaran como vacío con la cifra que sumarían y no se cuentan como emisión cero. '):'';
+ t+='Cada fuente seleccionada se cuantificó con su dato de actividad respaldado por evidencia (JJG-ARR-POE-003) y con el factor elegido según JJG-ARR-POE-007.';
+ return t;
+}
+function fuentesSeleccionTabla(){
+ var R=fuentesSeleccion(), f=[];
+ if(modoInv()){ CATS.forEach(function(c){ var x=R.porCat[c.n]; f.push(['Categoría '+c.n+' · '+c.t,String(x.n),x.n?(x.inc?'Sí, se suma al total':'No significativa, se declara aparte'):'Sin fuentes con emisiones',fmt(x.t,2)]); });
+  f.push(['Total identificado',String(R.n),R.nCuant+' en el total y '+R.nDecl+' declaradas aparte',fmt(CATS.reduce(function(a,c){ return a+R.porCat[c.n].t; },0),2)]); }
+ f.push(['Exclusiones con razón escrita',String(R.ex.length),R.ex.map(function(x){ return x.fuente; }).filter(Boolean).slice(0,6).join('; ')||'Ninguna','']);
+ f.push(['Fuentes sin factor admisible (vacíos)',String(R.vac.length),R.vac.length?'Se declaran con la cifra que sumarían':'Ninguna','']);
+ return f;
+}
 function invFuentesPorCat(){
  var o={1:[],2:[],3:[],4:[],5:[],6:[]};
  function add(l,cat,fid){ var t=(l.tipo!=='r')?tco2Linea(l,cat,fid):0, t2=tco2Linea2(l,cat,fid)||0;
   if(t>0){ var c=catInv(l,cat,fid,l.cat); o[c].push({et:l.et+(cat==='finca'?' · finca':''),t:t,lid:l.id,fab:false}); }
   if(t2>0&&l.cat2){ var c2=catInv(l,cat,fid,l.cat2); o[c2].push({et:l.et+' · fabricación',t:t2,lid:l.id,fab:true}); } }
- (S.fincas||[]).forEach(function(f){ lineasDe('finca').forEach(function(l){ add(l,'finca',f.id); }); });
+ (S.fincas||[]).forEach(function(f){ lineasDe('finca').forEach(function(l){ add(l,'finca',f.id); });
+  var tp=emisPodasDe(f.id)||0; if(tp>0)o[catInv(null,'finca',f.id,1)].push({et:'Podas y residuos de poda · finca',t:tp,lid:'podas',fab:false}); });
+ var tc=emisCultivoTotal()||0; if(tc>0)o[(modoInv()&&!hayFincaPropia())?4:1].push({et:'Manejo del cultivo · fincas',t:tc,lid:'cultivo',fab:false});
  lineasDe('org').forEach(function(l){ add(l,'org',null); });
  Object.keys(o).forEach(function(k){ var m={}; o[k].forEach(function(x){ var z=m[x.et]||(m[x.et]={et:x.et,t:0,lid:x.lid,fab:x.fab}); z.t+=x.t; }); o[k]=Object.keys(m).map(function(e){ return m[e]; }).sort(function(a,b){ return b.t-a.t; }); });
  return o;
@@ -15730,7 +15770,8 @@ var SG_DOCS=[
  {cod:'JJG-ARR-POE-005',tipo:'poe',tit:'Selección y asignación de la ecuación alométrica por especie y por nivel (Tier) en la biomasa de sombra',norma:'ISO 14064-2:2019; Directrices del IPCC 2006 y Refinamiento 2019, volumen 4, capítulo 4',ver:'2',fecha:'2026-12-14',aplica:['bio'],pdf:'sg/JJG-ARR-POE-005.pdf',docx:'sg/JJG-ARR-POE-005.docx'},
  {cod:'JJG-ARR-POE-006',tipo:'poe',tit:'Descuentos de biomasa por intervención de los árboles de sombra',norma:'Protocolo del Programa ARRAIGO, apartado M5.3.3; ISO 14064-2:2019',ver:'2',fecha:'2026-12-14',aplica:['bio'],pdf:'sg/JJG-ARR-POE-006.pdf',docx:'sg/JJG-ARR-POE-006.docx'},
  {cod:'JJG-ARR-LST-001',tipo:'man',tit:'Listado de especies arbóreas por grupo funcional de la biomasa de sombra',norma:'Nombres cotejados en ICF, FAO, ESNACIFOR y OIMT, COHDEFOR, FHIA y Zamorano; densidad de la Global Wood Density Database v2',ver:'2',fecha:'2026-12-14',aplica:['bio'],pdf:'sg/JJG-ARR-LST-001.pdf',docx:'sg/JJG-ARR-LST-001.docx'},
- {cod:'JJG-ARR-POE-007',tipo:'poe',tit:'Selección del factor de emisión según el origen de la emisión y el nivel metodológico (Tier)',norma:'IPCC 2006 y Refinamiento 2019; ISO 14064-1:2018, cláusula 6; ISO 14067:2018, 6.3.5',ver:'1',fecha:'2026-12-14',aplica:['huella','inv'],pdf:'sg/JJG-ARR-POE-007.pdf',docx:'sg/JJG-ARR-POE-007.docx'}
+ {cod:'JJG-ARR-POE-007',tipo:'poe',tit:'Selección del factor de emisión según el origen de la emisión y el nivel metodológico (Tier)',norma:'IPCC 2006 y Refinamiento 2019; ISO 14064-1:2018, cláusula 6; ISO 14067:2018, 6.3.5',ver:'1',fecha:'2026-12-14',aplica:['huella','inv'],pdf:'sg/JJG-ARR-POE-007.pdf',docx:'sg/JJG-ARR-POE-007.docx'},
+ {cod:'JJG-ARR-POE-008',tipo:'poe',tit:'Identificación, clasificación y selección de las fuentes de emisión',norma:'ISO 14064-1:2018, cláusulas 5.1, 5.2, 5.2.4 y anexo B; ISO 14067:2018, 6.3.4',ver:'1',fecha:'2026-12-15',aplica:['huella','inv'],pdf:'sg/JJG-ARR-POE-008.pdf',docx:'sg/JJG-ARR-POE-008.docx'}
 ];
 /* Clases de documento del Sistema de Gestión (14/12/2026): procedimientos, manuales y documentos vinculantes */
 var SG_TIPOS=[['poe','Procedimientos operativos estándar (POE)','Cómo se hace cada tarea del programa, paso a paso, con responsables y registros.'],
@@ -20383,6 +20424,9 @@ function repInforme14064(){
   ['Días cubiertos',PI.dias?String(PI.dias):'sin determinar'],
   ['Año declarado',S.perfil.ciclo||'sin declarar']]);
 
+ h+='<h2 class="rep-h2">5.2 · Identificación y selección de las fuentes de emisión</h2>';
+ h+='<p class="rep-p">'+esc(fuentesSeleccionTexto())+'</p>';
+ h+=tabla(['Categoría','Fuentes identificadas','Tratamiento','t CO₂e'],fuentesSeleccionTabla());
  h+='<h2 class="rep-h2">9.3 · Emisiones por categoría de fuente</h2>';
  var IV=inventario14064(), T=IV.T;
  h+=tabla(['Categoría','Descripción','t CO₂e','¿Se informa?','Justificación'],
@@ -29531,6 +29575,7 @@ function infSecciones(){
   fincasAlcance()>0?{p:'El alcance del proyecto comprende '+fx(fincasAlcance(),0)+' fincas de productores, todas incluidas en el límite del sistema del estudio.'}:null,
   {p:'Procesos excluidos: '+minus(pv('lim_excluidos',hcpBase('lim_excluidos')))},
   excFueraTexto()?{p:excFueraTexto()}:null,
+  {p:fuentesSeleccionTexto()},
   {p:'Las entradas del sistema son insumos agrícolas, combustibles, electricidad, materiales de empaque y servicios de transporte; las salidas consideradas son las emisiones de gases de efecto invernadero a la atmósfera, el producto y sus coproductos.'}
  ],pv('lim_excluidos')?[]:['procesos excluidos']);
  sec('pro','3.3','Procesos unitarios importantes','7.3 c)',D.procesos.length?'cumple':'falta',[
@@ -32088,7 +32133,7 @@ var ICI_SEC_INV=[
  ['organizacion','Organización informante y responsable del informe','ISO 14064-1, 9.3.1 a) y b): descripción de la organización, persona o entidad responsable del informe.'],
  ['periodo','Período del inventario','9.3.1 c): fechas que cubre el informe y su duración.'],
  ['limites','Límites de la organización y enfoque de consolidación','Cláusula 5.1 y 9.3.1 d): enfoque de control operacional, unidades operativas incluidas y por qué las fincas de los productores quedan fuera del control.'],
- ['limitesInforme','Límites de informe y significancia de las indirectas','Cláusula 5.2.4 y 9.3.1 e): criterios de significancia (JJG-ARR-POE-001), fuentes evaluadas, revisadas y categorías que se informan.'],
+ ['limitesInforme','Límites de informe y significancia de las indirectas','Cláusula 5.2, 5.2.4 y 9.3.1 e): cómo se identificaron y seleccionaron las fuentes (JJG-ARR-POE-008), criterios de significancia (JJG-ARR-POE-001), fuentes evaluadas, revisadas y categorías que se informan.'],
  ['directas','Emisiones directas por gas y CO₂ biogénico','9.3.1 f), g) y t): emisiones de la categoría 1 por gas, potenciales de calentamiento del AR6 y CO₂ biogénico informado aparte.'],
  ['categorias','Emisiones por categoría','9.3.1 j): emisiones de las categorías 1 a 6 en t CO₂e, las incluidas en el total y las que se informan aparte.'],
  ['absorciones','Absorciones','9.3.1 h): absorciones directas si se cuantifican, solo de fincas propias bajo control operacional; nunca se restan de las emisiones.'],
@@ -32167,7 +32212,7 @@ function iciBorradorInv(id){
  case 'periodo': return PI.completo?('El inventario cubre del '+fechaLarga(PI.desde)+' al '+fechaLarga(PI.hasta)+', '+fmt(PI.dias,0)+' días.'):'El período del inventario todavía no está declarado con sus dos fechas. Se declara en «Período, año base y recálculo».';
  case 'limites': var U=unidadesOp(); return 'El inventario usa el enfoque de '+(Cn?Cn[1].toLowerCase():'[declare el enfoque de consolidación]')+'. '+(U.length?('Se declararon '+plural(U.length,'unidad operativa','unidades operativas')+' bajo el control de la organización. '):'Todavía no se declaran las unidades operativas. ')+(IV.fincasFuera?('Las '+fmt(IV.fincasFuera,0)+' fincas de productores no son de la organización: lo que ocurre en ellas, como la aplicación de compost, se informa como indirecto en la categoría 4.'):'');
  case 'limitesInforme': var F=sigFuentes(), sg=F.filter(function(x){ return x.sig; }), r=sigRevisadas();
-  return 'La significancia de las emisiones indirectas se evaluó con la matriz de seis criterios del procedimiento JJG-ARR-POE-001 (magnitud, influencia, riesgo u oportunidad, guía sectorial, tercerización y participación del personal). De '+plural(F.length,'fuente indirecta evaluada','fuentes indirectas evaluadas')+', '+plural(sg.length,'resultó significativa','resultaron significativas')+(sg.length?(': '+sg.map(function(x){ return x.et+' ('+fmt(x.t,1)+' t, categoría '+x.cat+')'; }).join('; ')):'')+'. El responsable revisó '+r.rev+' de '+r.n+' fuentes.';
+  return fuentesSeleccionTexto()+' '+'La significancia de las emisiones indirectas se evaluó con la matriz de seis criterios del procedimiento JJG-ARR-POE-001 (magnitud, influencia, riesgo u oportunidad, guía sectorial, tercerización y participación del personal). De '+plural(F.length,'fuente indirecta evaluada','fuentes indirectas evaluadas')+', '+plural(sg.length,'resultó significativa','resultaron significativas')+(sg.length?(': '+sg.map(function(x){ return x.et+' ('+fmt(x.t,1)+' t, categoría '+x.cat+')'; }).join('; ')):'')+'. El responsable revisó '+r.rev+' de '+r.n+' fuentes.';
  case 'directas': return 'Las emisiones directas de la categoría 1 suman '+fmt(IV.T[1]||0,2)+' t CO₂e, con los potenciales de calentamiento del Sexto Informe del IPCC (AR6). El CO₂ biogénico, de '+fmt(IV.bio||0,2)+' t, se cuantifica y se informa aparte, sin sumarlo al total.';
  case 'categorias': var inc=[], fue=[]; for(var n=1;n<=6;n++){ if(!(IV.T[n]>0))continue; (IV.inc[n]?inc:fue).push(n+' ('+cat(n).toLowerCase()+', '+fmt(IV.T[n],2)+' t)'); }
   return 'El total del inventario es de '+fmt(IV.total,2)+' t CO₂e, con las categorías incluidas: '+(inc.join('; ')||'ninguna')+'.'+(fue.length?(' Se informan aparte, sin sumarse, las categorías no significativas: '+fue.join('; ')+'.'):'')+' El inventario bruto, con todas las categorías, es de '+fmt(IV.bruto,2)+' t CO₂e.'+(function(){ var R=invCadena(), d=[]; [3,4,5,6].forEach(function(c){ Object.keys(R.porCat[c].subs).sort().forEach(function(k){ var z=R.porCat[c].subs[k]; d.push(z.info.cod+' '+z.info.t.toLowerCase()+', '+INV_SENT[z.info.sent].toLowerCase()+', '+fmt(z.t,2)+' t'); }); }); return ' De las indirectas que se informan, '+fmt(R.arriba,2)+' t CO₂e son aguas arriba y '+fmt(R.abajo,2)+' t CO₂e aguas abajo.'+(d.length?(' Por subcategoría del anexo B: '+d.join('; ')+'.'):''); })();
@@ -40350,6 +40395,7 @@ window.__nucleo=(function(){ var O={
  sigRev:function(){ limpiarMemo(); return sigRevisadas(); },
  abDatos:function(){ return JSON.parse(JSON.stringify(abDatos())); }, v3Caso:function(){ var E=v3Errores(); return {pruebas:v3().pruebas.length,areas:v3Areas().length,tMat:E.tMat,sinCorr:E.sinCorr,material:E.material,sug:v3OpinionSugerida(),texto:v3OpinionTexto(),est:v3Estados()}; }, neuCaso:function(){ var B=neuBalance(), R=neuRequisitos(); return {modo:modoNeu(),tipo:sgTipoEstudio(),E:B.E,Ec:B.Ec,Cv:B.Cv,cubre:B.cubre,req:R.map(function(r){ return r.ok; }),declarable:neuDeclarable(),neu:JSON.parse(JSON.stringify(neu()))}; },
  rep14064:function(){ return repInforme14064(); },
+ fuSel:function(){ limpiarMemo(); return {txt:fuentesSeleccionTexto(),tab:fuentesSeleccionTabla()}; },
  cadena:function(){ limpiarMemo(); var R=invCadena(), o={arriba:R.arriba,abajo:R.abajo,fueraA:R.fueraA,fueraB:R.fueraB,subs:{}}; [3,4,5,6].forEach(function(c){ Object.keys(R.porCat[c].subs).forEach(function(k){ var z=R.porCat[c].subs[k]; o.subs[k]={t:z.t,sent:z.info.sent}; }); }); return o; },
  b1Caso:function(){ var V=v3(); return {val:iciValores().length,conc:iciConciliacion(),foto:iciFotoDif(),selP:V.pruebas.map(function(p,i){ return {i:i,tipo:p.tipo||'',con:v3ConMuestra(p),sel:p.sel?p.sel.it.length:0,N:p.sel?p.sel.N:0,res:v3ResP(p),err:v3ErrP(p)}; })}; },
  b1Foto:function(d){ iciFotoTomar(); if(d)ici().foto.base-=d; pintar(); return iciFotoDif(); },

@@ -159,6 +159,11 @@ como borrador y no declara conformidad.
 - La descripción de cada fuente (pie de la tabla de cálculo, `cxFactorTexto`, y fichas, `capFormula`) dice el factor exacto
   utilizado con su unidad (kg CO₂e por unidad), la conversión y el ajuste si los hay, y luego la fuente, el año y el nivel
   (15/12/2026, pedido de Joel Galeas). Prueba: `pruebas/factor-en-fuente.cjs`.
+- JJG-ARR-POE-008: identificación, clasificación y selección de las fuentes de emisión (límites, búsqueda por flujograma,
+  compras y catálogo, clasificación por categoría, subcategoría del anexo B y sentido, significancia, exclusiones, vacíos).
+  El informe declara cómo se hizo con los datos del estudio (`fuentesSeleccionTexto`, `fuentesSeleccionTabla`): apartado 5.2 del
+  informe ISO 14064-1, límite del sistema (3.2) del informe ISO 14067 y sección «Límites de informe» del informe interno.
+  Generador en /home/claude/poe (poe8.js, cuerpo8.js). Prueba: `pruebas/seleccion-fuentes.cjs`.
 - JJG-ARR-POE-001: evaluación de la significancia de las emisiones indirectas (ISO 14064-1, 5.2.4).
 
 ## Neutralidad de carbono · ISO 14068 (estudio `neu`, 14/12/2026, pedido de Joel Galeas)
