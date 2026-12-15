@@ -218,6 +218,12 @@ como borrador y no declara conformidad.
 - Límites de campo en la Medición 2026 (15/12/2026): más de 400 cm de circunferencia, más de 35 m o menos de 1,3 m de altura
   no se guardan sin justificación escrita (`t.justMedida`, bitácora); la Calidad marca en rojo el árbol que pesa más de la
   mitad de su parcela.
+- Reabrir una parcela cerrada para corregirla (15/12/2026, pedido de Joel Galeas): botón «Reabrir» en la tabla de Parcelas y
+  «Reabrir para corregir» en la ficha. Solo quien la reportó (`q.medidor`), el administrador de la empresa (rol `admin`) y el de
+  JJ Global (rol `jj` o superadmin) (`bioRolAcceso`, `bioEsAutorParcela`, `bioPuedeReabrir`). Pide el motivo, va a la bitácora
+  y a `q.reaperturas`; mientras está reabierta solo ellos la modifican (`bioPuedeEditarParcela`, también en
+  `bioLevGuardarArbol`). Se corrigen productor y lugar (`bioLevCabHTML`, `bioLevCabGuardar`) y cada árbol (nombre,
+  circunferencia o DAP, altura). Una parcela cerrada no se modifica sin reabrirla. Prueba `pruebas/parcela-reabrir.cjs`.
 - Constancia interna de remociones (`cirHTML`, `cirEmitir`, `cirDocHTML`, en «Remedición y remoción»): remoción
   contabilizable por ha por la superficie de sombra, menos la reserva por reversión (20 % por defecto), y registro de uso
   (neutralidad, terceros, sin asignar). Se guarda en `S.perfil.remConst` del estudio ISO 14064-2; la neutralidad la trae

@@ -2682,6 +2682,8 @@ table.bio-levt{width:100%;font-size:14px}table.bio-levt th,table.bio-levt td{pad
 .rsg-tab textarea{width:100%;min-height:44px;font-size:13px}.rsg-ajt{color:#8a6a1c;font-style:italic}
 .rsg-metodo{border:0;border-left:3px solid #b8902f;background:#fbf8ef;border-radius:0 4px 4px 0;padding:7px 14px;margin:0 0 14px;font-size:14px}.rsg-metodo summary{cursor:pointer;font-weight:700;color:#6b5418}.rsg-metodo li{margin:5px 0;text-align:justify;line-height:1.5}
 @media (max-width:900px){.rsg-kpi{grid-template-columns:1fr 1fr}.rsg-mapa{grid-template-columns:80px repeat(3,1fr)}}
+.m26-rep{display:block;font-size:12.5px;color:#6f7a74;margin-top:2px}.m26-corr-b{margin-top:6px}.m26-corr .campos{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}
+.plv-reab{display:block;margin:5px 0 0;padding:2px 8px;font-size:12px;white-space:nowrap}.m26-hist{margin-top:8px;font-size:13px}.m26-hist summary{cursor:pointer;color:#1b6b45}.m26-hist ul{margin:6px 0 0 18px;padding:0}
 .neu-et{background:none;border:0;padding:0;font:inherit;font-weight:700;color:#14382a;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .neu-jer{margin:0 0 6px 18px;padding:0;line-height:1.55}.neu-jer li{margin:4px 0}
 .neu-que .cuerpo p{margin:4px 0;text-align:justify}
@@ -37199,7 +37201,7 @@ function bioLevParCardsHTML(P,ed,Tt){
   return '<div class="m26-pc e-'+E.k+'" style="--piso:'+(BIO_COL_PISO[rk]||'#8a968f')+'"><div class="m26-pch"><b>'+esc(x.p.codigo)+'</b><span class="m26-piso">'+esc(pz||'sin piso')+'</span><span class="bio-e '+E.k+'">'+esc(E.k==='ok'?'Cerrada':E.k==='cur'?'En levantamiento':'Sin árboles')+'</span></div>'+
    '<div class="m26-pp">'+esc(F.productor||'—')+'</div><div class="m26-pl">'+esc([F.aldea,F.municipio].filter(Boolean).join(', '))+'</div>'+
    '<div class="m26-mg">'+m('Árboles',C.n)+m('Biomasa aérea',fmt(C.agb/1000,3)+' t')+m('Subterránea',fmt(C.bgb/1000,3)+' t')+m('Biomasa total',fmt(C.tot/1000,3)+' t')+m('CO₂e contabilizado',fmt(C.t,3)+' t','v')+m('Por hectárea',fmt(C.t*C.fha,2)+' t/ha','v')+'</div>'+
-   (ed?'<button type="button" class="mini" data-bio="lev-abrir" data-id="'+esc(x.p.id)+'">Abrir la parcela</button>':'')+'</div>'; }).join('')+
+   (ed?'<button type="button" class="mini" data-bio="lev-abrir" data-id="'+esc(x.p.id)+'">Abrir la parcela</button>':'')+(E.k==='ok'&&x.p.bioLev&&bioPuedeReabrir(x.p)?' <button type="button" class="mini" data-bio="lev-reabrir-lista" data-id="'+esc(x.p.id)+'">Reabrir para corregir</button>':'')+'</div>'; }).join('')+
   '<div class="m26-pc m26-tot"><div class="m26-pch"><b>Total · '+P.length+' parcela'+(P.length===1?'':'s')+'</b></div><div class="m26-mg">'+m('Árboles',Tt.n)+m('Biomasa aérea',fmt(Tt.agb/1000,3)+' t')+m('Subterránea',fmt(Tt.bgb/1000,3)+' t')+m('Biomasa total',fmt(Tt.tot/1000,3)+' t')+m('CO₂e contabilizado',fmt(Tt.t,3)+' t','v')+'</div></div></div>'; }
 function bioLevTablaHTML(ed){
  /* 14/12/2026: tabla legible. Encabezados agrupados (parcela, biomasa, carbono) con la unidad aparte y en minúscula, sin
@@ -37214,7 +37216,7 @@ function bioLevTablaHTML(ed){
    '<td class="n">'+C.n+'</td>'+
    '<td class="n plv-g1">'+fmt(C.agb/1000,3)+'</td><td class="n">'+fmt(C.bgb/1000,3)+'</td><td class="n">'+fmt(C.tot/1000,3)+'</td>'+
    '<td class="n plv-g1">'+fmt(C.t,3)+'</td><td class="n plv-ha"><b>'+fmt(C.t*C.fha,2)+'</b></td>'+
-   '<td class="plv-est"><span class="bio-e '+E.k+'">'+esc(cer?'Cerrada':(E.k==='cur'?'En levantamiento':'Sin árboles'))+'</span></td></tr>'; }).join('');
+   '<td class="plv-est"><span class="bio-e '+E.k+'">'+esc(cer?'Cerrada':(E.k==='cur'?'En levantamiento':'Sin árboles'))+'</span>'+(cer&&x.p.bioLev&&bioPuedeReabrir(x.p)?'<button type="button" class="mini plv-reab" data-bio="lev-reabrir-lista" data-id="'+esc(x.p.id)+'" title="Reabrir la parcela para corregir sus datos">Reabrir</button>':'')+'</td></tr>'; }).join('');
  var h='<div class="tarjeta"><h3>Parcelas de la Medición 2026</h3><div class="cuerpo"><div class="bio-acc"><button type="button" class="primario" data-bio="excel-bio">Descargar Excel de biomasa</button><span class="pista">Una hoja por parcela con el cálculo de cada árbol y sus fórmulas, resumen, ecuaciones y parámetros.</span></div>'+
   '<div class="tabla-scroll m26-solo-pc"><table class="plv"><colgroup><col style="width:9%"><col style="width:27%"><col style="width:7%"><col style="width:9%"><col style="width:9%"><col style="width:9%"><col style="width:9%"><col style="width:9%"><col style="width:12%"></colgroup>'+
   '<thead><tr class="plv-grupos"><th colspan="3">Parcela</th><th colspan="3" class="plv-g1">Biomasa en materia seca</th><th colspan="2" class="plv-g1">CO₂ equivalente contabilizado</th><th></th></tr>'+
@@ -37223,13 +37225,55 @@ function bioLevTablaHTML(ed){
   bioLevParCardsHTML(P,ed,Tt)+'<p class="pista">'+(ed?'Toque una fila para abrir la parcela. ':'')+'Las parcelas abiertas se muestran en gris y no entran en el total. La biomasa de raíces se calcula con la relación raíz:tallo y el CO₂e con la fracción de carbono y 44/12. El total por hectárea no se suma: el valor del estudio está en Resultados y en Calidad.</p>'+bioPorPiso()+'</div></div>';
  return h;
 }
+/* ---------- Reabrir una parcela cerrada para corregirla (15/12/2026, pedido de Joel Galeas) ----------
+   Una parcela cerrada solo la reabren y corrigen quien la reportó (q.medidor), el administrador de la empresa (rol «admin»)
+   y el administrador de JJ Global (rol «jj» o superadmin). Reabrir pide el motivo, queda en la bitácora y en q.reaperturas;
+   mientras está reabierta, nadie más la modifica. Al volver a cerrarla entra de nuevo en los resultados. */
+function bioRolAcceso(){
+ if(CENTRAL&&(CENTRAL.superadmin||CENTRAL.rol==='jj'))return 'jj';
+ if(CENTRAL&&CENTRAL.rol==='admin')return 'admin';
+ if(!CENTRAL&&SES&&SES.tipo==='portal')return 'jj';
+ if(SES&&SES.tipo==='organizacion'&&SES.rol==='responsable')return 'admin';
+ return ''; }
+function bioEsAutorParcela(q){ var a=normTxt(String((q&&q.medidor)||'')); if(!a)return false;
+ return [CENTRAL&&CENTRAL.nombre,SES&&SES.usuario,tecnico()].filter(Boolean).some(function(n){ return normTxt(String(n))===a; }); }
+function bioPuedeReabrir(q){ return !!q&&puedeEditar()&&(!!bioRolAcceso()||bioEsAutorParcela(q)); }
+function bioPuedeEditarParcela(q){ if(!q||!puedeEditar())return false; if(q.visita&&q.visita.cierre)return false;
+ return !(q.reaperturas&&q.reaperturas.length)||bioPuedeReabrir(q); }
+function bioLevReabrir(q){
+ if(!q||!q.visita||!q.visita.cierre)return;
+ if(!bioPuedeReabrir(q)){ msg('Solo pueden reabrirla quien la reportó, el administrador de la empresa o el de JJ Global'); return; }
+ pedir({titulo:'Reabrir la parcela '+q.codigo,ok:'Reabrir para corregir',motivo:'Motivo de la corrección',texto:['La parcela sale de los resultados mientras esté abierta. Se podrán corregir el productor y el lugar, y los árboles: nombre, circunferencia o DAP y altura.','Solo podrán modificarla quien la reportó, el administrador de la empresa y el de JJ Global. Al terminar hay que volver a cerrarla.']}).then(function(si){
+  if(!si)return; var mo=String(typeof si==='string'?si:'').trim();
+  if(!mo){ msg('Escriba el motivo de la corrección'); return; }
+  var quien=quienEdita(), cierre=q.visita.cierre; q.reaperturas=q.reaperturas||[]; q.reaperturas.push({fecha:new Date().toISOString(),quien:quien,rol:bioRolAcceso()||'autor',motivo:mo.slice(0,400),cierreAnterior:cierre});
+  delete q.visita.cierre; delete q.bioFin; marcar('parcelas/'+q.id); guardarLocal();
+  try{ anotar('dato','Parcela '+q.codigo+' reabierta para corregir','cerrada el '+String(cierre).slice(0,10),'abierta',mo+' · '+quien); }catch(e){}
+  BIO.pid=q.id; BIO.tab='lev'; BIO.levArbol=false; pintar(); window.scrollTo(0,0); msg('Parcela '+q.codigo+' reabierta: corrija y vuelva a cerrarla'); }); }
+function bioLevCabHTML(q){ var U=bioLevUbic(q), F=U.F;
+ return '<div class="m26-card m26-corr"><div class="m26-ch"><b>Corregir productor y lugar</b><button type="button" class="mini" data-bio="lev-cab-salir">Cancelar</button></div>'+
+  '<div class="campos"><div class="campo"><label for="lev-e-prod">Productor</label><input id="lev-e-prod" type="text" value="'+esc(F.productor||'')+'"></div>'+
+  '<div class="campo"><label for="lev-e-ald">Aldea</label><input id="lev-e-ald" type="text" value="'+esc(F.aldea||'')+'"></div>'+
+  '<div class="campo"><label for="lev-e-mun">Municipio</label><input id="lev-e-mun" type="text" value="'+esc(F.municipio||'')+'"></div>'+
+  '<div class="campo"><label for="lev-e-dep">Departamento</label><input id="lev-e-dep" type="text" value="'+esc(F.departamento||'')+'"></div></div>'+
+  '<button type="button" class="primario" data-bio="lev-cab-guardar">Guardar la corrección</button></div>'; }
+function bioLevCabGuardar(){
+ var q=bioParcela(); if(!q||!bioPuedeEditarParcela(q))return; var U=bioLevUbic(q), f=U.f; if(!f||!f.id){ msg('La parcela no tiene finca asociada'); return; }
+ var g=function(id){ return String(($(id)||{}).value||'').replace(/\s+/g,' ').trim(); }, pr=g('lev-e-prod'), al=g('lev-e-ald'), mu=g('lev-e-mun'), de=g('lev-e-dep');
+ if(!pr){ msg('Escriba el nombre del productor'); return; } if(!al||!mu){ msg('Escriba la aldea y el municipio'); return; }
+ var ant=[U.F.productor,U.F.aldea,U.F.municipio,U.F.departamento].filter(Boolean).join(', '), nombre=pr+' · '+[al,mu,de].filter(Boolean).join(', ');
+ f.productor=pr; f.aldea=al; f.municipio=mu; f.departamento=de; f.nombre=nombre; f.codigo=nombre; marcar('fincas/'+f.id); guardarLocal();
+ try{ anotar('dato','Parcela '+q.codigo+' · productor y lugar corregidos',ant,[pr,al,mu,de].filter(Boolean).join(', '),quienEdita()); }catch(e){}
+ BIO.levCab=false; pintar(); msg('Productor y lugar corregidos'); }
 function bioLevParcelaHTML(q,ed){
+ var edC=ed&&bioPuedeReabrir(q); ed=ed&&bioPuedeEditarParcela(q);
  var U=bioLevUbic(q), L=q.individuos||[], ok=L.filter(function(t){ return !t.pendiente; }), v=q.visita||{}, nf=bioFotosDe(q).filter(function(z){ return z.m; }).length, P=bioParcelaCalc(q), T=P.T;
  var paso=function(n,t,st,txt){ return '<li class="'+st+'"><i>'+(st==='si'?'✓':n)+'</i><span>'+t+'</span><small>'+txt+'</small></li>'; };
  var h='<button type="button" class="m26-volver" data-bio="lev-volver">← Parcelas</button>';
- h+='<div class="bio-cab m26-pcab"><small>MEDICIÓN 2026 · PARCELA</small><h3>'+esc(q.codigo)+bioLevProv(q)+'</h3><span>'+esc(U.F.productor||'Sin productor')+(U.lug?' · '+esc(U.lug):'')+'</span>'+
+ h+='<div class="bio-cab m26-pcab"><small>MEDICIÓN 2026 · PARCELA</small><h3>'+esc(q.codigo)+bioLevProv(q)+'</h3><span>'+esc(U.F.productor||'Sin productor')+(U.lug?' · '+esc(U.lug):'')+'</span>'+(q.medidor?'<span class="m26-rep">Reportada por '+esc(q.medidor)+'</span>':'')+(ed&&!BIO.levCab?'<button type="button" class="mini m26-corr-b" data-bio="lev-cab">Corregir productor y lugar</button>':'')+
   (T.n?'<div class="m26-pres"><div><b>'+fmt(T.t,3)+'</b><span>t CO₂e contabilizadas</span></div><div><b>'+fmt(T.t*T.fha,2)+'</b><span>t CO₂e/ha</span></div><div><b>'+fmt(T.tot,1)+'</b><span>kg de biomasa</span></div></div>':'')+'</div>';
  h+='<ol class="m26-pasos">'+paso(1,'Ubicación',v.lat?'si':'act',v.lat?'±'+fmt(v.precision,0)+' m':'pendiente')+paso(2,'Árboles',ok.length?'si':(v.lat?'act':''),ok.length+' registrados')+paso(3,'Fotos',nf>=3?'si':(ok.length?'act':''),nf+' de 3')+paso(4,'Cierre',v.cierre?'si':'',v.cierre?'cerrada':'abierta')+'</ol>';
+ if(ed&&BIO.levCab)h+=bioLevCabHTML(q);
  var t=BIO.levArbol?L[BIO.i]:null;
  if(t)return h+bioLevArbolHTML(q,t,ed);
  h+=bioVisitaHtml(q,ed);
@@ -37245,8 +37289,11 @@ function bioLevParcelaHTML(q,ed){
  if(ok.length)h+=bioCalcArbolesHTML(q);
  h+=bioFotosHTML(q,ed)+bioEquipoHTML(q,ed);
  if(ok.some(function(x){ return x.gps; }))h+='<details class="bio-visita bio-mapa-v"'+(BIO.verMapa?' open':'')+'><summary class="bio-vt"><b>Mapa de los árboles</b><span class="bio-e">'+ok.filter(function(x){ return x.gps; }).length+' de '+ok.length+' ubicados</span></summary>'+bioMapaParcela(q,null)+'<button type="button" class="mini" data-bio="ver-mapa" data-c="'+esc(q.codigo)+'">Ver en el mapa satelital interactivo</button></details>';
- if(ed){ if(v.cierre)h+='<div class="m26-card m26-cierre ok"><p>✓ Parcela cerrada el '+esc(String(v.cierre).slice(0,10).split('-').reverse().join('/'))+' con '+ok.length+' árboles.</p><button type="button" class="mini" data-bio="lev-reabrir">Reabrir para corregir</button></div>';
-  else h+='<div class="m26-card m26-cierre"><p>'+(v.lat?'':'<b>Falta la coordenada del centro.</b> ')+(ok.length?'':'<b>Falta registrar árboles.</b> ')+(nf<3?'Faltan '+(3-nf)+' foto'+(3-nf===1?'':'s')+' (recomendado). ':'')+'Al terminar todos los árboles, cierre la parcela.</p><button type="button" class="primario" data-bio="lev-cerrar"'+(ok.length&&v.lat?'':' disabled')+'>Cerrar la parcela</button></div>'; }
+ var hist=(q.reaperturas||[]).length?'<details class="m26-hist"><summary>'+plural(q.reaperturas.length,'reapertura','reaperturas')+' registradas</summary><ul>'+q.reaperturas.map(function(r){ return '<li>'+esc(String(r.fecha).slice(0,10).split('-').reverse().join('/'))+' · '+esc(r.quien||'')+' · '+esc(r.motivo||'')+'</li>'; }).join('')+'</ul></details>':'';
+ if(v.cierre)h+='<div class="m26-card m26-cierre ok"><p>Parcela cerrada el '+esc(String(v.cierre).slice(0,10).split('-').reverse().join('/'))+' con '+ok.length+' árboles. Sus datos no se pueden modificar.</p>'+(edC?'<button type="button" class="mini" data-bio="lev-reabrir">Reabrir para corregir</button>':'<p class="pista">Solo pueden reabrirla quien la reportó'+(q.medidor?' ('+esc(q.medidor)+')':'')+', el administrador de la empresa y el administrador de JJ Global.</p>')+hist+'</div>';
+ else if((q.reaperturas||[]).length&&!ed)h+='<div class="m26-card m26-cierre"><p>La parcela está reabierta para corrección por '+esc(q.reaperturas[q.reaperturas.length-1].quien||'')+'. Solo pueden modificarla quien la reportó, el administrador de la empresa y el de JJ Global.</p>'+hist+'</div>';
+ if(ed){ if(v.cierre){}
+  else h+='<div class="m26-card m26-cierre"><p>'+(v.lat?'':'<b>Falta la coordenada del centro.</b> ')+(ok.length?'':'<b>Falta registrar árboles.</b> ')+(nf<3?'Faltan '+(3-nf)+' foto'+(3-nf===1?'':'s')+' (recomendado). ':'')+''+((q.reaperturas||[]).length?'<b>Parcela reabierta para corrección.</b> Al terminar, vuelva a cerrarla para que entre de nuevo en los resultados.':'Al terminar todos los árboles, cierre la parcela.')+'</p><button type="button" class="primario" data-bio="lev-cerrar"'+(ok.length&&v.lat?'':' disabled')+'>'+((q.reaperturas||[]).length?'Volver a cerrar la parcela':'Cerrar la parcela')+'</button>'+hist+'</div>'; }
  if(ed)h+='<div class="m26-card m26-elim"><p>¿Parcela de prueba o creada por error? Al eliminarla se borran también sus árboles, fotos y coordenadas, y deja de contar en el tablero y en el informe.</p><button type="button" class="mini peligro" data-bio="lev-eliminar">Eliminar la parcela '+esc(q.codigo||'')+'</button></div>';
  return h+'<button type="button" class="mini m26-volver2" data-bio="lev-volver">← Volver a la lista de parcelas</button>';
 }
@@ -37270,7 +37317,7 @@ function bioLevArbolHTML(q,t,ed){
  return h;
 }
 function bioLevGuardarArbol(forzar,sig){
- var q=bioParcela(); if(!q||!q.bioLev)return; var t=q.individuos[BIO.i]; if(!t)return;
+ var q=bioParcela(); if(!q||!q.bioLev)return; if(!bioPuedeEditarParcela(q)){ msg(q.visita&&q.visita.cierre?'La parcela está cerrada: reábrala para corregir':'Solo pueden modificar esta parcela quien la reportó, el administrador de la empresa o el de JJ Global'); return; } var t=q.individuos[BIO.i]; if(!t)return;
  var pl=String(($('lev-placa')||{}).value||'').trim(), nom=String(($('lev-nom')||{}).value||'').trim(), C=numDe(($('bio-cap')||{}).value), H=numDe(($('bio-alt')||{}).value);
  BIO.levPlaca=pl; BIO.levNom=nom; BIO.tmp=($('bio-cap')||{}).value||''; BIO.tmpH=($('bio-alt')||{}).value||'';
  if(!pl){ msg('Escriba el número del árbol'); return; }
@@ -37737,7 +37784,11 @@ document.addEventListener('click',function(ev){
  else if(a==='lev-forzar')bioLevGuardarArbol(true,false);
  else if(a==='lev-arbol-borrar'){ var qb=bioParcela(); if(qb){ if(BIO.levBorrar!==BIO.i){ BIO.levBorrar=BIO.i; pintar(); } else { var tb=qb.individuos[BIO.i]; qb.individuos.splice(BIO.i,1); try{ anotar('dato','Árbol quitado de la parcela '+qb.codigo,(tb&&tb.placa)||'',''); }catch(e){} bioLevLimpiar(qb); marcar('parcelas/'+qb.id); guardarLocal(); msg('Árbol quitado'); pintar(); } } }
  else if(a==='lev-cerrar'){ var qc=bioParcela(); if(qc){ bioLevLimpiar(qc); var nn=qc.individuos.length; if(!(qc.visita&&qc.visita.lat)){ msg('Falta la coordenada del centro de la parcela'); return; } if(!nn){ msg('Registre al menos un árbol'); return; } qc.visita.cierre=new Date().toISOString(); qc.visita.cierrePor=quienEdita(); qc.bioFin=hoy(); bioLevSync(qc); marcar('parcelas/'+qc.id); guardarLocal(); try{ anotar('dato','Parcela cerrada · Medición 2026','',qc.codigo,nn+' árboles'); }catch(e){} msg('Parcela '+qc.codigo+' cerrada'); pintar(); } }
- else if(a==='lev-reabrir'){ var qr2=bioParcela(); if(qr2&&qr2.visita){ delete qr2.visita.cierre; delete qr2.bioFin; marcar('parcelas/'+qr2.id); guardarLocal(); pintar(); } }
+ else if(a==='lev-reabrir'){ var qr2=bioParcela(); if(qr2)bioLevReabrir(qr2); }
+ else if(a==='lev-reabrir-lista'){ ev.stopPropagation&&ev.stopPropagation(); var qr3=bioLevParcelas().filter(function(x){ return x.id===b.getAttribute('data-id'); })[0]; if(qr3)bioLevReabrir(qr3); }
+ else if(a==='lev-cab'){ BIO.levCab=true; pintar(); }
+ else if(a==='lev-cab-salir'){ BIO.levCab=false; pintar(); }
+ else if(a==='lev-cab-guardar')bioLevCabGuardar();
  else if(a==='coord-man')bioCoordManualGuardar(b.getAttribute('data-t'),parseInt(b.getAttribute('data-k'),10)||0);
  else if(a==='ver-mapa'){ var cm=b.getAttribute('data-c'); BIO.mapa=cm; BIO.tab='map'; pintar(); window.scrollTo(0,0); setTimeout(function(){ if(BLM.ir)BLM.ir(cm); },400); }
  else if(a==='es-ya'){ if(BIO_ES.fin&&BIO_ES.estado==='buscando')BIO_ES.fin(); }
