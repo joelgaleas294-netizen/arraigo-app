@@ -2646,6 +2646,9 @@ table.bio-levt{width:100%;font-size:14px}table.bio-levt th,table.bio-levt td{pad
 .sx-mc.sx-sobre{outline:2px dashed #1b6b45;outline-offset:-4px}
 .sx-ajustes{margin:12px 0 0;border:1px solid #e1e6df;border-radius:6px;padding:8px 12px;background:#fff}.sx-ajustes summary{cursor:pointer;font-weight:600;color:#14382a}
 .sx-ajustes select{font-size:13px;padding:3px 4px;min-width:150px}.sx-ajustes textarea{width:100%;min-height:34px;font-size:13px;resize:vertical}.sx-fila-aj td{background:#fdf9ee}
+.sig-esc{width:100%;min-height:42px;font-size:13px;line-height:1.35;border:1px solid transparent;background:transparent;resize:vertical;padding:3px 4px;font-family:inherit}.sig-esc:hover,.sig-esc:focus{border-color:#c9d0c8;background:#fff;outline:none}
+.sig-tab select[data-c="mag"]{min-width:128px}select.sig-aj{border-color:#b8902f;background:#fdf9ee}.sig-chip[draggable=true]{cursor:grab}.sig-chip-aj{font-style:italic;text-decoration:underline dotted #b8902f}
+[data-sigmi].sx-sobre{outline:2px dashed #1b6b45;outline-offset:-4px}
 .neu-et{background:none;border:0;padding:0;font:inherit;font-weight:700;color:#14382a;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .neu-jer{margin:0 0 6px 18px;padding:0;line-height:1.55}.neu-jer li{margin:4px 0}
 .neu-que .cuerpo p{margin:4px 0;text-align:justify}
@@ -9287,6 +9290,8 @@ var SIG_CRIT=[
  {k:'per',t:'Participación del personal',d:['El personal no interviene','El personal interviene en parte','Depende de la conducta del personal (traslados, viajes)']}];
 var SIG_FLETE={flete_puerto:1,km_puerto:1,tm_maritimo:1,mar_teu_na:1,mar_teu_eu:1,mar_teu_as:1,km_nacional:1,km_interno:1,km_planta:1};
 var SIG_EMPAQUE={yute:1,polipropileno:1,big_bag:1,bolsa_hermetica:1,bulk_liner:1,empaque_exp:1};
+/* 15/12/2026: la organización define su propia escala (ISO 14064-1, 5.2.4); el texto de cada nivel se puede reescribir */
+function sigCrit(){ var T=((S.perfil||{}).sigCritTxt)||{}; return SIG_CRIT.map(function(c){ var o=T[c.k]||{}; return {k:c.k,t:c.t,auto:c.auto,d:c.d.map(function(x,i){ var v=String(o[i+1]||'').trim(); return v||x; })}; }); }
 function sigUmbralPuntos(){ var v=numDe((S.perfil||{}).sigPuntos); return (v>=6&&v<=18)?v:12; }
 function sigUmbrales(){ var P=S.perfil||{}, b=numDe(P.significancia), a=numDe(P.sigAlta); return {baja:(b>0?b:1),alta:(a>0?a:5)}; }
 /* Valores propuestos por tipo de fuente: el responsable los confirma o los cambia */
@@ -9312,7 +9317,7 @@ function sigFuentesRaw(){
   put(l.id+'|org',l.id,l.et,catInv(l,'org',null,l.cat),'org',t); if(l.cat2)put(l.id+'|org|fab',l.id,l.et+' · fabricación',catInv(l,'org',null,l.cat2),'org',t2); });
  var U=sigUmbrales(), umb=sigUmbralPuntos(), G=((S.perfil||{}).signifFuentes)||{};
  return Object.keys(m).map(function(k){ var x=m[k]; x.pct=bruto>0?x.t/bruto*100:0;
-  x.p={mag:x.pct>=U.alta?3:(x.pct>=U.baja?2:1)}; var pr=sigPropuesta(x), g=G[k]||{};
+  x.p={mag:x.pct>=U.alta?3:(x.pct>=U.baja?2:1)}; var pr=sigPropuesta(x), g=G[k]||{}; x.magC=x.p.mag; var gm=numDe(g.mag); if(gm>=1&&gm<=3)x.p.mag=gm; x.magAj=x.p.mag!==x.magC;
   ['inf','rie','sec','ter','per'].forEach(function(c){ var v=numDe(g[c]); x.p[c]=(v>=1&&v<=3)?v:pr[c]; });
   x.prop=pr; x.rev=!!g.rev; x.justUsr=String(g.just||'');
   x.pts=x.p.mag+x.p.inf+x.p.rie+x.p.sec+x.p.ter+x.p.per;
@@ -9630,29 +9635,31 @@ function vistaInvSig(){
   '<div class="cx-tile'+(R.rev<R.n?' cx-tile-mal':'')+'"><span>Revisadas por el responsable</span><b>'+R.rev+' de '+R.n+'</b><small>'+(R.rev<R.n?'el informe sale como borrador':'matriz completa')+'</small></div></div></div>';
  /* criterios y escala */
  h+='<div class="tarjeta"><h3>Criterios y escala <small>cláusula 5.2.4 de ISO 14064-1:2018</small></h3><div class="cuerpo"><table class="tg"><thead><tr><th>Criterio</th><th>1 · bajo</th><th>2 · medio</th><th>3 · alto</th></tr></thead><tbody>'+
-  SIG_CRIT.map(function(c){ return '<tr><td><b>'+esc(c.t)+'</b>'+(c.auto?'<br><small>la calcula la aplicación</small>':'')+'</td><td>'+esc(c.d[0])+'</td><td>'+esc(c.d[1])+'</td><td>'+esc(c.d[2])+'</td></tr>'; }).join('')+
+  sigCrit().map(function(c){ return '<tr><td><b>'+esc(c.t)+'</b>'+(c.auto?'<br><small>la calcula la aplicación; el responsable puede ajustarla</small>':'')+'</td>'+[0,1,2].map(function(i){ return '<td>'+(ed?'<textarea class="sig-esc" rows="2" data-sigcrit="'+c.k+'|'+(i+1)+'">'+esc(c.d[i])+'</textarea>':esc(c.d[i]))+'</td>'; }).join('')+'</tr>'; }).join('')+
   '</tbody></table><p class="pista">Regla de decisión: una fuente es significativa si su magnitud es alta o si suma '+umb+' puntos o más de 18. Una categoría se informa si tiene al menos una fuente significativa; si no, se declara con su cifra y no se suma, salvo que el responsable decida incluirla.</p>'+
   '<div class="campos">'+campo('Umbral de significancia, % del inventario (magnitud media desde aquí)','perfil.significancia','number',U.baja)+campo('Umbral alto, % del inventario (magnitud alta)','perfil.sigAlta','number',U.alta)+campo('Puntos para ser significativa, de 6 a 18','perfil.sigPuntos','number',umb)+'</div></div></div>';
  /* matriz por fuente */
- var NIV=['','Baja','Media','Alta'], crit=function(c){ return SIG_CRIT.filter(function(x){ return x.k===c; })[0]; };
+ var NIV=['','Baja','Media','Alta'], SC=sigCrit(), crit=function(c){ return SC.filter(function(x){ return x.k===c; })[0]; };
  var opt=function(k,c,v){ var C=crit(c); return ed?'<select data-sigf="'+esc(k)+'" data-c="'+c+'" title="'+esc(C?C.d[v-1]:'')+'">'+[1,2,3].map(function(n){ return '<option value="'+n+'"'+(n===v?' selected':'')+' title="'+esc(C?C.d[n-1]:'')+'">'+NIV[n]+'</option>'; }).join('')+'</select><br><small><b>'+v+(v===1?' punto':' puntos')+'</b>. '+esc(C?C.d[v-1]:'')+'</small>':(NIV[v]+', '+v+(v===1?' punto':' puntos')); };
  h+='<div class="tarjeta"><h3>Evaluación por fuente <small>'+F.length+' fuentes indirectas con emisiones en el período</small></h3><div class="cuerpo"><div class="cx-tabla"><table class="tg sig-tab"><thead><tr><th>Fuente</th><th class="n">Emisiones</th><th>Magnitud</th><th>Influencia</th><th>Riesgo</th><th>Guía sectorial</th><th>Tercerización</th><th>Personal</th><th>Resultado</th><th>Revisada</th></tr></thead><tbody>';
  if(!F.length)h+='<tr><td colspan="10">No hay emisiones indirectas en el período.</td></tr>';
  F.forEach(function(x){
-  h+='<tr><td>'+esc(x.et)+'<br><small>Categoría '+x.cat+'</small></td><td class="n">'+fmt(x.t,2)+' t<br><small>'+fmt(x.pct,1)+' % del total</small></td><td><b>'+NIV[x.p.mag]+'</b><br><small><b>'+x.p.mag+(x.p.mag===1?' punto':' puntos')+'</b>. '+esc(crit('mag').d[x.p.mag-1])+'</small></td>'+
+  h+='<tr><td>'+esc(x.et)+'<br><small>Categoría '+x.cat+'</small></td><td class="n">'+fmt(x.t,2)+' t<br><small>'+fmt(x.pct,1)+' % del total</small></td><td>'+(ed?'<select data-sigf="'+esc(x.key)+'" data-c="mag" class="'+(x.magAj?'sig-aj':'')+'"><option value=""'+(x.magAj?'':' selected')+'>Calculada: '+NIV[x.magC]+'</option>'+[1,2,3].map(function(n){ return '<option value="'+n+'"'+(x.magAj&&n===x.p.mag?' selected':'')+'>'+NIV[n]+'</option>'; }).join('')+'</select><br>':'<b>'+NIV[x.p.mag]+'</b><br>')+'<small><b>'+x.p.mag+(x.p.mag===1?' punto':' puntos')+'</b>. '+esc(crit('mag').d[x.p.mag-1])+(x.magAj?' <i>(ajustada; calculada '+NIV[x.magC].toLowerCase()+')</i>':'')+'</small></td>'+
    '<td>'+opt(x.key,'inf',x.p.inf)+'</td><td>'+opt(x.key,'rie',x.p.rie)+'</td><td>'+opt(x.key,'sec',x.p.sec)+'</td><td>'+opt(x.key,'ter',x.p.ter)+'</td><td>'+opt(x.key,'per',x.p.per)+'</td>'+
    '<td><b style="color:'+sigColorPts(x.pts)+'">'+x.pts+' de 18</b><br><span style="display:inline-block;margin-top:4px;padding:2px 8px;border-radius:10px;color:#fff;background:'+(x.sig?'#b3261e':'#2e7d4f')+'">'+(x.sig?'Significativa':'No significativa')+'</span></td>'+
    '<td>'+(ed?'<input type="checkbox" data-sigrev="'+esc(x.key)+'"'+(x.rev?' checked':'')+'>':(x.rev?'Sí':'No'))+'</td></tr>'+
    '<tr class="sig-just"><td colspan="10">'+(ed?'<textarea rows="2" style="width:100%;box-sizing:border-box;resize:vertical" data-sigj="'+esc(x.key)+'" placeholder="'+esc(x.justAuto)+'">'+esc(x.justUsr)+'</textarea>':esc(x.just))+'</td></tr>';
  });
  h+='</tbody></table></div><p class="pista">Cada criterio se califica de 1 a 3: 1 es baja, 2 es media y 3 es alta. Debajo de cada calificación se lee lo que significa; la tabla «Criterios de evaluación» explica cada nivel. La fuente es significativa cuando suma el umbral de puntos o cuando su magnitud es alta.</p><p class="pista">La justificación se escribe sola con la calificación; si escribe otra, esa es la que va al informe. Marque «Revisada» cuando confirme los puntos de cada fuente.</p></div></div>';
+ var ajSin=F.filter(function(x){ return x.magAj&&!String(x.justUsr||'').trim(); });
+ if(ajSin.length)h+='<p class="aviso">'+plural(ajSin.length,'fuente tiene','fuentes tienen')+' la magnitud ajustada sin justificación: '+esc(ajSin.map(function(x){ return x.et; }).join(', '))+'. Escríbala debajo de la fuente; el verificador la pedirá.</p>';
  /* matriz gráfica magnitud × influencia */
  var cel={}; F.forEach(function(x){ (cel[x.p.mag+'|'+x.p.inf]=cel[x.p.mag+'|'+x.p.inf]||[]).push(x); });
  var lect={'3|3':'Significativa: gestionar y reducir','3|2':'Significativa: trabajar con proveedores','3|1':'Significativa: informar y comprometer a terceros','2|3':'Revisar: la organización puede actuar','2|2':'Revisar en el ciclo','2|1':'Seguimiento','1|3':'Baja magnitud, fácil de reducir','1|2':'Vigilar','1|1':'Declarar'};
  h+='<div class="tarjeta"><h3>Matriz de magnitud e influencia <small>los colores van del rojo, lo más prioritario, al verde, lo que solo se declara</small></h3><div class="cuerpo"><table class="tg sig-mat" style="table-layout:fixed"><thead><tr><th style="width:120px"></th><th>Influencia baja</th><th>Influencia media</th><th>Influencia alta</th></tr></thead><tbody>';
  [3,2,1].forEach(function(m){ h+='<tr><th>Magnitud '+['','baja','media','alta'][m]+'</th>'; [1,2,3].forEach(function(i){ var L=cel[m+'|'+i]||[], col=m===3?(i>=2?'#f6d5d2':'#fbe3cf'):(m===2?(i===3?'#fbe3cf':'#fbf0cc'):'#e3f1e7');
-  h+='<td style="vertical-align:top;background:'+col+'"><small><b>'+esc(lect[m+'|'+i])+'</b></small>'+(L.length?'<ul style="margin:6px 0 0 16px;padding:0">'+L.map(function(x){ return '<li>'+esc(x.et)+', '+fmt(x.t,1)+' t'+(x.sig?', significativa':'')+'</li>'; }).join('')+'</ul>':'')+'</td>'; }); h+='</tr>'; });
- h+='</tbody></table><p class="pista">Cada fuente aparece en la casilla que le corresponde por su magnitud y por la influencia que la organización tiene sobre ella. Junto a las que resultaron significativas se indica así.</p></div></div>';
+  h+='<td style="vertical-align:top;background:'+col+'" data-sigmi="'+m+'|'+i+'"><small><b>'+esc(lect[m+'|'+i])+'</b></small>'+(L.length?'<ul style="margin:6px 0 0 16px;padding:0">'+L.map(function(x){ return '<li class="sig-chip'+(x.magAj?' sig-chip-aj':'')+'"'+(ed?' draggable="true" data-sigfk="'+esc(x.key)+'" title="Arrástrela a otra casilla para cambiar su magnitud o la influencia"':'')+'>'+esc(x.et)+', '+fmt(x.t,1)+' t'+(x.sig?', significativa':'')+'</li>'; }).join('')+'</ul>':'')+'</td>'; }); h+='</tr>'; });
+ h+='</tbody></table><p class="pista">Cada fuente aparece en la casilla que le corresponde por su magnitud y por la influencia que la organización tiene sobre ella. Junto a las que resultaron significativas se indica así.'+(ed?' Para reclasificar una fuente, arrástrela a otra casilla: cambia su magnitud y su influencia, y el resultado se recalcula.':'')+'</p></div></div>';
  /* decisión por categoría */
  h+='<div class="tarjeta"><h3>Decisión por categoría</h3><div class="cuerpo"><table class="tg"><thead><tr><th>Categoría</th><th class="n">t CO₂e</th><th>Fuentes significativas</th><th>¿Se informa?</th><th>Incluir aunque no sea significativa</th></tr></thead><tbody>'+
   CATS.filter(function(c){ return c.n>=3; }).map(function(c){ var sg=signifCat(c.n), t=IV.T[c.n]||0;
@@ -37396,6 +37403,16 @@ document.addEventListener('click',function(ev){ var b=ev.target&&ev.target.close
  try{ if(pryActual()&&puedeSubirFacturas()){ clearInterval(t); if(!CADENA.activo){ CADENA.activo=true; cadenaPintar(); } try{ if(camSoportada())setTimeout(camAbrir,300); }catch(e2){} return; } }catch(e){}
  if(n>=30)clearInterval(t); },1000); })();
 document.addEventListener('change',function(ev){ var t=ev.target; if(!t||!t.dataset||!t.dataset.selProg)return; irPrograma(t.value); });
+document.addEventListener('change',function(ev){ var t=ev.target; if(!t||!t.dataset||!t.dataset.sigcrit||!puedeEditar())return; var q=t.dataset.sigcrit.split('|');
+ S.perfil.sigCritTxt=S.perfil.sigCritTxt||{}; var o=S.perfil.sigCritTxt[q[0]]=S.perfil.sigCritTxt[q[0]]||{}, base=(SIG_CRIT.filter(function(c){ return c.k===q[0]; })[0]||{d:[]}).d[+q[1]-1]||'', ant=String(o[q[1]]||base), v=String(t.value||'').trim().slice(0,300);
+ if(v&&v!==base)o[q[1]]=v; else delete o[q[1]]; marcar('org/perfil'); anotar('dato','ISO 14064-1 · escala del criterio '+q[0]+' · nivel '+q[1],ant,v||base,''); try{ limpiarMemo(); }catch(e){} guardarLocal(); });
+document.addEventListener('dragstart',function(ev){ var c=ev.target.closest&&ev.target.closest('[data-sigfk]'); if(!c)return; ev.dataTransfer.setData('text/plain','sigfk:'+c.dataset.sigfk); ev.dataTransfer.effectAllowed='move'; c.classList.add('sx-arrastra'); });
+document.addEventListener('dragover',function(ev){ var d=ev.target.closest&&ev.target.closest('[data-sigmi]'); if(!d)return; ev.preventDefault(); document.querySelectorAll('.sx-sobre').forEach(function(x){ if(x!==d)x.classList.remove('sx-sobre'); }); d.classList.add('sx-sobre'); });
+document.addEventListener('drop',function(ev){ var d=ev.target.closest&&ev.target.closest('[data-sigmi]'); if(!d)return; ev.preventDefault(); var v=ev.dataTransfer.getData('text/plain'); if(v.indexOf('sigfk:')!==0||!puedeEditar())return;
+ var k=v.slice(6), x=sigFuentes().filter(function(f){ return f.key===k; })[0]; if(!x)return; var mi=d.dataset.sigmi.split('|').map(Number);
+ S.perfil.signifFuentes=S.perfil.signifFuentes||{}; var g=S.perfil.signifFuentes[k]=S.perfil.signifFuentes[k]||{}, ant='magnitud '+x.p.mag+', influencia '+x.p.inf;
+ g.mag=mi[0]===x.magC?'':String(mi[0]); g.inf=String(mi[1]); marcar('org/perfil'); anotar('dato','ISO 14064-1 · matriz de significancia · fuente movida · '+k,ant,'magnitud '+mi[0]+', influencia '+mi[1],'');
+ try{ limpiarMemo(); tocaEstado(); }catch(e){} guardarLocal(); pintar(); if(g.mag)msg('Magnitud ajustada. Escriba la justificación debajo de la fuente, en «Evaluación por fuente».'); });
 document.addEventListener('change',function(ev){ var t=ev.target; if(!t||!t.dataset)return; var k=t.dataset.sigf||t.dataset.sigrev||t.dataset.sigj, fc=t.dataset.sigforzar; if(!k&&!fc)return; if(!puedeEditar())return;
  S.perfil.signifFuentes=S.perfil.signifFuentes||{}; var antes='', despues='', que='';
  if(fc){ S.perfil.signif14064=S.perfil.signif14064||{}; var o=S.perfil.signif14064[fc]=S.perfil.signif14064[fc]||{}; antes=o.forzar||'No'; o.forzar=t.value==='Sí'?'Sí':'No'; despues=o.forzar; que='incluir la categoría '+fc+' aunque no sea significativa'; }

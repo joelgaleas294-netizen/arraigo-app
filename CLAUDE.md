@@ -38,6 +38,10 @@ como borrador y no declara conformidad.
   en la tabla «Clasificación de cada fuente» con justificación (`S.perfil.sigAjuste`, `sigAjustar`); la acción de cada
   celda se reescribe (`S.perfil.sigConsigna`, `sigConsignas`). El ajuste manda sobre el cálculo en `sxDatos` (quedan
   `magC` y `calC` como lo calculado), va a figuras e informe y se anota en la bitácora. Prueba `pruebas/matriz-editable.cjs`.
+- Matriz de evaluación por criterios del inventario (`invsig`) editable por completo (15/12/2026, pedido de Joel Galeas):
+  magnitud ajustable («Calculada» o baja, media, alta; `g.mag`, `x.magC`, `x.magAj`) con aviso si falta la justificación;
+  la escala de cada criterio se reescribe (`S.perfil.sigCritTxt`, `sigCrit()`); en la matriz de magnitud e influencia cada
+  fuente se arrastra a otra casilla (cambia magnitud e influencia). Todo va a la bitácora. Prueba `pruebas/matriz-criterios.cjs`.
 
 ## Documentos que genera la plataforma
 - Todo documento (informes, POE) sale con la hoja membretada de JJ Global, formato JJG-SGC-FOR-001: tabla de control con
