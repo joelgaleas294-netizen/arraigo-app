@@ -23,7 +23,13 @@ function servir(p,DB){ return p.route('**/arraigo-app/**', async r=>{ const path
  await p.screenshot({path:'/home/claude/capturas/23-neutralidad-ruta.png',fullPage:false});
  ch.menu=/Panel de la neutralidad/.test(nav)&&/1\. Comprometerse y delimitar/i.test(nav)&&/5\. Informar, verificar y declarar/i.test(nav)&&/Créditos de carbono/.test(nav)&&/Informe de neutralidad/.test(nav);
  ch.selector=sel.includes('Neutralidad · ISO 14068')&&sel.includes('ISO 14064-2')&&!sel.some(x=>/Biomasa de sombra/.test(x));
- ch.ruta=/Ruta hacia la neutralidad/.test(t)&&/ISO 14064-3:2019/.test(t)&&/ISO 14065:2020/.test(t)&&/Conceptos del proceso/i.test(t)&&/No habilitada/i.test(t);
+ const tc=await p.evaluate(()=>document.getElementById('v-neu').textContent);
+ ch.ruta=/Ruta hacia la neutralidad/.test(t)&&/ISO 14064-3:2019/.test(tc)&&/ISO 14065:2020/.test(tc)&&/Conceptos del proceso/i.test(t)&&/Informe preparatorio/i.test(t)&&/Qué falta para declarar/.test(t)&&/paso 1 de 12/i.test(t);
+ // 14/12/2026: la limpieza antigua de remociones ya no vacía la pestaña; pasos con anterior y siguiente
+ await p.click('#nav [data-neutab="remociones"]'); await p.waitForTimeout(500);
+ ch.remociones=!!(await p.$('#v-neu [data-ruta="neu.remPeriodo"]'))&&!!(await p.$('#v-neu .neu-pie [data-neutab="plan"]'));
+ await p.click('#v-neu .neu-pie [data-neutab="plan"]'); await p.waitForTimeout(400);
+ ch.siguiente=!!(await p.$('#v-neu [data-ruta="neu.metaCorta"]'));
  // compromiso
  await p.click('#nav [data-neutab="compromiso"]'); await p.waitForTimeout(500);
  await p.fill('#v-neu [data-ruta="neu.firmante"]','Sergio Romero'); await p.press('#v-neu [data-ruta="neu.firmante"]','Tab');
@@ -44,6 +50,11 @@ function servir(p,DB){ return p.route('**/arraigo-app/**', async r=>{ const path
  ch.balance=/Balance del período/.test(t)&&/Existencias de carbono en la sombra/.test(t);
  await p.click('#nav [data-neutab="declaracion"]'); await p.waitForTimeout(400); t=await p.evaluate(()=>document.getElementById('v-neu').innerText);
  ch.bloqueo=/La declaración no está habilitada/.test(t);
+ // sistema de gestión propio: sin POE ni manuales de la huella o del inventario
+ await p.click('#nav [data-vista="sgd"]'); await p.waitForTimeout(600);
+ const tsg=await p.evaluate(()=>document.getElementById('v-sgd').innerText);
+ ch.sgPropio=!/JJG-ARR-POE/.test(tsg)&&/Todavía no hay documentos de este estudio/.test(tsg)&&/ISO 14068:2026/.test(tsg)&&/ISO 14064-3:2019/.test(tsg);
+ await p.screenshot({path:'/home/claude/capturas/27-neutralidad-sistema-gestion.png'});
  // informe de neutralidad
  await p.click('#nav [data-vista="ici"]'); await p.waitForTimeout(800);
  t=await p.evaluate(()=>document.getElementById('v-ici').innerText);
