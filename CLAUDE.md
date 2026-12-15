@@ -155,6 +155,9 @@ como borrador y no declara conformidad.
 - JJG-ARR-LST-001 (carpeta Manuales, bio): listado de especies por grupo funcional con nombre común, científico, densidad y
   fuente, en hoja membretada. Si cambian `ESP`, `ARB_HN` o un grupo, se regenera y sube de versión.
 - La vista Sistema de gestión muestra solo los documentos del estudio abierto.
+- Plásticos de empaque con DESNZ 2026 (15/12/2026, pedido de Joel Galeas): big bag con PP (incl. forming) 2 575,25 kg CO₂e
+  por tonelada; bolsa hermética con el más alto de los comparables, HDPE (incl. forming) 3 092,89 (LDPE y LLDPE 2 963,59).
+  Se cita la edición y el valor anterior (2023: 3 090,82). Catálogo `big_bag`, `bolsa_hermetica` y `MAT_EMP`.
 - JJG-ARR-POE-007: selección del factor de emisión por origen (dato propio, N1 nacional, N2 regional, N3 IPCC con descuento
   conservador) y por Tier; modo estricto de país (`admisibleFactor`, `derivadaKm`, `proxyAut`). Si cambia esa lógica, se
   actualiza este POE. Antes de numerar un POE nuevo, revisar `SG_DOCS` en origin/main: varias sesiones publican POE.
@@ -231,15 +234,18 @@ como borrador y no declara conformidad.
   `rsgMuestra`, misma regla que `v3Tam`), método plegado y pruebas vinculadas. Prueba `pruebas/analisis-riesgos.cjs`.
 
 ## Confidencialidad de los datos (vista `conf`, 15/12/2026, pedido de Joel Galeas)
-- Acuerdo JJG-ARR-FOR-001 (versión `CONF_VER`, texto en `confTexto(tipo)`: usuario, organización, verificador). Lo firma
-  dentro de ARRAIGO toda persona con acceso al estudio, la organización por medio de su representante y los verificadores.
+- Acuerdo JJG-ARR-FOR-001 del Programa ARRAIGO, no de una empresa (versión `CONF_VER`, texto en `confTexto(tipo)`: usuario y
+  verificador). Protege los datos y la información de los clientes del programa; lo de cada empresa va en sus contratos
+  aparte (pedido de Joel Galeas). Lo firma una sola vez toda persona con acceso a la plataforma y vale para todos los
+  proyectos: se guarda en el espacio del programa (`CONF_PRY`, pry-programa-sg). Cada cuenta ve sus firmas; el registro
+  completo, solo JJ Global. Sin nombre de empresa ni de estudio y sin puntos medios en los textos del acuerdo.
 - La firma la arma el servidor de Origen (op `firmarConf` en /api/arraigo/db, `lib/arraigo-confidencialidad.ts`): cuenta,
   hora del servidor, dirección, huella SHA-256 del texto aceptado (`confSha`) y sello. Las firmas no se cambian ni se
   borran (`puedeEscribir` las rechaza); si cambia el texto, se sube `CONF_VER` y todos firman de nuevo.
-- `confGate()` bloquea la pantalla del estudio mientras la cuenta no firme la versión vigente; sin conexión no bloquea.
+- `confGate()` bloquea la pantalla mientras la cuenta no firme la versión vigente; sin conexión no bloquea.
   Es un bloqueo de la interfaz: el servidor sigue entregando los datos a quien tiene permiso.
-- Módulo «Confidencialidad de los datos» en el grupo Sistema de gestión de todos los estudios: estado, registro de firmas,
-  constancia membretada (`confConstancia`) y formato en blanco. Prueba: `pruebas/confidencialidad.cjs`.
+- Módulo «Confidencialidad de los datos» en el grupo Sistema de gestión de todos los estudios: estado, firmas, constancia
+  membretada (`confConstancia`) y formato en blanco. Prueba: `pruebas/confidencialidad.cjs`.
 
 ## Gestión de los archivos del Sistema de gestión (15/12/2026, pedido de Joel Galeas)
 - Programa (solo JJ Global, `sgEsJJ`): editar datos, reemplazar PDF o Word, retirar, restablecer y agregar documentos;
