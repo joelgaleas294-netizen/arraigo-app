@@ -2200,6 +2200,9 @@ button.enlace{background:none;border:0;padding:0;font:inherit;color:inherit;text
 #v-ici table.ici-crit{width:100%;table-layout:fixed}#v-ici .ici-crit th,#v-ici .ici-crit td{vertical-align:top;white-space:normal;overflow-wrap:anywhere}#v-ici .ici-crit th:nth-child(1){width:30%}#v-ici .ici-crit th:nth-child(2){width:11%}#v-ici .ici-crit th:nth-child(3){width:26%}#v-ici .ici-crit select{width:100%;min-width:0;font-size:14px;padding:6px 4px}#v-ici .ici-crit textarea{width:100%;min-width:0;box-sizing:border-box}.ici-nav-ley .m{margin:0 2px 0 6px;vertical-align:-1px}.ici-sug{font-size:12.5px;padding:2px 8px;border-radius:6px;background:#eef1ef;white-space:nowrap}.ici-sug.s-ok{background:#eaf3de;color:#27500a}.ici-sug.s-falta{background:#fbe3df;color:#8a1f12}.ici-sug.s-aviso{background:#faeeda;color:#633806}
 #v-ici table.v3-tab{width:100%;table-layout:fixed}#v-ici .v3-tab td{vertical-align:top;overflow-wrap:anywhere}#v-ici .v3-tab select,#v-ici .v3-tab input,#v-ici .v3-tab textarea{width:100%;min-width:0;box-sizing:border-box;font-size:14px}#v-ici .v3-tab small{display:block;color:#6b7570;margin-top:2px}#v-ici .v3-pr{border:1px solid #e4dfd2;border-radius:10px;padding:10px 12px;margin:0 0 10px;background:#fcfcfa}#v-ici .v3-pr-cab{display:flex;gap:10px;align-items:center;margin-bottom:6px}#v-ici .v3-pr-cab span{flex:1;color:#5f6b66;font-size:13px}#v-ici .v3-pr textarea,#v-ici .v3-pr input,#v-ici .v3-pr select{width:100%;box-sizing:border-box;font-size:14px}#v-ici .v3-pr label{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:#6b7570;margin:6px 0 2px}#v-ici .v3-pr-g{display:grid;grid-template-columns:1.4fr 1fr .8fr;gap:10px}#v-ici .v3-pr-g select+select{margin-top:4px}#v-ici .v3-pru th:nth-child(1){width:33%}#v-ici .v3-pru th:nth-child(2){width:17%}#v-ici .v3-pru th:nth-child(3){width:15%}#v-ici .v3-pru th:nth-child(4){width:10%}#v-ici .v3-pru th:nth-child(6){width:76px}#v-ici .v3-pru td:last-child .mini{white-space:nowrap;padding:4px 6px}#v-ici .v3-ries th:nth-child(1){width:26%}#v-ici .v3-ries th:nth-child(2){width:15%}#v-ici .v3-ries th:nth-child(3),#v-ici .v3-ries th:nth-child(4){width:13%}.v3-opi{background:#f6f8f6;border-left:4px solid #23533f;padding:10px 12px;margin:10px 0;text-align:justify;font-family:'Times New Roman',Times,serif;font-size:15.5px}
 #v-ici [id^="ici-"]{scroll-margin-top:calc(var(--tb-alto,110px) + 16px)}#v-ici .ici-nav a.act{background:#e3f0e6;font-weight:700;color:#1a3f30}
+#v-ici .ici-cif{margin:12px 20px 0}#v-ici table.ici-cif-t{width:100%;table-layout:fixed;font-size:13.5px}#v-ici .ici-cif-t th:nth-child(1){width:22%}#v-ici .ici-cif-t th:nth-child(2){width:36%}#v-ici .ici-cif-t td{vertical-align:top;overflow-wrap:anywhere}#v-ici .ici-cif-t tr.cif-no td{background:#fdf0ee;color:#8a1f12}
+#v-ici .v3-mu{margin-top:8px;padding:8px 10px;border:1px dashed #c9d3cd;border-radius:8px;background:#fff}#v-ici .v3-mu-pob{margin:0 0 6px;font-size:13.5px}#v-ici table.v3-mu-t{width:100%;table-layout:fixed;font-size:13.5px}#v-ici .v3-mu-t th:nth-child(1){width:46%}#v-ici .v3-mu-t th:nth-child(2){width:18%}#v-ici .v3-mu-t input,#v-ici .v3-mu-t select{width:100%;box-sizing:border-box}#v-ici .v3-mu-t small{display:block;color:#5f6b66}#v-ici .v3-mu-res{margin:6px 0;font-size:13.5px}
+#v-ici .ici-foto{border-left:4px solid #b3261e}
 #v-ici .ici-hoja{padding:0;overflow:hidden;border:1px solid #dcd6c8;box-shadow:0 1px 2px rgba(20,40,30,.05)}
 #v-ici .ici-hcab{display:flex;gap:14px;align-items:flex-start;padding:16px 20px 12px;background:linear-gradient(180deg,#f7faf8,#fff);border-bottom:1px solid #e6ece8}
 #v-ici .ici-hnum{flex:none;width:34px;height:34px;border-radius:8px;background:#1a3f30;color:#fff;font:700 15px/34px Georgia,'Times New Roman',serif;text-align:center}
@@ -9393,14 +9396,14 @@ function abTotal(A){ A=A||abDatos(); var t=0; for(var c=1;c<=6;c++){ var v=numDe
 var INV_FORZAR=false, AB_AUTO={};
 function r2(v){ return Math.round((+v||0)*100)/100; }
 function invPorFuente(){
- var M={}, add=function(et,cat,v){ if(!(v>0))return; var k=et+'|'+cat, x=M[k]||(M[k]={et:et,cat:cat,t:0}); x.t+=v; };
+ var M={}, add=function(et,cat,v,lid){ if(!(v>0))return; var k=et+'|'+cat, x=M[k]||(M[k]={et:et,cat:cat,t:0,ids:{}}); x.t+=v; if(lid)x.ids[lid]=1; };
  (S.fincas||[]).forEach(function(f){
-  lineasDe('finca').forEach(function(l){ var v=tco2Linea(l,'finca',f.id); if(l.tipo!=='r')add((l.et||l.id)+', fincas',catInv(l,'finca',f.id,l.cat),v);
-   var v2=tco2Linea2(l,'finca',f.id); if(v2&&l.cat2)add((l.et||l.id)+', fincas',catInv(l,'finca',f.id,l.cat2),v2); });
+  lineasDe('finca').forEach(function(l){ var v=tco2Linea(l,'finca',f.id); if(l.tipo!=='r')add((l.et||l.id)+', fincas',catInv(l,'finca',f.id,l.cat),v,l.id);
+   var v2=tco2Linea2(l,'finca',f.id); if(v2&&l.cat2)add((l.et||l.id)+', fincas',catInv(l,'finca',f.id,l.cat2),v2,l.id); });
   add('Podas en fincas',catInv(null,'finca',f.id,1),emisPodasDe(f.id)); });
  add('Emisiones del cultivo',(modoInv()&&!hayFincaPropia())?4:1,emisCultivoTotal());
- lineasDe('org').forEach(function(l){ var v=tco2Linea(l,'org',null); if(l.tipo!=='r')add(l.et||l.id,catInv(l,'org',null,l.cat),v);
-  var v2=tco2Linea2(l,'org',null); if(v2&&l.cat2)add(l.et||l.id,catInv(l,'org',null,l.cat2),v2); });
+ lineasDe('org').forEach(function(l){ var v=tco2Linea(l,'org',null); if(l.tipo!=='r')add(l.et||l.id,catInv(l,'org',null,l.cat),v,l.id);
+  var v2=tco2Linea2(l,'org',null); if(v2&&l.cat2)add(l.et||l.id,catInv(l,'org',null,l.cat2),v2,l.id); });
  return Object.keys(M).map(function(k){ return M[k]; }).sort(function(a,b){ return b.t-a.t; });
 }
 function invAnioDatos(){ var P=S.perfil||{}, m=/(\d{4})/.exec(String(P.periodoHasta||P.periodoDesde||'')); return m?m[1]:anioPry(pryActual()); }
@@ -32333,6 +32336,8 @@ function iciFaltantes(){
  if(iciVar()==='n68'&&!neuDeclarable())out.push(neuLeyenda());
  var E3=v3Errores(), V3=v3(); if(!V3.pruebas.length)out.push('Falta planificar las pruebas de la verificación ISO 14064-3.'); else if(E3.pend)out.push(plural(E3.pend,'prueba de la verificación sin realizar','pruebas de la verificación sin realizar')+'.');
  if(E3.material)out.push('Los errores sin corregir superan la materialidad: la opinión sería adversa.');
+ var CC=iciConciliacion(); if(CC.length)out.push(plural(CC.reduce(function(a,x){ return a+x.c.length; },0),'cifra citada no coincide','cifras citadas no coinciden')+' con los datos actuales, en '+(CC.length===1?'la sección ':'las secciones ')+CC.map(function(x){ return x.n; }).join(', ')+'.');
+ var FD=iciFotoDif(); if(FD)out.push('Los datos cambiaron '+fmt(FD.d,2)+' '+FD.u+' desde la aprobación del '+String(FD.f).slice(0,10)+': el informe aprobado ya no coincide con el estudio.');
  if(!V3.opi.tipo)out.push('Falta la opinión de la verificación interna (ISO 14064-3).');
  if(iciEsNeu())out.push('La declaración de neutralidad no se emite en ARRAIGO: requiere la verificación de un organismo independiente.');
  return out;
@@ -32694,8 +32699,8 @@ function v3Mat(){ var P=v3().plan, m=numDe(P.mat); if(!(m>0)){ try{ m=iciVar()==
 function v3Areas(){
  var v=iciVar(), A=[];
  try{
-  if(v==='h67'||v==='h68'){ var X=sxDatos(), tot=X.total||1; X.filas.slice().sort(function(a,b){ return b.t-a.t; }).slice(0,8).forEach(function(r){ var p=r.t/tot*100; A.push({k:'f:'+r.id,et:r.et,dato:fmt(r.t,2)+' t ('+fmt(p,1)+' %)',ri:p>=20?'alto':(p>=5?'medio':'bajo'),rc:r.cal==='baja'?'alto':(r.cal==='alta'?'bajo':'medio')}); }); }
-  else if(v==='i64'||v==='i68'){ var F=invPorFuente(), T=inventario14064().bruto||1; F.slice(0,8).forEach(function(r){ var p=r.t/T*100; A.push({k:'i:'+r.et+'|'+r.cat,et:r.et+', categoría '+r.cat,dato:fmt(r.t,2)+' t ('+fmt(p,1)+' %)',ri:p>=20?'alto':(p>=5?'medio':'bajo'),rc:'medio'}); }); }
+  if(v==='h67'||v==='h68'||v==='n68'){ var X=sxDatos(), tot=X.total||1; X.filas.slice().sort(function(a,b){ return b.t-a.t; }).slice(0,8).forEach(function(r){ var p=r.t/tot*100; A.push({k:'f:'+r.id,lids:[r.id],et:r.et,dato:fmt(r.t,2)+' t ('+fmt(p,1)+' %)',ri:p>=20?'alto':(p>=5?'medio':'bajo'),rc:r.cal==='baja'?'alto':(r.cal==='alta'?'bajo':'medio')}); }); }
+  else if(v==='i64'||v==='i68'){ var F=invPorFuente(), T=inventario14064().bruto||1; F.slice(0,8).forEach(function(r){ var p=r.t/T*100; A.push({k:'i:'+r.et+'|'+r.cat,lids:Object.keys(r.ids||{}),et:r.et+', categoría '+r.cat,dato:fmt(r.t,2)+' t ('+fmt(p,1)+' %)',ri:p>=20?'alto':(p>=5?'medio':'bajo'),rc:'medio'}); }); }
   else if(v==='b64'){ var B=iciBioDatos(), gr=B.al.filter(function(a){ return a.n==='r'; }).length, S0=B.E?B.E.S:null;
    A=[{k:'b:dap',et:'Medición de diámetro y altura en campo',dato:B.cerr.length+' parcelas cerradas',ri:'alto',rc:gr?'alto':'medio'},
       {k:'b:esp',et:'Identificación de la especie y grupo funcional',dato:'ecuación y densidad por especie',ri:'medio',rc:'medio'},
@@ -32713,20 +32718,21 @@ function v3Muestra(ri,rc){ var n={alto:3,medio:2,bajo:1}; var s=n[ri]+n[rc]; ret
 function v3Proponer(){
  var v=iciVar(), A=v3Areas(), P=[];
  A.forEach(function(a){ var r=v3RiesgoDe(a); if(r.ri==='bajo'&&r.rc==='bajo')return; var m=v3Muestra(r.ri,r.rc);
-  if(v==='b64'){ if(a.k==='b:dap')P.push({prueba:'Remedir en campo el diámetro y la altura de una muestra de árboles',area:a.et,muestra:'10 % de las parcelas cerradas, mínimo 2'});
+  if(v==='b64'){ if(a.k==='b:dap')P.push({prueba:'Remedir en campo el diámetro y la altura de los árboles de una muestra de parcelas elegida al azar',area:a.et,muestra:'muestra al azar según el riesgo',tipo:'parcela',ri:r.ri,rc:r.rc});
    else if(a.k==='b:esp')P.push({prueba:'Confirmar en campo la especie de una muestra de árboles y su ecuación',area:a.et,muestra:m});
    else if(a.k==='b:mue')P.push({prueba:'Recalcular la existencia y el error de muestreo con las parcelas cerradas',area:a.et,muestra:'todas las parcelas cerradas'});
    else if(a.k==='b:ubi')P.push({prueba:'Verificar coordenadas, precisión del GPS y fotografías de las parcelas',area:a.et,muestra:m});
    else P.push({prueba:'Revisar la aplicación del procedimiento en una muestra',area:a.et,muestra:m}); }
+  else if(a.k==='n:cred'){ P.push({prueba:'Verificar en el registro el retiro de cada crédito a nombre de la organización',area:a.et,muestra:'todos los créditos declarados',tipo:'credito',ri:r.ri,rc:r.rc}); }
   else if(a.k.indexOf('n:')===0){ P.push({prueba:a.k==='n:cred'?'Verificar en el registro el retiro de los créditos a nombre de la organización':(a.k==='n:red'?'Cotejar las reducciones declaradas con el año base y sus evidencias':'Revisar el texto de la declaración contra los requisitos de ISO 14068-1'),area:a.et,muestra:'todos'}); }
-  else { P.push({prueba:'Cotejar facturas o registros con la cantidad registrada',area:a.et,muestra:m}); P.push({prueba:'Recalcular las emisiones con el factor, la unidad y el potencial de calentamiento declarados',area:a.et,muestra:'el renglón completo'}); }
+  else { P.push({prueba:'Cotejar con su documento una muestra de facturas o registros elegida al azar',area:a.et,muestra:m,tipo:(a.lids&&a.lids.length)?'cotejo':'',lineas:a.lids||[],ri:r.ri,rc:r.rc}); P.push({prueba:'Recalcular las emisiones con el factor, la unidad y el potencial de calentamiento declarados',area:a.et,muestra:'el renglón completo'}); }
  });
  if(v!=='b64'&&!ICI_VAR[v].neu)P.push({prueba:'Revisar el origen, el año y el documento de los factores de emisión (JJG-ARR-POE-007)',area:'Factores de emisión',muestra:'fuentes de magnitud alta'},{prueba:'Comprobar que cada mes del período tenga sus facturas',area:'Integridad del período',muestra:'los 12 meses'});
  return P.map(function(p){ p.res='pendiente'; p.err=''; p.corr=''; p.evid=''; return p; });
 }
 function v3Errores(){
  var V=v3(), B=v3Base(), m=v3Mat(), tMat=B.t*m/100, tot=0, sinCorr=0, pend=0, hechas=0;
- V.pruebas.forEach(function(p){ var e=Math.abs(numDe(p.err)||0); if(p.res==='error'){ tot+=e; if(p.corr!=='si')sinCorr+=e; } if(p.res==='pendiente'||!p.res)pend++; else hechas++; });
+ V.pruebas.forEach(function(p){ var e=v3ErrP(p), res=v3ResP(p); if(res==='error'){ tot+=e; if(p.corr!=='si')sinCorr+=e; } if(res==='pendiente'||!res)pend++; else hechas++; });
  return {tot:tot,sinCorr:sinCorr,tMat:tMat,mat:m,base:B,pend:pend,hechas:hechas,material:sinCorr>tMat,pct:B.t>0?sinCorr/B.t*100:0};
 }
 function v3OpinionSugerida(){ var E=v3Errores(), V=v3(); if(!V.pruebas.length||E.hechas===0)return 'abst'; if(E.pend>0)return 'abst'; if(E.material)return 'adversa'; if(E.sinCorr>0)return 'con'; return 'sin'; }
@@ -32740,6 +32746,9 @@ function v3OpinionTexto(){
   abst:'El equipo de verificación interna no emite opinión sobre '+obj+', porque '+(E.pend?plural(E.pend,'prueba planificada no se realizó','pruebas planificadas no se realizaron'):'no se realizaron pruebas')+' y la evidencia obtenida no es suficiente.'}[o];
  return t+' Esta es una verificación interna con la estructura de ISO 14064-3:2019 y nivel de aseguramiento '+V3_NIVEL[niv].toLowerCase()+'; no sustituye la verificación de un organismo independiente acreditado.';
 }
+function v3ConMuestra(p){ if(p.sel)return true; var P=v3Poblacion(p); return !!(P&&P.it.length); }
+function v3ResP(p){ if(p.sel){ var E=v3EvalSel(p); return !E||!E.completa?'pendiente':(Math.abs(E.err)>1e-6?'error':'conforme'); } return p.res||'pendiente'; }
+function v3ErrP(p){ if(p.sel){ var E=v3EvalSel(p); return E?Math.abs(E.proy):0; } return Math.abs(numDe(p.err)||0); }
 function v3Estados(){
  var V=v3(), P=V.plan, lleno=function(x){ return !!String(x||'').trim(); }, n=function(a,t){ return a===0?'vacio':(a>=t?'ok':'parcial'); };
  var A=v3Areas(), conResp=A.filter(function(a){ return lleno(v3RiesgoDe(a).resp)||V.riesgo[a.k]; }).length, E=v3Errores();
@@ -32771,7 +32780,8 @@ function v3TarjetasHTML(ed){
  h+='<div class="tarjeta" id="ici-v3pruebas"><h3>Plan de muestreo y pruebas</h3><div class="cuerpo"><p class="pista">Cada prueba responde a un riesgo. El tamaño de la muestra sube con el riesgo. Si una prueba encuentra un error, se anota cuánto pesa, con signo, en '+esc(E.base.u)+'.</p>'+
   (V.pruebas.length?V.pruebas.map(function(p,i){ return '<div class="v3-pr"><div class="v3-pr-cab"><b>Prueba '+(i+1)+'</b><span>'+esc(p.area||'')+'</span>'+(ed?'<button type="button" class="mini" data-v3act="del" data-i="'+i+'">Quitar</button>':'')+'</div>'+
     ta('prueba.'+i+'.prueba',p.prueba,'qué se revisa y cómo')+
-    '<div class="v3-pr-g"><div><label>Muestra</label>'+ta('prueba.'+i+'.muestra',p.muestra)+'</div><div><label>Resultado</label>'+sel('prueba.'+i+'.res',p.res||'pendiente',V3_RES)+(p.res==='error'?sel('prueba.'+i+'.corr',p.corr,{si:'Corregido',no:'Sin corregir'},'¿Se corrigió?'):'')+'</div><div><label>Error, '+esc(E.base.u)+'</label>'+inp('prueba.'+i+'.err',p.err,'0')+'</div></div>'+
+    (v3ConMuestra(p)?('<div class="v3-pr-g"><div><label>Tamaño de muestra según el riesgo</label><input type="text" value="'+esc(p.sel?(p.sel.it.length+' de '+p.sel.N):p.muestra)+'" disabled></div><div><label>Resultado</label><input type="text" value="'+V3_RES[v3ResP(p)]+'" disabled>'+(v3ResP(p)==='error'?sel('prueba.'+i+'.corr',p.corr,{si:'Corregido',no:'Sin corregir'},'¿Se corrigió?'):'')+'</div><div><label>Error proyectado, '+esc(E.base.u)+'</label><input type="text" value="'+fmt(v3ErrP(p),3)+'" disabled></div></div>'+v3SelHTML(p,i,ed)):
+    ('<div class="v3-pr-g"><div><label>Muestra</label>'+ta('prueba.'+i+'.muestra',p.muestra)+'</div><div><label>Resultado</label>'+sel('prueba.'+i+'.res',p.res||'pendiente',V3_RES)+(p.res==='error'?sel('prueba.'+i+'.corr',p.corr,{si:'Corregido',no:'Sin corregir'},'¿Se corrigió?'):'')+'</div><div><label>Error, '+esc(E.base.u)+'</label>'+inp('prueba.'+i+'.err',p.err,'0')+'</div></div>'))+
     '<label>Evidencia revisada</label>'+ta('prueba.'+i+'.evid',p.evid,'documentos, registros o parcelas revisados')+'</div>'; }).join(''):'<p>Todavía no hay pruebas planificadas.</p>')+
   (ed?'<div class="acciones"><button type="button" class="primario" data-v3act="proponer">'+(V.pruebas.length?'Volver a proponer las pruebas con los riesgos':'Proponer las pruebas con los riesgos')+'</button><button type="button" class="mini" data-v3act="add">Agregar prueba</button></div>':'')+'</div></div>';
  h+='<div class="tarjeta" id="ici-v3errores"><h3>Errores frente a la materialidad</h3><div class="cuerpo"><table class="tg ici-res"><tbody>'+
@@ -32791,7 +32801,7 @@ function v3Borrador(id){
  case 'v3plan': return 'La verificación interna se hizo con la estructura de ISO 14064-3:2019, con nivel de aseguramiento '+(P.nivel?V3_NIVEL[P.nivel].toLowerCase():'[elegir: limitado o razonable]')+'. Su objetivo es '+(P.objetivos||'[objetivos]')+'. Los criterios son los de '+M.norma+', y el alcance cubre '+(P.alcance||'[alcance]')+'. Se fijó una materialidad del '+fmt(E.mat,1)+' %, equivalente a '+fmt(E.tMat,2)+' '+E.base.u+'. El equipo estuvo formado por '+(P.equipo||'[equipo]')+(P.independencia==='si'?', que no participó en preparar la declaración.':(P.independencia==='no'?'; el equipo participó en preparar la declaración, por lo que su opinión no es independiente.':'. [declare la independencia del equipo]'));
  case 'v3riesgos': var al=A.filter(function(a){ return v3RiesgoDe(a).ri==='alto'||v3RiesgoDe(a).rc==='alto'; }); return 'El análisis estratégico revisó '+plural(A.length,'área','áreas')+' de la declaración. '+(al.length?('Se consideraron de riesgo alto: '+al.map(function(a){ return a.et.toLowerCase(); }).join('; ')+'. '):'Ninguna área resultó de riesgo alto. ')+'El riesgo inherente se estimó por el peso de cada área en la cifra declarada, y el riesgo de control por la calidad del dato y de su evidencia.';
  case 'v3evid': return V.pruebas.length?('El plan de recolección de evidencias tiene '+plural(V.pruebas.length,'prueba','pruebas')+', con muestras que crecen con el riesgo: '+V.pruebas.slice(0,5).map(function(p){ return p.prueba.toLowerCase()+' ('+p.muestra+')'; }).join('; ')+(V.pruebas.length>5?'; entre otras':'')+'.'):'Todavía no hay plan de pruebas. Use «Proponer las pruebas con los riesgos» en la tarjeta del plan de muestreo.';
- case 'v3pruebas': var con=V.pruebas.filter(function(p){ return p.res==='conforme'; }).length, er=V.pruebas.filter(function(p){ return p.res==='error'; }).length; return 'Se realizaron '+E.hechas+' de '+plural(V.pruebas.length,'prueba planificada','pruebas planificadas')+': '+con+' conformes y '+er+' con error.'+(E.pend?(' Quedan '+E.pend+' sin realizar.'):'');
+ case 'v3pruebas': var con=V.pruebas.filter(function(p){ return v3ResP(p)==='conforme'; }).length, er=V.pruebas.filter(function(p){ return v3ResP(p)==='error'; }).length; return 'Se realizaron '+E.hechas+' de '+plural(V.pruebas.length,'prueba planificada','pruebas planificadas')+': '+con+' conformes y '+er+' con error.'+(E.pend?(' Quedan '+E.pend+' sin realizar.'):'');
  case 'v3errores': return 'Las pruebas encontraron errores por '+fmt(E.tot,2)+' '+E.base.u+'. Después de las correcciones, quedan '+fmt(E.sinCorr,2)+' '+E.base.u+' sin corregir, el '+fmt(E.pct,2)+' % de la cifra declarada, frente a una materialidad de '+fmt(E.tMat,2)+' '+E.base.u+'. '+(E.material?'Los errores sin corregir son materiales.':'Los errores sin corregir no son materiales.');
  case 'v3opinion': return v3OpinionTexto();
  case 'v3posteriores': return (V.opi.revisor?('La verificación fue revisada de forma independiente por '+V.opi.revisor+'. '):'La revisión independiente de la verificación está pendiente. [revisor] ')+(String(V.opi.posteriores||'').trim()?('Hechos posteriores a la opinión: '+V.opi.posteriores+'.'):'No se conocen hechos posteriores a la opinión que la modifiquen.');
@@ -32801,7 +32811,7 @@ function v3Borrador(id){
 function v3BloqueImp(id){
  var V=v3(), E=v3Errores(), t=function(cab,f){ return '<table class="datos"><thead><tr>'+cab.map(function(c){ return '<th>'+esc(c)+'</th>'; }).join('')+'</tr></thead><tbody>'+f.map(function(r){ return '<tr>'+r.map(function(c){ return '<td>'+esc(c)+'</td>'; }).join('')+'</tr>'; }).join('')+'</tbody></table>'; };
  if(id==='v3riesgos'){ var A=v3Areas(); return A.length?t(['Área','Dato','Riesgo inherente','Riesgo de control','Respuesta'],A.map(function(a){ var r=v3RiesgoDe(a); return [a.et,a.dato,V3_RIESGO[r.ri],V3_RIESGO[r.rc],r.resp]; })):''; }
- if(id==='v3evid'||id==='v3pruebas')return V.pruebas.length?t(['Prueba','Área','Muestra','Resultado','Error'],V.pruebas.map(function(p){ return [p.prueba,p.area||'',p.muestra,V3_RES[p.res||'pendiente'],p.res==='error'?(fmt(numDe(p.err)||0,2)+(p.corr==='si'?', corregido':', sin corregir')):'']; })):'';
+ if(id==='v3evid'||id==='v3pruebas')return V.pruebas.length?t(['Prueba','Área','Muestra','Resultado','Error'],V.pruebas.map(function(p){ return [p.prueba,p.area||'',p.sel?(p.sel.it.length+' de '+p.sel.N+' al azar, semilla '+p.sel.seed):p.muestra,V3_RES[v3ResP(p)],v3ResP(p)==='error'?(fmt(v3ErrP(p),2)+(p.corr==='si'?', corregido':', sin corregir')):'']; })):'';
  if(id==='v3errores')return t(['Concepto','Valor'],[['Materialidad',fmt(E.mat,1)+' %, '+fmt(E.tMat,2)+' '+E.base.u],['Errores encontrados',fmt(E.tot,2)+' '+E.base.u],['Errores sin corregir',fmt(E.sinCorr,2)+' '+E.base.u],['Conclusión',E.material?'Materiales':'No materiales']]);
  return '';
 }
@@ -32810,13 +32820,98 @@ document.addEventListener('change',function(ev){ var t=ev.target; if(!t||!t.data
  if(p[0]==='plan'||p[0]==='opi'){ a=V[p[0]][p[1]]||''; V[p[0]][p[1]]=val; }
  else if(p[0]==='riesgo'){ var k=p.slice(1,-1).join('.'), c=p[p.length-1], R=V.riesgo[k]=V.riesgo[k]||{}; if(!R.ri||!R.rc){ var ar=v3Areas().filter(function(x){ return x.k===k; })[0]; if(ar){ R.ri=R.ri||ar.ri; R.rc=R.rc||ar.rc; } } a=R[c]||''; R[c]=val; }
  else if(p[0]==='prueba'){ var P=V.pruebas[+p[1]]; if(!P)return; a=P[p[2]]||''; P[p[2]]=val; }
+ else if(p[0]==='mu'){ var P2=V.pruebas[+p[1]], X=P2&&P2.sel&&P2.sel.it[+p[2]]; if(!X)return; a=X[p[3]]||''; X[p[3]]=val; X.q_=quienEdita(); X.f_=new Date().toISOString(); }
  iciGuardar('verificación ISO 14064-3 · '+t.dataset.v3,a,val);
- if(t.tagName==='SELECT'||p[2]==='err'||p[1]==='mat')pintar(); });
+ if(t.tagName==='SELECT'||p[0]==='mu'||p[2]==='err'||p[1]==='mat')pintar(); });
 document.addEventListener('click',function(ev){ var b=ev.target.closest&&ev.target.closest('[data-v3act]'); if(!b||!iciEditable())return; var V=v3(), a=b.dataset.v3act;
  if(a==='proponer'){ if(V.pruebas.length&&!window.confirm('Se reemplazarán las pruebas planificadas por las propuestas con los riesgos actuales. ¿Continuar?'))return; V.pruebas=v3Proponer(); iciGuardar('verificación ISO 14064-3 · pruebas propuestas',String(V.pruebas.length),''); msg(plural(V.pruebas.length,'prueba propuesta','pruebas propuestas')); }
+ if(a==='muestra'){ var Pm=V.pruebas[+b.dataset.i]; if(!Pm)return; if(Pm.sel&&!window.confirm('Se elegirá una muestra nueva y se perderá lo revisado en la actual. ¿Continuar?'))return; if(!v3Seleccionar(Pm,Pm.ri,Pm.rc)){ msg('No hay elementos en la población de esta prueba'); return; } iciGuardar('verificación ISO 14064-3 · muestra al azar',String(Pm.sel.it.length)+' de '+Pm.sel.N,'semilla '+Pm.sel.seed); msg('Muestra de '+Pm.sel.it.length+' elegida al azar'); }
  if(a==='add'){ V.pruebas.push({prueba:'',area:'',muestra:'',res:'pendiente',err:'',corr:'',evid:''}); iciGuardar('verificación ISO 14064-3 · prueba agregada','',''); }
  if(a==='del'){ var x=V.pruebas.splice(+b.dataset.i,1)[0]; iciGuardar('verificación ISO 14064-3 · prueba quitada',x&&x.prueba,''); }
  pintar(); });
+/* ====== Informe interno · bloque 1 de calidad (14/12/2026, pedido de Joel Galeas, para todos los estudios ISO) ======
+   1) Cada cifra que cita la redacción se coteja con los datos del estudio y se liga a su evidencia (facturas, parcelas o
+      créditos). 2) Muestreo real: la muestra se elige al azar con semilla registrada, cada elemento se coteja contra su
+      documento y el error se proyecta a la población. 3) Al aprobar se congela una fotografía de las cifras y ARRAIGO
+      avisa si los datos cambian después. 4) Conciliación: las cifras del texto que no coinciden con los datos actuales se
+      señalan en la sección y en «Lo que falta». */
+function iciRegsLinea(lid){ return registros().filter(function(r){ return r.linea===lid&&r.estado==='vigente'; }); }
+function iciQReg(r){ var q=numDe(r.cantidadLinea); if(!(q>0))q=numDe(r.cantidad); return q>0?q:0; }
+/* Valores vigentes del estudio con su origen y su evidencia */
+function iciValores(){ return memo('iciVal'+iciVar(),function(){
+ var v=iciVar(), L=[], add=function(x,et,tipo,rids){ if(!isFinite(x)||!(Math.abs(x)>0))return; L.push({x:x,et:et,tipo:tipo,rids:rids||[]}); };
+ try{ if(v==='h67'||v==='n68'){ var X=sxDatos(); add(X.total,'Huella total del estudio','cálculo'); add(X.bio,'CO₂ biogénico','cálculo'); add(X.tSin,'Emisiones sin factura','cálculo');
+   X.filas.forEach(function(r){ add(r.t,r.et,'fuente',iciRegsLinea(r.id).map(function(q){ return q.id; })); }); } }catch(e){}
+ try{ if(v==='i64'||v==='n68'){ var IV=inventario14064(); add(IV.total,'Total del inventario','cálculo'); add(IV.bruto,'Inventario bruto','cálculo'); add(IV.fuera,'Categorías no significativas','cálculo'); add(IV.bio,'CO₂ biogénico','cálculo');
+   CATS.forEach(function(k){ add(IV.T[k.n],'Categoría '+k.n+' · '+k.t,'cálculo'); });
+   invPorFuente().forEach(function(r){ var ids=Object.keys(r.ids||{}), rid=[]; ids.forEach(function(l){ rid=rid.concat(iciRegsLinea(l).map(function(q){ return q.id; })); }); add(r.t,r.et+', categoría '+r.cat,'fuente',rid); });
+   var tB=abTotal(abDatos()); add(tB,'Inventario del año base','año base'); var M=matInvEstado(); add(M.tMat,'Materialidad en toneladas','cálculo'); } }catch(e){}
+ try{ if(v==='b64'){ var B=iciBioDatos(), S0=B.E?B.E.S:null; if(S0&&S0.n){ add(S0.m,'Existencia media por hectárea','parcelas cerradas'); add(S0.li,'Existencia contabilizable por hectárea (límite inferior al 90 %)','parcelas cerradas'); } } }catch(e){}
+ try{ if(v==='n68'){ var NB=neuBalance(); add(NB.E,'Huella del objeto de la neutralidad','balance'); add(NB.Ec,'Huella por compensar','balance'); add(NB.Cv,'Créditos válidos retirados','créditos'); add(NB.Ct,'Créditos declarados','créditos'); add(NB.falta,'Emisiones sin cubrir','balance'); add(NB.rem,'Remociones del período','remociones'); } }catch(e){}
+ try{ var E3=v3Errores(); add(E3.tMat,'Materialidad de la verificación','verificación'); add(E3.sinCorr,'Errores sin corregir','verificación'); }catch(e){}
+ return L; }); }
+/* Cifras en toneladas que cita un texto, cotejadas con los valores del estudio */
+function iciCifras(txt){
+ var out=[], re=/((?<![\d,.])[1-9]\d{0,2}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)\s*(?:t|toneladas)(?:\s+de)?\s*CO(?:₂|2)\s*(?:equivalente|eq|e)?(?![\wáéíóúñ])(?!\s*(?:\/(?!\s*ha\b)|por\s+(?!hect)|al\s+año|de\s+producto))/g, m, V=iciValores();
+ while((m=re.exec(String(txt||'')))){ var s=m[1], x=parseFloat(s.replace(/,/g,'')), dec=(s.split('.')[1]||'').length, tol=0.5*Math.pow(10,-dec)+0.0005;
+  if(!(x>0))continue; var hit=null; for(var i=0;i<V.length;i++){ if(Math.abs(Math.abs(V[i].x)-x)<=tol&&(!hit||(!hit.rids.length&&V[i].rids.length)))hit=V[i]; }
+  out.push({txt:m[0].trim(),x:x,hit:hit}); }
+ return out;
+}
+function iciConciliacion(){ var I=ici(), sin=[]; iciSec().forEach(function(s,i){ var c=iciCifras(I.redaccion[s[0]]).filter(function(z){ return !z.hit; }); if(c.length)sin.push({n:i+1,id:s[0],c:c}); }); return sin; }
+function iciCifrasHTML(sid){
+ var C=iciCifras(ici().redaccion[sid]); if(!C.length)return '';
+ var R=registros(), porId={}; R.forEach(function(r){ porId[r.id]=r; });
+ return '<div class="ici-cif"><span class="ici-req-t">Cifras citadas y su evidencia</span><table class="tg ici-cif-t"><thead><tr><th>Cifra en el texto</th><th>Corresponde a</th><th>Evidencia</th></tr></thead><tbody>'+
+  C.map(function(z){ if(!z.hit)return '<tr class="cif-no"><td><b>'+esc(z.txt)+'</b></td><td colspan="2">No coincide con ningún dato actual del estudio. Actualice la sección con los datos o corrija la cifra.</td></tr>';
+   var ev=z.hit.rids.length?(plural(z.hit.rids.length,'factura o registro','facturas o registros')+': '+z.hit.rids.slice(0,3).map(function(id){ var r=porId[id]||{}; return '<button type="button" class="enlace" data-foto-ver="'+esc(id)+'">'+esc((r.proveedor||r.cliente||'Documento')+(r.numero?' '+r.numero:''))+'</button>'; }).join(', ')+(z.hit.rids.length>3?' y '+(z.hit.rids.length-3)+' más':'')):('Calculado por ARRAIGO ('+esc(z.hit.tipo)+')');
+   return '<tr><td><b>'+esc(z.txt)+'</b></td><td>'+esc(z.hit.et)+'</td><td>'+ev+'</td></tr>'; }).join('')+'</tbody></table></div>';
+}
+/* Muestreo: población de cada prueba según el estudio */
+function v3Rand(seed){ var a=seed>>>0; return function(){ a|=0; a=a+0x6D2B79F5|0; var t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+function v3Tam(N,ri,rc){ var n={alto:3,medio:2,bajo:1}, s=(n[ri]||2)+(n[rc]||2), k={6:[10,.3],5:[8,.2],4:[5,.1],3:[3,.05],2:[2,.03]}[s]||[5,.1]; return Math.min(N,Math.max(k[0],Math.ceil(N*k[1]))); }
+function v3LineaT(lid){ try{ var f=sxDatos().filas.filter(function(r){ return r.id===lid; })[0]; if(f)return f.t; }catch(e){} try{ var g=invPorFuente().filter(function(r){ return r.ids&&r.ids[lid]; })[0]; if(g)return g.t; }catch(e){} return 0; }
+function v3Poblacion(p){
+ if(p.tipo==='cotejo'){ var it=[]; (p.lineas||[]).forEach(function(l){ var R=iciRegsLinea(l), Q=R.reduce(function(a,r){ return a+iciQReg(r); },0), T=v3LineaT(l), fe=Q>0?T/Q:0; R.forEach(function(r){ it.push({id:r.id,et:(r.proveedor||r.cliente||'Documento')+(r.numero?' · '+r.numero:'')+(r.fecha?' · '+r.fecha:''),q:iciQReg(r),u:r.unidadLinea||r.unidad||'',fe:fe}); }); }); return {it:it,u:'t CO₂e'}; }
+ if(p.tipo==='parcela'){ var B=iciBioDatos(); return {it:B.cerr.map(function(q){ return {id:q.id||q.codigo,et:'Parcela '+(q.codigo||q.id),q:1,u:'',fe:0}; }),u:'t CO₂e/ha'}; }
+ if(p.tipo==='credito'){ var N=(S.neu||{}).cred||[]; return {it:N.map(function(c,i){ return {id:'c'+i,et:[c.programa,c.proyecto,c.serie].filter(Boolean).join(' · ')||('Crédito '+(i+1)),q:numDe(c.cantidad)||0,u:'t CO₂e',fe:1}; }),u:'t CO₂e'}; }
+ return null;
+}
+function v3Seleccionar(p,ri,rc){
+ var P=v3Poblacion(p); if(!P||!P.it.length)return false; var seed=(Date.now()%2147483647)||1, rnd=v3Rand(seed), A=P.it.slice(), n=p.tipo==='credito'?A.length:v3Tam(A.length,ri,rc);
+ for(var i=A.length-1;i>0;i--){ var j=Math.floor(rnd()*(i+1)), t=A[i]; A[i]=A[j]; A[j]=t; }
+ p.sel={seed:seed,N:A.length,f:new Date().toISOString(),q:quienEdita(),it:A.slice(0,n).map(function(x){ return {id:x.id,et:x.et,q:x.q,u:x.u,fe:x.fe,doc:'',ok:''}; })};
+ return true;
+}
+/* Resultado de una prueba con muestra: error encontrado en la muestra y error proyectado a la población */
+function v3EvalSel(p){
+ var S_=p.sel; if(!S_||!S_.it.length)return null; var hechos=0, err=0, tMu=0, tPob=0, P=v3Poblacion(p)||{it:[]};
+ S_.it.forEach(function(x){ if(p.tipo==='parcela'){ if(x.ok!==''){ hechos++; err+=numDe(x.doc)||0; } return; }
+  tMu+=x.q*x.fe; if(p.tipo==='credito'){ if(x.ok){ hechos++; if(x.ok==='no')err+=x.q; } return; }
+  if(String(x.doc).trim()!==''){ hechos++; err+=(numDe(x.doc)-x.q)*x.fe; } });
+ P.it.forEach(function(x){ tPob+=x.q*x.fe; });
+ var proy=p.tipo==='parcela'?(hechos?err/hechos:0):(p.tipo==='credito'?err:(tMu>0?err/tMu*tPob:0));
+ return {hechos:hechos,n:S_.it.length,err:err,proy:proy,tMu:tMu,tPob:tPob,completa:hechos===S_.it.length};
+}
+function v3SelHTML(p,i,ed){
+ var dis=ed?'':' disabled', S_=p.sel, P=v3Poblacion(p);
+ if(!P)return '';
+ var h='<div class="v3-mu"><p class="v3-mu-pob"><b>Población:</b> '+(p.tipo==='parcela'?plural(P.it.length,'parcela cerrada','parcelas cerradas'):(p.tipo==='credito'?plural(P.it.length,'crédito declarado','créditos declarados'):plural(P.it.length,'factura o registro vigente','facturas o registros vigentes')))+'. ';
+ if(!S_){ h+=(P.it.length?'':'No hay elementos para muestrear; la prueba se documenta con la evidencia disponible.')+'</p>'+(ed&&P.it.length?'<button type="button" class="mini primario" data-v3act="muestra" data-i="'+i+'">Seleccionar la muestra al azar</button>':'')+'</div>'; return h; }
+ var Ev=v3EvalSel(p);
+ h+='Muestra de '+S_.it.length+' elegida al azar el '+esc(String(S_.f).slice(0,10))+' por '+esc(S_.q)+' (semilla '+S_.seed+', se puede repetir).</p><table class="tg v3-mu-t"><thead><tr><th>Elemento</th><th>'+(p.tipo==='cotejo'?'Registrado':(p.tipo==='credito'?'t CO₂e':''))+'</th><th>'+(p.tipo==='cotejo'?'Según el documento':(p.tipo==='credito'?'Retiro verificado':'Diferencia remedida, t CO₂e/ha'))+'</th></tr></thead><tbody>'+
+  S_.it.map(function(x,k){ var c;
+   if(p.tipo==='cotejo')c='<input type="text" inputmode="decimal" data-v3="mu.'+i+'.'+k+'.doc" value="'+esc(x.doc)+'" placeholder="cantidad en '+esc(x.u)+'"'+dis+'>'+(String(x.doc).trim()!==''?'<small>'+(Math.abs(numDe(x.doc)-x.q)<=Math.max(0.005*x.q,0.01)?'Coincide':'Diferencia de '+fmt(numDe(x.doc)-x.q,2)+' '+esc(x.u)+', '+fmt((numDe(x.doc)-x.q)*x.fe,3)+' t CO₂e')+'</small>':'');
+   else if(p.tipo==='credito')c='<select data-v3="mu.'+i+'.'+k+'.ok"'+dis+'><option value="">Sin verificar</option><option value="si"'+(x.ok==='si'?' selected':'')+'>Sí, retirado a nombre de la organización</option><option value="no"'+(x.ok==='no'?' selected':'')+'>No se pudo verificar</option></select>';
+   else c='<input type="text" inputmode="decimal" data-v3="mu.'+i+'.'+k+'.doc" value="'+esc(x.doc)+'" placeholder="0 si coincide"'+dis+'><select data-v3="mu.'+i+'.'+k+'.ok"'+dis+'><option value="">Sin remedir</option><option value="si"'+(x.ok==='si'?' selected':'')+'>Remedida</option></select>';
+   return '<tr><td>'+(p.tipo==='cotejo'?'<button type="button" class="enlace" data-foto-ver="'+esc(x.id)+'">'+esc(x.et)+'</button>':esc(x.et))+'</td><td class="n">'+(p.tipo==='parcela'?'':fmt(x.q,2)+' '+esc(x.u))+'</td><td>'+c+'</td></tr>'; }).join('')+'</tbody></table>'+
+  '<p class="v3-mu-res">Revisados '+Ev.hechos+' de '+Ev.n+' · error en la muestra '+fmt(Ev.err,3)+' '+esc(P.u)+' · <b>error proyectado a la población '+fmt(Ev.proy,3)+' '+esc(P.u)+'</b></p>'+
+  (ed?'<button type="button" class="mini" data-v3act="muestra" data-i="'+i+'">Volver a seleccionar al azar</button>':'')+'</div>';
+ return h;
+}
+/* Fotografía de las cifras al aprobar y aviso si los datos cambian después */
+function iciFotoTomar(){ var I=ici(), B=v3Base(), V=iciValores(); I.foto={f:new Date().toISOString(),q:quienEdita(),base:B.t,u:B.u,que:B.que,valores:V.slice(0,40).map(function(z){ return [z.et,Math.round(z.x*1000)/1000]; })}; }
+function iciFotoDif(){ var I=ici(); if(!I.foto)return null; var B=v3Base(), d=B.t-I.foto.base; return Math.abs(d)>0.005?{d:d,f:I.foto.f,antes:I.foto.base,ahora:B.t,u:B.u}:null; }
 function ici(){
  var MI=iciMeta(), kI=MI.clave; S[kI]=S[kI]||{}; var I=S[kI];
  if(!I.codigo){ var an=anioEstudio(); I.anio=an; I.codigo=MI.pref+an; I.formato=(siglasOrg()||'ORG')+MI.form; I.creado=new Date().toISOString(); }
@@ -32960,6 +33055,7 @@ function vistaInformeInterno(){
   '<button type="button" data-ici="excel">Excel</button>'+(fl.estado==='BORRADOR'&&puedeEditar()?'<button type="button" data-ici="borradores">Redactar las secciones vacías con los datos</button>':'')+'</div></div>';
  if(VV.length>1)h+='<div class="ici-pest" role="tablist">'+VV.map(function(x){ return '<button type="button" role="tab" data-icivar="'+x+'"'+(x===v?' aria-selected="true" class="act"':'')+'>'+esc(ICI_VAR[x].pest)+'</button>'; }).join('')+'</div>';
  h+='<div class="ici-avance" role="progressbar" aria-valuenow="'+IX.avance+'" aria-valuemin="0" aria-valuemax="100"><div class="ici-avance-txt"><b>Informe '+IX.avance+' % completo</b><span>'+IX.okSec+' de '+IX.secs.length+' secciones listas · '+IX.okTab+' de '+IX.tablas.length+' tablas completas · '+esc(iciCumple().ok+' de '+iciCumple().total+' '+iciCumple().et)+'</span></div><div class="ici-avance-barra"><div style="width:'+IX.avance+'%"></div></div></div>';
+ var FD0=iciFotoDif(); if(FD0)h+='<div class="aviso ici-foto"><b>Los datos cambiaron después de la aprobación.</b> Al aprobar, la cifra verificada era '+fmt(FD0.antes,2)+' '+esc(FD0.u)+'; hoy es '+fmt(FD0.ahora,2)+' '+esc(FD0.u)+' ('+(FD0.d>0?'+':'')+fmt(FD0.d,2)+'). El informe aprobado ya no coincide con el estudio: devuélvalo a borrador para actualizarlo y volver a aprobarlo.</div>';
  if(fl.observaciones)h+='<p class="aviso"><b>Devuelto con observaciones:</b> '+esc(fl.observaciones)+'</p>';
  if(M.neu||iciTipo()!=='bio')h+='';
  h+='<div class="ici-kpis">'+iciKpis().map(function(k){ return '<div class="ici-kpi'+(k[3]?' k-'+k[3]:'')+'"><b>'+esc(k[1])+'</b><span>'+esc(k[0])+'</span><small>'+esc(k[2])+'</small></div>'; }).join('')+'</div>';
@@ -32999,6 +33095,7 @@ function vistaInformeInterno(){
    '<div class="ici-papel"><textarea rows="'+Math.min(18,Math.max(6,Math.ceil(String(txt).length/95)+2))+'" data-icired="'+s[0]+'" spellcheck="true" lang="es"'+dis+' placeholder="Redacte en tercera persona, con cifras y su fuente, o use «Redactar con los datos»">'+esc(txt)+'</textarea>'+
    '<div class="ici-pied"><span class="ici-cnt" data-icicnt="'+s[0]+'">'+cu.p+' palabras'+(cu.c?' · '+plural(cu.c,'dato por completar entre corchetes','datos por completar entre corchetes'):'')+'</span>'+
    (ed?'<span class="ici-pied-acc"><button type="button" class="mini" data-ici="regenerar" data-sec="'+s[0]+'">Redactar con los datos</button><button type="button" class="primario mini" data-ici="seguir" data-sec="'+s[0]+'">Guardar y seguir</button></span>':'')+'</div></div>'+
+   iciCifrasHTML(s[0])+
    '<div class="ici-sopr"><div class="ici-sop"><span class="ici-req-t">Evidencia de soporte</span>'+iciDocsSel(s[0])+'</div>'+
    '<div class="ici-rev"><span class="ici-req-t">Revisión de la sección</span><select data-icirev="'+s[0]+'" data-campo="estado"'+(revEd?'':' disabled')+'><option value="">Sin revisar</option>'+Object.keys(ICI_REV).map(function(k){ return '<option value="'+k+'"'+(rv.estado===k?' selected':'')+'>'+ICI_REV[k]+'</option>'; }).join('')+'</select>'+
    '<textarea rows="2" data-icirev="'+s[0]+'" data-campo="nota"'+(revEd?'':' disabled')+' placeholder="Observación del revisor: qué falta, qué no se sostiene con la evidencia o qué debe corregirse">'+esc(rv.nota||'')+'</textarea>'+
@@ -33033,7 +33130,7 @@ function iciExcel(){
   t(['Requisito','Contenido','Según los datos','Evaluación del control interno','Evidencia'],C.map(function(c){ var r=(I.crit||{})[c.id]||{}; return [c.cl,c.t,c.sug,ICI_CRIT_EST[iciCritEstado(c)]||'Sin evaluar',r.evid||'']; }))+
   t(['N.º','Sección','Redacción','Revisión','Observación del revisor'],iciSec().map(function(s,i){ var rv=(I.rev||{})[s[0]]||{}; return [i+1,s[1],I.redaccion[s[0]]||'',ICI_REV[rv.estado]||'Sin revisar',rv.nota||'']; }))+
   t(['Área de riesgo','Dato','Riesgo inherente','Riesgo de control','Respuesta'],v3Areas().map(function(a){ var r=v3RiesgoDe(a); return [a.et,a.dato,V3_RIESGO[r.ri],V3_RIESGO[r.rc],r.resp]; }))+
-  t(['Prueba','Área','Muestra','Resultado','Error','Corregido','Evidencia'],v3().pruebas.map(function(p){ return [p.prueba,p.area,p.muestra,V3_RES[p.res||'pendiente'],p.err,p.corr==='si'?'Sí':(p.res==='error'?'No':''),p.evid]; }))+
+  t(['Prueba','Área','Muestra','Resultado','Error','Corregido','Evidencia'],v3().pruebas.map(function(p){ return [p.prueba,p.area,p.sel?(p.sel.it.length+' de '+p.sel.N+' al azar, semilla '+p.sel.seed):p.muestra,V3_RES[v3ResP(p)],p.sel?fmt(v3ErrP(p),3):p.err,p.corr==='si'?'Sí':(p.res==='error'?'No':''),p.evid]; }))+
   t(['Opinión ISO 14064-3','Texto'],[[V3_OPI[v3().opi.tipo||v3OpinionSugerida()],v3OpinionTexto()]])+
   t(['Recomendación','Responsable','Plazo','Prioridad','Estado'],(I.recomendaciones||[]).map(function(r){ return [r.texto,r.resp,r.plazo,r.prio,r.estado]; }))+
   t(['Elaboró','Revisó','Aprobó'],[[fl.elaboro?fl.elaboro.nombre+' '+fl.elaboro.fecha.slice(0,10):'',fl.reviso?fl.reviso.nombre+' '+fl.reviso.fecha.slice(0,10):'',fl.aprobo?fl.aprobo.nombre+' '+fl.aprobo.fecha.slice(0,10):'']])+'</body></html>';
@@ -33160,7 +33257,7 @@ document.addEventListener('click',function(ev){
  if(a==='aprobar'){ if(fl.estado!=='EN_REVISION'||!fl.reviso){ msg('El informe debe estar revisado antes de aprobarlo'); return; }
   if((fl.elaboro&&fl.elaboro.nombre===q)||(fl.reviso&&fl.reviso.nombre===q)){ msg('Quien elaboró o revisó el informe no puede aprobarlo'); return; }
   if(SES&&SES.rol&&['aprobador','responsable'].indexOf(SES.rol)<0&&SES.tipo!=='portal'){ msg('La aprobación la firma un aprobador o un responsable'); return; }
-  fl.estado='APROBADO'; fl.aprobo=iciFirma(); fl.version=(fl.version||0)+1;
+  fl.estado='APROBADO'; fl.aprobo=iciFirma(); fl.version=(fl.version||0)+1; iciFotoTomar();
   var an=I.anio||anioEstudio(); if(!(I.acta&&I.acta.numero)){ I.acta={numero:an+'-001',fecha:hoy()}; }
   try{ arcCongelar('Aprobación del informe interno '+I.codigo+' v'+String(fl.version).padStart(2,'0')); }catch(e){}
   iciGuardar('aprobado','EN_REVISION','APROBADO v'+fl.version); msg('Informe aprobado; acta '+I.acta.numero+' y archivo congelado'); pintar(); return; }
@@ -39882,6 +39979,8 @@ window.__nucleo=(function(){ var O={
  sigCaso:function(){ limpiarMemo(); tocaEstado(); return sigFuentes().map(function(x){ return {key:x.key,cat:x.cat,sig:x.sig,pts:x.pts,p:x.p}; }); },
  sigRev:function(){ limpiarMemo(); return sigRevisadas(); },
  abDatos:function(){ return JSON.parse(JSON.stringify(abDatos())); }, v3Caso:function(){ var E=v3Errores(); return {pruebas:v3().pruebas.length,areas:v3Areas().length,tMat:E.tMat,sinCorr:E.sinCorr,material:E.material,sug:v3OpinionSugerida(),texto:v3OpinionTexto(),est:v3Estados()}; }, neuCaso:function(){ var B=neuBalance(), R=neuRequisitos(); return {modo:modoNeu(),tipo:sgTipoEstudio(),E:B.E,Ec:B.Ec,Cv:B.Cv,cubre:B.cubre,req:R.map(function(r){ return r.ok; }),declarable:neuDeclarable(),neu:JSON.parse(JSON.stringify(neu()))}; },
+ b1Caso:function(){ var V=v3(); return {val:iciValores().length,conc:iciConciliacion(),foto:iciFotoDif(),selP:V.pruebas.map(function(p,i){ return {i:i,tipo:p.tipo||'',con:v3ConMuestra(p),sel:p.sel?p.sel.it.length:0,N:p.sel?p.sel.N:0,res:v3ResP(p),err:v3ErrP(p)}; })}; },
+ b1Foto:function(d){ iciFotoTomar(); if(d)ici().foto.base-=d; pintar(); return iciFotoDif(); },
  iciCaso:function(){ var I=ici(); return {rev:I.rev||{},var_:iciVar(),crit:I.crit||{},avance:iciIndice().avance,tipo:iciTipo(),n:iciSec().length,red:Object.keys(I.redaccion||{}).filter(function(k){ return String(I.redaccion[k]||'').trim(); }).length,codigo:I.codigo,formato:I.formato,inv:Object.keys(((S.iciInv||{}).redaccion)||{}).length,neuInv:Object.keys(((S.iciNeuInv||{}).redaccion)||{}).length,cumple:iciCumple()}; }, invResumen:function(){ return invResumenCalc(); }, abTraer:function(id){ return abTraer(id); },
  matCaso:function(ex,ab,rec){ (S.excl=[]); (ex||[]).forEach(function(p,i){ nuevaExclusion({fuente:'Exclusión '+(i+1),razon:'prueba',peso:String(p)}); }); if(ab)S.perfil.anioBaseInv={anio:'2024',cats:{1:String(ab)},fuentes:[],origen:'manual'}; if(rec)S.recalculo=rec; limpiarMemo(); tocaEstado(); var M=matInvEstado(); return {mat:M.mat,base:M.base,tMat:M.tMat,exPct:M.ex.pct,exT:M.ex.t,supera:M.ex.supera,mb:M.MB.t,ab:M.MB.ab,recSobre:M.recSobre,recSinDec:M.recSinDec}; },
  invCaso:function(){ limpiarMemo(); tocaEstado(); var IV=inventario14064(); return {modo:normaEst(),T:IV.T.slice(),total:IV.total,fuera:IV.fuera,bruto:IV.bruto,cons:consolidacion(),fincasFuera:IV.fincasFuera,esq:esqActivo('i14064')}; },

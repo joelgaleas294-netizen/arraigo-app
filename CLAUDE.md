@@ -88,6 +88,13 @@ como borrador y no declara conformidad.
   número, título, cláusula de la norma (`iciClausula`), estado y última edición (`I.edit`); «Lo que exige la norma» siempre
   visible; texto en hoja Times New Roman justificada con conteo de palabras y de datos entre corchetes (`iciCuenta`);
   evidencia de soporte y revisión de la sección (Conforme, Con observación, No conformidad, `I.rev`, también en revisión).
+- Bloque 1 de calidad del informe interno (15/12/2026, pedido de Joel Galeas, igual en h67, i64, b64 y n68): cada cifra en
+  t CO₂e que cita la redacción se coteja con los datos del estudio (`iciValores`, `iciCifras`) y se liga a su evidencia
+  (tabla «Cifras citadas y su evidencia» en cada sección); las que no coinciden van a «Lo que falta» (`iciConciliacion`).
+  Las pruebas de cotejo, de parcelas y de créditos eligen la muestra al azar con semilla registrada (`v3Seleccionar`,
+  `v3Tam` según el riesgo) y el error se proyecta a la población (`v3EvalSel`); el resultado y el error de esas pruebas
+  los calcula ARRAIGO (`v3ResP`, `v3ErrP`). Al aprobar se guarda `I.foto` (`iciFotoTomar`) y, si la cifra verificada
+  cambia después, el informe avisa (`iciFotoDif`). Prueba: `pruebas/informe-interno-bloque1.cjs`.
 - Las secciones usan el id `ici-s-<sección>` (no chocan con las tarjetas). El índice salta con `iciIr`, que descuenta la
   barra superior, y resalta la parte a la vista al desplazarse.
 
