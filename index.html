@@ -2641,6 +2641,11 @@ table.bio-levt{width:100%;font-size:14px}table.bio-levt th,table.bio-levt td{pad
 .neu-pir-n.n3{width:84%;background:linear-gradient(90deg,#8a6a1c,#b8902f)}.neu-pir-n.n4{width:76%;background:linear-gradient(90deg,#4C5B53,#6b7a72)}
 @media (max-width:1000px){.neu-kpi{grid-template-columns:1fr 1fr!important}}
 #v-neu .neu-papel .acciones button,#v-neu .neu-papel>section .mini{font-family:system-ui,sans-serif}
+.sx-cons{width:100%;border:0;border-bottom:1px dashed transparent;background:transparent;font-size:12.5px;color:inherit;padding:0 0 3px;margin:0 0 6px;font-family:inherit}.sx-cons:hover,.sx-cons:focus{border-bottom-color:#9aa39d;outline:none}
+.sx-chip[draggable=true]{cursor:grab}.sx-chip.sx-arrastra{opacity:.45}.sx-chip.sx-aj{border-style:dashed;border-color:#b8902f;box-shadow:inset 3px 0 0 #b8902f}
+.sx-mc.sx-sobre{outline:2px dashed #1b6b45;outline-offset:-4px}
+.sx-ajustes{margin:12px 0 0;border:1px solid #e1e6df;border-radius:6px;padding:8px 12px;background:#fff}.sx-ajustes summary{cursor:pointer;font-weight:600;color:#14382a}
+.sx-ajustes select{font-size:13px;padding:3px 4px;min-width:150px}.sx-ajustes textarea{width:100%;min-height:34px;font-size:13px;resize:vertical}.sx-fila-aj td{background:#fdf9ee}
 .neu-et{background:none;border:0;padding:0;font:inherit;font-weight:700;color:#14382a;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .neu-jer{margin:0 0 6px 18px;padding:0;line-height:1.55}.neu-jer li{margin:4px 0}
 .neu-que .cuerpo p{margin:4px 0;text-align:justify}
@@ -37628,6 +37633,8 @@ function sxDatos(){ return memo('sx',function(){
   var df=sxDocFactor(p.id).length>0, niv=String(p.niv||'defecto');
   var pts=(niv==='nacional'?2:(niv==='regional'?1:0))+(resp>=95?2:(resp>=70?1:0))+(df?1:0);
   var cal=pts>=4?'alta':(pts>=2?'media':'baja');
+  var magC=mag, calC=cal, aj=((S.perfil||{}).sigAjuste||{})[p.id]||null; /* 15/12/2026: ajuste del responsable, con justificación */
+  if(aj&&/^(alta|media|baja)$/.test(aj.mag||''))mag=aj.mag; if(aj&&/^(alta|media|baja)$/.test(aj.cal||''))cal=aj.cal;
   var g={co2:0,ch4f:0,ch4b:0,n2o:0}, tipo='sin';
   if(l){ var PG=perfilGas(l), fos;
    try{ var r=regDe(l); fos=(r&&gasValido(r.gas))?gasFosil(r.gas,l):ch4EsFosil(l); }catch(e){ fos=true; }
@@ -37636,7 +37643,7 @@ function sxDatos(){ return memo('sx',function(){
   }
   if(tipo==='sin')gas.sin+=p.t; else { gas.co2+=g.co2; gas.ch4f+=g.ch4f; gas.ch4b+=g.ch4b; gas.n2o+=g.n2o; if(tipo==='tipico')gas.tip+=p.t; }
   tSin+=c.tSin;
-  return {id:p.id,et:p.et||(l?l.et:p.id),cat:p.cat,t:p.t,pct:pct,acum:acum,kgkg:p.t*k,mag:mag,niv:niv,resp:resp,docFactor:df,cal:cal,pts:pts,
+  return {id:p.id,et:p.et||(l?l.et:p.id),cat:p.cat,t:p.t,pct:pct,acum:acum,kgkg:p.t*k,mag:mag,niv:niv,resp:resp,docFactor:df,cal:cal,pts:pts,magC:magC,calC:calC,ajuste:aj&&(aj.mag||aj.cal)?aj:null,
    tSin:c.tSin,sinFact:c.sinFact,nFact:c.nFact,un:c.un||(l?l.un:''),nDocs:arcDocsDeLinea(p.id).length,gas:g,tipoGas:tipo};
  });
  var bio=0; try{ (co2Biogenico().filas||[]).forEach(function(f){ bio+=nv(f.t)||0; }); }catch(e){}
@@ -37669,6 +37676,23 @@ function sxSensibilidad(){
   return {s:s,t:t,dLo:dLo,dHi:dHi,kLo:(X.total+dLo)*X.k,kHi:(X.total+dHi)*X.k};
  }).filter(Boolean).sort(function(a,b){ return (b.dHi-b.dLo)-(a.dHi-a.dLo); });
 }
+var SIG_CONS_BASE={'alta|baja':'Prioridad: medir o documentar','alta|media':'Mejorar el dato','alta|alta':'Mantener y vigilar','media|baja':'Mejorar cuando se pueda','media|media':'Revisar en el ciclo','media|alta':'Correcto','baja|baja':'Basta declararlo','baja|media':'Correcto','baja|alta':'Correcto'};
+function sigConsignas(){ var o={}, P=((S.perfil||{}).sigConsigna)||{}; Object.keys(SIG_CONS_BASE).forEach(function(k){ o[k]=String(P[k]||'').trim()||SIG_CONS_BASE[k]; }); return o; }
+function sigAjustar(id,k,v){ if(!puedeEditar())return; S.perfil.sigAjuste=S.perfil.sigAjuste||{}; var A=S.perfil.sigAjuste[id]=S.perfil.sigAjuste[id]||{}, ant=A[k]||'';
+ A[k]=v; if(!A.mag&&!A.cal&&!String(A.just||'').trim())delete S.perfil.sigAjuste[id];
+ marcar('org/perfil'); anotar('dato','Matriz de significancia · '+id+' · '+({mag:'magnitud',cal:'calidad',just:'justificación'})[k],ant,v); try{ limpiarMemo(); }catch(e){} if(k!=='just')pintar(); }
+document.addEventListener('change',function(ev){ var t=ev.target; if(!t||!t.dataset)return;
+ if(t.dataset.sigaj){ sigAjustar(t.dataset.sigaj,t.dataset.k,String(t.value).slice(0,600)); return; }
+ if(t.dataset.sigcons&&puedeEditar()){ S.perfil.sigConsigna=S.perfil.sigConsigna||{}; var ant=sigConsignas()[t.dataset.sigcons], v=String(t.value).trim().slice(0,120); if(v)S.perfil.sigConsigna[t.dataset.sigcons]=v; else delete S.perfil.sigConsigna[t.dataset.sigcons]; marcar('org/perfil'); anotar('dato','Matriz de significancia · acción '+t.dataset.sigcons,ant,v||SIG_CONS_BASE[t.dataset.sigcons]); } });
+document.addEventListener('dragstart',function(ev){ var c=ev.target.closest&&ev.target.closest('[data-sigid]'); if(!c)return; ev.dataTransfer.setData('text/plain',c.dataset.sigid); ev.dataTransfer.effectAllowed='move'; c.classList.add('sx-arrastra'); });
+document.addEventListener('dragend',function(ev){ var c=ev.target.closest&&ev.target.closest('[data-sigid]'); if(c)c.classList.remove('sx-arrastra'); document.querySelectorAll('.sx-sobre').forEach(function(x){ x.classList.remove('sx-sobre'); }); });
+document.addEventListener('dragover',function(ev){ var d=ev.target.closest&&ev.target.closest('[data-sigcelda]'); if(!d)return; ev.preventDefault(); document.querySelectorAll('.sx-sobre').forEach(function(x){ if(x!==d)x.classList.remove('sx-sobre'); }); d.classList.add('sx-sobre'); });
+document.addEventListener('drop',function(ev){ var d=ev.target.closest&&ev.target.closest('[data-sigcelda]'); if(!d)return; ev.preventDefault(); var id=ev.dataTransfer.getData('text/plain'); if(!id||!puedeEditar())return;
+ var mc=d.dataset.sigcelda.split('|'), r=(sxDatos().filas||[]).filter(function(x){ return x.id===id; })[0]; if(!r)return;
+ S.perfil.sigAjuste=S.perfil.sigAjuste||{}; var A=S.perfil.sigAjuste[id]=S.perfil.sigAjuste[id]||{}, ant=(r.mag+' y '+r.cal);
+ A.mag=mc[0]===r.magC?'':mc[0]; A.cal=mc[1]===r.calC?'':mc[1]; if(!A.mag&&!A.cal&&!String(A.just||'').trim())delete S.perfil.sigAjuste[id];
+ marcar('org/perfil'); anotar('dato','Matriz de significancia · '+id+' movida',ant,mc[0]+' y '+mc[1]); try{ limpiarMemo(); }catch(e){} pintar();
+ if(A.mag||A.cal)msg('Fuente reclasificada. Escriba la justificación del ajuste en la tabla «Clasificación de cada fuente».'); });
 function sxNivChip(m){ return '<span class="sx-niv sx-'+m+'">'+m+'</span>'; }
 function sxCalChip(c){ return '<span class="sx-cal sx-c'+c+'">'+c+'</span>'; }
 /* 14/12/2026: la matriz de significancia de la huella de producto en su propia pestaña de «Definir el estudio»: qué
@@ -37707,15 +37731,22 @@ function vistaSignificancia(){
   '</div></div>';
  /* 2 · matriz */
  var celdas={}; X.filas.forEach(function(r){ (celdas[r.mag+'|'+r.cal]=celdas[r.mag+'|'+r.cal]||[]).push(r); });
- var cons={'alta|baja':'Prioridad: medir o documentar','alta|media':'Mejorar el dato','alta|alta':'Mantener y vigilar','media|baja':'Mejorar cuando se pueda','media|media':'Revisar en el ciclo','media|alta':'Correcto','baja|baja':'Basta declararlo','baja|media':'Correcto','baja|alta':'Correcto'};
+ var cons=sigConsignas(), edM=puedeEditar();
  h+='<div class="tarjeta"><h3>Matriz de significancia: magnitud frente a calidad del dato</h3><div class="cuerpo"><div class="sx-matriz">'+
   '<div class="sx-mc sx-mh"></div><div class="sx-mc sx-mh">Calidad baja</div><div class="sx-mc sx-mh">Calidad media</div><div class="sx-mc sx-mh">Calidad alta</div>';
  ['alta','media','baja'].forEach(function(m){
   h+='<div class="sx-mc sx-mh">Magnitud '+m+'</div>';
   ['baja','media','alta'].forEach(function(c){ var L=celdas[m+'|'+c]||[];
-   h+='<div class="sx-mc sx-q-'+m+'-'+c+'"><small>'+esc(cons[m+'|'+c])+'</small>'+L.map(function(r){return '<span class="sx-chip" title="'+fmt(r.t,2)+' t CO₂e">'+esc(r.et)+'</span>';}).join('')+'</div>'; });
+   h+='<div class="sx-mc sx-q-'+m+'-'+c+'" data-sigcelda="'+m+'|'+c+'">'+(edM?'<input type="text" class="sx-cons" data-sigcons="'+m+'|'+c+'" value="'+esc(cons[m+'|'+c])+'" title="Acción recomendada para esta celda; puede escribir la suya">':'<small>'+esc(cons[m+'|'+c])+'</small>')+
+    L.map(function(r){return '<span class="sx-chip'+(r.ajuste?' sx-aj':'')+'"'+(edM?' draggable="true" data-sigid="'+esc(r.id)+'"':'')+' title="'+fmt(r.t,2)+' t CO₂e'+(r.ajuste?' · clasificación ajustada por el responsable':'')+(edM?' · arrástrela a otra celda para reclasificarla':'')+'">'+esc(r.et)+'</span>';}).join('')+'</div>'; });
  });
- h+='</div><p class="pista">El cuadrante de arriba a la izquierda es donde el verificador mira primero: fuentes que pesan mucho y se apoyan en un dato débil.</p></div></div>';
+ var ajL=X.filas.filter(function(r){ return r.ajuste; }), sinJ=ajL.filter(function(r){ return !String(r.ajuste.just||'').trim(); });
+ h+='</div><p class="pista">El cuadrante de arriba a la izquierda es donde el verificador mira primero: fuentes que pesan mucho y se apoyan en un dato débil.'+(edM?' Para reclasificar una fuente, arrástrela a otra celda o cámbiela en la tabla de abajo; la acción de cada celda se puede reescribir.':'')+'</p>'+
+  (sinJ.length?'<p class="aviso">'+plural(sinJ.length,'fuente reclasificada no tiene','fuentes reclasificadas no tienen')+' justificación: '+esc(sinJ.map(function(r){ return r.et; }).join(', '))+'. Escríbala en la tabla; el verificador la pedirá.</p>':'');
+ var opS=function(id,k,val,calc){ return '<select data-sigaj="'+esc(id)+'" data-k="'+k+'"'+(edM?'':' disabled')+'><option value=""'+(!val?' selected':'')+'>Calculada: '+calc+'</option>'+['alta','media','baja'].map(function(o){ return '<option value="'+o+'"'+(val===o?' selected':'')+'>'+o.charAt(0).toUpperCase()+o.slice(1)+'</option>'; }).join('')+'</select>'; };
+ h+='<details class="sx-ajustes"'+(ajL.length?' open':'')+'><summary>Clasificación de cada fuente · '+plural(ajL.length,'ajuste del responsable','ajustes del responsable')+'</summary><div class="cx-tabla"><table class="tabla sx-tab"><thead><tr><th>Fuente</th><th class="n">% de la huella</th><th>Magnitud</th><th>Calidad del dato</th><th>Justificación del ajuste</th></tr></thead><tbody>'+
+  X.filas.map(function(r){ var a=r.ajuste||{}; return '<tr'+(r.ajuste?' class="sx-fila-aj"':'')+'><td>'+esc(r.et)+'</td><td class="n">'+fmt(r.pct,1)+'</td><td>'+opS(r.id,'mag',a.mag||'',r.magC)+'</td><td>'+opS(r.id,'cal',a.cal||'',r.calC)+'</td><td><textarea rows="1" data-sigaj="'+esc(r.id)+'" data-k="just" placeholder="'+(r.ajuste?'Explique por qué se ajustó':'Solo si cambia la clasificación')+'"'+(edM?'':' disabled')+'>'+esc(a.just||'')+'</textarea></td></tr>'; }).join('')+
+  '</tbody></table></div><p class="pista">«Calculada» usa los umbrales de la tabla anterior y el puntaje de calidad del dato. Un ajuste manda sobre el cálculo en la matriz, en las figuras y en el informe, y queda en la bitácora con usuario y fecha.</p></details></div></div>';
  /* 3 · por gas */
  var G=X.gas, gt=X.total||1;
  h+='<div class="tarjeta"><h3>Emisiones por gas</h3><div class="cuerpo"><div class="cx-tabla"><table class="tabla sx-tab"><thead><tr><th>Gas</th><th class="n">t CO₂e</th><th class="n">%</th><th class="n">kg CO₂e/kg oro</th></tr></thead><tbody>'+

@@ -34,6 +34,10 @@ como borrador y no declara conformidad.
   como apartado del informe ISO 14064-1, para dar contexto al lector y al verificador.
 - La matriz de significancia es una pestaña propia de «Definir el estudio» (huella, `sigm`) y de «Definir el
   inventario» (`invsig`).
+- Matriz de la huella editable (15/12/2026, pedido de Joel Galeas): cada fuente se arrastra a otra celda o se reclasifica
+  en la tabla «Clasificación de cada fuente» con justificación (`S.perfil.sigAjuste`, `sigAjustar`); la acción de cada
+  celda se reescribe (`S.perfil.sigConsigna`, `sigConsignas`). El ajuste manda sobre el cálculo en `sxDatos` (quedan
+  `magC` y `calC` como lo calculado), va a figuras e informe y se anota en la bitácora. Prueba `pruebas/matriz-editable.cjs`.
 
 ## Documentos que genera la plataforma
 - Todo documento (informes, POE) sale con la hoja membretada de JJ Global, formato JJG-SGC-FOR-001: tabla de control con
