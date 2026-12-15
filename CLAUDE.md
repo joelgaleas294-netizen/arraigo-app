@@ -167,6 +167,8 @@ como borrador y no declara conformidad.
 - Los POE, manuales y textos del programa son generales para todos los proyectos (15/12/2026, pedido de Joel Galeas): no
   mencionan ni toman como ejemplo a una organización ni a un país en particular; los ejemplos se escriben para café y cacao
   en general. Solo el pie del membrete lleva los datos de JJ Global.
+- Fecha única de los POE 001, 002, 003, 007 y 008 (15/12/2026, pedido de Joel Galeas): versión 01, vigencia 10/12/2026 y una
+  sola fila en el control de cambios con esa fecha (generadores en /home/claude/poe; `SG_DOCS` con fecha '2026-12-10').
 - JJG-ARR-POE-001: evaluación de la significancia de las emisiones indirectas (ISO 14064-1, 5.2.4).
 
 ## Neutralidad de carbono · ISO 14068 (estudio `neu`, 14/12/2026, pedido de Joel Galeas)
