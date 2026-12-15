@@ -147,8 +147,11 @@ como borrador y no declara conformidad.
   crédito cuenta solo con los seis criterios, serie y fecha de retiro. La declaración se habilita sola cuando los ocho
   requisitos se cumplen, incluida la verificación de tercera parte favorable; si no, todo es informe preparatorio.
 - Único lugar de la neutralidad: no se agregan pestañas de neutralidad a la huella ni al inventario.
-- Diseño de trabajo (14/12/2026): encabezado de una línea con la línea de 12 pasos clicable (`neuCab`), guía plegada
-  (`neuQue`), bloques compactos (`neuTarjeta`), campos en rejilla y pie con paso anterior y siguiente (`neuPie`).
+- Presentación de documento controlado (14/12/2026, pedido de Joel Galeas: programa de alto nivel, elegante): línea de 12
+  pasos clicable arriba (`neuCab`); cada paso es una hoja (`.neu-papel`) en Times New Roman con encabezado de control
+  (programa, paso, título, referencia normativa `NT_REF`, estado del paso y de la declaración), nota orientativa plegada
+  (`neuQue`), secciones numeradas (`neuTarjeta`), campos en ficha de dos columnas (etiqueta y valor), «Revisar la
+  redacción» como enlace discreto y pie con paso anterior y siguiente (`neuPie`). Nada de cajas enormes ni botones a lo ancho.
 - `limpiarRemo` (limpieza antigua que borra tarjetas con «remociones» o «existencias») no toca `v-neu` ni `v-ici`.
 - Sistema de gestión propio por estudio: los POE y manuales no se heredan de otro estudio (`SG_DOCS.aplica`); los
   documentos propios de la carpeta 10 quedan marcados con el estudio en que se cargan (`arcNuevo().estudio`,

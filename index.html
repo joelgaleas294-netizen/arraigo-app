@@ -2557,32 +2557,58 @@ table.bio-levt{width:100%;font-size:14px}table.bio-levt th,table.bio-levt td{pad
 .pan-etapas li.ok i{background:#2f7d55;border-color:#2f7d55;color:#fff}.pan-etapas li.cur i{border-color:#b8902f;color:#8a6a1c;background:#fbf6e6}
 .pan-etapas b{font-size:13px;color:#14382a}.pan-etapas small{font-size:11.5px;color:var(--ink-2,#4C5B53);line-height:1.3}
 .pan-svg{width:100%;height:auto;color:var(--ink,#14211B)}
-.neu-hoja{max-width:1180px}
-.neu-top{display:flex;align-items:flex-end;gap:12px;margin:0 0 8px}.neu-tit{flex:1}.neu-tit small{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:#1b6b45;font-weight:700}.neu-tit h1{margin:2px 0 0;font-size:26px;line-height:1.15}
-.neu-dec{font-size:12.5px;font-weight:700;padding:5px 10px;border-radius:999px;background:#fbf6e6;color:#8a6a1c;border:1px solid #e6d39d;white-space:nowrap}.neu-dec.ok{background:#e7f3ec;color:#1f6f4a;border-color:#a9d3bb}
-.neu-pasos{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;margin:0 0 12px;position:sticky;top:0;z-index:5;background:var(--bg,#f4f6f2);padding:6px 0}
-.neu-p{display:flex;flex-direction:column;align-items:center;gap:3px;border:1px solid var(--line,#dfe3dd);background:var(--surface,#fff);border-radius:6px;padding:5px 3px;cursor:pointer;font:inherit;min-height:58px}
-.neu-p i{font-style:normal;font-weight:700;font-size:12px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;border:2px solid #cfd6cf;color:#4C5B53}
-.neu-p span{font-size:11px;line-height:1.2;text-align:center;color:#24332b}
+.neu-hoja{max-width:1120px;margin:0 auto}
+.neu-pasos{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:0;margin:0 0 14px;position:sticky;top:0;z-index:5;background:var(--bg,#f4f6f2);padding:8px 0 6px;counter-reset:np}
+.neu-p{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;border:0;background:none;padding:0 2px;cursor:pointer;font:inherit}
+.neu-p::before{content:"";position:absolute;top:11px;left:-50%;width:100%;height:2px;background:#d9ded7;z-index:0}.neu-p:first-child::before{display:none}.neu-p.ok::before{background:#2f7d55}
+.neu-p i{position:relative;z-index:1;font-style:normal;font-weight:700;font-size:11px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;border:2px solid #c9d0c8;color:#4C5B53;background:#fff}
+.neu-p span{font-size:11px;line-height:1.25;text-align:center;color:#4C5B53}
 .neu-p.ok i{background:#2f7d55;border-color:#2f7d55;color:#fff}.neu-p.falta i{border-color:#b8902f;color:#8a6a1c}
-.neu-p.act{border-color:#1b6b45;box-shadow:0 0 0 2px #1b6b45 inset;background:#eef6f1}
-.neu-sub{margin:0 0 10px;font-size:14px;color:#4C5B53}
-.neu-guia,.neu-mas{border:1px solid var(--line,#dfe3dd);border-radius:6px;background:var(--surface,#fff);padding:6px 12px;margin:0 0 10px;font-size:14px}
-.neu-guia summary,.neu-mas summary{cursor:pointer;font-weight:600;color:#1b6b45}.neu-guia p{margin:6px 0;text-align:justify}
-.neu-ref{font-size:12.5px;color:#6f7a74;margin:6px 0 0}
-.neu-blq{border:1px solid var(--line,#dfe3dd);border-radius:6px;background:var(--surface,#fff);padding:10px 14px;margin:0 0 10px}
-.neu-blq h3{margin:0 0 8px;font-size:16px;color:#14382a}.neu-blq h3 small{font-weight:400;color:#6f7a74;font-size:12.5px}
-#v-neu .campos{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px 12px;margin:0 0 6px}
-#v-neu .campo{margin:0}#v-neu .campo.ancho{grid-column:1/-1}#v-neu .campo textarea{min-height:70px}
-#v-neu .campo label{font-size:11.5px}#v-neu .pista{font-size:12.5px;margin:4px 0}#v-neu .aviso{margin:6px 0;font-size:13px}
-.neu-dos{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}@media (max-width:1000px){.neu-dos{grid-template-columns:1fr}}
-.neu-kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:0 0 10px}.neu-kpi>div{border:1px solid var(--line,#dfe3dd);border-radius:6px;background:var(--surface,#fff);padding:8px 12px;display:grid}
-.neu-kpi span{font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:#4C5B53}.neu-kpi b{font-size:22px}.neu-kpi small{font-size:12px;color:#6f7a74}.neu-kpi .av b{color:#8a6a1c}
-@media (max-width:900px){.neu-kpi{grid-template-columns:1fr 1fr}.neu-pasos{grid-template-columns:repeat(4,1fr);position:static}}
-.neu-req{list-style:none;margin:0;padding:0;display:grid;gap:5px}.neu-req button{width:100%;display:grid;grid-template-columns:1fr auto;text-align:left;gap:0 10px;border:1px solid var(--line,#dfe3dd);border-radius:6px;background:#fff;padding:6px 10px;cursor:pointer;font:inherit}
-.neu-req b{font-size:13.5px}.neu-req small{grid-column:1;font-size:12px;color:#6f7a74}.neu-req em{grid-row:1/3;grid-column:2;align-self:center;font-style:normal;font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px}
-.neu-req li.ok em{background:#e7f3ec;color:#1f6f4a}.neu-req li.falta em{background:#fbf6e6;color:#8a6a1c}.neu-req li.falta button{border-left:4px solid #b8902f}.neu-req li.ok button{border-left:4px solid #2f7d55}
-.neu-pie{display:flex;justify-content:space-between;gap:10px;margin:12px 0 4px}.neu-pie button{border:1px solid #1b6b45;background:#fff;color:#1b6b45;border-radius:6px;padding:8px 14px;font-weight:600;cursor:pointer}.neu-pie button:last-child{background:#1b6b45;color:#fff}
+.neu-p.act i{background:#14382a;border-color:#14382a;color:#fff;box-shadow:0 0 0 3px #e2efe7}.neu-p.act span{color:#14382a;font-weight:700}
+.neu-papel{background:#fff;border:1px solid #dfe3dd;border-radius:4px;box-shadow:0 1px 2px rgba(20,56,42,.06),0 8px 24px rgba(20,56,42,.06);padding:26px 34px 22px;font-family:'Times New Roman',Times,serif;color:#1d2a24;counter-reset:sec}
+.neu-membrete{display:grid;grid-template-columns:200px 1fr 300px;gap:18px;align-items:center;border-top:3px solid #14382a;border-bottom:1px solid #b8902f;padding:12px 0 14px;margin:0 0 16px}
+.neu-m-izq{display:grid;gap:2px;font-family:inherit}.neu-m-izq b{font-size:15px;letter-spacing:.04em;color:#14382a;text-transform:uppercase}.neu-m-izq span{font-size:13px;color:#4C5B53}
+.neu-m-cen{text-align:center}.neu-m-cen small{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#8a6a1c}.neu-m-cen h1{font-family:'Times New Roman',Times,serif;font-size:27px;font-weight:700;margin:4px 0 0;color:#14382a;line-height:1.15}
+.neu-m-der{border-collapse:collapse;width:100%;font-size:12.5px}.neu-m-der th,.neu-m-der td{border:1px solid #dfe3dd;padding:4px 8px;text-align:left;vertical-align:top}.neu-m-der th{background:#f5f7f4;font-weight:600;color:#4C5B53;width:44%;font-family:inherit}
+.neu-m-der .e-ok{color:#1f6f4a;font-weight:700}.neu-m-der .e-falta{color:#8a6a1c;font-weight:700}
+@media (max-width:1000px){.neu-membrete{grid-template-columns:1fr}.neu-m-cen{text-align:left}}
+.neu-sub{margin:0 0 14px;font-size:15px;color:#33433b;text-align:justify;line-height:1.5}
+.neu-guia,.neu-mas{border:0;border-left:3px solid #b8902f;background:#fbf8ef;border-radius:0 4px 4px 0;padding:7px 14px;margin:0 0 16px;font-size:14px}
+.neu-guia summary,.neu-mas summary{cursor:pointer;font-weight:700;color:#6b5418;font-style:italic}.neu-guia p{margin:6px 0;text-align:justify;line-height:1.5}
+.neu-ref{font-size:12.5px;color:#6f7a74;margin:6px 0 0;font-style:italic}
+.neu-blq{border:0;border-top:1px solid #e3e7e1;padding:14px 0 6px;margin:0}
+.neu-blq h3{margin:0 0 10px;font-family:'Times New Roman',Times,serif;font-size:18px;font-weight:700;color:#14382a}.neu-blq h3::before{counter-increment:sec;content:counter(sec) ". ";color:#b8902f}
+.neu-blq h3 small{font-weight:400;font-style:italic;color:#6f7a74;font-size:13.5px;margin-left:6px}
+#v-neu .neu-papel .campos{display:block;margin:0}
+#v-neu .neu-papel .campo{display:grid;grid-template-columns:270px 1fr;gap:4px 16px;align-items:start;padding:7px 0;border-bottom:1px dotted #d6dbd4;margin:0}
+#v-neu .neu-papel .campo label{font-family:'Times New Roman',Times,serif;font-size:14.5px;text-transform:none;letter-spacing:0;font-weight:700;color:#33433b;padding-top:6px}
+#v-neu .neu-papel .campo input,#v-neu .neu-papel .campo select{font-family:'Times New Roman',Times,serif;font-size:15px;height:34px;padding:4px 8px;border:1px solid #d6dbd4;border-radius:3px;background:#fcfdfc;width:100%;box-shadow:none}
+#v-neu .neu-papel .campo textarea{font-family:'Times New Roman',Times,serif;font-size:15px;line-height:1.45;min-height:64px;padding:6px 8px;border:1px solid #d6dbd4;border-radius:3px;background:#fcfdfc;text-align:justify}
+#v-neu .neu-papel .campo input:focus,#v-neu .neu-papel .campo textarea:focus,#v-neu .neu-papel .campo select:focus{outline:none;border-color:#1b6b45;background:#fff;box-shadow:0 0 0 2px #e2efe7}
+#v-neu .neu-papel .campo [data-accion="red-revisar"]{grid-column:2;justify-self:end;border:0;background:none;color:#1b6b45;font-size:12.5px;text-decoration:underline;padding:0;width:auto;cursor:pointer;font-family:inherit}
+#v-neu .neu-papel .campo>*:not(label):not([data-accion]){grid-column:2}
+@media (max-width:900px){#v-neu .neu-papel .campo{grid-template-columns:1fr}#v-neu .neu-papel .campo>*{grid-column:1!important}}
+#v-neu .neu-papel .pista{font-size:13px;font-style:italic;color:#5d6a63;margin:8px 0}#v-neu .neu-papel .aviso{margin:10px 0;font-size:14px;line-height:1.5}
+#v-neu .neu-papel .tg{font-family:'Times New Roman',Times,serif;font-size:14.5px}
+.neu-dos{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}@media (max-width:1000px){.neu-dos{grid-template-columns:1fr}}
+.neu-kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin:0 0 8px;border:1px solid #dfe3dd;border-radius:3px}.neu-kpi>div{padding:10px 14px;display:grid;border-left:1px solid #dfe3dd}.neu-kpi>div:first-child{border-left:0}
+.neu-kpi span{font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;color:#4C5B53}.neu-kpi b{font-size:24px;color:#14382a}.neu-kpi small{font-size:12.5px;color:#6f7a74;font-style:italic}.neu-kpi .av b{color:#8a6a1c}
+@media (max-width:900px){.neu-kpi{grid-template-columns:1fr 1fr}.neu-pasos{grid-template-columns:repeat(4,1fr);position:static}.neu-p::before{display:none}.neu-papel{padding:16px}}
+.neu-req{list-style:none;margin:0;padding:0}.neu-req li{border-bottom:1px dotted #d6dbd4}.neu-req button{width:100%;display:grid;grid-template-columns:1fr auto;text-align:left;gap:0 12px;border:0;background:none;padding:7px 2px;cursor:pointer;font:inherit}
+.neu-req button:hover{background:#f7faf8}.neu-req b{font-size:14.5px}.neu-req small{grid-column:1;font-size:12.5px;color:#6f7a74;font-style:italic}
+.neu-req em{grid-row:1/3;grid-column:2;align-self:center;font-style:normal;font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px;font-family:system-ui,sans-serif}
+.neu-req li.ok em{background:#e7f3ec;color:#1f6f4a}.neu-req li.falta em{background:#fbf6e6;color:#8a6a1c}
+.neu-jer{margin:0 0 6px 20px;padding:0;line-height:1.55;font-size:15px}.neu-jer li{margin:5px 0;text-align:justify}
+.neu-ficha{border:1px solid #dfe3dd;border-radius:3px;padding:6px 14px 8px;margin:0 0 12px;background:#fff}
+.neu-ficha-cab{display:flex;align-items:center;gap:10px;padding:4px 0;border-bottom:1px solid #b8902f;margin-bottom:2px}.neu-ficha-cab b{flex:1;font-size:15.5px;color:#14382a}
+.neu-crit{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;padding:8px 0 2px;font-size:14px}.neu-crit>span{font-weight:700;width:100%;color:#33433b}
+.neu-chk{display:inline-flex;gap:6px;align-items:center;cursor:pointer}.neu-chk input{width:auto;margin:0}
+.neu-pie{display:flex;justify-content:space-between;gap:10px;margin:14px 0 4px}.neu-pie button{border:1px solid #14382a;background:#fff;color:#14382a;border-radius:3px;padding:9px 16px;font-weight:600;cursor:pointer}.neu-pie button:last-child{background:#14382a;color:#fff}
+#v-neu button.neu-p{border:0!important;background:none!important;box-shadow:none!important;min-height:0!important;border-radius:0!important;padding:0 2px!important}
+#v-neu .neu-req button{border:0!important;background:none!important;box-shadow:none!important;border-radius:0!important}#v-neu .neu-req button:hover{background:#f7faf8!important}
+#v-neu .neu-pasos{background:linear-gradient(var(--bg,#f4f6f2),var(--bg,#f4f6f2))}
+.neu-membrete{grid-template-columns:190px minmax(0,1fr) 310px!important}.neu-membrete>*{min-width:0}#v-neu table.neu-m-der{width:100%!important;min-width:0!important;max-width:100%!important}#v-neu .neu-m-der th,#v-neu .neu-m-der td{white-space:normal!important;word-break:break-word}.neu-m-der{font-size:12px!important}.neu-m-der{table-layout:fixed}.neu-m-der td{overflow-wrap:anywhere}
+#v-neu .neu-papel .acciones button,#v-neu .neu-papel>section .mini{font-family:system-ui,sans-serif}
 .neu-et{background:none;border:0;padding:0;font:inherit;font-weight:700;color:#14382a;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .neu-jer{margin:0 0 6px 18px;padding:0;line-height:1.55}.neu-jer li{margin:4px 0}
 .neu-que .cuerpo p{margin:4px 0;text-align:justify}
@@ -32416,24 +32442,31 @@ function navNeuHTML(){
    clicable, guía plegada, campos en rejilla y pie con paso anterior y siguiente, para no bajar ni volver al menú. */
 function neuOrden(){ var L=[]; NT_PASOS.forEach(function(g){ g[1].forEach(function(x){ L.push(x); }); }); return L; }
 function neuEstados(){ var R={}; try{ neuRequisitos().forEach(function(r){ R[r.tab]=r.ok; }); }catch(e){} return R; }
+var NT_REF={ruta:'ISO 14068:2026, cláusulas 4 a 13',compromiso:'ISO 14068:2026, cláusula 6',objeto:'ISO 14068:2026, cláusula 7',huella:'ISO 14068:2026, cláusula 8 · ISO 14067 o ISO 14064-1',remociones:'ISO 14064-2:2019 · ISO 14068:2026, cláusula 10.2',
+ plan:'ISO 14068:2026, cláusula 9 y anexo D',reducciones:'ISO 14068:2026, cláusula 10',creditos:'ISO 14068:2026, cláusulas 11.2 y 11.3',balance:'ISO 14068:2026, cláusulas 8 y 11',verificacion:'ISO 14064-3 · ISO 14065 · ISO 14066 · ISO/IEC 17029',declaracion:'ISO 14068:2026, cláusula 13 · ISO 14021'};
+/* Presentación de documento controlado (14/12/2026, pedido de Joel Galeas: un programa de alto nivel debe verse elegante):
+   la línea de pasos va arriba; cada paso es una hoja con encabezado de control, secciones numeradas y campos en ficha. */
 function neuCab(tit,sub){
- var L=neuOrden(), R=neuEstados(), i=L.findIndex(function(x){ return x[0]===NT.tab; });
- var paso=L.map(function(x,k){ var e=R[x[0]], cl=(x[0]===NT.tab?'act ':'')+(e===true?'ok':(e===false?'falta':''));
+ var L=neuOrden(), R=neuEstados(), i=L.findIndex(function(x){ return x[0]===NT.tab; }), e=R[NT.tab];
+ var paso=L.map(function(x,k){ var es=R[x[0]], cl=(x[0]===NT.tab?'act ':'')+(es===true?'ok':(es===false?'falta':''));
   return '<button type="button" class="neu-p '+cl+'" '+(x[0]==='__ici'?'data-vista="ici"':'data-neutab="'+x[0]+'"')+' title="'+esc(x[1])+'"><i>'+(k+1)+'</i><span>'+esc(x[1])+'</span></button>'; }).join('');
- return '<div class="neu-top"><div class="neu-tit"><small>Neutralidad · ISO 14068:2026'+(i>=0?' · paso '+(i+1)+' de '+L.length:'')+'</small><h1>'+esc(tit)+'</h1></div>'+
-  '<span class="neu-dec '+(neuDeclarable()?'ok':'')+'">'+(neuDeclarable()?'Declaración habilitada':'Informe preparatorio')+'</span></div>'+
-  '<nav class="neu-pasos" aria-label="Pasos de la neutralidad">'+paso+'</nav>'+(sub?'<p class="neu-sub">'+sub+'</p>':''); }
+ var org=S.perfil.organizacion||(pryActual()||{}).empresa||'', est=e===true?'Completo':(e===false?'Pendiente':'Consulta');
+ return '<nav class="neu-pasos" aria-label="Pasos de la neutralidad">'+paso+'</nav><article class="neu-papel">'+
+  '<header class="neu-membrete"><div class="neu-m-izq"><b>Programa ARRAIGO</b><span>Gestión de la neutralidad de carbono</span>'+(org?'<span>'+esc(org)+'</span>':'')+'</div>'+
+  '<div class="neu-m-cen"><small>'+(i>=0?'Paso '+(i+1)+' de '+L.length:'Neutralidad de carbono')+'</small><h1>'+esc(tit)+'</h1></div>'+
+  '<table class="neu-m-der"><tbody><tr><th>Referencia</th><td>'+esc(NT_REF[NT.tab]||'ISO 14068:2026')+'</td></tr><tr><th>Estado del paso</th><td class="e-'+(e===true?'ok':(e===false?'falta':'n'))+'">'+est+'</td></tr><tr><th>Declaración</th><td class="e-'+(neuDeclarable()?'ok':'falta')+'">'+(neuDeclarable()?'Habilitada':'Informe preparatorio')+'</td></tr></tbody></table></header>'+
+  (sub?'<p class="neu-sub">'+sub+'</p>':''); }
 function neuPie(){ var L=neuOrden(), i=L.findIndex(function(x){ return x[0]===NT.tab; }); if(i<0)return '';
  var b=function(x,et){ return x?'<button type="button" '+(x[0]==='__ici'?'data-vista="ici"':'data-neutab="'+x[0]+'"')+'>'+et+': '+esc(x[1])+'</button>':'<span></span>'; };
  return '<div class="neu-pie">'+b(L[i-1],'Anterior')+b(L[i+1],'Siguiente')+'</div>'; }
 function neuTabla(cab,filas,num){ num=num||[]; return '<table class="tg"><thead><tr>'+cab.map(function(c,i){ return '<th'+(num.indexOf(i)>=0?' class="n"':'')+'>'+esc(c)+'</th>'; }).join('')+'</tr></thead><tbody>'+
  filas.map(function(f){ return '<tr>'+f.map(function(c,i){ return '<td'+(num.indexOf(i)>=0?' class="n"':'')+'>'+c+'</td>'; }).join('')+'</tr>'; }).join('')+'</tbody></table>'; }
 function neuTarjeta(t,sub,cuerpo){ return '<section class="neu-blq"><h3>'+esc(t)+(sub?' <small>'+esc(sub)+'</small>':'')+'</h3>'+cuerpo+'</section>'; }
-function neuQue(que,norma,pide){ return '<details class="neu-guia"><summary>Guía del paso: qué es y qué pide la norma</summary><p><b>Qué es.</b> '+que+'</p><p><b>Qué pide la norma.</b> '+pide+'</p><p class="neu-ref">'+esc(norma)+'</p></details>'; }
+function neuQue(que,norma,pide){ return '<details class="neu-guia"><summary>Nota orientativa: qué es este paso y qué pide la norma</summary><p><b>Qué es.</b> '+que+'</p><p><b>Qué pide la norma.</b> '+pide+'</p><p class="neu-ref">'+esc(norma)+'</p></details>'; }
 function vistaNeu(){
  if(!modoNeu())return '<p class="pista">Elija «Neutralidad · ISO 14068» en el selector «Estudio» de la barra superior.</p>';
  var t=NT.tab, f=({ruta:neuRuta,compromiso:neuCompromiso,objeto:neuObjeto,huella:neuVHuella,remociones:neuRemociones,plan:neuPlan,reducciones:neuReducciones,creditos:neuCreditos,balance:neuVBalance,verificacion:neuVerificacion,declaracion:neuDeclaracion})[t]||neuRuta;
- try{ return '<div class="neu-hoja">'+f()+neuPie()+'</div>'; }catch(e){ try{ console.error(e); }catch(e2){} return neuCab('Neutralidad de carbono','')+'<p class="aviso">Esta pantalla no se pudo mostrar: '+esc(String(e&&e.message||e))+'</p>'; } }
+ try{ return '<div class="neu-hoja">'+f()+'</article>'+neuPie()+'</div>'; }catch(e){ try{ console.error(e); }catch(e2){} return neuCab('Neutralidad de carbono','')+'<p class="aviso">Esta pantalla no se pudo mostrar: '+esc(String(e&&e.message||e))+'</p>'; } }
 function neuRuta(){
  var R=neuRequisitos(), nOk=R.filter(function(r){ return r.ok; }).length, B=neuBalance(), P=neuPeriodo(), fp=pryActual()||{};
  var h=neuCab('Ruta hacia la neutralidad','Neutralidad de carbono de '+esc(S.perfil.organizacion||fp.empresa||'la organización')+'. Pulse cualquier paso de la línea de arriba o un requisito pendiente para ir directo a completarlo.');
