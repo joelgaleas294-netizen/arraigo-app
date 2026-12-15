@@ -2202,6 +2202,22 @@ button.enlace{background:none;border:0;padding:0;font:inherit;color:inherit;text
 #v-ici [id^="ici-"]{scroll-margin-top:calc(var(--tb-alto,110px) + 16px)}#v-ici .ici-nav a.act{background:#e3f0e6;font-weight:700;color:#1a3f30}
 .inv-cad-k{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:10px}.inv-cad-k>div{flex:1 1 220px;border:1px solid #d7dfda;border-top:4px solid #1f5c46;border-radius:8px;padding:8px 12px;background:#fff}.inv-cad-k>div+div{border-top-color:#c9a227}.inv-cad-k span{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:#5f6b66}.inv-cad-k b{display:block;font-size:20px}.inv-cad-k small{color:#5f6b66}
 table.inv-cad-t{width:100%!important;display:table!important;table-layout:fixed}table.inv-cad-t td{overflow-wrap:anywhere;vertical-align:top}table.inv-cad-t select{width:100%;max-width:100%}
+.sgd-acc{white-space:normal}.sgd-acc .mini{margin:2px 4px 2px 0}.sgd-menu{display:inline-block;position:relative;margin-left:4px}.sgd-menu summary{cursor:pointer;list-style:none;display:inline-block;padding:3px 9px;border:1px solid #c9d3cd;border-radius:6px;font-size:13px;background:#fff}
+.sgd-menu>div{position:absolute;right:0;top:110%;z-index:30;background:#fff;border:1px solid #c9d3cd;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.12);padding:6px;min-width:250px;display:flex;flex-direction:column;gap:2px}
+.sgd-menu>div button,.sgd-menu>div label{all:unset;cursor:pointer;padding:7px 10px;border-radius:6px;font-size:13.5px;color:#1d2522;text-transform:none;letter-spacing:0;font-weight:400}.sgd-menu>div button:hover,.sgd-menu>div label:hover{background:#eef3f0}.sgd-menu .peligro-t{color:#a1281c}#v-sgd .sgd-menu>div>button,#v-sgd .sgd-menu>div>label{border:0!important;background:transparent!important;box-shadow:none!important;text-align:left!important;justify-content:flex-start!important;display:block;width:auto;min-height:0;font:inherit;font-size:13.5px}#v-sgd .sgd-menu>div>button:hover,#v-sgd .sgd-menu>div>label:hover{background:#eef3f0!important}#v-sgd .sgd-t td.sgd-acc{width:1%;min-width:210px}#v-sgd .sgd-acc .adj-acc{display:inline-flex;gap:4px;flex-wrap:wrap}
+.sgd-marca{display:inline-block;margin-top:3px;padding:1px 8px;border-radius:10px;background:#fbeee0;color:#7a4a12;font-size:12px}.sgd-marca.ok{background:#e4f1ea;color:#1f5c46}.sgd-file{cursor:pointer}.sgd-agregar{display:inline-block;margin-top:8px;padding:5px 12px;border:1px solid #1f5c46;border-radius:6px;color:#1f5c46;text-transform:none;letter-spacing:0}
+.sgd-edf{background:#f7f9f8;border:1px solid #dbe3de;border-radius:8px;padding:12px}.sgd-apl{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0;font-size:13.5px}.sgd-apl label{display:flex;gap:6px;align-items:center;text-transform:none;letter-spacing:0;font-weight:400}
+#conf-gate{position:fixed;inset:0;z-index:9000;background:#eef2f0;overflow:auto;padding:24px 12px}body.conf-bloq{overflow:hidden}
+.conf-gate-in{max-width:860px;margin:0 auto}.conf-aviso{background:#fff7e6;border:1px solid #e3c27a;border-left:5px solid #c9a227;border-radius:8px;padding:12px 14px;margin-bottom:12px;font-size:15px}
+.conf-tipos{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin:0 0 10px;font-size:14px}.conf-tipos label{white-space:nowrap;width:auto;flex:0 0 auto}.conf-tipos input{width:auto;margin:0}.conf-papel .iso-cab td{border:1px solid #000!important}.conf-papel .iso-cab{margin-bottom:4px}
+.conf-tipos label,.conf-acepta{text-transform:none;letter-spacing:0;font-weight:400;color:inherit;display:flex;gap:6px;align-items:center}.conf-campos label{text-transform:none;letter-spacing:0;font-weight:600;color:#33413b}.conf-papel{background:#fff;border:1px solid #d7dfda;border-radius:8px;padding:22px 26px;font-family:"Times New Roman",Times,serif;color:#111}
+.conf-tit{text-align:center;font-size:20px;margin:16px 0 2px}.conf-sub{text-align:center;color:#555;margin:0 0 12px}.conf-texto{max-height:44vh;overflow:auto;border:1px solid #e3e7e5;border-radius:6px;padding:8px 16px;background:#fcfcfb}
+.conf-texto h3{font-size:15px;margin:12px 0 4px}.conf-texto p{text-align:justify;margin:0 0 6px;font-size:15px;line-height:1.5}.conf-form h3{font-size:16px;margin:16px 0 8px}
+.conf-campos{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}.conf-campos label{display:flex;flex-direction:column;font-size:13px;gap:4px;font-family:system-ui,sans-serif}.conf-campos input{padding:7px 8px;font-size:15px}
+.conf-firma{margin-top:12px;font-family:system-ui,sans-serif;font-size:13px}.conf-firma canvas{display:block;width:100%;max-width:560px;height:auto;aspect-ratio:560/160;border:1px dashed #8a9a93;border-radius:6px;background:#fff;touch-action:none;margin:4px 0}
+.conf-acepta{display:flex;gap:8px;align-items:flex-start;margin:12px 0;font-family:system-ui,sans-serif;font-size:14px}.conf-err{color:#a1281c;font-family:system-ui,sans-serif}.conf-acc{display:flex;gap:10px;flex-wrap:wrap}
+.conf-estados{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:0 0 12px}.conf-est{background:#fff;border:1px solid #d7dfda;border-top:4px solid #c9a227;border-radius:8px;padding:8px 12px}.conf-est.ok{border-top-color:#1f5c46}.conf-est span{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:#5f6b66}.conf-est b{font-size:16px}
+.conf-botones{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}table.conf-t{width:100%;table-layout:fixed}table.conf-t td{vertical-align:top;overflow-wrap:anywhere}.conf-sello{font-family:monospace;font-size:12px}
 #v-ici .ici-cif{margin:12px 20px 0}#v-ici table.ici-cif-t{width:100%;table-layout:fixed;font-size:13.5px}#v-ici .ici-cif-t th:nth-child(1){width:22%}#v-ici .ici-cif-t th:nth-child(2){width:36%}#v-ici .ici-cif-t td{vertical-align:top;overflow-wrap:anywhere}#v-ici .ici-cif-t tr.cif-no td{background:#fdf0ee;color:#8a1f12}
 #v-ici .v3-mu{margin-top:8px;padding:8px 10px;border:1px dashed #c9d3cd;border-radius:8px;background:#fff}#v-ici .v3-mu-pob{margin:0 0 6px;font-size:13.5px}#v-ici table.v3-mu-t{width:100%;table-layout:fixed;font-size:13.5px}#v-ici .v3-mu-t th:nth-child(1){width:46%}#v-ici .v3-mu-t th:nth-child(2){width:18%}#v-ici .v3-mu-t input,#v-ici .v3-mu-t select{width:100%;box-sizing:border-box}#v-ici .v3-mu-t small{display:block;color:#5f6b66}#v-ici .v3-mu-res{margin:6px 0;font-size:13.5px}
 #v-ici .ici-foto{border-left:4px solid #b3261e}
@@ -3254,6 +3270,7 @@ try{ if(navigator.onLine!==false)document.getElementById('arranque').hidden=fals
    <section id="v-flu" hidden></section>
    <section id="v-fla" hidden></section>
    <section id="v-sgd" hidden></section>
+   <section id="v-conf" hidden></section>
    <section id="v-exc" hidden></section>
    <section id="v-sig" hidden></section>
    <section id="v-ici" hidden></section>
@@ -9108,7 +9125,7 @@ function repCFPPresentaciones(){
 }
 
 /* ====== navegación ====== */
-var VISTAS=['rsg','neu','bio','sgd','inv','invlim','invab','invcat','invsig','sigm','evo','fla','usu','rvm','calc','dsh','flu','exc','sig','ici','fot','ing','per','hcp','inf','portada','cap','cds','pre','asi','aju','map','rep','apr','org','pry','pai','bib','cfg','tal','fincas','pod','ins','ben','cal','ods','car','con','evi','arc','dia','res','mit','ver','aui','iai','vqr'];
+var VISTAS=['rsg','neu','bio','sgd','conf','inv','invlim','invab','invcat','invsig','sigm','evo','fla','usu','rvm','calc','dsh','flu','exc','sig','ici','fot','ing','per','hcp','inf','portada','cap','cds','pre','asi','aju','map','rep','apr','org','pry','pai','bib','cfg','tal','fincas','pod','ins','ben','cal','ods','car','con','evi','arc','dia','res','mit','ver','aui','iai','vqr'];
 var VISTA_HIST=[];
 /* Botón «Regresar» en la barra superior (13/12/2026, pedido de Joel Galeas): en toda pantalla que no es Inicio vuelve a la
    pantalla anterior; si no hay anterior, a Inicio. */
@@ -15786,11 +15803,14 @@ var SG_DOCS=[
  {cod:'JJG-ARR-POE-006',tipo:'poe',tit:'Descuentos de biomasa por intervención de los árboles de sombra',norma:'Protocolo del Programa ARRAIGO, apartado M5.3.3; ISO 14064-2:2019',ver:'2',fecha:'2026-12-14',aplica:['bio'],pdf:'sg/JJG-ARR-POE-006.pdf',docx:'sg/JJG-ARR-POE-006.docx'},
  {cod:'JJG-ARR-LST-001',tipo:'man',tit:'Listado de especies arbóreas por grupo funcional de la biomasa de sombra',norma:'Nombres cotejados en ICF, FAO, ESNACIFOR y OIMT, COHDEFOR, FHIA y Zamorano; densidad de la Global Wood Density Database v2',ver:'2',fecha:'2026-12-14',aplica:['bio'],pdf:'sg/JJG-ARR-LST-001.pdf',docx:'sg/JJG-ARR-LST-001.docx'},
  {cod:'JJG-ARR-POE-007',tipo:'poe',tit:'Selección del factor de emisión según el origen de la emisión y el nivel metodológico (Tier)',norma:'IPCC 2006 y Refinamiento 2019; ISO 14064-1:2018, cláusula 6; ISO 14067:2018, 6.3.5',ver:'1',fecha:'2026-12-10',aplica:['huella','inv'],pdf:'sg/JJG-ARR-POE-007.pdf',docx:'sg/JJG-ARR-POE-007.docx'},
- {cod:'JJG-ARR-POE-008',tipo:'poe',tit:'Identificación, clasificación y selección de las fuentes de emisión',norma:'ISO 14064-1:2018, cláusulas 5.1, 5.2, 5.2.4 y anexo B; ISO 14067:2018, 6.3.4',ver:'1',fecha:'2026-12-10',aplica:['huella','inv'],pdf:'sg/JJG-ARR-POE-008.pdf',docx:'sg/JJG-ARR-POE-008.docx'}
+ {cod:'JJG-ARR-POE-008',tipo:'poe',tit:'Identificación, clasificación y selección de las fuentes de emisión',norma:'ISO 14064-1:2018, cláusulas 5.1, 5.2, 5.2.4 y anexo B; ISO 14067:2018, 6.3.4',ver:'1',fecha:'2026-12-10',aplica:['huella','inv'],pdf:'sg/JJG-ARR-POE-008.pdf',docx:'sg/JJG-ARR-POE-008.docx'},
+ {cod:'JJG-ARR-MAN-001',tipo:'man',tit:'Manual de uso de la plataforma ARRAIGO',norma:'Uso de la plataforma en los estudios ISO 14067, ISO 14064-1, ISO 14064-2 e ISO 14068',ver:'1',fecha:'2026-12-10',aplica:['huella','inv','bio','neu'],pdf:'sg/JJG-ARR-MAN-001.pdf',docx:'sg/JJG-ARR-MAN-001.docx'},
+ {cod:'JJG-ARR-FOR-001',tipo:'for',tit:'Acuerdo de confidencialidad y uso de datos',norma:'Se firma dentro de ARRAIGO, en «Confidencialidad de los datos»',ver:'1',fecha:'2026-12-10',aplica:['huella','inv','bio','neu'],pdf:'sg/JJG-ARR-FOR-001.pdf',docx:'sg/JJG-ARR-FOR-001.docx'}
 ];
 /* Clases de documento del Sistema de Gestión (14/12/2026): procedimientos, manuales y documentos vinculantes */
 var SG_TIPOS=[['poe','Procedimientos operativos estándar (POE)','Cómo se hace cada tarea del programa, paso a paso, con responsables y registros.'],
  ['man','Manuales','Guías de uso de la plataforma y del trabajo de campo.'],
+ ['for','Formatos','Formatos controlados del programa que se llenan o se firman, dentro de la plataforma o en papel.'],
  ['vin','Documentos vinculantes','Normas, directrices y protocolos que el estudio está obligado a seguir. Se citan como referencia; el texto de las normas ISO no se distribuye.']];
 /* Referencias vinculantes por tipo de estudio. Solo la cita: el texto de las normas pertenece a sus editores. */
 var SG_VINCULANTES=[
@@ -15810,7 +15830,8 @@ function sgTipoEstudio(){ try{ if(esEstudioBio())return 'bio'; if(modoInv())retu
 /* Sustentos metodológicos del estudio: los del programa y los que el usuario cargue en la carpeta 10 */
 function sgSustentos(tipo){
  tipo=tipo||sgTipoEstudio();
- var o=SG_DOCS.filter(function(d){ return d.aplica.indexOf(tipo)>=0; }).map(function(d){ return {cod:d.cod,tit:d.tit,norma:d.norma,ver:d.ver,fecha:d.fecha,origen:'programa'}; });
+ var RP={}; try{ RP=sgRetPry(); }catch(e){}
+ var o=sgDocsVig().filter(function(d){ return d.aplica.indexOf(tipo)>=0&&!RP[d.cod]&&!sgSustitutoPry(d.cod); }).map(function(d){ return {cod:d.cod,tit:d.tit,norma:d.norma,ver:d.ver,fecha:d.fecha,origen:'programa'}; });
  try{ arcDocs().filter(function(d){ return String(d.carpeta)==='10'&&d.estado!=='sustituido'&&arcDelEstudio(d); }).forEach(function(d){ o.push({cod:d.referencia||'',tit:d.nombre||'Documento',norma:'',ver:'',fecha:d.fecha||'',origen:'proyecto'}); }); }catch(e){}
  return o;
 }
@@ -15819,25 +15840,319 @@ function sgSeccionRep(tipo){
  return '<h2 class="rep-h2">Sustentos metodológicos · Archivos del Sistema de Gestión</h2>'+tabla(['Código','Documento','Norma que desarrolla','Versión y fecha'],L.map(function(x){ return [x.cod||'—',x.tit,x.norma||'—',(x.ver?('v'+x.ver+' · '):'')+(x.fecha||'')]; }))+
   '<p class="rep-p">Estos documentos describen cómo se hace el cálculo de este estudio y se conservan en la carpeta 10 «Archivos del Sistema de Gestión» del Archivo de evidencias.</p>';
 }
+/* ====== Confidencialidad de los datos · JJG-ARR-FOR-001 (15/12/2026, pedido de Joel Galeas) ======
+   Cada persona con acceso a un estudio firma el acuerdo dentro de ARRAIGO antes de consultar sus datos; también la
+   organización cliente, por medio de su representante, y los verificadores externos. La firma la arma el servidor de
+   Origen con la identidad de la sesión, su propia hora y un sello SHA-256 (op «firmarConf»): nadie firma por otro ni
+   cambia la fecha, y una firma no se modifica ni se borra. Si el acuerdo cambia de versión, todos firman de nuevo. */
+var CONF_VER='1', CONF_COD='JJG-ARR-FOR-001', CONF_VIG='2026-12-10';
+var CONF={pry:null,cargando:false,cargado:false,firmas:[],yo:null,error:'',tipo:'',trazo:false};
+var CONF_TIPOS={usuario:'Usuario del estudio',organizacion:'Representante de la organización',verificador:'Verificador externo'};
+function confTexto(tipo){
+ var parte={usuario:'la persona usuaria que firma este acuerdo («la persona firmante»), con acceso al estudio por medio de su cuenta personal',
+  organizacion:'la organización titular de los datos del estudio, por medio de su representante, que firma este acuerdo en su nombre («la organización»)',
+  verificador:'el organismo verificador o validador y la persona de su equipo que firma este acuerdo («el verificador»)'}[tipo]||'';
+ var S_=[
+  {t:'1. Partes y objeto',p:['Este acuerdo lo celebran JJ Global, como operador del Programa ARRAIGO y de su plataforma, y '+parte+'. Su objeto es proteger la información de los estudios de gases de efecto invernadero que se trabajan en ARRAIGO y fijar las condiciones para conocerla, usarla y conservarla.']},
+  {t:'2. Información confidencial',p:['Es confidencial toda la información del estudio a la que se accede por medio de la plataforma o con motivo de ella: datos de producción, compras, ventas y exportaciones; facturas, comprobantes y documentos del archivo de evidencias; datos de las fincas, de sus productores y de su ubicación, incluidas las coordenadas y los polígonos; mediciones de campo; cálculos, resultados, informes en borrador y aprobados; credenciales de acceso; y cualquier dato personal de productores, trabajadores o contactos.','No es confidencial la información que ya era pública sin culpa de quien la recibe, la que se recibió legítimamente de un tercero sin obligación de reserva, ni la que la organización titular autorice por escrito a divulgar.']},
+  {t:'3. Uso permitido',p:['La información se usa solo para los fines del estudio y del programa: capturar y revisar datos, calcular, preparar informes, verificar y dar seguimiento. No se usa para fines comerciales propios ni de terceros, ni para elaborar perfiles de las personas cuyos datos aparecen en el estudio.']},
+  {t:'4. Obligaciones',p:['Quien firma se obliga a no divulgar, copiar, publicar ni entregar la información a terceros sin autorización escrita; a no descargar ni conservar copias fuera de la plataforma más allá de lo que su función requiera; a no compartir su usuario ni su contraseña; a proteger el equipo desde el que entra y cerrar la sesión al terminar; a tratar los datos personales con la mínima extensión necesaria; y a avisar a JJ Global, a más tardar dentro de las veinticuatro horas siguientes, de cualquier acceso indebido, pérdida o divulgación que conozca.']},
+  {t:'5. Excepción legal',p:['Si una autoridad competente exige la información por mandato legal, quien la recibió lo comunicará de inmediato a la organización titular y a JJ Global, salvo prohibición legal, y entregará solo lo estrictamente requerido.']},
+  {t:'6. Titularidad de los datos',p:['Los datos del estudio pertenecen a la organización que los aporta. JJ Global los custodia y los trata como encargado para prestar el servicio del programa. Las metodologías, los procedimientos y la plataforma son de JJ Global.']},
+  {t:'7. Vigencia',p:['El acuerdo rige desde su firma, mientras exista acceso al estudio y durante cinco años después de que ese acceso termine. Al terminar el acceso, quien firma devuelve o destruye las copias que conserve, salvo las que la ley le obligue a mantener.']},
+  {t:'8. Incumplimiento',p:['El incumplimiento permite a JJ Global retirar el acceso de inmediato y comunicarlo a la organización titular, sin perjuicio de las acciones legales que correspondan por los daños causados.']},
+  {t:'9. Firma electrónica',p:['El acuerdo se firma dentro de ARRAIGO. La plataforma registra la cuenta que firma, su nombre, la fecha y la hora del servidor, la dirección desde la que se firma, la firma dibujada o el número de identidad y la huella del texto aceptado, y sella el conjunto con un código de verificación. Ese registro tiene el mismo valor que la firma en papel entre las partes.']}];
+ if(tipo==='organizacion')S_.splice(6,0,{t:'6 bis. Compromiso de la organización',p:['La organización autoriza a JJ Global a tratar los datos del estudio para prestar el servicio del programa, se compromete a que las personas que designe para usar la plataforma firmen este acuerdo antes de acceder y a informar a JJ Global, sin demora, de las personas cuyo acceso deba retirarse.']});
+ if(tipo==='verificador')S_.splice(6,0,{t:'6 bis. Independencia del verificador',p:['El verificador usa la información solo para planificar y realizar la validación o la verificación y para sustentar su opinión, conforme a ISO 14064-3, ISO 14065 e ISO/IEC 17029. Las obligaciones de este acuerdo se suman a las de confidencialidad de su propio organismo.']});
+ return S_;
+}
+function confTextoPlano(tipo){ return 'ACUERDO DE CONFIDENCIALIDAD Y USO DE DATOS · '+CONF_COD+' · versión '+CONF_VER+' · '+CONF_TIPOS[tipo]+'\n'+confTexto(tipo).map(function(s){ return s.t+'\n'+s.p.join('\n'); }).join('\n'); }
+async function confSha(tipo){ var b=new TextEncoder().encode(confTextoPlano(tipo)), h=await crypto.subtle.digest('SHA-256',b); return Array.prototype.map.call(new Uint8Array(h),function(x){ return ('0'+x.toString(16)).slice(-2); }).join(''); }
+function confAplica(){ return !!(db&&db.central&&PRY&&/^pry-[a-z0-9-]{3,40}$/.test(PRY)); }
+async function confCargar(){
+ if(!confAplica()||CONF.cargando)return; CONF.cargando=true; var pry=PRY;
+ try{ var d=await llamarDb({op:'confidencialidad',pry:pry}); if(pry!==PRY)return;
+  CONF.firmas=Array.isArray(d.firmas)?d.firmas:[]; CONF.yo=d.yo||null; CONF.pry=pry; CONF.cargado=true; CONF.error='';
+  try{ if(confMia())localStorage.setItem('arraigo-conf-'+pry+'-'+CONF.yo.uid,CONF_VER); }catch(e){} }
+ catch(e){ CONF.error=(e&&e.message)||'sin conexión'; CONF.pry=pry; CONF.cargado=false; }
+ finally{ CONF.cargando=false; try{ confGate(); if(vista==='conf')pintar(); }catch(e){} }
+}
+function confDe(uid,tipo){ return CONF.firmas.filter(function(f){ return f.uid===uid&&f.version===CONF_VER&&(!tipo||f.tipo===tipo); })[0]||null; }
+function confMia(){ return CONF.yo?confDe(CONF.yo.uid):null; }
+/* Bloquea solo cuando el servidor respondió y la cuenta no ha firmado la versión vigente: sin conexión no se bloquea
+   (el técnico en el campo sigue trabajando) y queda el aviso para firmar al volver la conexión */
+function confBloquea(){ return confAplica()&&CONF.cargado&&CONF.pry===PRY&&!!CONF.yo&&!confMia(); }
+function confTipoPorDefecto(){ return (SES&&SES.rol==='auditor')||(CONF.yo&&/auditor|verific/i.test(String(CONF.yo.rol||'')))?'verificador':'usuario'; }
+function confFormHTML(tipo,donde){
+ var yo=CONF.yo||{}, T=confTexto(tipo), org=tipo==='usuario'?'':((pryActual()&&pryActual().empresa)||'');
+ return '<div class="conf-papel"><style>'+isoCSS().replace(/@page\{[\s\S]*$/,'')+'</style>'+isoCabHTML({titulo:'Acuerdo de confidencialidad y uso de datos',codigo:CONF_COD,version:'0'+CONF_VER,vigencia:fechaDMA(CONF_VIG)})+
+  '<h2 class="conf-tit">Acuerdo de confidencialidad y uso de datos</h2><p class="conf-sub">'+esc(CONF_TIPOS[tipo])+' · estudio '+esc((pryActual()&&(pryActual().codigo+' · '+(pryActual().empresa||'')))||PRY||'')+'</p>'+
+  '<div class="conf-texto">'+T.map(function(s){ return '<h3>'+esc(s.t)+'</h3>'+s.p.map(function(p){ return '<p>'+esc(p)+'</p>'; }).join(''); }).join('')+'</div>'+
+  '<div class="conf-form" data-confform="'+tipo+'"><h3>Datos de quien firma</h3><div class="conf-campos">'+
+  '<label>Nombre completo<input type="text" data-cf="nombre" value="'+esc(yo.nombre||'')+'" maxlength="120"></label>'+
+  '<label>Número de identidad o pasaporte<input type="text" data-cf="identidad" maxlength="40"></label>'+
+  '<label>Cargo<input type="text" data-cf="cargo" maxlength="120"'+(tipo==='organizacion'?' placeholder="Gerente general, representante legal"':'')+'></label>'+
+  '<label>'+(tipo==='verificador'?'Organismo verificador':'Organización')+'<input type="text" data-cf="organizacion" value="'+esc(org)+'" maxlength="160"></label>'+
+  '<label>Lugar<input type="text" data-cf="lugar" maxlength="120" placeholder="Ciudad y país"></label></div>'+
+  '<div class="conf-firma"><span>Firma (dibújela con el dedo o el ratón)</span><canvas width="560" height="160" data-confcanvas="1" aria-label="Espacio para firmar"></canvas><button type="button" class="mini" data-confact="borrar">Borrar la firma</button></div>'+
+  '<label class="conf-acepta"><input type="checkbox" data-cf="acepta"> Leí el acuerdo completo y lo acepto. Entiendo que la firma electrónica registra mi cuenta, la fecha y la hora del servidor y la huella del texto aceptado.</label>'+
+  '<p class="conf-err" data-conferr hidden></p>'+
+  '<div class="conf-acc"><button type="button" class="primario" data-confact="firmar" data-tipo="'+tipo+'">Firmar el acuerdo</button>'+(donde==='gate'?'<button type="button" class="mini" data-confact="salir">Cerrar sesión</button>':'<button type="button" class="mini" data-confact="cancelar">Cancelar</button>')+'</div></div></div>';
+}
+function confGate(){
+ var g=document.getElementById('conf-gate');
+ if(!confBloquea()){ if(g){ g.remove(); document.body.classList.remove('conf-bloq'); } return; }
+ if(g)return;
+ g=document.createElement('div'); g.id='conf-gate'; g.setAttribute('role','dialog'); g.setAttribute('aria-modal','true');
+ var t=confTipoPorDefecto();
+ g.innerHTML='<div class="conf-gate-in"><div class="conf-aviso"><b>Antes de consultar los datos de este estudio debe firmar el acuerdo de confidencialidad.</b> Es un requisito del programa para toda persona con acceso. Mientras no lo firme, la información del estudio permanece oculta en esta pantalla.</div>'+
+  '<div class="conf-tipos">Firmo como: '+['usuario','verificador'].map(function(k){ return '<label><input type="radio" name="conf-tipo" data-conftipo="'+k+'"'+(k===t?' checked':'')+'> '+esc(CONF_TIPOS[k])+'</label>'; }).join(' ')+'</div>'+
+  '<div data-confcuerpo>'+confFormHTML(t,'gate')+'</div></div>';
+ document.body.appendChild(g); document.body.classList.add('conf-bloq'); confCanvasPrep(g);
+}
+function confCanvasPrep(raiz){
+ var c=raiz.querySelector('canvas[data-confcanvas]'); if(!c||c._ok)return; c._ok=true; CONF.trazo=false;
+ var x=c.getContext('2d'), d=false; x.lineWidth=2.4; x.lineCap='round'; x.lineJoin='round'; x.strokeStyle='#0b2a4a';
+ var p=function(e){ var r=c.getBoundingClientRect(); return [(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height]; };
+ c.addEventListener('pointerdown',function(e){ d=true; var q=p(e); x.beginPath(); x.moveTo(q[0],q[1]); try{ c.setPointerCapture(e.pointerId); }catch(_){ } e.preventDefault(); });
+ c.addEventListener('pointermove',function(e){ if(!d)return; var q=p(e); x.lineTo(q[0],q[1]); x.stroke(); CONF.trazo=true; e.preventDefault(); });
+ ['pointerup','pointerleave','pointercancel'].forEach(function(ev){ c.addEventListener(ev,function(){ d=false; }); });
+}
+async function confFirmar(btn){
+ var f=btn.closest('[data-confform]'), tipo=btn.dataset.tipo||'usuario', err=f.querySelector('[data-conferr]');
+ var v=function(k){ var i=f.querySelector('[data-cf="'+k+'"]'); return i?(i.type==='checkbox'?i.checked:String(i.value||'').trim()):''; };
+ var c=f.querySelector('canvas[data-confcanvas]'), trazo='';
+ if(c&&CONF.trazo){ var cc=document.createElement('canvas'); cc.width=420; cc.height=120; cc.getContext('2d').drawImage(c,0,0,420,120); trazo=cc.toDataURL('image/png'); }
+ var datos={nombre:v('nombre'),identidad:v('identidad'),cargo:v('cargo'),organizacion:v('organizacion'),lugar:v('lugar'),acepta:v('acepta')===true};
+ var falta=!datos.acepta?'Marque que leyó y acepta el acuerdo.':(!datos.nombre?'Escriba su nombre completo.':(!trazo&&!datos.identidad?'Dibuje su firma o escriba su número de identidad.':(tipo==='organizacion'&&(!datos.organizacion||!datos.cargo)?'Escriba la organización y el cargo de quien la representa.':(tipo==='verificador'&&!datos.organizacion?'Escriba el organismo verificador.':''))));
+ if(falta){ err.textContent=falta; err.hidden=false; return; }
+ btn.disabled=true; err.hidden=true;
+ try{ var d=await llamarDb({op:'firmarConf',firma:{pry:PRY,tipo:tipo,version:CONF_VER,textoSha256:await confSha(tipo),trazo:trazo,datos:datos}});
+  if(d.firma)CONF.firmas.push(d.firma);
+  try{ localStorage.setItem('arraigo-conf-'+PRY+'-'+(CONF.yo&&CONF.yo.uid),CONF_VER); }catch(e){}
+  anotar('dato','Confidencialidad · acuerdo firmado',CONF_TIPOS[tipo],datos.nombre,'versión '+CONF_VER+(d.firma&&d.firma.sello?(' · sello '+String(d.firma.sello).slice(0,12)):''));
+  CONF.tipo=''; confGate(); pintar(); msg('Acuerdo de confidencialidad firmado');
+ }catch(e){ btn.disabled=false; err.textContent=(e&&e.message)||'No se pudo firmar. Revise la conexión e intente de nuevo.'; err.hidden=false; if(/Ya firmó/.test(err.textContent)){ confCargar(); } }
+}
+function confConstancia(sello){
+ var f=CONF.firmas.filter(function(x){ return x.sello===sello; })[0]; if(!f)return;
+ var P=pryActual()||{}, T=confTexto(f.tipo);
+ var h='<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>'+CONF_COD+' · '+esc(f.nombre||'')+'</title><style>'+iciCssDoc()+isoCSS()+'.firma img{max-width:260px;border-bottom:1px solid #000}.sello{font-family:monospace;font-size:9pt;word-break:break-all}</style></head><body>'+
+  '<div class="barra no-imprimir" style="display:flex;gap:8px;padding:8px;background:#f2f4f3"><b style="flex:1">'+CONF_COD+' · acuerdo firmado</b><button onclick="window.print()">Imprimir o guardar en PDF</button></div><main>'+
+  isoCabHTML({titulo:'Acuerdo de confidencialidad y uso de datos',codigo:CONF_COD,version:'0'+f.version,vigencia:fechaDMA(CONF_VIG)})+
+  '<h1 style="text-align:center">Acuerdo de confidencialidad y uso de datos</h1><p style="text-align:center">'+esc(CONF_TIPOS[f.tipo]||'')+' · estudio '+esc((P.codigo||'')+(P.empresa?(' · '+P.empresa):''))+'</p>'+
+  T.map(function(s){ return '<h3>'+esc(s.t)+'</h3>'+s.p.map(function(p){ return '<p>'+esc(p)+'</p>'; }).join(''); }).join('')+
+  '<h3>Firma</h3><table class="ficha"><tbody><tr><th>Nombre</th><td>'+esc(f.nombre||'')+'</td><th>Identidad</th><td>'+esc(f.identidad||'—')+'</td></tr>'+
+  '<tr><th>Cargo</th><td>'+esc(f.cargo||'—')+'</td><th>Organización</th><td>'+esc(f.organizacion||'—')+'</td></tr>'+
+  '<tr><th>Lugar</th><td>'+esc(f.lugar||'—')+'</td><th>Fecha y hora del servidor</th><td>'+esc(String(f.fecha||'').replace('T',' ').slice(0,19))+' UTC</td></tr>'+
+  '<tr><th>Cuenta de ARRAIGO</th><td>'+esc(f.cuenta||'')+(f.email?(' · '+esc(f.email)):'')+'</td><th>Dirección</th><td>'+esc(f.ip||'—')+'</td></tr></tbody></table>'+
+  (f.trazo?'<p class="firma"><img src="'+esc(f.trazo)+'" alt="Firma"><br>'+esc(f.nombre||'')+'</p>':'<p class="firma">Firmado electrónicamente con el número de identidad '+esc(f.identidad||'')+'.</p>')+
+  '<p class="sello"><b>Huella del texto aceptado (SHA-256):</b> '+esc(f.textoSha256||'')+'<br><b>Código de verificación:</b> '+esc(f.sello||'')+'</p>'+
+  isoPieHTML('Constancia emitida por ARRAIGO el '+esc(fechaDMA(hoy()))+'.')+'</main></body></html>';
+ var w=window.open('','_blank'); if(!w){ msg('El navegador bloqueó la ventana: permita las ventanas emergentes'); return; }
+ w.document.open(); w.document.write(h); w.document.close();
+}
+function vistaConfidencialidad(){
+ var h='<div class="sgd-cab"><h2>Confidencialidad de los datos</h2><p class="vista-sub">Acuerdo de confidencialidad y uso de datos '+CONF_COD+', versión '+CONF_VER+'. Lo firman dentro de ARRAIGO todas las personas con acceso al estudio, la organización por medio de su representante y los verificadores externos.</p></div>';
+ if(!confAplica())return h+'<div class="tarjeta"><div class="cuerpo"><p class="m26-vacio">Abra un estudio conectado a la base central para ver y firmar el acuerdo.</p></div></div>';
+ if(!CONF.cargado)return h+'<div class="tarjeta"><div class="cuerpo"><p class="m26-vacio">'+(CONF.error?('No se pudieron leer las firmas: '+esc(CONF.error)+'. <button type="button" class="mini" data-confact="recargar">Intentar de nuevo</button>'):'Leyendo las firmas del estudio…')+'</p></div></div>';
+ var mia=confMia(), org=CONF.firmas.filter(function(f){ return f.tipo==='organizacion'&&f.version===CONF_VER; }), ver=CONF.firmas.filter(function(f){ return f.tipo==='verificador'&&f.version===CONF_VER; });
+ var est=function(ok,t,s){ return '<div class="conf-est'+(ok?' ok':'')+'"><span>'+esc(t)+'</span><b>'+s+'</b></div>'; };
+ h+='<div class="conf-estados">'+est(!!mia,'Mi firma',mia?('Firmado el '+esc(fechaDMA(mia.fecha))):'Pendiente')+est(org.length>0,'Organización',org.length?('Firmado por '+esc(org[0].nombre)):'Pendiente')+est(ver.length>0,'Verificadores externos',ver.length?plural(ver.length,'firma','firmas'):'Ninguno todavía')+est(true,'Firmas del estudio',String(CONF.firmas.filter(function(f){ return f.version===CONF_VER; }).length))+'</div>';
+ if(CONF.tipo)return h+'<div class="tarjeta"><div class="cuerpo">'+confFormHTML(CONF.tipo,'vista')+'</div></div>';
+ h+='<div class="conf-botones">'+(mia&&mia.tipo!=='organizacion'&&!confDe(CONF.yo.uid,'organizacion')?'<button type="button" class="mini" data-confact="nueva" data-tipo="organizacion">Firmar como representante de la organización</button>':'')+
+  (!confDe(CONF.yo.uid,'verificador')?'<button type="button" class="mini" data-confact="nueva" data-tipo="verificador">Firmar como verificador externo</button>':'')+
+  '<a class="mini" href="'+esc(sgUrl('sg/'+CONF_COD+'.pdf'))+'" target="_blank" rel="noopener">Formato en blanco (PDF)</a> <a class="mini" href="'+esc(sgUrl('sg/'+CONF_COD+'.docx'))+'" download>Formato en Word</a></div>';
+ var L=CONF.firmas.slice().sort(function(a,b){ return String(b.fecha).localeCompare(String(a.fecha)); });
+ h+='<div class="tarjeta"><h3>Registro de firmas</h3><div class="cuerpo">'+(L.length?'<table class="tg conf-t"><thead><tr><th>Firmante</th><th>Calidad</th><th>Organización y cargo</th><th>Fecha y hora</th><th>Código de verificación</th><th></th></tr></thead><tbody>'+
+  L.map(function(f){ return '<tr'+(f.version===CONF_VER?'':' class="sgd-otro"')+'><td><b>'+esc(f.nombre||'')+'</b><br><small>'+esc(f.cuenta||'')+'</small></td><td>'+esc(CONF_TIPOS[f.tipo]||f.tipo)+(f.version!==CONF_VER?'<br><small>versión anterior '+esc(f.version)+'</small>':'')+'</td><td>'+esc([f.organizacion,f.cargo].filter(Boolean).join(' · ')||'—')+'</td><td>'+esc(fechaDMA(f.fecha))+' '+esc(String(f.fecha||'').slice(11,16))+' UTC</td><td class="conf-sello">'+esc(String(f.sello||'').slice(0,16))+'</td><td><button type="button" class="mini" data-confact="constancia" data-sello="'+esc(f.sello||'')+'">Ver constancia</button></td></tr>'; }).join('')+
+  '</tbody></table>':'<p class="m26-vacio">Todavía no hay firmas en este estudio.</p>')+'<p class="pista">Cada firma la registra el servidor con la cuenta, la fecha y la hora, y la sella con un código de verificación. Una firma no se puede cambiar ni borrar: si el acuerdo cambia de versión, se firma de nuevo.</p></div></div>';
+ h+='<details class="tarjeta conf-ver"><summary>Leer el texto del acuerdo</summary><div class="cuerpo">'+confTexto('usuario').map(function(s){ return '<h4>'+esc(s.t)+'</h4>'+s.p.map(function(p){ return '<p>'+esc(p)+'</p>'; }).join(''); }).join('')+'</div></details>';
+ return h;
+}
+setInterval(function(){ try{ if(confAplica()&&!CONF.cargando&&(CONF.pry!==PRY||(!CONF.cargado&&Date.now()-(CONF.t||0)>60000))){ CONF.t=Date.now(); confCargar(); } }catch(e){} },1500);
+document.addEventListener('click',function(ev){ var b=ev.target.closest&&ev.target.closest('[data-confact]'); if(!b)return; var a=b.dataset.confact;
+ if(a==='firmar'){ confFirmar(b); return; }
+ if(a==='borrar'){ var c=b.closest('.conf-firma').querySelector('canvas'); c.getContext('2d').clearRect(0,0,c.width,c.height); CONF.trazo=false; return; }
+ if(a==='salir'){ try{ cerrarSesion(); }catch(e){ location.reload(); } return; }
+ if(a==='nueva'){ CONF.tipo=b.dataset.tipo; pintar(); setTimeout(function(){ var v=document.getElementById('v-conf'); if(v)confCanvasPrep(v); },50); return; }
+ if(a==='cancelar'){ CONF.tipo=''; pintar(); return; }
+ if(a==='constancia'){ confConstancia(b.dataset.sello); return; }
+ if(a==='recargar'){ CONF.cargado=false; confCargar(); return; }
+});
+document.addEventListener('change',function(ev){ var t=ev.target; if(!t||!t.dataset||!t.dataset.conftipo)return; var g=document.getElementById('conf-gate'); if(!g)return;
+ g.querySelector('[data-confcuerpo]').innerHTML=confFormHTML(t.dataset.conftipo,'gate'); confCanvasPrep(g); });
+/* ====== Gestión de los archivos del Sistema de gestión (15/12/2026, pedido de Joel Galeas) ======
+   Dos niveles. Programa: JJ Global edita los datos, reemplaza el PDF o el Word, retira, restablece o agrega POE, manuales
+   y formatos, y el cambio vale para todos los proyectos (documento sistema/sgdocs y archivos en el espacio del programa
+   del almacén de originales; el servidor solo deja escribir a JJ Global). Proyecto: quien edita el estudio sustituye un
+   documento del programa por su propia versión o lo retira solo para ese proyecto, y agrega, cambia, reemplaza o elimina
+   sus documentos propios (carpeta 10 del Archivo de evidencias). Todo queda en la bitácora. */
+var SGP={cargado:false,cargando:false,dato:{docs:{},nuevos:[]},edit:'',nuevo:false,sub:''};
+var PRY_PROGRAMA='pry-programa-sg';
+function sgEsJJ(){ return !!(CENTRAL&&CENTRAL.superadmin&&db&&db.central&&modo==='edicion'); }
+async function sgProgCargar(){
+ if(SGP.cargando)return; SGP.cargando=true;
+ try{ var c=JSON.parse(localStorage.getItem('arraigo-sgdocs')||'null'); if(c&&c.docs)SGP.dato=c; }catch(e){}
+ try{ if(db){ var d=await db.doc('sistema/sgdocs').get(); if(d&&d.exists&&d.data&&d.data.docs){ SGP.dato={docs:d.data.docs||{},nuevos:d.data.nuevos||[]}; try{ localStorage.setItem('arraigo-sgdocs',JSON.stringify(SGP.dato)); }catch(e){} } } }catch(e){}
+ SGP.cargado=true; SGP.cargando=false; if(vista==='sgd')pintar();
+}
+async function sgProgGuardar(que,cod,antes,despues){
+ if(!sgEsJJ()){ msg('Solo JJ Global cambia los documentos del programa'); return false; }
+ try{ await db.doc('sistema/sgdocs').set({docs:SGP.dato.docs,nuevos:SGP.dato.nuevos,actualizado:new Date().toISOString(),por:quienEdita()}); }
+ catch(e){ msg('No se pudo guardar el cambio del programa: '+((e&&e.message)||'sin conexión')); return false; }
+ try{ localStorage.setItem('arraigo-sgdocs',JSON.stringify(SGP.dato)); }catch(e){}
+ anotar('dato','Sistema de gestión del programa · '+que+' · '+cod,antes||'',despues||'','vale para todos los proyectos');
+ return true;
+}
+function sgHist(o,que){ o.hist=(o.hist||[]).concat([{fecha:new Date().toISOString(),quien:quienEdita(),que:que}]).slice(-40); }
+/* Lista vigente del programa: la de la plataforma con los cambios de JJ Global y los documentos que agregó */
+function sgDocsVig(incluirRetirados){
+ var O=(SGP.dato&&SGP.dato.docs)||{}, out=[];
+ SG_DOCS.concat((SGP.dato&&SGP.dato.nuevos)||[]).forEach(function(d0){ var o=O[d0.cod]||{}, d=Object.assign({},d0);
+  ['tit','ver','fecha','norma'].forEach(function(k){ if(o[k])d[k]=o[k]; }); if(Array.isArray(o.aplica)&&o.aplica.length)d.aplica=o.aplica;
+  if(o.pdf)d.pdfSrv=o.pdf; if(o.docx)d.docxSrv=o.docx; d.retiradoProg=o.retirado||null; d.nuevo=!SG_DOCS.some(function(x){ return x.cod===d0.cod; });
+  if(!d.retiradoProg||incluirRetirados)out.push(d); });
+ return out;
+}
+function sgRetPry(){ var A=arcEstado(); A.sgRetirados=A.sgRetirados||{}; return A.sgRetirados; }
+function sgSustitutoPry(cod){ try{ return arcDocs().filter(function(d){ return d.sustituye===cod&&d.estado!=='sustituido'&&String(d.carpeta)==='10'&&arcDelEstudio(d); })[0]||null; }catch(e){ return null; } }
+async function sgAbrirSrv(clave,nombre,bajar){
+ try{ msg('Abriendo…'); var b=await srvBajar(clave), u=URL.createObjectURL(b);
+  if(bajar||!/pdf|image/.test(b.type||'')){ var a=document.createElement('a'); a.href=u; a.download=nombre||'documento'; document.body.appendChild(a); a.click(); a.remove(); }
+  else window.open(u,'_blank'); setTimeout(function(){ URL.revokeObjectURL(u); },60000); }
+ catch(e){ msg('No se pudo abrir el documento: '+((e&&e.message)||'sin conexión')); }
+}
+async function sgSubirProg(cod,clase,file){
+ if(!sgEsJJ())return;
+ if(esPrograma(file.name)){ msg('Por seguridad no se admiten programas ni instaladores'); return; }
+ if(clase==='pdf'&&!/\.pdf$/i.test(file.name)){ msg('Elija un archivo PDF'); return; }
+ if(clase==='docx'&&!/\.(docx?|odt)$/i.test(file.name)){ msg('Elija un archivo de Word'); return; }
+ msg('Subiendo '+file.name+'…');
+ try{ var sh=await shaHex(file), mt={pry:PRY_PROGRAMA,mes:'documentos',fuente:'10 Sistema de gestion',numero:cod,nombre:file.name,sello:sh,adjuntoId:'ev-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,6)}, rs, d;
+  if(file.size>3800000){ var PR=await srvSubirPartes(file,mt); rs=PR.rs; d=PR.d; }
+  else { rs=await fetch(ARR_BASE+'/api/archivo?op=subir',{method:'POST',credentials:'same-origin',headers:{'content-type':file.type||'application/octet-stream','x-arraigo-meta':encodeURIComponent(JSON.stringify(mt))},body:file}); d=await rs.json().catch(function(){ return {}; }); }
+  if(!rs.ok||!d.ok){ msg('No se pudo subir: '+(d.error||('error '+rs.status))); return; }
+  var o=SGP.dato.docs[cod]=SGP.dato.docs[cod]||{}, antes=(o[clase]&&o[clase].nombre)||'archivo de la plataforma';
+  o[clase]={clave:d.clave,nombre:file.name,sha256:d.sha256||sh,fecha:new Date().toISOString(),quien:quienEdita()}; sgHist(o,'reemplazó el '+(clase==='pdf'?'PDF':'Word')+' por '+file.name);
+  if(await sgProgGuardar('archivo reemplazado ('+(clase==='pdf'?'PDF':'Word')+')',cod,antes,file.name)){ msg('Documento reemplazado para todos los proyectos'); pintar(); }
+ }catch(e){ msg('No se pudo subir: '+((e&&e.message)||'sin conexión')); }
+}
+function sgFilaAcciones(d,t){
+ var ed=puedeEditar(), jj=sgEsJJ(), R=sgRetPry()[d.cod], S_=sgSustitutoPry(d.cod), h='';
+ if(S_){ var a0=(S_.adjuntos||[])[0]; h+=(a0?adjAccionesHTML('arcdoc:'+S_.id,a0,''):''); }
+ else { h+=(d.pdfSrv?'<button type="button" class="mini" data-sgsrv="'+esc(d.pdfSrv.clave)+'" data-nom="'+esc(d.pdfSrv.nombre)+'">Ver PDF</button> ':(d.pdf?'<a class="mini" href="'+esc(sgUrl(d.pdf))+'" target="_blank" rel="noopener">Ver PDF</a> ':''))+
+  (d.docxSrv?'<button type="button" class="mini" data-sgsrv="'+esc(d.docxSrv.clave)+'" data-nom="'+esc(d.docxSrv.nombre)+'" data-bajar="1">Word</button>':(d.docx?'<a class="mini" href="'+esc(sgUrl(d.docx))+'" download>Word</a>':'')); }
+ var m=[];
+ if(ed){ if(S_)m.push('<button type="button" data-sgpry="restaurar-sus" data-cod="'+esc(d.cod)+'">Volver a la versión del programa</button>');
+  else m.push('<label class="sgd-file">Sustituir en este proyecto<input type="file" data-sgpryfile="'+esc(d.cod)+'" hidden></label>');
+  m.push(R?'<button type="button" data-sgpry="restablecer" data-cod="'+esc(d.cod)+'">Restablecer en este proyecto</button>':'<button type="button" data-sgpry="retirar" data-cod="'+esc(d.cod)+'">Retirar en este proyecto</button>'); }
+ if(jj){ m.push('<button type="button" data-sgprog="editar" data-cod="'+esc(d.cod)+'">Editar datos (todos los proyectos)</button>');
+  m.push('<label class="sgd-file">Reemplazar el PDF (todos)<input type="file" accept=".pdf" data-sgprogfile="'+esc(d.cod)+'|pdf" hidden></label>');
+  m.push('<label class="sgd-file">Reemplazar el Word (todos)<input type="file" accept=".doc,.docx,.odt" data-sgprogfile="'+esc(d.cod)+'|docx" hidden></label>');
+  m.push(d.retiradoProg?'<button type="button" data-sgprog="restablecer" data-cod="'+esc(d.cod)+'">Restablecer en el programa</button>':'<button type="button" class="peligro-t" data-sgprog="retirar" data-cod="'+esc(d.cod)+'">Retirar del programa (todos)</button>'); }
+ if(m.length)h+='<details class="sgd-menu"><summary>Gestionar</summary><div>'+m.join('')+'</div></details>';
+ return h;
+}
+function sgEditorHTML(d){
+ var al=d.aplica||[];
+ return '<tr class="sgd-ed"><td colspan="4"><div class="sgd-edf" data-sgedf="'+esc(d.cod)+'"><div class="conf-campos">'+
+  '<label>Código<input type="text" data-sge="cod" value="'+esc(d.cod||'')+'"'+(SGP.nuevo?'':' disabled')+' maxlength="40"></label>'+
+  '<label>Título<input type="text" data-sge="tit" value="'+esc(d.tit||'')+'" maxlength="200"></label>'+
+  '<label>Norma o referencia<input type="text" data-sge="norma" value="'+esc(d.norma||'')+'" maxlength="240"></label>'+
+  '<label>Versión<input type="text" data-sge="ver" value="'+esc(d.ver||'1')+'" maxlength="6"></label>'+
+  '<label>Fecha de vigencia<input type="date" data-sge="fecha" value="'+esc(d.fecha||hoy())+'"></label>'+
+  (SGP.nuevo?'<label>Clase<select data-sge="tipo">'+SG_TIPOS.filter(function(x){ return x[0]!=='vin'; }).map(function(x){ return '<option value="'+x[0]+'">'+esc(x[1])+'</option>'; }).join('')+'</select></label>':'')+
+  '</div><div class="sgd-apl">Aplica a: '+Object.keys(SG_ESTUDIO).map(function(k){ return '<label><input type="checkbox" data-sgeapl="'+k+'"'+(al.indexOf(k)>=0?' checked':'')+'> '+esc(SG_ESTUDIO[k])+'</label>'; }).join('')+'</div>'+
+  '<p class="pista">El cambio vale para todos los proyectos y queda en la bitácora. Para cambiar el archivo use «Reemplazar el PDF» o «Reemplazar el Word».</p>'+
+  '<div class="conf-acc"><button type="button" class="primario" data-sgprog="guardar">Guardar</button><button type="button" class="mini" data-sgprog="cancelar">Cancelar</button></div></div></td></tr>';
+}
+async function sgProgAccion(a,cod,b){
+ var O=SGP.dato.docs, o;
+ if(a==='editar'){ SGP.edit=cod; SGP.nuevo=false; pintar(); return; }
+ if(a==='nuevo'){ SGP.edit='__nuevo'; SGP.nuevo=true; pintar(); return; }
+ if(a==='cancelar'){ SGP.edit=''; SGP.nuevo=false; pintar(); return; }
+ if(a==='guardar'){ var f=b.closest('[data-sgedf]'), v=function(k){ var i=f.querySelector('[data-sge="'+k+'"]'); return i?String(i.value||'').trim():''; };
+  var apl=[].slice.call(f.querySelectorAll('[data-sgeapl]')).filter(function(i){ return i.checked; }).map(function(i){ return i.dataset.sgeapl; });
+  if(!v('tit')||!apl.length){ msg('Escriba el título y marque al menos un estudio'); return; }
+  if(SGP.nuevo){ var c=v('cod').toUpperCase(); if(!/^[A-Z0-9][A-Z0-9-]{3,38}$/.test(c)){ msg('El código lleva letras, números y guiones, por ejemplo JJG-ARR-POE-009'); return; }
+   if(sgDocsVig(true).some(function(x){ return x.cod===c; })){ msg('Ya existe un documento con ese código'); return; }
+   SGP.dato.nuevos.push({cod:c,tipo:v('tipo')||'poe',tit:v('tit'),norma:v('norma'),ver:v('ver')||'1',fecha:v('fecha')||hoy(),aplica:apl});
+   if(await sgProgGuardar('documento agregado',c,'',v('tit'))){ SGP.edit=''; SGP.nuevo=false; msg('Documento agregado al programa. Cargue ahora su PDF y su Word desde «Gestionar».'); pintar(); } return; }
+  o=O[cod]=O[cod]||{}; var antes=JSON.stringify({tit:o.tit,ver:o.ver,fecha:o.fecha,norma:o.norma});
+  o.tit=v('tit'); o.ver=v('ver'); o.fecha=v('fecha'); o.norma=v('norma'); o.aplica=apl; sgHist(o,'editó los datos');
+  if(await sgProgGuardar('datos editados',cod,antes,JSON.stringify({tit:o.tit,ver:o.ver,fecha:o.fecha,norma:o.norma}))){ SGP.edit=''; msg('Datos guardados para todos los proyectos'); pintar(); } return; }
+ if(a==='retirar'){ var m=await pedir({titulo:'Retirar del programa',peligro:true,texto:['El documento <b>'+esc(cod)+'</b> dejará de aparecer en todos los proyectos. No se borra: se puede restablecer y queda en la bitácora.'],motivo:'Motivo del retiro',ok:'Retirar'}); if(!m)return;
+  o=O[cod]=O[cod]||{}; o.retirado={motivo:m,quien:quienEdita(),fecha:new Date().toISOString()}; sgHist(o,'retiró: '+m);
+  if(await sgProgGuardar('retirado del programa',cod,'vigente',m)){ msg('Documento retirado en todos los proyectos'); pintar(); } return; }
+ if(a==='restablecer'){ o=O[cod]=O[cod]||{}; var mo=(o.retirado&&o.retirado.motivo)||''; o.retirado=null; sgHist(o,'restableció');
+  if(await sgProgGuardar('restablecido en el programa',cod,mo,'vigente')){ msg('Documento restablecido'); pintar(); } return; }
+}
+async function sgPryAccion(a,cod){
+ if(!puedeEditar())return; var R=sgRetPry();
+ if(a==='retirar'){ var m=await pedir({titulo:'Retirar en este proyecto',texto:['El documento <b>'+esc(cod)+'</b> no se aplicará en este proyecto. Los demás proyectos no cambian.'],motivo:'Motivo',ok:'Retirar'}); if(!m)return;
+  R[cod]={motivo:m,quien:quienEdita(),fecha:new Date().toISOString()}; anotar('dato','Sistema de gestión del proyecto · documento retirado · '+cod,'aplica',m,''); }
+ else if(a==='restablecer'){ var mo=(R[cod]&&R[cod].motivo)||''; delete R[cod]; anotar('dato','Sistema de gestión del proyecto · documento restablecido · '+cod,mo,'aplica',''); }
+ else if(a==='restaurar-sus'){ var S_=sgSustitutoPry(cod); if(!S_)return; S_.estado='sustituido'; S_.nota=((S_.nota||'')+' Retirada el '+hoy()+': el proyecto vuelve a la versión del programa.').trim(); anotar('dato','Sistema de gestión del proyecto · versión propia retirada · '+cod,S_.nombre||'','versión del programa',''); }
+ marcar('gestion/archivo'); guardarLocal(); pintar();
+}
+async function sgPrySustituir(cod,file){
+ if(!puedeEditar())return; var d0=sgDocsVig(true).filter(function(x){ return x.cod===cod; })[0]||{cod:cod,tit:''};
+ var r=await arcAgregarArchivos([file],'10'); if(!r.n){ msg(r.mal.join('; ')||'No se pudo cargar'); return; }
+ var d=arcDocs()[arcDocs().length-1]; d.sustituye=cod; d.referencia=cod; d.nombre=d0.tit+' (versión del proyecto)'; d.nota='Sustituye en este proyecto al documento del programa '+cod+'.';
+ anotar('dato','Sistema de gestión del proyecto · documento sustituido · '+cod,'versión del programa',file.name,''); marcar('gestion/archivo'); guardarLocal(); msg('Sustituido en este proyecto'); pintar();
+}
+async function sgPropioReemplazar(id,file){
+ if(!puedeEditar())return; var v=arcDe(id); if(!v)return;
+ var r=await arcAgregarArchivos([file],'10'); if(!r.n){ msg(r.mal.join('; ')||'No se pudo cargar'); return; }
+ var d=arcDocs()[arcDocs().length-1]; ['nombre','referencia','emisor','destino','sustituye'].forEach(function(k){ if(v[k])d[k]=v[k]; }); d.reemplazaA=v.id; d.nota='Reemplaza la versión cargada el '+fechaDMA(v.fecha||v.cuando||'')+'.';
+ v.estado='sustituido'; anotar('dato','Sistema de gestión del proyecto · archivo reemplazado',(v.adjuntos&&v.adjuntos[0]&&v.adjuntos[0].nombre)||v.nombre||'',file.name,'');
+ marcar('gestion/archivo'); guardarLocal(); msg('Archivo reemplazado; la versión anterior queda como sustituida en el archivo'); pintar();
+}
+document.addEventListener('click',function(ev){ var b=ev.target.closest&&ev.target.closest('[data-sgprog],[data-sgpry],[data-sgsrv],[data-sgpropio]'); if(!b)return;
+ if(b.dataset.sgsrv){ sgAbrirSrv(b.dataset.sgsrv,b.dataset.nom,!!b.dataset.bajar); return; }
+ if(b.dataset.sgprog){ sgProgAccion(b.dataset.sgprog,b.dataset.cod||SGP.edit,b); return; }
+ if(b.dataset.sgpry){ sgPryAccion(b.dataset.sgpry,b.dataset.cod); return; }
+ var a=b.dataset.sgpropio, id=b.dataset.id;
+ if(a==='editar'){ sel.arcAbierto=id; sel.arcCarpeta='10'; ir('arc'); return; }
+ if(a==='eliminar'){ arcEliminar(id); return; }
+});
+document.addEventListener('change',function(ev){ var t=ev.target; if(!t||!t.dataset||!t.files||!t.files.length)return; var f=t.files[0];
+ if(t.dataset.sgprogfile){ var q=t.dataset.sgprogfile.split('|'); t.value=''; sgSubirProg(q[0],q[1],f); return; }
+ if(t.dataset.sgpryfile){ var c=t.dataset.sgpryfile; t.value=''; sgPrySustituir(c,f); return; }
+ if(t.dataset.sgpropiofile){ var i=t.dataset.sgpropiofile; t.value=''; sgPropioReemplazar(i,f); return; }
+ if(t.dataset.sgpropionuevo){ var L=[].slice.call(t.files); t.value=''; if(!puedeEditar())return; arcAgregarArchivos(L,'10').then(function(r){ anotar('dato','Sistema de gestión del proyecto · documento agregado','',L.map(function(x){ return x.name; }).join(', '),''); msg(r.n+' documento'+(r.n===1?' agregado':'s agregados')+(r.mal.length?('. No se pudo: '+r.mal.join('; ')):'')); pintar(); }); return; }
+});
 function vistaSistemaGestion(){
- var t=sgTipoEstudio(), ed=puedeEditar();
- var h='<div class="sgd-cab"><h2>Sistema de gestión</h2><p class="vista-sub">Procedimientos, manuales y documentos vinculantes del programa ARRAIGO. Se muestran los que aplican al estudio abierto: '+esc(SG_ESTUDIO[t])+'.</p></div>';
- var fila=function(d){ var en=d.aplica.indexOf(t)>=0;
-  return '<tr'+(en?'':' class="sgd-otro"')+'><td><b>'+esc(d.cod)+'</b></td><td>'+esc(d.tit)+(d.norma||d.ver?'<br><small>'+[d.norma,d.ver?'versión '+d.ver:'',d.fecha].filter(Boolean).map(esc).join(' · ')+'</small>':'')+'</td><td>'+esc(d.aplica.map(function(a){ return SG_ESTUDIO[a]; }).join(', '))+'</td><td class="sgd-acc">'+
-   (d.pdf?'<a class="mini" href="'+esc(sgUrl(d.pdf))+'" target="_blank" rel="noopener">Ver PDF</a> ':'')+(d.docx?'<a class="mini" href="'+esc(sgUrl(d.docx))+'" download>Word</a>':'')+(!d.pdf&&!d.docx?'<span class="pista">Referencia</span>':'')+'</td></tr>'; };
+ if(!SGP.cargado)sgProgCargar();
+ var t=sgTipoEstudio(), ed=puedeEditar(), jj=sgEsJJ(), R=sgRetPry();
+ var h='<div class="sgd-cab"><h2>Sistema de gestión</h2><p class="vista-sub">Procedimientos, manuales, formatos y documentos vinculantes del programa ARRAIGO. Se muestran los que aplican al estudio abierto: '+esc(SG_ESTUDIO[t])+'.'+(ed||jj?' Desde «Gestionar» se sustituye o se retira un documento en este proyecto'+(jj?'; como JJ Global, también se editan, reemplazan, retiran o agregan los del programa para todos los proyectos':'')+'.':'')+'</p></div>';
+ var fila=function(d){ var rp=R[d.cod], su=sgSustitutoPry(d.cod), est=[];
+  if(rp)est.push('<span class="sgd-marca">Retirado en este proyecto: '+esc(rp.motivo)+'</span>');
+  if(su)est.push('<span class="sgd-marca ok">Versión propia del proyecto: '+esc((su.adjuntos&&su.adjuntos[0]&&su.adjuntos[0].nombre)||su.nombre||'')+'</span>');
+  if(d.retiradoProg)est.push('<span class="sgd-marca">Retirado del programa: '+esc(d.retiradoProg.motivo)+'</span>');
+  if(d.pdfSrv||d.docxSrv)est.push('<span class="sgd-marca ok">Archivo actualizado por JJ Global el '+esc(fechaDMA((d.pdfSrv||d.docxSrv).fecha))+'</span>');
+  var r='<tr'+(rp||d.retiradoProg?' class="sgd-otro"':'')+'><td><b>'+esc(d.cod)+'</b></td><td>'+esc(d.tit)+(d.norma||d.ver?'<br><small>'+[d.norma,d.ver?'versión '+d.ver:'',d.fecha?fechaDMA(d.fecha):''].filter(Boolean).map(esc).join(' · ')+'</small>':'')+(est.length?'<br>'+est.join(' '):'')+'</td><td>'+esc((d.aplica||[]).map(function(a){ return SG_ESTUDIO[a]; }).join(', '))+'</td><td class="sgd-acc">'+
+   (d.cod&&(d.pdf||d.docx||d.pdfSrv||d.docxSrv||d.tipo)?sgFilaAcciones(d,t):'<span class="pista">Referencia</span>')+'</td></tr>';
+  if(jj&&SGP.edit===d.cod&&!SGP.nuevo)r+=sgEditorHTML(d);
+  return r; };
  var orden=function(L){ return L.slice().sort(function(a,b){ return (b.aplica.indexOf(t)>=0)-(a.aplica.indexOf(t)>=0); }); };
- /* 14/12/2026: solo los documentos del estudio abierto; los de otros estudios no aparecen */
- SG_TIPOS.forEach(function(T){ var L=(T[0]==='vin'?SG_VINCULANTES:SG_DOCS.filter(function(d){ return (d.tipo||'poe')===T[0]; })).filter(function(d){ return d.aplica.indexOf(t)>=0; }), n=L.length;
+ var VIG=sgDocsVig(jj);
+ SG_TIPOS.forEach(function(T){ var L=(T[0]==='vin'?SG_VINCULANTES:VIG.filter(function(d){ return (d.tipo||'poe')===T[0]; })).filter(function(d){ return d.aplica.indexOf(t)>=0; });
+  if(T[0]==='vin')L=L.map(function(d){ return Object.assign({},d,{cod:d.cod,tipo:''}); });
   h+='<div class="tarjeta sgd-carpeta"><h3><span class="sgd-ic">'+svgIco(T[0]==='vin'?'vin':(T[0]==='man'?'bib':'arc'))+'</span>'+esc(T[1])+'</h3><div class="cuerpo"><p class="pista">'+esc(T[2])+'</p>'+
-   (L.length?'<div class="tabla-scroll"><table class="tabla sgd-t"><thead><tr><th>Código</th><th>Documento</th><th>Aplica a</th><th></th></tr></thead><tbody>'+orden(L).map(fila).join('')+'</tbody></table></div>':'<p class="m26-vacio">Todavía no hay documentos de este estudio en esta carpeta.</p>')+'</div></div>'; });
- var P=[]; try{ P=arcDocs().filter(function(d){ return String(d.carpeta)==='10'&&d.estado!=='sustituido'&&arcDelEstudio(d); }); }catch(e){}
- h+='<div class="tarjeta sgd-carpeta"><h3><span class="sgd-ic">'+svgIco('arc')+'</span>Documentos propios del proyecto</h3><div class="cuerpo"><p class="pista">Los que la organización agrega a su propio sistema (procedimientos internos, registros controlados). Se guardan en la carpeta 10 del Archivo de evidencias del proyecto.</p>'+
-  (P.length?'<ul class="sgd-prop">'+P.map(function(d){ return '<li><b>'+esc(d.referencia||'')+'</b> '+esc(d.nombre||'Documento')+(d.fecha?' <small>'+esc(d.fecha)+'</small>':'')+'</li>'; }).join('')+'</ul>':'<p class="m26-vacio">Sin documentos propios todavía.</p>')+
-  (ed?'<button type="button" class="mini" data-vista="arc">Agregar en el Archivo de evidencias</button>':'')+'</div></div>';
+   (L.length?'<div class="tabla-scroll"><table class="tabla sgd-t"><thead><tr><th>Código</th><th>Documento</th><th>Aplica a</th><th></th></tr></thead><tbody>'+orden(L).map(T[0]==='vin'?function(d){ return '<tr><td><b>'+esc(d.cod)+'</b></td><td>'+esc(d.tit)+'</td><td>'+esc(d.aplica.map(function(a){ return SG_ESTUDIO[a]; }).join(', '))+'</td><td class="sgd-acc"><span class="pista">Referencia</span></td></tr>'; }:fila).join('')+'</tbody></table></div>':'<p class="m26-vacio">Todavía no hay documentos de este estudio en esta carpeta.</p>')+'</div></div>'; });
+ if(jj)h+='<div class="tarjeta sgd-carpeta"><h3>Agregar un documento al programa</h3><div class="cuerpo">'+(SGP.edit==='__nuevo'?'<table class="tabla sgd-t"><tbody>'+sgEditorHTML({cod:'',tit:'',norma:'',ver:'1',fecha:hoy(),aplica:[t]})+'</tbody></table>':'<p class="pista">Un POE, manual o formato nuevo de JJ Global, que aparecerá en todos los proyectos de los estudios que marque.</p><button type="button" class="mini" data-sgprog="nuevo">Agregar documento del programa</button>')+'</div></div>';
+ var P=[]; try{ P=arcDocs().filter(function(d){ return String(d.carpeta)==='10'&&d.estado!=='sustituido'&&arcDelEstudio(d)&&!d.sustituye; }); }catch(e){}
+ h+='<div class="tarjeta sgd-carpeta"><h3><span class="sgd-ic">'+svgIco('arc')+'</span>Documentos propios del proyecto</h3><div class="cuerpo"><p class="pista">Los que la organización agrega a su propio sistema (procedimientos internos, registros controlados). Se guardan en la carpeta 10 del Archivo de evidencias del proyecto; se pueden abrir, cambiar sus datos, reemplazar el archivo o eliminar.</p>'+
+  (P.length?'<div class="tabla-scroll"><table class="tabla sgd-t"><thead><tr><th>Referencia</th><th>Documento</th><th>Fecha</th><th></th></tr></thead><tbody>'+P.map(function(d){ var a0=(d.adjuntos||[])[0];
+   return '<tr><td><b>'+esc(d.referencia||'—')+'</b></td><td>'+esc(d.nombre||'Documento')+(a0?'<br><small>'+esc(a0.nombre||'')+'</small>':'')+'</td><td>'+esc(d.fecha?fechaDMA(d.fecha):'—')+'</td><td class="sgd-acc">'+(a0?adjAccionesHTML('arcdoc:'+d.id,a0,''):'')+
+    (ed?'<details class="sgd-menu"><summary>Gestionar</summary><div><button type="button" data-sgpropio="editar" data-id="'+esc(d.id)+'">Cambiar sus datos</button><label class="sgd-file">Reemplazar el archivo<input type="file" data-sgpropiofile="'+esc(d.id)+'" hidden></label><button type="button" class="peligro-t" data-sgpropio="eliminar" data-id="'+esc(d.id)+'">Eliminar</button></div></details>':'')+'</td></tr>'; }).join('')+'</tbody></table></div>':'<p class="m26-vacio">Sin documentos propios todavía.</p>')+
+  (ed?'<label class="mini sgd-file sgd-agregar">Agregar documentos propios<input type="file" multiple data-sgpropionuevo="1" hidden></label>':'')+'</div></div>';
  return h;
 }
 function sgTarjetaHTML(){
- var t=sgTipoEstudio(), ap=SG_DOCS.filter(function(d){ return d.aplica.indexOf(t)>=0; }), otros=SG_DOCS.filter(function(d){ return d.aplica.indexOf(t)<0; });
+ var t=sgTipoEstudio(), VG=sgDocsVig(), ap=VG.filter(function(d){ return d.aplica.indexOf(t)>=0; }), otros=VG.filter(function(d){ return d.aplica.indexOf(t)<0; });
  var fila=function(d){ return '<tr><td><b>'+esc(d.cod)+'</b></td><td>'+esc(d.tit)+'<br><small>'+esc(d.norma)+' · versión '+esc(d.ver)+' · '+esc(d.fecha)+' · '+esc(d.aplica.map(function(a){ return SG_ESTUDIO[a]; }).join(', '))+'</small></td><td style="white-space:nowrap"><a class="mini" href="'+esc(sgUrl(d.pdf))+'" target="_blank" rel="noopener">Ver PDF</a> <a class="mini" href="'+esc(sgUrl(d.docx))+'" download>Word</a></td></tr>'; };
  var h='<div class="tarjeta sg-docs"><h3>Sustentos metodológicos del programa <small>'+esc(SG_ESTUDIO[t])+'</small></h3><div class="cuerpo">';
  h+='<p class="pista">Documentos del Sistema de Gestión que explican cómo se calcula este tipo de estudio. Los trae el programa y son los mismos en todos los proyectos; los que se suban aquí quedan como documentos propios del proyecto.</p>';
@@ -32613,7 +32928,7 @@ function navNeuHTML(){
    h+='<button type="button" '+(ici_?'data-vista="ici"':'data-neutab="'+x[0]+'"')+' style="--mod:var(--s8)"'+(act?' aria-current="page"':'')+'><span class="nv-ico">'+svgIco(x[2])+'</span><span class="nv-txt">'+esc(x[1])+'</span><span class="nv-num'+(est===false?' nv-alerta':'')+'">'+(est===true?'listo':(est===false?'falta':''))+'</span></button>'; });
   if(gi===4)h+='<button type="button" data-vista="rsg" style="--mod:var(--s8)"'+(vista==='rsg'?' aria-current="page"':'')+'><span class="nv-ico">'+svgIco('rsg')+'</span><span class="nv-txt">Análisis de riesgos</span><span class="nv-num"></span></button>';
   h+='</div>'; });
- h+='<div class="nv-bloque"><span class="nv-grupo">Sistema de gestión</span><button type="button" data-vista="sgd" style="--mod:var(--s6)"'+(vista==='sgd'?' aria-current="page"':'')+'><span class="nv-ico">'+svgIco('sgd')+'</span><span class="nv-txt">POE, manuales y vinculantes</span><span class="nv-num"></span></button></div>';
+ h+='<div class="nv-bloque"><span class="nv-grupo">Sistema de gestión</span><button type="button" data-vista="sgd" style="--mod:var(--s6)"'+(vista==='sgd'?' aria-current="page"':'')+'><span class="nv-ico">'+svgIco('sgd')+'</span><span class="nv-txt">POE, manuales y vinculantes</span><span class="nv-num"></span></button><button type="button" data-vista="conf" style="--mod:var(--s6)"'+(vista==='conf'?' aria-current="page"':'')+'><span class="nv-ico">'+svgIco('conf')+'</span><span class="nv-txt">Confidencialidad de los datos</span><span class="nv-num"></span></button></div>';
  return h; }
 /* Diseño de trabajo compacto (14/12/2026, pedido de Joel Galeas): encabezado de una línea con la línea de pasos
    clicable, guía plegada, campos en rejilla y pie con paso anterior y siguiente, para no bajar ni volver al menú. */
@@ -33523,7 +33838,8 @@ var NAV_GRUPOS=[
   ['rep14','Informe ISO 14064-1',['rep']],
   ['ver','Verificación externa',['ver','con']]]],
  ['Sistema de gestión',[
-  ['sgd','POE, manuales y vinculantes',['sgd']]]]
+  ['sgd','POE, manuales y vinculantes',['sgd']],
+  ['conf','Confidencialidad de los datos',['conf']]]]
 ];
 /* 14/12/2026: el inventario ISO 14064-1 es un programa con su propio panel y su propio menú, como la biomasa. Los
    datos de captura (facturas, fuentes y evidencias) son los mismos de la huella del mismo año. */
@@ -33546,7 +33862,8 @@ var NAV_GRUPOS_INV=[
   ['rep14','Informe ISO 14064-1',['rep']],
   ['ver','Verificación externa',['ver','con']]]],
  ['Sistema de gestión',[
-  ['sgd','POE, manuales y vinculantes',['sgd']]]]
+  ['sgd','POE, manuales y vinculantes',['sgd']],
+  ['conf','Confidencialidad de los datos',['conf']]]]
 ];
 function navGrupos(){ return (modoInv()&&!esEstudioBio())?NAV_GRUPOS_INV:NAV_GRUPOS; }
 var NAV_MAS=[['usu','Usuarios y mi cuenta'],['ods','Vinculación con los ODS'],['rep','Otros reportes'],['aju','Ajustes']];
@@ -33559,7 +33876,7 @@ var NAV_SOLO_HUELLA={sig:1,inf:1}; /* 14/12/2026: el informe interno de control 
 function navItemVisible(it){ if(it[0]==='sigm')return !modoInv()&&!esEstudioBio(); if(it[0]==='rep14'||/^inv/.test(it[0]))return modoInv()&&!esEstudioBio(); if(modoInv()&&NAV_SOLO_HUELLA[it[0]])return false; return true; }
 function navEtiqueta(it){ if(modoInv()&&it[0]==='hcp')return 'Inventario ISO 14064-1'; return it[1]; }
 function navMiembroVisible(id){
- if(id==='sgd')return true;
+ if(id==='sgd'||id==='conf')return true;
  if(id==='sigm')return !modoInv()&&!esEstudioBio();
  if(/^inv/.test(id))return modoInv();
  if(modoInv()&&id==='hcp')return false;
@@ -33585,9 +33902,10 @@ function subPestanas(){
 function leyendaMedicion(){
  if(S.perfil&&S.perfil.verificado)return '';
  /* En la biomasa el encabezado del estudio ya lo declara y la barra superior lleva «medición propia» */
- if(vista==='bio'||vista==='sgd'||vista==='neu')return ''; /* la neutralidad muestra su propio estado de declaración */
+ if(vista==='bio'||vista==='sgd'||vista==='conf'||vista==='neu')return ''; /* la neutralidad muestra su propio estado de declaración */
  return '<p class="leyenda-mp">Medición propia de la organización, sin verificación de un organismo independiente. No es una declaración de neutralidad.</p>';
 }
+ICO.conf='<rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14v2"/>';
 ICO.sgd='<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 13l2 2 4-4"/>';
 ICO.vin='<path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12h6M12 9v6"/>';
 var NAV_BIO_LEV=[['res','Resumen del estudio','b_res'],['lev','Campo','b_lev'],['par','Parcelas','b_par'],['ab','Año base 2025','b_ab'],['rmd','Remedición y remoción','b_rmd'],['map','Mapa','b_map'],['tab','Resultados','b_tab'],['cal','Calidad','b_cal'],['inf','Informe ISO 14064-2','inf']];
@@ -38160,6 +38478,7 @@ function pintarBase(){
  else if(vista==='flu')$('v-flu').innerHTML=vistaFlujoEmisiones();
  else if(vista==='fla')$('v-fla').innerHTML=vistaFlujoAlcance();
  else if(vista==='sgd')$('v-sgd').innerHTML=vistaSistemaGestion();
+ else if(vista==='conf'){ $('v-conf').innerHTML=vistaConfidencialidad(); if(CONF.tipo)confCanvasPrep($('v-conf')); }
  else if(vista==='exc')$('v-exc').innerHTML=vistaExclusiones();
  else if(vista==='sig')$('v-sig').innerHTML=vistaSignificancia();
  else if(vista==='ici')$('v-ici').innerHTML=vistaInformeInterno();

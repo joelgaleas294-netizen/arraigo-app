@@ -229,3 +229,24 @@ como borrador y no declara conformidad.
 - Contenido: vínculo al informe (código y estado; solo lectura si no está en borrador), cifras, mapa de riesgos inherente por
   control con arrastre (`data-rsgk`, `data-rsgc`), evaluación por área con nivel y muestra (`rsgPunt`, `rsgNivel`,
   `rsgMuestra`, misma regla que `v3Tam`), método plegado y pruebas vinculadas. Prueba `pruebas/analisis-riesgos.cjs`.
+
+## Confidencialidad de los datos (vista `conf`, 15/12/2026, pedido de Joel Galeas)
+- Acuerdo JJG-ARR-FOR-001 (versión `CONF_VER`, texto en `confTexto(tipo)`: usuario, organización, verificador). Lo firma
+  dentro de ARRAIGO toda persona con acceso al estudio, la organización por medio de su representante y los verificadores.
+- La firma la arma el servidor de Origen (op `firmarConf` en /api/arraigo/db, `lib/arraigo-confidencialidad.ts`): cuenta,
+  hora del servidor, dirección, huella SHA-256 del texto aceptado (`confSha`) y sello. Las firmas no se cambian ni se
+  borran (`puedeEscribir` las rechaza); si cambia el texto, se sube `CONF_VER` y todos firman de nuevo.
+- `confGate()` bloquea la pantalla del estudio mientras la cuenta no firme la versión vigente; sin conexión no bloquea.
+  Es un bloqueo de la interfaz: el servidor sigue entregando los datos a quien tiene permiso.
+- Módulo «Confidencialidad de los datos» en el grupo Sistema de gestión de todos los estudios: estado, registro de firmas,
+  constancia membretada (`confConstancia`) y formato en blanco. Prueba: `pruebas/confidencialidad.cjs`.
+
+## Gestión de los archivos del Sistema de gestión (15/12/2026, pedido de Joel Galeas)
+- Programa (solo JJ Global, `sgEsJJ`): editar datos, reemplazar PDF o Word, retirar, restablecer y agregar documentos;
+  vale para todos los proyectos. Datos en `sistema/sgdocs` (`SGP`, `sgDocsVig`), archivos en el espacio `pry-programa-sg`
+  del almacén de originales (Origen solo deja escribir a JJ Global y deja leer a toda cuenta).
+- Proyecto (`puedeEditar`): sustituir un documento del programa por una versión propia (`d.sustituye`) o retirarlo
+  (`S.archivo.sgRetirados`), y agregar, cambiar, reemplazar (la anterior queda «sustituido») o eliminar documentos propios
+  de la carpeta 10. Los informes citan la lista vigente (`sgSustentos`). Todo va a la bitácora. Prueba: `pruebas/sg-gestion.cjs`.
+- JJG-ARR-MAN-001: manual de uso de la plataforma (generador /home/claude/poe/man1.js, cuerpoM1.js, capturas en poe/man
+  con un proyecto de ejemplo, nunca con datos de un cliente). Si cambia una pantalla importante, se actualiza el manual.
