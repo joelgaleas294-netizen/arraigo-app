@@ -77,7 +77,7 @@ const tesela=fs.existsSync('/tmp/claude-0/-home-claude/50bc9491-bd0b-522c-bcdd-3
  await p.evaluate(()=>window.scrollTo(0,0));
  // splash
  await p.evaluate(()=>{ const v=document.getElementById('arranque'); v.hidden=false; v.classList.remove('sale'); }); await p.waitForTimeout(1600); await p.screenshot({path:SAL2+'/arranque.png'});
- const navBio=await p.evaluate(()=>document.querySelectorAll('#nav [data-biotab]').length===7&&!document.querySelector('#v-bio .m26-tabs7'));
+ const navBio=await p.evaluate(()=>document.querySelectorAll('#nav [data-biotab]').length===9&&!document.querySelector('#v-bio .m26-tabs7'));
  await p.setViewportSize({width:1366,height:900}); await p.waitForTimeout(300);
  const limpio=await p.evaluate(()=>{ const v=document.getElementById('v-bio'); const sw=v.querySelector('.prog-switch'); return !v.querySelector('.leyenda-mp')&&(!sw||getComputedStyle(sw).display==='none'); });
  await p.evaluate(()=>{ document.getElementById('arranque').hidden=true; document.querySelector('#nav [data-biotab="par"]').click(); }); await p.waitForTimeout(500); await p.evaluate(()=>window.scrollTo(0,0)); await p.screenshot({path:SAL2+'/plv.png'});
