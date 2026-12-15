@@ -2551,7 +2551,7 @@ table.bio-levt{width:100%;font-size:14px}table.bio-levt th,table.bio-levt td{pad
 .m26-alr-res{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}.m26-alr-res span{border-radius:999px;padding:3px 12px;font-size:13px}.m26-alr-res .r{background:rgba(192,57,43,.1);color:#9e2a1f}.m26-alr-res .a{background:rgba(215,162,26,.14);color:#8a6200}.m26-alr-res .v{background:rgba(47,158,87,.12);color:#1f6f4a}
 .m26-alr{border:1px solid var(--line,#dfe3dd);border-radius:10px;padding:8px 10px;margin:0 0 8px;background:var(--surface,#fff)}
 .m26-alr-h{display:flex;gap:10px;align-items:center}.m26-alr-h b{font-family:'IBM Plex Mono',monospace}.m26-alr-h span{flex:1;font-size:13px;color:var(--ink-2,#4C5B53)}
-.m26-alr ul{margin:6px 0 0;padding-left:18px}.m26-alr li{font-size:13px;margin:2px 0}.m26-alr li.r{color:#9e2a1f;font-weight:600}.m26-alr li.r::marker{color:#c0392b}.m26-alr li.a::marker{color:#d7a21a}
+.m26-alr ul{margin:6px 0 0;padding-left:18px}.m26-alr li{font-size:13px;margin:2px 0}.m26-alr li.r{color:#9e2a1f;font-weight:600}.m26-alr li.r::marker{color:#c0392b}.m26-alr li.a::marker{color:#d7a21a}.m26-alr li.v{color:#2f6b3a}.m26-alr li.v::marker{color:#3a8a4a}.m26-disc{border:1px solid #e3c77a;background:#fffaf0;border-radius:8px;padding:10px 12px;margin:10px 0}.m26-disc.ok{border-color:#9cc9a4;background:#f3faf4}.m26-disc h5{margin:0 0 6px;font-size:14px}.m26-disc textarea{width:100%;min-height:80px;box-sizing:border-box;font:inherit;font-size:13px}.m26-disc .pista{margin:4px 0}.m26-disc .fila{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px}
 .m26-rojo{color:#b3261e}
 /* Tabla de parcelas de la Medición 2026 (14/12/2026) */
 #v-bio table.plv{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px}
@@ -36944,7 +36944,7 @@ function bioLevVista(ed){
  if(BIO.tab==='pan')return h+bioPanelHTML();
  if(BIO.tab==='lev')return h+bioLevListaHTML(ed);
  if(BIO.tab==='res')return h+'<div class="m26-cols">'+bioLevFichaHTML()+bioLevAvanceHTML(ed)+'</div>';
- if(BIO.tab==='cal')return h+bioLevEstadisticaHTML()+bioLevAlertasHTML()+bioLevTrazaHTML();
+ if(BIO.tab==='cal')return h+bioLevDiscHTML()+bioLevEstadisticaHTML()+bioLevAlertasHTML()+bioLevTrazaHTML();
  if(BIO.tab==='inf')return h+bioLevInformeHTML();
  if(BIO.tab==='ab')return h+abVistaTab(ed);
  if(BIO.tab==='rmd')return h+abVistaRmd();
@@ -36968,7 +36968,8 @@ function bioLevEst(L){ var E=bioEstadistica(L), n=E.n, t=n>1?tStudent(n-1):null,
   u:(se!=null&&E.m>0)?t*se/E.m*100:null,md:bioCuantil(s,0.5),q1:bioCuantil(s,0.25),q3:bioCuantil(s,0.75),min:n?s[0]:null,max:n?s[n-1]:null}; }
 function bioLevStats(){ var Q=bioLevParcelas().filter(bioLevCerrada), V=Q.map(bioLevCifra), S0=bioLevEst(V), meta=bioMetaU(), nReq=S0.cv!=null?bioNReq(S0.cv,meta):null, atip=[];
  if(S0.n>=4){ var iq=S0.q3-S0.q1, lo=S0.q1-1.5*iq, hi=S0.q3+1.5*iq; Q.forEach(function(q,i){ if(V[i]<lo||V[i]>hi)atip.push({q:q,v:V[i],lado:V[i]>hi?'alta':'baja'}); }); }
- return {Q:Q,V:V,S:S0,meta:meta,nReq:nReq,faltan:nReq!=null?Math.max(0,nReq-S0.n):null,atip:atip}; }
+ var rango=null; if(S0.n>=4){ var iq2=S0.q3-S0.q1; rango={lo:S0.q1-1.5*iq2,hi:S0.q3+1.5*iq2}; }
+ return {Q:Q,V:V,S:S0,meta:meta,nReq:nReq,faltan:nReq!=null?Math.max(0,nReq-S0.n):null,atip:atip,rango:rango}; }
 function bioF(v,d){ return v==null||!isFinite(v)?'—':fmt(v,d==null?2:d); }
 function bioLevKpis(K){ var E=bioLevStats(), S0=E.S, u=S0.u, cu=u==null?'':(u<=E.meta?'v':(u<=2*E.meta?'a':'r'));
  var kp=function(t,v,sub,cl){ return '<div class="m26-k'+(cl?' '+cl:'')+'"><b>'+v+'</b><span>'+t+'</span>'+(sub?'<small>'+sub+'</small>':'')+'</div>'; };
@@ -37328,18 +37329,37 @@ function bioLevAlertas(){
   if(sinEsp)ad('a',plural(sinEsp,'árbol','árboles')+' sin especie del catálogo: se calcula con la ecuación general');
   if(hEst)ad('a',plural(hEst,'árbol','árboles')+' sin altura medida: se usa la altura estimada');
  });
- if(E)E.atip.forEach(function(x){ L.push({q:x.q,n:'a',t:'Existencia atípica '+(x.lado==='alta'?'alta':'baja')+': '+fmt(x.v,2)+' t CO₂e/ha, fuera del rango intercuartílico. Revisar antes de aceptarla'}); });
+ if(E)E.atip.forEach(function(x){ var ap=bioDiscAprobada(x.q,x.v);
+  if(ap)L.push({q:x.q,n:'v',t:'Existencia atípica '+(x.lado==='alta'?'alta':'baja')+' de '+fmt(x.v,2)+' t CO₂e/ha aprobada por '+esc(ap.por)+' el '+String(ap.fecha||ap.en||'').slice(0,10).split('-').reverse().join('/')+'. Justificación: '+esc(ap.just)});
+  else L.push({q:x.q,n:'a',t:'Existencia atípica '+(x.lado==='alta'?'alta':'baja')+': '+fmt(x.v,2)+' t CO₂e/ha, fuera del rango intercuartílico. Revisar y aprobar la discrepancia con su justificación'}); });
  return L; }
 function bioLevAlertasHTML(){
  var A=bioLevAlertas(); if(!bioLevParcelas().length)return bioTar('F. Control de calidad de los datos',bioLevVacio('Las alertas aparecen cuando se registran parcelas: coordenada, fotos, placas, medidas fuera de rango y parcelas atípicas.'));
- var nr=A.filter(function(a){ return a.n==='r'; }).length, G={}, orden=[];
+ var nr=A.filter(function(a){ return a.n==='r'; }).length, nv2=A.filter(function(a){ return a.n==='v'; }).length, G={}, orden=[];
  A.forEach(function(a){ if(!G[a.q.id]){ G[a.q.id]={q:a.q,L:[]}; orden.push(a.q.id); } G[a.q.id].L.push(a); });
- var h='<div class="m26-alr-res"><span class="r"><b>'+nr+'</b> graves</span><span class="a"><b>'+(A.length-nr)+'</b> a revisar</span><span class="v"><b>'+(bioLevParcelas().length-orden.length)+'</b> parcelas sin alertas</span></div>';
+ var h='<div class="m26-alr-res"><span class="r"><b>'+nr+'</b> graves</span><span class="a"><b>'+(A.length-nr-nv2)+'</b> a revisar</span>'+(nv2?'<span class="v"><b>'+nv2+'</b> aprobadas</span>':'')+'<span class="v"><b>'+(bioLevParcelas().length-orden.length)+'</b> parcelas sin alertas</span></div>';
  if(!A.length)h+='<p class="bio-ok">✓ Ninguna alerta: los datos de todas las parcelas pasan los controles.</p>';
  orden.sort(function(a,b){ return String(G[a].q.codigo).localeCompare(String(G[b].q.codigo),'es',{numeric:true}); }).forEach(function(k){ var g=G[k];
   h+='<div class="m26-alr"><div class="m26-alr-h"><b>'+esc(g.q.codigo)+'</b><span>'+esc(bioLevUbic(g.q).F.productor||'')+'</span><button type="button" class="mini" data-bio="lev-abrir" data-id="'+esc(g.q.id)+'">Abrir</button></div><ul>'+
    g.L.map(function(a){ return '<li class="'+a.n+'">'+a.t+'</li>'; }).join('')+'</ul></div>'; });
- return bioTar('F. Control de calidad de los datos',h,'rojo: grave · ámbar: revisar');
+ return bioTar('F. Control de calidad de los datos',h,'rojo: grave, ámbar: revisar, verde: aprobada');
+}
+/* Discrepancias de campo (14/12/2026, pedido de Joel Galeas): una parcela atípica no se borra ni se corrige a ojo.
+   Se justifica y se aprueba; la aprobación queda ligada a la cifra aprobada y caduca si los datos cambian. */
+function bioDiscAprobada(q,v){ var d=q&&q.discrepancia; if(!d||d.estado!=='aprobada'||!d.just)return null;
+ if(v!=null&&Math.abs(nv(d.valor)-v)>0.05)return null; return d; }
+function bioLevDiscHTML(){
+ var E=bioLevStats(); if(!E.atip.length)return '';
+ var ed=puedeEditar(), h='<p class="pista">Una parcela fuera del rango intercuartílico'+(E.rango?' ('+fmt(Math.max(0,E.rango.lo),1)+' a '+fmt(E.rango.hi,1)+' t CO₂e/ha)':'')+' no se elimina ni se corrige sin evidencia. Quien revisa la toma de datos anota qué se verificó y por qué la cifra es real, y aprueba la discrepancia. La parcela sigue en los resultados; la aprobación queda en la bitácora y caduca si cambian los datos de la parcela.</p>';
+ E.atip.forEach(function(x){ var q=x.q, d=q.discrepancia||{}, ap=bioDiscAprobada(q,x.v), cad=d.estado==='aprobada'&&!ap;
+  h+='<div class="m26-disc'+(ap?' ok':'')+'"><h5>'+esc(q.codigo)+', '+esc(bioLevUbic(q).F.productor||'')+': '+fmt(x.v,2)+' t CO₂e/ha, existencia '+(x.lado==='alta'?'alta':'baja')+'</h5>';
+  if(ap)h+='<p><b>Aprobada</b> por '+esc(ap.por)+' el '+String(ap.fecha||ap.en||'').slice(0,10).split('-').reverse().join('/')+'.</p><p>'+esc(ap.just).replace(/\n/g,'<br>')+'</p>'+(ed?'<div class="fila"><button type="button" class="mini" data-bio="disc-retirar" data-id="'+esc(q.id)+'">Retirar la aprobación</button></div>':'');
+  else h+=(cad?'<p class="bio-alerta">La aprobación anterior era para '+fmt(nv(d.valor),2)+' t CO₂e/ha; los datos cambiaron y hay que aprobarla de nuevo.</p>':'')+
+   '<label>Justificación de la discrepancia<textarea data-disc-just="'+esc(q.id)+'" placeholder="Qué se verificó en campo o en los datos y por qué la cifra es real (por ejemplo: árboles dentro del radio, medidas repetidas, tipo de sombra)"'+(ed?'':' disabled')+'>'+esc(d.just||'')+'</textarea></label>'+
+   (ed?'<div class="fila"><button type="button" class="btn" data-bio="disc-aprobar" data-id="'+esc(q.id)+'" data-v="'+x.v+'" data-lado="'+x.lado+'">Aprobar la discrepancia</button><button type="button" class="mini" data-bio="lev-abrir" data-id="'+esc(q.id)+'">Abrir la parcela</button></div>':'<p class="pista">Solo quien edita el estudio puede aprobarla.</p>');
+  h+='</div>'; });
+ var pend=E.atip.filter(function(x){ return !bioDiscAprobada(x.q,x.v); }).length;
+ return bioTar('Discrepancias de campo por aprobar','<p class="'+(pend?'bio-alerta':'bio-ok')+'">'+(pend?plural(pend,'discrepancia pendiente','discrepancias pendientes')+' de aprobar, de '+E.atip.length+'.':'Todas las discrepancias están aprobadas con su justificación ('+E.atip.length+').')+'</p>'+h);
 }
 /* D. Calidad estadística */
 function bioLevEstadisticaHTML(){
@@ -37359,7 +37379,7 @@ function bioLevEstadisticaHTML(){
   ks.map(function(k){ return fila(k,bioLevEst(G[k])); }),fila('Todas las cerradas',S0),'m26-tchica');
  h+='<h4>Parcelas necesarias según la meta de error</h4>'+bioTablaH(['Meta de error','Parcelas necesarias','Cerradas','Faltan'],[10,15,20].map(function(m){ var n=bioNReq(S0.cv,m); return ['± '+m+' %',n==null?'—':n,S0.n,n==null?'—':Math.max(0,n-S0.n)]; }));
  h+='<div class="bio-area"><label>Meta de error del estudio <input type="number" min="1" max="50" step="1" inputmode="numeric" data-biometa="1" value="'+E.meta+'"'+(puedeEditar()?'':' disabled')+'> %</label></div>';
- h+='<h4>Parcelas atípicas</h4>'+(E.atip.length?bioTablaH(['Parcela','t CO₂e/ha','Posición'],E.atip.map(function(x){ return [esc(x.q.codigo),fmt(x.v,2),'por '+(x.lado==='alta'?'encima':'debajo')+' del rango intercuartílico']; })):'<p class="pista">'+(S0.n<4?'Se evalúan con 4 o más parcelas cerradas.':'Ninguna parcela queda fuera de 1,5 veces el rango intercuartílico.')+'</p>');
+ h+='<h4>Parcelas atípicas</h4>'+(E.atip.length?bioTablaH(['Parcela','t CO₂e/ha','Posición','Estado'],E.atip.map(function(x){ return [esc(x.q.codigo),fmt(x.v,2),'por '+(x.lado==='alta'?'encima':'debajo')+' del rango intercuartílico',bioDiscAprobada(x.q,x.v)?'Aprobada con justificación':'Pendiente de aprobar']; })):'<p class="pista">'+(S0.n<4?'Se evalúan con 4 o más parcelas cerradas.':'Ninguna parcela queda fuera de 1,5 veces el rango intercuartílico.')+'</p>');
  h+='<p class="pista">Cada parcela cerrada es una unidad de muestreo. Intervalo al 90 % con la t de Student de n − 1 grados de libertad; error de muestreo = la mitad del intervalo entre la media. Atípica: fuera de Q1 − 1,5·RIC o Q3 + 1,5·RIC. Una atípica se revisa en campo; no se elimina sin evidencia.</p>';
  return bioTar('D. Calidad estadística',h);
 }
@@ -38040,6 +38060,15 @@ document.addEventListener('click',function(ev){
  else if(a==='lev-cab'){ BIO.levCab=true; pintar(); }
  else if(a==='lev-cab-salir'){ BIO.levCab=false; pintar(); }
  else if(a==='lev-cab-guardar')bioLevCabGuardar();
+ else if(a==='disc-aprobar'||a==='disc-retirar'){ if(!puedeEditar())return; var qd=(S.parcelas||[]).filter(function(x){ return x.id===b.getAttribute('data-id'); })[0]; if(!qd)return;
+  if(a==='disc-aprobar'){ var ta=document.querySelector('[data-disc-just="'+qd.id+'"]'), jt=String(ta&&ta.value||'').trim();
+   if(jt.length<20){ msg('Escriba la justificación (al menos 20 caracteres) antes de aprobar'); if(ta)ta.focus(); return; }
+   qd.discrepancia={tipo:'existencia atípica',lado:b.getAttribute('data-lado')||'',valor:nv(b.getAttribute('data-v')),just:jt,estado:'aprobada',por:quienEdita(),en:new Date().toISOString(),fecha:hoyLocal()};
+   try{ anotar('dato','Discrepancia aprobada · '+qd.codigo,'',fmt(qd.discrepancia.valor,2)+' t CO₂e/ha',jt); }catch(e){}
+   msg('Discrepancia de '+qd.codigo+' aprobada'); }
+  else { var dv=qd.discrepancia||{}; qd.discrepancia={tipo:dv.tipo,lado:dv.lado,valor:dv.valor,just:dv.just,estado:'retirada',por:quienEdita(),en:new Date().toISOString()};
+   try{ anotar('dato','Aprobación de discrepancia retirada · '+qd.codigo,'aprobada','retirada',''); }catch(e){} msg('Aprobación retirada'); }
+  qd._m=Date.now(); marcar('parcelas/'+qd.id); guardarLocal(); pintar(); }
  else if(a==='coord-man')bioCoordManualGuardar(b.getAttribute('data-t'),parseInt(b.getAttribute('data-k'),10)||0);
  else if(a==='ver-mapa'){ var cm=b.getAttribute('data-c'); BIO.mapa=cm; BIO.tab='map'; pintar(); window.scrollTo(0,0); setTimeout(function(){ if(BLM.ir)BLM.ir(cm); },400); }
  else if(a==='es-ya'){ if(BIO_ES.fin&&BIO_ES.estado==='buscando')BIO_ES.fin(); }

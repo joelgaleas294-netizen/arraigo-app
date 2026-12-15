@@ -61,6 +61,11 @@ como borrador y no declara conformidad.
   la media es referencia. Una parcela abierta no entra en resultados, toneladas del proyecto ni informe.
 - «Panel» del menú lleva, en la Medición 2026, a la portada del estudio (`bioPanelHTML`, BIO.tab 'pan'): estado por
   etapas, existencia por parcela, avance, calidad, pisos, especies y accesos a las secciones.
+- Discrepancias de campo (14/12/2026, pedido de Joel Galeas): una parcela atípica (fuera de Q1 − 1,5·RIC o Q3 + 1,5·RIC)
+  no se borra ni se corrige a ojo. En Calidad, «Discrepancias de campo por aprobar» (`bioLevDiscHTML`) pide la
+  justificación (mínimo 20 caracteres) y la aprueba (`q.discrepancia`, bitácora). La alerta pasa a verde
+  (`bioDiscAprobada`); la aprobación queda ligada a la cifra y caduca si cambian los datos. Prueba:
+  `pruebas/discrepancia-parcela.cjs`.
 - Meta de error del estudio por defecto ± 10 % (`bioMetaU()`). En el mapa, el color por existencias usa verdes; el rojo
   queda para las emisiones.
 
