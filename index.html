@@ -815,6 +815,8 @@ table.hoja th{position:sticky;top:0;z-index:3;background:var(--surface-2);font-s
  text-transform:uppercase;color:var(--ink-3);font-weight:600;text-align:left;box-shadow:0 1px 0 var(--line)}
 table.hoja td.n{text-align:right;font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums}
 table.hoja td.fue{max-width:260px;overflow:hidden;text-overflow:ellipsis}
+/* El informe ISO 14067 cabe en el panel: las celdas de texto parten línea (15/12/2026) */
+table.hoja.inf-tabla{width:100%;table-layout:auto}table.hoja.inf-tabla th,table.hoja.inf-tabla td{white-space:normal;overflow-wrap:break-word;word-break:normal;hyphens:manual}table.hoja.inf-tabla th{white-space:nowrap}table.hoja.inf-tabla td:first-child{min-width:7.5em}table.hoja.inf-tabla td:last-child{min-width:7em}table.hoja.inf-tabla td.n{white-space:nowrap}
 table.hoja tbody tr:hover td{background:var(--surface-2)}
 table.hoja tr.sep td{background:var(--surface-3);font-weight:600;font-size:var(--t-1);letter-spacing:.04em;
  text-transform:uppercase;color:var(--ink-2);position:sticky;top:27px;z-index:2}
@@ -7288,7 +7290,7 @@ var MODULOS=[
  {id:'sig',scol:'s6',codigo:'MOD-SIG',nom:'Intensidad y significancia',col:'m6',etapa:'cerrar',paso:15.5,
   des:'Cuánto pesa cada fuente, su intensidad por kilo de café oro, la calidad de su dato, el reparto por gas, la sensibilidad a cada supuesto y la huella por destino.'},
  {id:'inf',scol:'s8',codigo:'MOD-INF',nom:'Informe del estudio ISO 14067',col:'m8',etapa:'cerrar',paso:16,
-  des:'El informe del estudio según los apartados 7.2 y 7.3 de ISO 14067, armado con los datos y exportable a Word y PDF.'},
+  des:'El informe del estudio según ISO 14067 completa, de la cláusula 5 a la 8 y sus anexos, armado con los datos y exportable a Word y PDF.'},
  {id:'mit',scol:'s6',codigo:'MOD-MIT',nom:'Plan de mitigación',col:'m6',etapa:'cerrar',paso:17,
   des:'Qué hacer con el resultado: medidas ordenadas por toneladas, con responsable y plazo.'},
  {id:'ver',scol:'sE',codigo:'MOD-VER',nom:'Verificación externa',col:'mE',etapa:'cerrar',paso:19,
@@ -29963,7 +29965,7 @@ function filasHojaTodo(){ var g={hojaFinca:sel.hojaFinca,hojaCat:sel.hojaCat,hoj
  try{ return filasHoja().filter(function(x){return x.q;}); } finally { sel.hojaFinca=g.hojaFinca; sel.hojaCat=g.hojaCat; sel.hojaSolo=g.hojaSolo; } }
 function minus(t){ t=String(t||'').trim(); return /^[A-ZÁÉÍÓÚÑ][a-záéíóúñ]/.test(t)?t.charAt(0).toLowerCase()+t.slice(1):t; }
 function infCodDef(){ return 'INF-HCP-'+anioEstudio(); }
-var INF_GRUPOS={'3':'Alcance del estudio','4':'Datos del inventario','5':'Método de cuantificación','6':'Resultados','7':'Interpretación'};
+var INF_GRUPOS={'3':'Método y objetivo del estudio','4':'Alcance del estudio','5':'Análisis del inventario del ciclo de vida','6':'Evaluación del impacto','7':'Resultados de la huella','8':'Interpretación','9':'Revisión crítica y otros requisitos'};
 function fx(n,d){ return fmt(n,d==null?2:d); }
 function fechaLarga(s){ var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(s||'')); if(!m)return ''; var M=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre']; return (+m[3])+' de '+M[+m[2]-1]+' de '+m[1]; }
 /* Bloques: {h:'título'} {p:'texto'} {tabla:{c:[...],f:[[...]]}} {nota:'texto'} */
@@ -30089,7 +30091,7 @@ function odshAuto(clave,S7){
   if(D&&D.R&&D.R.porU>0)return fx(D.R.porU,2)+' kg CO₂e por '+D.pr.nom+' puesto en '+D.de.nom+' ('+fx(D.R.tot,3)+' kg CO₂e por kg de café oro)';
   return HP&&HP.porU>0?(fx(HP.porU,2)+' kg CO₂e por '+HP.unidad):''; }
  if(clave==='informe'){ if(!S7)return 'Informe '+pv('inf_codigo',infCodDef())+', versión '+pv('inf_version','1.0'); var req=INF_REQ.filter(function(r){ var x=S7.filter(function(s){return s.id===r[2];})[0]; return x&&x.est==='cumple'; }).length;
-  return 'Informe '+pv('inf_codigo',infCodDef())+', versión '+pv('inf_version','1.0')+': '+req+' de '+INF_REQ.length+' requisitos de información de ISO 14067 atendidos'; }
+  return 'Informe '+pv('inf_codigo',infCodDef())+', versión '+pv('inf_version','1.0')+': '+req+' de '+INF_REQ.length+' requisitos de ISO 14067:2018 atendidos (cláusulas 5 a 8 y anexos)'; }
  if(clave==='electricidad'){ var e=0; odshFilasCat(function(C,f){return capUniLinea(f.l)==='kWh';}).forEach(function(f){e+=f.q;}); if(!(e>0)||!(kg>0))return '';
   return fx(e/kg,3)+' kWh por kg de café oro ('+fx(e,0)+' kWh en el período)'; }
  if(clave==='combustible'){ var l=0; odshFilasCat(function(C,f){return C.nom==='Combustibles'&&capUniLinea(f.l)==='L';}).forEach(function(f){l+=f.q;}); if(!(l>0)||!(tkg>0))return '';
@@ -30178,11 +30180,11 @@ function infSecciones(){
   {p:'La tabla presenta los procesos que contribuyen al resultado, ordenados por su aporte.'},
   {tabla:{c:['Proceso','Etapa','kg CO₂e por '+u,'% del total'],f:D.procesos.slice(0,20).map(function(x){return [x.et,x.etapa,fx(x.porU,2),fx(x.pct,1)];})}}
  ]);
- sec('eta','3.4','Etapas del ciclo de vida y escenarios','7.3 p) y q)','cumple',[
+ sec('eta','3.4','Etapas del ciclo de vida incluidas','7.3 p) y q)','cumple',[
   {p:'Etapas consideradas: '+etap.join(', ')+'.'},
   {p:parcial?'El estudio no incluye las etapas de uso y de fin de vida del producto, de modo que no se definieron perfiles de uso ni escenarios de fin de vida, ni se evaluaron alternativas a ellos.':'Los perfiles de uso y escenarios de fin de vida se describen en el anexo.'}
  ]);
- sec('per','3.5','Período de tiempo','7.3 r)',ok(pv('per_inicio')&&pv('per_fin')),[
+ sec('per','3.5','Límite temporal de los datos','7.3 r)',ok(pv('per_inicio')&&pv('per_fin')),[
   {p:'El resultado representa el período '+(pv('per_inicio')?('del '+fechaLarga(pv('per_inicio'))+' al '+fechaLarga(pv('per_fin'))):'del ciclo '+(S.perfil.ciclo||''))+'. '+pv('per_justif',hcpBase('per_justif'))}
  ],pv('per_inicio')?[]:['fechas del período']);
  sec('pcr','3.6','Reglas de categoría de producto','7.3 s)',pcrFaltan().length?'falta':'cumple',pcrBloques(),pcrFaltan());
@@ -30191,7 +30193,7 @@ function infSecciones(){
  sec('dat','4.1','Recolección de datos y fuentes','7.3 d)',D.filas.length?'cumple':'falta',[
   {p:pv('dat_primarios',hcpBase('dat_primarios'))},
   {p:(conF?('Para el período se registraron '+conF+' renglones de facturas y registros, cada uno con su archivo de respaldo y su sello SHA-256. '):'Los datos de actividad del período se anotaron directamente en el inventario, sin facturas registradas por la captura. ')+'De las '+D.C.length+' fuentes de emisión con dato, '+conc+' están conciliadas con sus facturas. El '+D.SU.pct+' % de los datos de actividad tiene evidencia recuperable.'},
-  {p:'El inventario completo de datos de actividad se presenta en el anexo B.'}
+  {p:'El inventario completo de datos de actividad se presenta en el anexo A.'}
  ].concat((function(){ var cf=combResumenFilas(); return cf.length?[{p:'La quema de combustibles fósiles se separó en combustión estacionaria, la de motores fijos como plantas generadoras y bombas, y combustión móvil, la de vehículos y maquinaria que se desplaza. Cada una lleva su factor del IPCC 2006 (volumen 2, capítulos 2 y 3), porque el metano y el óxido nitroso dependen del tipo de motor; el dióxido de carbono por litro es el mismo. La tabla ubica cada combustible en la etapa del ciclo de vida donde se quema; la distinción entre estacionaria y móvil solo explica el factor elegido y no es una clasificación del inventario de la organización.'},{tabla:{c:['Etapa del ciclo de vida','Tipo de combustión','Fuente','Factor, kg CO₂e por litro','Origen del factor','t CO₂e'],f:cf}}]:[]; })()));
  var niv={nacional:0,regional:0,defecto:0,catalogo:0}; D.FA.forEach(function(x){ var k=/N1|nacional/.test(x.niv)?'nacional':/N2|regional/.test(x.niv)?'regional':/N3|defecto/.test(x.niv)?'defecto':'catalogo'; niv[k]+=x.t; });
  var totF=niv.nacional+niv.regional+niv.defecto+niv.catalogo;
@@ -30231,7 +30233,7 @@ function infSecciones(){
  var tot=HP.porU;
  sec('res','6.1','Huella de carbono del producto','7.2',HP.prod>0?'cumple':'falta',[
   {p:(G0.flete?'Hasta el puerto de destino, la huella':'La huella')+' de carbono '+(parcial?'parcial ':'')+'de '+pv('producto','café verde').toLowerCase()+' es de '+fx(tot,2)+' kg CO₂e por '+u+', equivalente a '+fx(HP.porKg,3)+' kg CO₂e por kilogramo, para el período y el límite del sistema declarados.'},
-  (function(){ var R=incResumen(); return R?{p:'Con un nivel de confianza del '+R.conf+' %, la incertidumbre del resultado es de ±'+fx(R.uMin,1)+' % a ±'+fx(R.uMax,1)+' % según la presentación y el destino, y el grado de confianza del resultado es '+R.grado.toLowerCase()+'. El intervalo de cada presentación se presenta en el apartado 7.1.'}:null; })(),
+  (function(){ var R=incResumen(); return R?{p:'Con un nivel de confianza del '+R.conf+' %, la incertidumbre del resultado es de ±'+fx(R.uMin,1)+' % a ±'+fx(R.uMax,1)+' % según la presentación y el destino, y el grado de confianza del resultado es '+R.grado.toLowerCase()+'. El intervalo de cada presentación se presenta en el apartado 8.1.'}:null; })(),
   (D.PC&&D.PC.res.length&&G0.flete)?{p:'Para cada presentación de venta y destino, la huella puesta en el puerto de destino es la siguiente. Se compone de la huella del café hasta el puerto de embarque, el empaque de la presentación y el flete marítimo de la masa bruta.'}:null,
   (D.PC&&D.PC.res.length&&G0.flete)?{tabla:{c:['Presentación','Destino','kg CO₂e por unidad','kg CO₂e por kg de café oro','Hasta embarque','Empaque','Flete marítimo'],f:D.PC.res.map(function(x){return [x.pres.nom,x.dest.nom,fx(x.porU,2),fx(x.tot,4),fx(x.base,4),fx(x.emp,4),fx(x.flete,4)];})}}:null,
   {tabla:{c:['Concepto','Valor','Unidad'],f:[['Emisiones del sistema dentro del límite',fx(HP.emis,3),'t CO₂e'],['Asignado al producto principal',fx(HP.emisAsig,3),'t CO₂e'],['Producción del período',fx(HP.prod,2),u],['Huella por unidad',fx(tot,2),'kg CO₂e por '+u],['Huella por kilogramo',fx(HP.porKg,3),'kg CO₂e por kg']]}}
@@ -30255,7 +30257,7 @@ function infSecciones(){
   {p:'El CO₂ biogénico de la combustión de biomasa se informa por separado y no se suma a la huella: '+fx(D.B.total,3)+' t CO₂ en el período. El metano y el óxido nitroso de esa combustión sí están incluidos en la huella.'},
   {p:'El estudio no cuantifica absorciones de carbono en la biomasa ni en el suelo, de modo que no se informan valores por este concepto.'}
  ]);
- sec('luc','6.5','Cambio directo de uso del suelo','7.2 d)','cumple',[{p:pv('dluc',HCP_OPC.dluc[0])+'.'+(pv('dluc',HCP_OPC.dluc[0])===HCP_OPC.dluc[0]?' En consecuencia, no se atribuyen al producto emisiones por cambio directo de uso del suelo.':'')}]);
+ sec('luc','6.5','Cambio de uso del suelo','7.2 d)','cumple',[{p:pv('dluc',HCP_OPC.dluc[0])+'.'+(pv('dluc',HCP_OPC.dluc[0])===HCP_OPC.dluc[0]?' En consecuencia, no se atribuyen al producto emisiones por cambio directo de uso del suelo.':'')}]);
  sec('aer','6.6','Transporte aéreo','7.2 e)','cumple',[{p:pv('aereo',HCP_OPC.aereo[0])+' dentro del límite del sistema.'}]);
  /* 7 · interpretación */
  var sens=[];
@@ -30269,21 +30271,115 @@ function infSecciones(){
   INCR&&INCR.top.length?{tabla:{c:['Lo que más aporta a la incertidumbre','Incertidumbre del renglón','Aporte a la varianza'],f:INCR.top.map(function(c){return [String(c.t).replace(/^Tramo común · /,''),'±'+fx(c.u,0)+' %',fx(c.peso,1)+' %'];})}}:null]);
  var concl=D.etapas.length?('La etapa de '+D.etapas.slice().sort(function(a,b){return b.tco2-a.tco2;})[0].t.toLowerCase()+' concentra la mayor parte de las emisiones. '):'';
  sec('con','7.2','Conclusiones y limitaciones','7.3 m)',ok(pv('limitaciones')),[
-  {p:pv('inf_conclusiones',concl+'Las acciones de reducción con mayor efecto son las que actúan sobre los procesos de mayor aporte señalados en el apartado 3.3.')},
+  {p:pv('inf_conclusiones',concl+'Las acciones de reducción con mayor efecto son las que actúan sobre los procesos de mayor aporte señalados en el apartado de procesos unitarios importantes.')},
   (function(){ var n=0; try{ n=odshResumen(S7); }catch(e){} return n?{p:'En el marco de la Agenda 2030, los resultados del estudio se vinculan con '+n+' de '+ODSH.length+' metas de los Objetivos de Desarrollo Sostenible, cada una con su indicador del período; el detalle está en el apartado 10 y en el anexo C.'}:null; })(),
   {p:'Limitaciones: '+minus(pv('limitaciones',hcpBase('limitaciones')))}
  ].filter(Boolean),pv('limitaciones')?[]:['limitaciones']);
  sec('jui','7.3','Juicios de valor','7.3 n)','cumple',[{p:'Las decisiones de valor del estudio son la elección del límite del sistema, la regla de asignación y la serie de potenciales de calentamiento. Cada una se justifica en el apartado correspondiente. No se aplicó compensación de emisiones.'}]);
  sec('seg','8','Seguimiento del desempeño','7.3 t)','cumple',[{p:pv('seguimiento',hcpBase('seguimiento'))}]);
- sec('rev','9','Revisión crítica y verificación','8 y 7.4',ok(pv('rev_tipo')),[
+ sec('rev','9','Revisión crítica','8 y 7.4',ok(pv('rev_tipo')),[
   {p:pv('rev_tipo',HCP_OPC.rev[2])===HCP_OPC.rev[2]?('El estudio se somete a verificación por tercera parte independiente'+(pv('rev_organismo')?(' a cargo de '+pv('rev_organismo')):'')+'. Hasta que concluya, el resultado es la medición propia de la organización.'):(pv('rev_tipo')+'. El resultado es la medición propia de la organización.')},
-  {p:'El estudio se elaboró siguiendo los requisitos de ISO 14067:2018 aplicables a una huella de carbono '+(parcial?'parcial ':'')+'de producto. El anexo A presenta, requisito por requisito, el apartado del informe que lo atiende.'}
+  {p:'El estudio se elaboró siguiendo ISO 14067:2018 completa, de la cláusula 5 a la 8. La tabla de cumplimiento al inicio del informe presenta, requisito por requisito, el apartado que lo atiende y su estado; mientras falte un requisito, el informe es un borrador y no declara conformidad.'}
  ]);
- sec('ods','10','Vinculación con los Objetivos de Desarrollo Sostenible','complementario',odshResumen(S7)>0?'cumple':'falta',[{p:odsParrafo(S7)},
+ sec('ods','10','Información opcional: vinculación con los Objetivos de Desarrollo Sostenible','complementario',odshResumen(S7)>0?'cumple':'falta',[{p:odsParrafo(S7)},
   {p:'La vinculación sigue un criterio de evidencia: cada meta se relaciona con un indicador del propio estudio. Los indicadores de huella, intensidad, electricidad, combustibles, etapa agrícola, residuos y aguas mieles se calculan en ARRAIGO con las facturas y registros confirmados del período; los de bosques y capacitación los aporta la organización con su fuente documental. Una meta sin dato del período no se declara como contribución.'},
   (function(){ var F=null; try{ F=figODS(S7); }catch(e){} return F?{fig:F}:null; })(),
   {tabla:{c:ODS_CAB,f:odsFilasInforme(S7)}},
   {nota:'La vinculación con los ODS es información complementaria: no forma parte de los requisitos de ISO 14067:2018, no compensa emisiones y no constituye una declaración de neutralidad de carbono.'}].filter(Boolean),odshResumen(S7)>0?[]:['indicadores de los ODS']);
+ /* 15/12/2026 (pedido de Joel Galeas): el informe recorre toda ISO 14067:2018, de la cláusula 5 a la 8 y sus anexos
+    normativos, no solo los apartados 7.2 y 7.3. Apartados que completan la estructura: */
+ var Gh=reglaLimite(P.limites), tumba=enLimiteCV(Gh,'uso'), nF=D.filas.length;
+ var conEvi=D.filas.filter(function(x){ try{ return nEvidenciaLinea(x.l,x.cat,x.fid)>0; }catch(e){ return false; } }).length;
+ sec('pri','2','Principios aplicados','5','cumple',[
+  {p:'El estudio se planificó, calculó e informó con los principios de la norma. La tabla resume cómo se atendió cada uno en este estudio.'},
+  {tabla:{c:['Principio','Cómo se aplica en este estudio'],f:[
+   ['Perspectiva de ciclo de vida (5.2)','Las emisiones se ordenan por etapas del ciclo de vida del producto, desde la producción agrícola en las fincas hasta '+(tumba?'el uso y el fin de vida.':(Gh.flete?'el puerto de destino.':'el límite declarado.'))+' Ninguna emisión se traslada de una etapa a otra.'],
+   ['Enfoque relativo y unidad (5.3)','Todo el inventario se refiere a la unidad '+(parcial?'declarada':'funcional')+': '+u+'.'],
+   ['Enfoque iterativo (5.4)','El límite, los datos y las exclusiones se revisaron después del primer cálculo con la matriz de significancia y el análisis de sensibilidad.'],
+   ['Prioridad del enfoque científico (5.5)','Los factores provienen de fuentes oficiales y científicas con nivel declarado: nacional, regional o valor por defecto del IPCC con descuento conservador.'],
+   ['Pertinencia (5.6)','Se cuantifican los procesos que aportan al resultado del producto; lo que no es un proceso del producto queda fuera del sistema.'],
+   ['Integridad (5.7)','Se incluyen todas las emisiones significativas dentro del límite; cada exclusión lleva su razón y su peso estimado.'],
+   ['Coherencia (5.8)','Se aplican los mismos supuestos, métodos y potenciales de calentamiento a todas las fuentes y etapas.'],
+   ['Consistencia con otros estudios (5.9)','Se siguen los métodos de ISO 14044 y de ISO 14067 y, si existe, la regla de categoría de producto adoptada.'],
+   ['Exactitud (5.10)','Los datos de actividad se toman de facturas y registros del período; la incertidumbre del resultado se calcula e informa.'],
+   ['Transparencia (5.11)','Cada fuente declara su dato, su factor exacto, su origen, su año y su evidencia; el informe presenta los supuestos y juicios de valor.'],
+   ['Evitar la doble contabilidad (5.12)','Cada consumo se asigna a una sola fuente y a una sola etapa; la fabricación de un insumo se suma una sola vez, en la etapa del renglón que lo usa.']]}}]);
+ sec('met','3.1','Método de cuantificación','6.1','cumple',[
+  {p:'La huella se cuantificó con un análisis del ciclo de vida centrado en una sola categoría de impacto, el cambio climático, siguiendo las cuatro fases de ISO 14044 que adopta ISO 14067: definición del objetivo y del alcance, análisis del inventario, evaluación del impacto e interpretación.'},
+  {p:'El resultado es una huella de carbono '+(parcial?'parcial de producto, porque el sistema no llega al uso ni al fin de vida':'de producto con todo el ciclo de vida')+'. Se expresa en kilogramos de CO₂ equivalente por '+u+'.'}]);
+ sec('alc','4.1','Alcance del estudio','6.3.2','cumple',[
+  {p:'El alcance reúne las decisiones que definen el sistema estudiado y se desarrolla en los apartados siguientes.'},
+  {tabla:{c:['Elemento del alcance','Decisión del estudio'],f:[
+   ['Sistema del producto',pv('producto','Café verde (oro) exportable')],
+   ['Unidad',(parcial?'Unidad declarada: ':'Unidad funcional: ')+u],
+   ['Límite del sistema',lim||'—'],
+   ['Etapas incluidas',etap.join(', ')||'—'],
+   ['Período de los datos',pv('per_inicio')?(fechaLarga(pv('per_inicio'))+' a '+fechaLarga(pv('per_fin'))):('Ciclo '+(S.perfil.ciclo||''))],
+   ['Regla de asignación',String(P.asignacion||'Por masa')],
+   ['Gases y potenciales','CO₂, CH₄ y N₂O'+(D.G.fluor>0?' y HFC':'')+', serie '+sD+' a 100 años'],
+   ['Criterio de corte',minus(pv('corte_desc',hcpBase('corte_desc'))).slice(0,160)],
+   ['Regla de categoría de producto',(function(){ var id=pcrSel(); return (!id||id==='ninguna')?'No se adoptó':pcrNombre(id); })()],
+   ['Revisión crítica',pv('rev_tipo',HCP_OPC.rev[2])]]}}]);
+ sec('uso','4.8','Etapa de uso y perfil de uso','6.3.7 y 7.3 q)','cumple',[
+  {p:tumba?('La etapa de uso entra en el límite. Perfil de uso considerado: '+minus(pv('uso_perfil','tostado, molienda y preparación de la bebida con los supuestos declarados en la definición del estudio'))+'. Las emisiones del uso se informan en su propia etapa.')
+   :'La etapa de uso no forma parte del límite del sistema. Por eso no se definió un perfil de uso ni escenarios alternativos, y el resultado se presenta como huella parcial por unidad declarada.'}]);
+ sec('fdv','4.9','Etapa de fin de vida','6.3.8 y 7.3 q)','cumple',[
+  {p:tumba?('La etapa de fin de vida entra en el límite. Escenario considerado: '+minus(pv('fdv_escenario','disposición de los residuos del café y de su empaque según las prácticas habituales del destino'))+'.')
+   :'La etapa de fin de vida del producto y de su empaque queda fuera del límite del sistema. No se definieron escenarios de fin de vida.'}]);
+ sec('val','5.2','Validación de los datos','6.4.3',nF?'cumple':'falta',[
+  {p:'Cada dato de actividad se validó contra su respaldo antes de entrar al cálculo: la factura o el registro se coteja con la cantidad del renglón, la unidad se revisa con su conversión y los valores fuera de lo esperado se marcan para revisión.'},
+  {tabla:{c:['Control de validación','Resultado del período'],f:[
+   ['Fuentes con dato de actividad',String(nF)],
+   ['Fuentes con archivo de respaldo',String(conEvi)+' de '+nF],
+   ['Facturas y registros capturados',String(conF)],
+   ['Facturas conciliadas con su renglón',String(conc)+' de '+D.C.length]]}},
+  {p:conEvi<nF?('Quedan '+(nF-conEvi)+' fuentes sin archivo de respaldo; su dato se conserva pero se señala en la incertidumbre y en la revisión.'):'Todas las fuentes con dato tienen su archivo de respaldo.'}],nF?[]:['datos de actividad']);
+ sec('rel','5.3','Relación de los datos con los procesos y con la unidad','6.4.4',HP.prod>0?'cumple':'falta',[
+  {p:'Cada dato de actividad pertenece a un proceso unitario y a una etapa del ciclo de vida. Las emisiones del sistema se calculan proceso por proceso, se asignan al producto principal con la regla declarada y se dividen entre la producción del período para expresarlas por unidad.'},
+  {tabla:{c:['Paso','Valor','Unidad'],f:[['Emisiones del sistema dentro del límite',fx(HP.emis,3),'t CO₂e'],['Parte asignada al producto principal',fx(HP.asig,1),'%'],['Emisiones asignadas',fx(HP.emisAsig,3),'t CO₂e'],['Producción del período',fx(HP.prod,2),u],['Resultado por unidad',fx(HP.porU,2),'kg CO₂e por '+u]]}}],HP.prod>0?[]:['producción']);
+ var SX=null; try{ SX=sxDatos(); }catch(e){}
+ var nAlta=SX?SX.filas.filter(function(x){ return /alta/i.test(String(x.mag)); }).length:0;
+ sec('ref','5.4','Refinamiento del límite del sistema','6.4.5','cumple',[
+  {p:'Después del primer cálculo se revisó la importancia de cada fuente con la matriz de significancia, que cruza su aporte al resultado con la calidad de su dato'+(SX?(': '+SX.filas.length+' fuentes evaluadas, '+nAlta+' de magnitud alta'):'')+'. Las fuentes de mayor aporte recibieron prioridad en la búsqueda de datos primarios y de factores nacionales.'},
+  {p:'Con ese análisis se confirmaron las exclusiones del apartado de criterios de corte y no se agregaron procesos al límite fuera de lo declarado. Toda decisión de inclusión o exclusión queda en la bitácora del estudio.'}]);
+ sec('fyb','5.9','Carbono fósil y biogénico','6.4.9.2','cumple',[
+  {p:'Las emisiones y remociones de origen fósil y biogénico se cuantifican por separado. La huella suma el CO₂ fósil y el metano y el óxido nitroso de todas las fuentes, incluido el metano biogénico con su propio potencial de calentamiento.'},
+  {p:'El CO₂ biogénico de la combustión de biomasa, como la leña o la cascarilla, se calcula y se informa aparte, sin sumarse a la huella: '+fx(D.B.total,3)+' t CO₂ en el período.'}]);
+ sec('cpr','5.10','Carbono biogénico contenido en el producto','6.4.9.3','cumple',[
+  {p:'El carbono biogénico del café oro proviene de la fotosíntesis del cultivo y vuelve a la atmósfera en poco tiempo después del consumo. El estudio no lo trata como almacenamiento de carbono ni como remoción, y no lo resta del resultado.'}]);
+ sec('usu','5.13','Uso del suelo','6.4.9.6 y anexo E','cumple',[
+  {p:'Los cambios en las existencias de carbono del suelo bajo el mismo uso, sin cambio de uso del suelo, no se cuantificaron por falta de mediciones repetidas en las fincas. El óxido nitroso de los suelos por la fertilización sí está incluido en la etapa de producción agrícola.'},
+  {p:'Las remociones de los árboles de sombra no se suman a la huella. Si se miden, se informan aparte con ISO 14064-2.'}]);
+ sec('r49','5.15','Resumen del tratamiento de emisiones y remociones específicas','6.4.9.8','cumple',[
+  {tabla:{c:['Tema','Tratamiento en este estudio'],f:[
+   ['Carbono fósil','Incluido en la huella'],
+   ['CO₂ biogénico de la combustión de biomasa','Se informa aparte, no se suma'],
+   ['Metano biogénico','Incluido con su potencial de calentamiento'],
+   ['Carbono biogénico en el producto','No se trata como almacenamiento ni como remoción'],
+   ['Electricidad','Factor de la red con la cuenta completa de su promedio; generación propia con su combustible'],
+   ['Cambio directo de uso del suelo',pv('dluc',HCP_OPC.dluc[0])],
+   ['Uso del suelo','No cuantificado; el N₂O de la fertilización sí se incluye'],
+   ['Transporte aéreo',pv('aereo',HCP_OPC.aereo[0])]]}}]);
+ sec('lmh','8.3','Limitaciones de la huella de carbono','6.6 y anexo A','cumple',[
+  {p:'La huella de carbono atiende una sola categoría de impacto, el cambio climático. No informa sobre otros aspectos ambientales del café, como el agua, la biodiversidad, el suelo o las sustancias químicas, de modo que no basta para afirmar que el producto es mejor para el ambiente en general.'},
+  {p:'Las limitaciones de método vienen de la calidad de los datos, del uso de factores por defecto'+(totF>0?(' (el '+fx(niv.defecto/totF*100,1)+' % del resultado)'):'')+', de la regla de asignación, del período representado y de las etapas que quedan fuera del límite. Por eso el resultado vale para el período, el producto y el límite declarados.'}]);
+ sec('cmp','9.2','Comparación entre productos','anexo B','cumple',[
+  {p:'Este estudio no compara la huella del producto con la de otros productos. Una comparación exige que ambos estudios usen la misma regla de categoría de producto, la misma unidad, límites equivalentes y datos de calidad comparable; si en el futuro se comunica una comparación, se hará en esas condiciones.'}]);
+ sec('sis','9.3','Enfoque sistemático de la huella','anexo C','cumple',[
+  {p:'No se aplicó el enfoque sistemático de la huella para cuantificar varios productos con un mismo procedimiento validado. El estudio cuantifica un producto y su resultado vale solo para él.'}]);
+ /* Orden y numeración según la estructura de la norma */
+ var ORDEN=[['org','1','7.1'],['pri','2','5'],
+  ['met','3.1','6.1'],['pcr','3.2','6.2 y 7.3 s)'],['obj','3.3','6.3.1'],
+  ['alc','4.1','6.3.2'],['uni','4.2','6.3.3 y 7.3 a)'],['lim','4.3','6.3.4.1, 6.3.4.2, 7.3 b) y o)'],['eta','4.4','6.3.4.2 y 7.3 p)'],['cor','4.5','6.3.4.3 y 7.3 g)'],['cal','4.6','6.3.5 y 7.3 j)'],['per','4.7','6.3.6 y 7.3 r)'],['uso','4.8','6.3.7 y 7.3 q)'],['fdv','4.9','6.3.8 y 7.3 q)'],
+  ['dat','5.1','6.4.1, 6.4.2 y 7.3 d)'],['val','5.2','6.4.3'],['rel','5.3','6.4.4'],['ref','5.4','6.4.5'],['pro','5.5','6.4.5 y 7.3 c)'],['asi','5.6','6.4.6 y 7.3 h)'],['seg','5.7','6.4.7 y 7.3 t)'],['tie','5.8','6.4.8 y 7.3 i)'],
+  ['fyb','5.9','6.4.9.2'],['cpr','5.10','6.4.9.3'],['ele','5.11','6.4.9.4 y 7.3 l)'],['luc','5.12','6.4.9.5, 7.2 d) y anexo E'],['usu','5.13','6.4.9.6 y anexo E'],['aer','5.14','6.4.9.7 y 7.2 e)'],['r49','5.15','6.4.9.8'],
+  ['gei','6.1','6.5.1 y 7.3 e)'],['fca','6.2','6.5.1 y 7.3 f)'],['bio','6.3','6.5.2 y 7.2 c)'],
+  ['res','7.1','7.2'],['etp','7.2','7.2 a)'],['fos','7.3','7.2 b)'],
+  ['sen','8.1','6.6 y 7.3 k)'],['con','8.2','6.6 y 7.3 m)'],['lmh','8.3','6.6 y anexo A'],['jui','8.4','7.3 n)'],
+  ['rev','9.1','8'],['cmp','9.2','anexo B'],['sis','9.3','anexo C'],['ods','9.4','7.4']];
+ var pos={}; ORDEN.forEach(function(o,i){ pos[o[0]]=i; });
+ S7.forEach(function(x){ var o=ORDEN[pos[x.id]]; if(o){ x.num=o[1]; x.cl=o[2]; } });
+ S7.sort(function(a,b){ return (pos[a.id]==null?999:pos[a.id])-(pos[b.id]==null?999:pos[b.id]); });
  /* figuras desde la Calculadora */
  var porId={}; S7.forEach(function(x){porId[x.id]=x;});
  var fE=null, fC=null, fM=null; try{ fE=figEtapas(); }catch(e){} try{ fC=figCategorias(); }catch(e){} try{ fM=figMeses(); }catch(e){}
@@ -30293,22 +30389,68 @@ function infSecciones(){
  if(porId.per)porId.per.b.push({p:'Para la distribución mensual, cada factura se asigna a un mes de referencia: en electricidad, el '+REGLA_MES_TXT[reglasMes().elec]+'; en combustibles y demás insumos, el '+REGLA_MES_TXT[reglasMes().otros]+'. Cada registro conserva el mes del archivo, el del período facturado y el de la fecha impresa, de modo que la asignación puede verificarse factura por factura.'});
  /* redacción propia por apartado */
  S7.forEach(function(s){ var t=String(pv('inf_'+s.id)||'').trim(); if(t){ var tablas=s.b.filter(function(x){return x&&(x.tabla||x.nota||x.fig);}); s.b=t.split(/\n{2,}/).map(function(p){return {p:p.trim()};}).concat(tablas); s.propia=true; } s.b=s.b.filter(Boolean); });
+ S7.unshift(infCumplimiento(S7));
  return S7;
 }
+/* Lista de cumplimiento de ISO 14067:2018 completa: cláusulas 5 a 8 y anexos normativos (contenidos resumidos, no el texto de la norma) */
 var INF_REQ=[
+ ['5.2 a 5.12','Principios: ciclo de vida, unidad, iteración, enfoque científico, pertinencia, integridad, coherencia, consistencia, exactitud, transparencia y no doble contabilidad','pri'],
+ ['6.1','Método de cuantificación por análisis del ciclo de vida','met'],
+ ['6.2','Uso de reglas de categoría de producto','pcr'],
+ ['6.3.1','Objetivo: aplicación, razones, público y forma de comunicación','obj'],
+ ['6.3.2','Alcance del estudio','alc'],
+ ['6.3.3','Unidad funcional o declarada y flujo de referencia','uni'],
+ ['6.3.4.1 y 6.3.4.2','Límite del sistema y procesos incluidos','lim'],
+ ['6.3.4.2','Etapas del ciclo de vida incluidas','eta'],
+ ['6.3.4.3','Criterios de corte','cor'],
+ ['6.3.5','Datos y requisitos de calidad de los datos','cal'],
+ ['6.3.6','Límite temporal de los datos','per'],
+ ['6.3.7','Etapa de uso y perfil de uso','uso'],
+ ['6.3.8','Etapa de fin de vida','fdv'],
+ ['6.4.1 y 6.4.2','Análisis del inventario y recolección de datos','dat'],
+ ['6.4.3','Validación de los datos','val'],
+ ['6.4.4','Relación de los datos con el proceso unitario y con la unidad','rel'],
+ ['6.4.5','Refinamiento del límite del sistema','ref'],
+ ['6.4.6','Asignación, incluida la de reutilización y reciclaje','asi'],
+ ['6.4.7','Seguimiento del desempeño de la huella','seg'],
+ ['6.4.8','Efecto del momento de las emisiones y remociones','tie'],
+ ['6.4.9.2','Carbono fósil y biogénico','fyb'],
+ ['6.4.9.3','Carbono biogénico en el producto','cpr'],
+ ['6.4.9.4','Electricidad: generación propia, proveedor conectado y red','ele'],
+ ['6.4.9.5','Cambio de uso del suelo','luc'],
+ ['6.4.9.6','Uso del suelo','usu'],
+ ['6.4.9.7','Emisiones del transporte aéreo','aer'],
+ ['6.4.9.8','Resumen del tratamiento de emisiones y remociones específicas','r49'],
+ ['6.5.1','Evaluación del impacto con potenciales de calentamiento a 100 años','fca'],
+ ['6.5.2','Evaluación del impacto del carbono biogénico','bio'],
+ ['6.6','Interpretación: cuestiones significativas, integridad, sensibilidad, conclusiones y limitaciones','sen'],
+ ['7.1','Informe del estudio: presentación completa, exacta y transparente','org'],
  ['7.2 a)','Emisiones por etapa del ciclo de vida, absolutas y relativas','etp'],['7.2 b)','Emisiones fósiles','fos'],['7.2 c)','Emisiones biogénicas','bio'],
  ['7.2 d)','Cambio directo de uso del suelo','luc'],['7.2 e)','Transporte aéreo','aer'],
  ['7.3 a)','Unidad y flujo de referencia','uni'],['7.3 b)','Límite del sistema','lim'],['7.3 c)','Procesos unitarios importantes','pro'],['7.3 d)','Recolección de datos y fuentes','dat'],
  ['7.3 e)','GEI considerados','gei'],['7.3 f)','Factores de caracterización','fca'],['7.3 g)','Criterios de corte','cor'],['7.3 h)','Asignación','asi'],['7.3 i)','Momento de las emisiones','tie'],
  ['7.3 j)','Descripción y calidad de los datos','cal'],['7.3 k)','Sensibilidad e incertidumbre','sen'],['7.3 l)','Tratamiento de la electricidad','ele'],['7.3 m)','Interpretación, conclusiones y limitaciones','con'],
- ['7.3 n)','Juicios de valor','jui'],['7.3 o)','Alcance y exclusiones','lim'],['7.3 p)','Etapas del ciclo de vida','eta'],['7.3 q)','Escenarios alternativos de uso y fin de vida','eta'],
- ['7.3 r)','Período representado','per'],['7.3 s)','PCR u otros requisitos','pcr'],['7.3 t)','Seguimiento del desempeño','seg']
+ ['7.3 n)','Juicios de valor','jui'],['7.3 o)','Alcance y exclusiones','lim'],['7.3 p)','Etapas del ciclo de vida','eta'],['7.3 q)','Escenarios alternativos de uso y fin de vida','uso'],
+ ['7.3 r)','Período representado','per'],['7.3 s)','Reglas de categoría de producto u otros requisitos','pcr'],['7.3 t)','Seguimiento del desempeño','seg'],
+ ['7.4','Información opcional','ods'],
+ ['8','Revisión crítica','rev'],
+ ['Anexo A','Limitaciones de la huella de carbono','lmh'],
+ ['Anexo B','Comparación entre productos','cmp'],
+ ['Anexo C','Enfoque sistemático de la huella','sis'],
+ ['Anexo E','Cambio de uso del suelo y uso del suelo en productos agrícolas','luc']
 ];
+function infCumplimiento(S7){ var est={}; S7.forEach(function(s){ est[s.id]=s; });
+ var F=INF_REQ.map(function(r){ var x=est[r[2]]; return [r[0],r[1],x?(x.num+'. '+x.t):'—',x&&x.est==='cumple'?'Atendido':'Por completar']; });
+ var falta=F.filter(function(f){ return f[3]!=='Atendido'; }).length;
+ return {id:'anCum',num:'',t:'Tabla de cumplimiento de ISO 14067:2018',cl:'cláusulas 5 a 8 y anexos A, B, C y E',est:'cumple',falta:falta,b:[
+  {p:'La tabla recorre la norma completa, de la cláusula 5 a la 8 y sus anexos normativos, y señala el apartado de este informe que atiende cada requisito. Los contenidos de la norma se presentan resumidos.'},
+  {p:falta?('Este documento es un borrador: faltan '+falta+' de '+F.length+' requisitos por completar y, mientras falten, el informe no declara conformidad con ISO 14067:2018.'):('Los '+F.length+' requisitos están atendidos.')},
+  {tabla:{c:['Cláusula','Requisito','Apartado del informe','Estado'],f:F}}]}; }
 function infNumerarFiguras(L){ var n=0; L.forEach(function(s){ (s.b||[]).forEach(function(x){ if(x&&x.fig)x.fig.num=++n; }); }); return L; }
 function infAnexoODS(S7){
  var F=ODSH.map(function(f){ var e=odshEstado(f,S7); return [ 'ODS '+f.ods+' · meta '+f.meta, f.ind, e.est==='aplica'?e.val:'—', e.est==='aplica'?e.fuente:'—', e.est==='aplica'?'Se vincula':(e.est==='no'?('No aplica'+(e.nota?(': '+e.nota):'')):'Sin dato del período') ]; });
  var n=F.filter(function(r){return r[4]==='Se vincula';}).length;
- return {id:'anC',num:'Anexo C',t:'Vinculación con los Objetivos de Desarrollo Sostenible',cl:'información complementaria',est:'cumple',b:[
+ return {id:'anC',num:'Anexo B',t:'Vinculación con los Objetivos de Desarrollo Sostenible',cl:'información complementaria',est:'cumple',b:[
   {p:'Este anexo vincula los resultados del estudio con las metas de los Objetivos de Desarrollo Sostenible de la Agenda 2030. Se vinculan '+n+' de '+ODSH.length+' metas evaluadas; una meta se vincula solo cuando su indicador tiene dato del período, calculado con las facturas y registros confirmados o aportado por la organización con su fuente.'},
   {tabla:{c:['Objetivo y meta','Indicador','Valor del período','Fuente','Estado'],f:F}},
   {nota:'La vinculación es información complementaria. No forma parte de los requisitos de ISO 14067:2018, no compensa emisiones y no constituye una declaración de neutralidad de carbono.'}]};
@@ -30316,9 +30458,7 @@ function infAnexoODS(S7){
 function infAnexos(S7){
  var D=infDatos(), est={}; S7.forEach(function(s){est[s.id]=s;});
  return [
-  {id:'anA',num:'Anexo A',t:'Lista de verificación de los requisitos de información de ISO 14067:2018',cl:'7.2 y 7.3',est:'cumple',
-   b:[{tabla:{c:['Requisito','Contenido','Apartado','Estado'],f:INF_REQ.map(function(r){ var s=est[r[2]]; return [r[0],r[1],s?s.num:'—',s&&s.est==='cumple'?'Atendido':'Por completar']; })}}]},
-  {id:'anB',num:'Anexo B',t:'Inventario de datos de actividad',cl:'7.3 d) y j)',est:'cumple',
+  {id:'anB',num:'Anexo A',t:'Inventario de datos de actividad',cl:'7.3 d) y j)',est:'cumple',
    b:[{tabla:{c:['Fuente','Ámbito','Cantidad','Unidad','Factor','t CO₂e','Archivos de respaldo'],f:D.filas.map(function(x){ return [x.l.et,x.amb,fx(x.q,2),x.l.un,fx(factor(x.l,x.cat,x.fid),4),fx(x.t+(x.t2||0),3),String(nEvidenciaLinea(x.l,x.cat,x.fid))]; })}}]}
  ].concat([infAnexoODS(S7)]);
 }
@@ -30337,8 +30477,8 @@ function vistaInforme(){
  var S7=infSecciones(), AN=infAnexos(S7), ed=puedeEditar(); infNumerarFiguras(S7.concat(AN));
  var falt=S7.filter(function(s){return s.est!=='cumple';});
  var req=INF_REQ.filter(function(r){ var s=S7.filter(function(x){return x.id===r[2];})[0]; return s&&s.est==='cumple'; }).length;
- var h=cabModulo('inf','<p class="vista-sub">El informe del estudio de la huella de carbono del producto, ordenado según los requisitos de información de ISO 14067:2018 (apartados 7.2 y 7.3). Se arma solo con el perfil de la organización, la definición del estudio, los datos de actividad y el cálculo. Cada apartado admite una redacción propia.</p>');
- h+='<dl class="cifras">'+tarjetaCifra('Requisitos atendidos',req+' de '+INF_REQ.length,'apartados 7.2 y 7.3')+
+ var h=cabModulo('inf','<p class="vista-sub">El informe del estudio de la huella de carbono del producto, ordenado según la estructura completa de ISO 14067:2018: principios (cláusula 5), método, objetivo y alcance, inventario, evaluación del impacto e interpretación (cláusula 6), informe (cláusula 7), revisión crítica (cláusula 8) y anexos normativos, con la tabla de cumplimiento al inicio. Se arma solo con el perfil de la organización, la definición del estudio, los datos de actividad y el cálculo. Cada apartado admite una redacción propia.</p>');
+ h+='<dl class="cifras">'+tarjetaCifra('Requisitos atendidos',req+' de '+INF_REQ.length,'cláusulas 5 a 8 y anexos')+
   tarjetaCifra('Apartados por completar',String(falt.length),falt.length?'ver la lista':'ninguno')+
   tarjetaCifra('Huella del producto',fx(huellaProducto().porU,2),'kg CO₂e por '+esc(huellaProducto().unidad))+
   tarjetaCifra('Versión',esc(pv('inf_version','1.0')),esc(pv('inf_fecha')?fechaLarga(pv('inf_fecha')):'sin fecha'))+'</dl>';
@@ -30351,7 +30491,7 @@ function vistaInforme(){
  S7.concat(AN).forEach(function(s){
   var ab=INF.abierto===s.id, an=s.id.indexOf('an')===0, g=String(s.num).split('.')[0];
   if(s.num.indexOf('.')>0&&INF_GRUPOS[g]&&!grpV[g]){ grpV[g]=1; h+='<h2 class="inf-grupo">'+g+'. '+esc(INF_GRUPOS[g])+'</h2>'; }
-  h+='<section class="inf-sec" id="inf-'+s.id+'"><div class="inf-cab"><h3>'+esc(s.num)+'. '+esc(s.t)+'</h3><span class="inf-cl">ISO 14067 · '+esc(s.cl)+'</span>'+
+  h+='<section class="inf-sec" id="inf-'+s.id+'"><div class="inf-cab"><h3>'+(s.num?esc(s.num)+'. ':'')+esc(s.t)+'</h3><span class="inf-cl">ISO 14067, '+esc(s.cl)+'</span>'+
    '<span class="cds-est '+(s.est==='cumple'?'cds-conciliado':'cds-sin')+'">'+(s.est==='cumple'?'Atendido':'Por completar')+'</span>'+(s.propia?'<span class="etq">redacción propia</span>':'')+
    (ed&&!an?'<button type="button" class="mini" data-inf="editar" data-id="'+s.id+'">'+(ab?'Cerrar':'Redactar')+'</button>':'')+'</div>'+
    '<div class="inf-cuerpo">'+infHtmlBloques(s.b)+'</div>'+
@@ -30390,7 +30530,7 @@ function infPdf(){
   '<tr><td>Elaborado por</td><td>'+esc(pv('inf_elabora',perV('responsable')))+'</td></tr><tr><td>Revisado por</td><td>'+esc(pv('inf_revisa'))+'</td></tr><tr><td>Aprobado por</td><td>'+esc(pv('inf_aprueba',perV('representante')))+'</td></tr></table></div>'+
   (function(){ var gp={}; return S7.concat(AN).map(function(s){ var g=String(s.num).split('.')[0], pre='';
    if(s.num.indexOf('.')>0&&INF_GRUPOS[g]&&!gp[g]){ gp[g]=1; pre='<h2 class="grupo">'+g+'. '+esc(INF_GRUPOS[g])+'</h2>'; }
-   return pre+'<h'+(s.num.indexOf('.')>0?'3':'2')+'>'+esc(s.num)+'. '+esc(s.t)+' <span class="cl">· ISO 14067, '+esc(s.cl)+'</span></h'+(s.num.indexOf('.')>0?'3':'2')+'>'+infHtmlBloques(s.b); }).join(''); })()+
+   return pre+'<h'+(s.num.indexOf('.')>0?'3':'2')+'>'+(s.num?esc(s.num)+'. ':'')+esc(s.t)+' <span class="cl">ISO 14067, '+esc(s.cl)+'</span></h'+(s.num.indexOf('.')>0?'3':'2')+'>'+infHtmlBloques(s.b); }).join(''); })()+
   '<div class="firma"><img src="'+INSIGNIA_ARRAIGO+'" alt=""><span>Estudio medido con el Programa ARRAIGO de JJ Global, documento '+esc(T.cod)+', versión '+esc(T.ver)+'.</span></div>'+
   '</main></td></tr></tbody></table><script>(function(){ var im=[].slice.call(document.images), n=im.filter(function(i){ return !i.complete; }).length; var ir=function(){ setTimeout(function(){ print(); },300); }; if(!n)return ir(); im.forEach(function(i){ if(!i.complete)i.onload=i.onerror=function(){ if(--n<=0)ir(); }; }); setTimeout(ir,2500); })()<\/script></body></html>';
  var w=window.open(URL.createObjectURL(new Blob([h],{type:'text/html'})),'_blank'); if(!w)msg('Permita las ventanas emergentes para imprimir el informe');
@@ -30412,7 +30552,7 @@ async function infWord(){
  S7.concat(AN).forEach(function(s){
   var g=String(s.num).split('.')[0];
   if(s.num.indexOf('.')>0&&INF_GRUPOS[g]&&!gw[g]){ gw[g]=1; cuerpo+=par(g+'. '+INF_GRUPOS[g],'Heading1'); }
-  cuerpo+=par(s.num+'. '+s.t,s.id.indexOf('an')===0||/^\d+$/.test(s.num)?'Heading1':'Heading2')+par('Requisito de ISO 14067:2018: '+(/ y /.test(s.cl)?'apartados ':'apartado ')+s.cl+'.','Nota');
+  cuerpo+=par((s.num?s.num+'. ':'')+s.t,s.id.indexOf('an')===0||/^\d+$/.test(s.num)?'Heading1':'Heading2')+par('Requisito de ISO 14067:2018: '+(/ y |, /.test(s.cl)?'apartados ':'apartado ')+s.cl+'.','Nota');
   s.b.forEach(function(b){ if(b.p!=null)cuerpo+=par(b.p,null); else if(b.nota)cuerpo+=par(b.nota,'Nota'); else if(b.tabla&&b.tabla.f.length)cuerpo+=tab(b.tabla);
    else if(b.fig){ var k=IMGS.length+1; IMGS.push(b.fig); cuerpo+='@@FIG'+k+'@@'+par('Figura '+b.fig.num+'. '+b.fig.titulo,'Leyenda')+(b.fig.nota?par(b.fig.nota,'Nota'):'')+(b.fig.tabla?tab(b.fig.tabla):''); } });
  });
@@ -41186,6 +41326,13 @@ window.__nucleo=(function(){ var O={
  facComo:function(id){ var l=capLinea('org',id); return l?facComoHTML(l):''; },
  eviFact:function(id){ var l=capLinea('org',id); return l?eviFacturasHTML(l,'org',null):''; },
  rep14064:function(){ return repInforme14064(); },
+ inf67Word:function(){ return infWord(); },
+ inf67Completo:function(){ limpiarMemo(); var S7=infSecciones(), ids=S7.map(function(x){ return x.id; }), porId={}; S7.forEach(function(x){ porId[x.id]=x; });
+  var sinSec=INF_REQ.filter(function(r){ return !porId[r[2]]; }).map(function(r){ return r[0]; });
+  var cls=INF_REQ.map(function(r){ return r[0]; }).join('|');
+  var nums=S7.slice(1).map(function(x){ return x.num; }), ord=true; for(var i=1;i<nums.length;i++){ var a=nums[i-1].split('.').map(Number), b=nums[i].split('.').map(Number); if(a[0]>b[0]||(a[0]===b[0]&&(a[1]||0)>(b[1]||0)))ord=false; }
+  return {primero:ids[0], sinSec:sinSec, n:INF_REQ.length, cubre:['5.2 a 5.12','6.1','6.2','6.3.3','6.3.4.3','6.3.7','6.3.8','6.4.3','6.4.4','6.4.5','6.4.9.2','6.4.9.3','6.4.9.4','6.4.9.6','6.4.9.8','6.5.2','6.6','7.4','8','Anexo A','Anexo B','Anexo C','Anexo E'].every(function(c){ return cls.split('|').indexOf(c)>=0; }),
+   ordenado:ord, nums:nums.join(' '), borrador:/borrador/.test(JSON.stringify(S7[0].b)), falta:S7[0].falta, eleCl:porId.ele.cl, priNum:porId.pri.num, revNum:porId.rev.num }; },
  cicloVida:function(){ limpiarMemo(); var P=S.prod||{}, C=porEtapaCV(), L=emisionesEnLimite(P.limites), Lt=emisionesEnLimite('De la cuna a la tumba'), et=C.etapas.map(function(e){ return e.t; });
   return {etapas:et.join(' | '), sinUso:et.indexOf('Uso y fin de vida del producto')<0, sinFuera:et.indexOf('Fuera del sistema del producto')<0,
    cuadra:Math.abs(C.total-L.total)<1e-9&&C.total>0, prodTermFuera:!L.partes.some(function(x){ return x.id==='producto_term'; }), certFuera:!L.partes.some(function(x){ return x.id==='certificacion'; }),

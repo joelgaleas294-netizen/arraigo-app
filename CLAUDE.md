@@ -7,7 +7,7 @@ como borrador y no declara conformidad.
 
 | Estudio (selector «Estudio» de la barra superior) | Norma y cláusula del informe | Implementación |
 |---|---|---|
-| Huella de producto | ISO 14067:2018, cláusula 7.3, literales a) en adelante | `vistaInforme()`, informe ISO 14067 |
+| Huella de producto | ISO 14067:2018 completa: cláusulas 5 a 8 y anexos A, B, C y E (no solo 7.2 y 7.3) | `vistaInforme()`, `infSecciones()`, `INF_REQ`, `infCumplimiento()` |
 | Inventario de la organización | ISO 14064-1:2018, cláusula 9.3.1, literales a) a t) | `contenido9311()`, `repInforme14064()` |
 | ISO 14064-2 (antes «Biomasa de sombra») | ISO 14064-2:2019, cláusula 6.13 b), contenidos 1 a 15 | `contenido613()`, `reporteBiomasa()` |
 | Neutralidad · ISO 14068 | ISO 14068:2026, cláusula 12, con ISO 14067 o 14064-1, 14064-2 y 14064-3 | `neuRequisitos()`, informe `ici` variante `n68` |
@@ -318,5 +318,14 @@ como borrador y no declara conformidad.
 - En «Estudio ISO 14067», tarjeta 8, se elige la RCP adoptada (`PCR_CAT`, `pcrSel`): PCR 2025:03 Alimentos y bebidas del
   International EPD System (por defecto), INTE/RCP 01:2020 Café verde de Costa Rica, otra (nombre, programa y vigencia) o
   ninguna; referencia complementaria (`pcrComp`, por defecto la INTE/RCP 01:2020), justificación (ISO 14067, 6.2) y
-  desviaciones. Va al informe ISO 14067, apartado 3.6 (7.3 s), y a la narrativa `nPCR` con `pcrBloques`/`pcrTexto`.
+  desviaciones. Va al informe ISO 14067, apartado 3.2 (6.2 y 7.3 s), y a la narrativa `nPCR` con `pcrBloques`/`pcrTexto`.
   La opción antigua «Se adoptó…» se lee como «otra». Prueba: `pruebas/pcr-declarada.cjs`.
+
+## Informe ISO 14067 con la norma completa (15/12/2026, pedido de Joel Galeas)
+- El informe sigue la estructura de ISO 14067:2018 de la cláusula 5 a la 8, no solo los apartados 7.2 y 7.3: 1 organización
+  (7.1), 2 principios (5.2 a 5.12), 3 método y objetivo (6.1, 6.2, 6.3.1), 4 alcance (6.3.2 a 6.3.8), 5 inventario (6.4.1 a
+  6.4.9.8), 6 evaluación del impacto (6.5), 7 resultados (7.2), 8 interpretación (6.6 y anexo A), 9 revisión crítica y otros
+  requisitos (8, anexos B y C, 7.4). El orden y la numeración salen de `ORDEN` al final de `infSecciones()`.
+- La tabla de cumplimiento va al inicio (`infCumplimiento`, id `anCum`, sin número) con los 62 requisitos de `INF_REQ`
+  (contenidos resumidos, nunca el texto de la norma); si falta uno, el informe dice que es borrador y no declara conformidad.
+  Anexos del informe: A inventario de datos de actividad, B ODS. Prueba: `pruebas/informe-14067-completo.cjs`.
