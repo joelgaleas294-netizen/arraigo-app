@@ -2608,6 +2608,31 @@ table.bio-levt{width:100%;font-size:14px}table.bio-levt th,table.bio-levt td{pad
 #v-neu .neu-req button{border:0!important;background:none!important;box-shadow:none!important;border-radius:0!important}#v-neu .neu-req button:hover{background:#f7faf8!important}
 #v-neu .neu-pasos{background:linear-gradient(var(--bg,#f4f6f2),var(--bg,#f4f6f2))}
 .neu-membrete{grid-template-columns:190px minmax(0,1fr) 310px!important}.neu-membrete>*{min-width:0}#v-neu table.neu-m-der{width:100%!important;min-width:0!important;max-width:100%!important}#v-neu .neu-m-der th,#v-neu .neu-m-der td{white-space:normal!important;word-break:break-word}.neu-m-der{font-size:12px!important}.neu-m-der{table-layout:fixed}.neu-m-der td{overflow-wrap:anywhere}
+
+.neu-m-logos{display:flex;gap:8px;align-items:center;margin-bottom:6px}.neu-m-logos img{height:46px;width:auto}
+.neu-m-izq b{font-size:13px!important}.neu-m-org{font-style:italic;color:#14382a!important}
+#v-neu .neu-m-der th{border-bottom:1px solid #dfe3dd!important;font-size:11px;letter-spacing:.06em;text-transform:uppercase;vertical-align:middle}
+#v-neu .neu-m-der td{vertical-align:middle}
+.neu-kpi{border:0!important;gap:12px!important;grid-template-columns:repeat(3,1fr) 1.25fr!important}
+.neu-kpi>div{border:1px solid #e1e6df!important;border-radius:6px;background:linear-gradient(#fff,#fafbf9);border-top:3px solid #14382a!important;padding:12px 16px!important}
+.neu-kpi>div.av{border-top-color:#b8902f!important}.neu-kpi>div.ok{border-top-color:#2f7d55!important}
+.neu-kpi b{font-size:30px!important;font-weight:700;letter-spacing:-.01em;margin:4px 0 2px}
+.neu-kpi-anillo{display:flex!important;align-items:center;gap:12px}.neu-kpi-anillo svg{width:76px;height:76px;flex:none}.neu-kpi-anillo text{font:700 17px 'Times New Roman',serif;fill:#14382a}.neu-kpi-anillo>div{display:grid;gap:4px}
+.neu-balbar{border:1px solid #e1e6df;border-radius:6px;padding:12px 18px 8px;margin:0 0 18px;background:#fff}
+.neu-bb-cab{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:8px}.neu-bb-cab b{font-size:16px;color:#14382a}.neu-bb-cab span{font-size:13.5px;font-style:italic;color:#5d6a63}
+.neu-bb-fila{display:grid;grid-template-columns:80px 1fr 120px;gap:12px;align-items:center;margin:5px 0}.neu-bb-fila em{font-style:normal;font-size:14px;color:#33433b}.neu-bb-fila b{text-align:right;font-size:15px}
+.neu-bb-pista{height:14px;background:#eef1ec;border-radius:7px;overflow:hidden}.neu-bb-pista i{display:block;height:100%;border-radius:7px}.neu-bb-pista i.h{background:linear-gradient(90deg,#14382a,#2f6b4f)}.neu-bb-pista i.c{background:linear-gradient(90deg,#b8902f,#d9b45a)}
+.neu-req{counter-reset:none}.neu-req li{border-bottom:1px solid #edf0eb!important}
+#v-neu .neu-req button{grid-template-columns:30px 1fr auto!important;padding:9px 4px!important;align-items:center}
+.neu-req button i{grid-row:1/3;grid-column:1;font-style:normal;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:700 12px system-ui,sans-serif;border:2px solid #b8902f;color:#8a6a1c;background:#fff}
+.neu-req li.ok button i{background:#2f7d55;border-color:#2f7d55;color:#fff}
+.neu-req b{grid-column:2}.neu-req small{grid-column:2!important}.neu-req em{grid-column:3!important;grid-row:1/3}
+.neu-pir{display:grid;gap:6px;margin:4px 0 8px}
+.neu-pir-n{display:flex;align-items:center;gap:12px;color:#fff;padding:10px 16px;border-radius:4px;margin:0 auto;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.neu-pir-n span{font:700 20px 'Times New Roman',serif;opacity:.85;width:22px;text-align:center}.neu-pir-n b{display:block;font-size:15.5px;letter-spacing:.02em}.neu-pir-n small{display:block;font-size:13px;line-height:1.35;opacity:.92;text-align:left}
+.neu-pir-n.n1{width:100%;background:linear-gradient(90deg,#14382a,#1f5640)}.neu-pir-n.n2{width:92%;background:linear-gradient(90deg,#1f5640,#2f7d55)}
+.neu-pir-n.n3{width:84%;background:linear-gradient(90deg,#8a6a1c,#b8902f)}.neu-pir-n.n4{width:76%;background:linear-gradient(90deg,#4C5B53,#6b7a72)}
+@media (max-width:1000px){.neu-kpi{grid-template-columns:1fr 1fr!important}}
 #v-neu .neu-papel .acciones button,#v-neu .neu-papel>section .mini{font-family:system-ui,sans-serif}
 .neu-et{background:none;border:0;padding:0;font:inherit;font-weight:700;color:#14382a;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .neu-jer{margin:0 0 6px 18px;padding:0;line-height:1.55}.neu-jer li{margin:4px 0}
@@ -32452,7 +32477,7 @@ function neuCab(tit,sub){
   return '<button type="button" class="neu-p '+cl+'" '+(x[0]==='__ici'?'data-vista="ici"':'data-neutab="'+x[0]+'"')+' title="'+esc(x[1])+'"><i>'+(k+1)+'</i><span>'+esc(x[1])+'</span></button>'; }).join('');
  var org=S.perfil.organizacion||(pryActual()||{}).empresa||'', est=e===true?'Completo':(e===false?'Pendiente':'Consulta');
  return '<nav class="neu-pasos" aria-label="Pasos de la neutralidad">'+paso+'</nav><article class="neu-papel">'+
-  '<header class="neu-membrete"><div class="neu-m-izq"><b>Programa ARRAIGO</b><span>Gestión de la neutralidad de carbono</span>'+(org?'<span>'+esc(org)+'</span>':'')+'</div>'+
+  '<header class="neu-membrete"><div class="neu-m-izq"><div class="neu-m-logos"><img src="'+LOGO_JJ_SELLO+'" alt="JJ Global"><img src="'+INSIGNIA_ARRAIGO+'" alt="Programa ARRAIGO"></div><b>JJ Global · Programa ARRAIGO</b><span>Gestión de la neutralidad de carbono</span>'+(org?'<span class="neu-m-org">'+esc(org)+'</span>':'')+'</div>'+
   '<div class="neu-m-cen"><small>'+(i>=0?'Paso '+(i+1)+' de '+L.length:'Neutralidad de carbono')+'</small><h1>'+esc(tit)+'</h1></div>'+
   '<table class="neu-m-der"><tbody><tr><th>Referencia</th><td>'+esc(NT_REF[NT.tab]||'ISO 14068:2026')+'</td></tr><tr><th>Estado del paso</th><td class="e-'+(e===true?'ok':(e===false?'falta':'n'))+'">'+est+'</td></tr><tr><th>Declaración</th><td class="e-'+(neuDeclarable()?'ok':'falta')+'">'+(neuDeclarable()?'Habilitada':'Informe preparatorio')+'</td></tr></tbody></table></header>'+
   (sub?'<p class="neu-sub">'+sub+'</p>':''); }
@@ -32469,14 +32494,21 @@ function vistaNeu(){
  try{ return '<div class="neu-hoja">'+f()+'</article>'+neuPie()+'</div>'; }catch(e){ try{ console.error(e); }catch(e2){} return neuCab('Neutralidad de carbono','')+'<p class="aviso">Esta pantalla no se pudo mostrar: '+esc(String(e&&e.message||e))+'</p>'; } }
 function neuRuta(){
  var R=neuRequisitos(), nOk=R.filter(function(r){ return r.ok; }).length, B=neuBalance(), P=neuPeriodo(), fp=pryActual()||{};
- var h=neuCab('Ruta hacia la neutralidad','Neutralidad de carbono de '+esc(S.perfil.organizacion||fp.empresa||'la organización')+'. Pulse cualquier paso de la línea de arriba o un requisito pendiente para ir directo a completarlo.');
- h+='<div class="neu-kpi"><div><span>Huella por compensar</span><b>'+fmt(B.Ec,2)+'</b><small>t CO₂e · '+esc(P.texto)+'</small></div>'+
+ var h=neuCab('Ruta hacia la neutralidad','');
+ var cobP=Math.max(0,Math.min(100,B.cob)), reqP=Math.round(nOk/R.length*100), circ=2*Math.PI*30;
+ h+='<div class="neu-kpi">'+
+  '<div><span>Huella por compensar</span><b>'+fmt(B.Ec,2)+'</b><small>t CO₂e · '+esc(P.texto)+'</small></div>'+
   '<div><span>Créditos válidos retirados</span><b>'+fmt(B.Cv,2)+'</b><small>t CO₂e · '+fmt(B.cob,0)+' % de la huella</small></div>'+
-  '<div class="'+(B.falta>0?'av':'')+'"><span>Diferencia por cubrir</span><b>'+fmt(B.falta,2)+'</b><small>t CO₂e</small></div>'+
-  '<div class="'+(neuDeclarable()?'':'av')+'"><span>Requisitos para declarar</span><b>'+nOk+' de '+R.length+'</b><small>'+(neuDeclarable()?'declaración habilitada':'faltan '+(R.length-nOk))+'</small></div></div>';
- h+='<div class="neu-dos"><section class="neu-blq"><h3>Qué falta para declarar</h3><ul class="neu-req">'+R.map(function(r){ return '<li class="'+(r.ok?'ok':'falta')+'"><button type="button" '+(r.tab==='__ici'?'data-vista="ici"':'data-neutab="'+r.tab+'"')+'><b>'+esc(r.t)+'</b><small>'+esc(r.cl==='ISO 14064-3'?r.cl:'Cláusula '+r.cl)+' · '+esc(r.d)+'</small><em>'+(r.ok?'Listo':'Completar')+'</em></button></li>'; }).join('')+'</ul></section>'+
-  '<section class="neu-blq"><h3>Cómo se llega a la neutralidad</h3><ol class="neu-jer"><li><b>Reducir.</b> Bajar las emisiones frente al año base: energía, combustibles, compostaje, empaque y transporte.</li><li><b>Aumentar remociones.</b> Mantener y ampliar la sombra. Se mide con ISO 14064-2 y se informa aparte.</li><li><b>Compensar solo lo residual</b> con créditos que cumplen los criterios, retirados a nombre del objeto.</li><li><b>Verificar y declarar.</b> Un organismo acreditado revisa el balance; solo entonces se habilita la declaración.</li></ol>'+
-  '<p class="neu-ref">Las existencias de carbono de la sombra nunca entran al balance: son un saldo, no una remoción del período.</p></section></div>';
+  '<div class="'+(B.Ec>0&&B.falta===0?'ok':'av')+'"><span>Diferencia por cubrir</span><b>'+fmt(B.falta,2)+'</b><small>'+(!(B.Ec>0)?'sin huella cuantificada todavía':(B.falta>0?'t CO₂e pendientes de compensar':'huella residual cubierta'))+'</small></div>'+
+  '<div class="neu-kpi-anillo"><svg viewBox="0 0 76 76" aria-hidden="true"><circle cx="38" cy="38" r="30" fill="none" stroke="#e6ebe4" stroke-width="7"/><circle cx="38" cy="38" r="30" fill="none" stroke="'+(neuDeclarable()?'#2f7d55':'#b8902f')+'" stroke-width="7" stroke-linecap="round" stroke-dasharray="'+(circ*reqP/100).toFixed(1)+' '+circ.toFixed(1)+'" transform="rotate(-90 38 38)"/><text x="38" y="43" text-anchor="middle">'+nOk+'/'+R.length+'</text></svg><div><span>Requisitos para declarar</span><small>'+(neuDeclarable()?'Declaración habilitada':'Faltan '+(R.length-nOk)+' para habilitar la declaración')+'</small></div></div></div>';
+ h+='<div class="neu-balbar"><div class="neu-bb-cab"><b>Balance del período</b><span>'+fmt(cobP,0)+' % de la huella cubierta con créditos válidos</span></div>'+
+  '<div class="neu-bb-fila"><em>Huella</em><div class="neu-bb-pista"><i class="h" style="width:100%"></i></div><b>'+fmt(B.Ec,2)+' t</b></div>'+
+  '<div class="neu-bb-fila"><em>Créditos</em><div class="neu-bb-pista"><i class="c" style="width:'+cobP.toFixed(1)+'%"></i></div><b>'+fmt(B.Cv,2)+' t</b></div>'+
+  '<p class="neu-ref">Las remociones de la sombra se informan aparte y no se restan de la huella.</p></div>';
+ h+='<div class="neu-dos"><section class="neu-blq"><h3>Qué falta para declarar</h3><ol class="neu-req">'+R.map(function(r,k){ return '<li class="'+(r.ok?'ok':'falta')+'"><button type="button" '+(r.tab==='__ici'?'data-vista="ici"':'data-neutab="'+r.tab+'"')+'><i>'+(k+1)+'</i><b>'+esc(r.t)+'</b><small>'+esc(r.cl==='ISO 14064-3'?r.cl:'Cláusula '+r.cl)+' · '+esc(r.d)+'</small><em>'+(r.ok?'Listo':'Completar')+'</em></button></li>'; }).join('')+'</ol></section>'+
+  '<section class="neu-blq"><h3>Cómo se llega a la neutralidad</h3><div class="neu-pir">'+
+  [['Reducir','Bajar las emisiones frente al año base: energía, combustibles, compostaje, empaque y transporte.'],['Aumentar remociones','Mantener y ampliar la sombra; se mide con ISO 14064-2 y se informa aparte.'],['Compensar lo residual','Créditos que cumplen los seis criterios, retirados a nombre del objeto.'],['Verificar y declarar','Un organismo acreditado revisa el balance; entonces se habilita la declaración.']].map(function(x,k){ return '<div class="neu-pir-n n'+(k+1)+'"><span>'+(k+1)+'</span><div><b>'+x[0]+'</b><small>'+x[1]+'</small></div></div>'; }).join('')+
+  '</div><p class="neu-ref">El orden es obligatorio: solo se compensa lo que no se pudo reducir. Las existencias de carbono de la sombra nunca entran al balance.</p></section></div>';
  h+='<div class="neu-dos"><details class="neu-mas"><summary>Normas que intervienen y para qué</summary>'+neuTabla(['Norma','Para qué se usa','Etapa'],NT_NORMAS.map(function(n){ return ['<b>'+esc(n[0])+'</b><br><small>'+esc(n[1])+'</small>',esc(n[2]),esc(n[3])]; }))+'</details>';
  h+='<details class="neu-mas"><summary>Conceptos del proceso</summary>'+neuTabla(['Término','Qué significa'],NT_CONCEPTOS.map(function(c){ return ['<b>'+esc(c[0])+'</b>',esc(c[1])]; }))+'</details></div>';
  return h; }

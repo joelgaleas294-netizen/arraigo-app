@@ -152,6 +152,9 @@ como borrador y no declara conformidad.
   (programa, paso, título, referencia normativa `NT_REF`, estado del paso y de la declaración), nota orientativa plegada
   (`neuQue`), secciones numeradas (`neuTarjeta`), campos en ficha de dos columnas (etiqueta y valor), «Revisar la
   redacción» como enlace discreto y pie con paso anterior y siguiente (`neuPie`). Nada de cajas enormes ni botones a lo ancho.
+- Portada «Ruta hacia la neutralidad» (15/12/2026): membrete con el sello de JJ Global y la insignia de ARRAIGO, cifras con
+  barra superior de color, anillo de requisitos, barra de balance (huella frente a créditos válidos), requisitos numerados
+  con estado y la jerarquía de gestión dibujada como pirámide (reducir, aumentar remociones, compensar, verificar).
 - `limpiarRemo` (limpieza antigua que borra tarjetas con «remociones» o «existencias») no toca `v-neu` ni `v-ici`.
 - Sistema de gestión propio por estudio: los POE y manuales no se heredan de otro estudio (`SG_DOCS.aplica`); los
   documentos propios de la carpeta 10 quedan marcados con el estudio en que se cargan (`arcNuevo().estudio`,
