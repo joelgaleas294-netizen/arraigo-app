@@ -21,17 +21,27 @@ async function abrir(b,F,norma,DB){ const p=await (await b.newContext({viewport:
  let t=await p.evaluate(()=>document.getElementById('v-ici').innerText);
  await p.click('#v-ici [data-ici="borradores"]'); await p.waitForTimeout(800);
  const ci=await p.evaluate(()=>window.__nucleo.iciCaso());
+ await p.selectOption('#v-ici select[data-icicrit="la"]','parcial'); await p.waitForTimeout(500);
+ const crit=await p.evaluate(()=>window.__nucleo.iciCaso().crit); console.log('CRIT',JSON.stringify(crit), await p.evaluate(()=>{ const x=document.querySelector('#v-ici select[data-icicrit="la"]'); return x?(x.value+' dis='+x.disabled):'sin select'; }));
  await p.fill('#v-ici textarea[data-icired="periodo"]','Texto propio del período.'); await p.press('#v-ici textarea[data-icired="periodo"]','Tab'); await p.waitForTimeout(600);
  const t2=await p.evaluate(()=>document.getElementById('v-ici').innerText+' '+[].map.call(document.querySelectorAll('#v-ici textarea'),x=>x.value).join(' '));
  const per=await p.evaluate(()=>{ const x=document.querySelector('#v-ici textarea[data-icired="periodo"]'); return x?x.value:''; });
- await p.evaluate(()=>{ const e=document.getElementById('ici-limitesInforme'); if(e)e.scrollIntoView({block:'start'}); }); await p.waitForTimeout(400); await p.screenshot({path:'/home/claude/capturas/21-informe-interno-inventario.png'});
+ await p.evaluate(()=>{ const e=document.getElementById('ici-limitesInforme'); if(e)e.scrollIntoView({block:'start'}); }); await p.waitForTimeout(400); await p.evaluate(()=>window.scrollTo(0,0)); await p.waitForTimeout(300); await p.screenshot({path:'/home/claude/capturas/21-informe-interno-inventario.png'});
+ // pestaña ISO 14068-1 del inventario
+ await p.click('#v-ici [data-icivar="i68"]'); await p.waitForTimeout(700);
+ await p.click('#v-ici [data-ici="borradores"]'); await p.waitForTimeout(700);
+ const neu=await p.evaluate(()=>window.__nucleo.iciCaso());
+ const tn=await p.evaluate(()=>document.getElementById('v-ici').innerText+' '+[].map.call(document.querySelectorAll('#v-ici textarea'),x=>x.value).join(' '));
+ await p.screenshot({path:'/home/claude/capturas/23-informe-14068.png'}); await p.evaluate(()=>{ const e=document.getElementById('ici-crit'); if(e)e.scrollIntoView({block:'start'}); window.scrollBy(0,-120); }); await p.waitForTimeout(400); await p.screenshot({path:'/home/claude/capturas/24-informe-14068-indice.png'});
+ console.log(JSON.stringify(neu).slice(0,400), /no emite la declaración/.test(tn), /Créditos de carbono retirados/i.test(tn)); ch.neu=neu.var_==='i68'&&neu.n===17&&neu.red===17&&/^INF-CI-NEU-ORG-/.test(neu.codigo)&&/no emite la declaración/.test(tn)&&/Créditos de carbono retirados/i.test(tn)&&neu.inv===21;
+ await p.click('#v-ici [data-icivar="i64"]'); await p.waitForTimeout(500);
  // la huella del mismo proyecto conserva su propio informe
  await p.evaluate(()=>{ localStorage.setItem('arraigo-norma-pry-inv','i14067'); window.__nucleo.ir('ici'); }); await p.waitForTimeout(800);
  const ch_=await p.evaluate(()=>window.__nucleo.iciCaso());
- console.log(JSON.stringify({a:/Informe interno de control/.test(nav),b:/Organización informante y responsable del informe/.test(t),c:/9\.3\.1/.test(t),d:/control operacional/.test(t2),e:/Contenido de la norma/i.test(t2)}));
- ch.inv=/Informe interno de control/.test(nav)&&/Organización informante y responsable del informe/.test(t)&&/9\.3\.1/.test(t)&&ci.tipo==='inv'&&ci.n===21&&ci.red===21&&/^INF-CI-INV-/.test(ci.codigo)&&/GEI-FOR-001$/.test(ci.formato)&&/control operacional/.test(t2)&&/Contenido de la norma/i.test(t2);
+ console.log(JSON.stringify({a:/Informe interno de control/.test(nav),b:/Organización informante y responsable del informe/.test(t),c:/9\.3\.1/.test(t),d:/control operacional/.test(t2),e:/% completo/.test(t2)&&/Datos y tablas/i.test(t2)&&/Cumplimiento de la norma/.test(t2)&&/ISO 14068-1/.test(t2)&&crit.la&&crit.la.estado==='parcial'}));
+ ch.inv=/Informe interno de control/.test(nav)&&/Organización informante y responsable del informe/.test(t)&&/9\.3\.1/.test(t)&&ci.tipo==='inv'&&ci.n===21&&ci.red===21&&/^INF-CI-INV-/.test(ci.codigo)&&/GEI-FOR-001$/.test(ci.formato)&&/control operacional/.test(t2)&&/% completo/.test(t2)&&/Cumplimiento de la norma/.test(t2)&&crit.la&&crit.la.estado==='parcial';
  ch.guarda=per==='Texto propio del período.';
- ch.huellaAparte=ch_.tipo==='huella'&&ch_.n===26&&ch_.red===0&&ch_.inv===21;
+ ch.huellaAparte=ch_.tipo==='huella'&&ch_.var_==='h67'&&ch_.n===26&&ch_.red===0&&ch_.inv===21;
  ch.errInv=!errs.length; if(errs.length)console.log(errs.slice(0,3));
  await p.context().close();
  // biomasa

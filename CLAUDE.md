@@ -68,6 +68,13 @@ como borrador y no declara conformidad.
 - Cada informe se guarda aparte: huella y biomasa en `S.ici` (cada uno en su proyecto), inventario en `S.iciInv`
   (documento gestion/ici). Códigos INF-CI-, INF-CI-INV- e INF-CI-BIO-. Prueba: `pruebas/informe-interno-normas.cjs`.
 - Al cambiar los contenidos de una norma (contenido9311, contenido613), se revisan también sus secciones aquí.
+- Pantalla con la estructura del informe de inspección interna de Origen: encabezado (código, formato, norma, estado),
+  botones Informe (PDF), Acta y Excel, pestañas por norma, barra «Informe X % completo», indicadores, «Resultados del
+  período» y «Lo que falta», y dos columnas: índice fijo («Datos y tablas», «Redacción», «Cierre», con completa, en curso o
+  vacía) y tarjetas. Pestañas (`ICI_VAR`, `iciVar`): huella h67 (ISO 14067) y h68 (ISO 14068-1, producto); inventario i64
+  (ISO 14064-1) e i68 (ISO 14068-1, organización); biomasa b64 (ISO 14064-2). La tabla «Cumplimiento de la norma»
+  (`iciCriterios`, `I.crit`) propone el estado con los datos y el control interno lo confirma.
+- ISO 14068-1 evalúa la ruta de neutralidad; ARRAIGO nunca emite la declaración y las remociones no se restan.
 
 ## Sistema de gestión (vista `sgd`, menú lateral, 14/12/2026)
 - Grupo «Sistema de gestión» en el menú de todos los estudios: POE (`SG_DOCS` con tipo 'poe'), manuales (tipo 'man') y

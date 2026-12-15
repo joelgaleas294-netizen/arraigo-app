@@ -2188,6 +2188,17 @@ button.enlace{background:none;border:0;padding:0;font:inherit;color:inherit;text
 
 .ici-2col{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}.ici-fig{margin:6px 0 12px}.ici-fig figcaption{font-size:12.5px;color:#5f6b66;text-align:center;font-style:italic}
 .ici-indice{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:2px 14px;margin:0 0 14px;font-size:13px}.ici-indice a{color:inherit;text-decoration:none;padding:3px 0;border-bottom:1px dotted #ccc}.ici-indice a.ok{color:#3b6d11}
+.ici-top{display:flex;gap:14px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;margin:4px 0 10px}.ici-titulo{margin:0;font-size:26px}.ici-linea{margin:4px 0 0;color:#5f6b66}.ici-cod{font-family:ui-monospace,Menlo,monospace;font-size:13px;background:#eef3ef;padding:1px 6px;border-radius:4px}.ici-acc{margin:0}
+#v-ici .ici-pest{display:flex;gap:4px;border-bottom:1px solid #dfe6e1;margin:6px 0 14px;flex-wrap:wrap}#v-ici .ici-pest button{border:0;border-bottom:3px solid transparent;background:none;box-shadow:none;padding:10px 16px;font-weight:600;font-size:15px;color:#5f6b66;border-radius:0;cursor:pointer;min-height:0}#v-ici .ici-pest button.act{color:#1a3f30;border-bottom-color:#1a3f30}
+.ici-avance{background:#fff;border:1px solid #e4dfd2;border-radius:12px;padding:10px 14px;margin:0 0 14px}.ici-avance-txt{display:flex;gap:10px;flex-wrap:wrap;align-items:baseline;justify-content:space-between}.ici-avance-txt span{color:#5f6b66;font-size:13px}.ici-avance-barra{height:8px;background:#edf1ee;border-radius:99px;margin-top:8px;overflow:hidden}.ici-avance-barra div{height:100%;background:linear-gradient(90deg,#23533f,#8DBF3F);border-radius:99px}
+.ici-kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin:0 0 14px}.ici-kpi{background:#fff;border:1px solid #e4dfd2;border-radius:12px;padding:12px 14px;color:#1a3f30}.ici-kpi b{display:block;font-size:24px;line-height:1.15}.ici-kpi span{display:block;font-size:14px;color:#3d4a44}.ici-kpi small{display:block;color:#6b7570;font-size:12px;margin-top:2px}#v-ici .ici-kpi.k-aviso{color:#a8741a}#v-ici .ici-kpi.k-mal{color:#b3261e}
+.ici-2c{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px;align-items:start}.ici-res th{width:42%;text-align:left;font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;color:#5f6b66;background:#f6f4ee}.ici-falta{margin:0;padding-left:18px}.ici-falta li{margin:3px 0}
+.ici-layout{display:grid;grid-template-columns:250px minmax(0,1fr);gap:18px;align-items:start;margin-top:14px}.ici-cont{min-width:0}
+.ici-nav{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow-y:auto;background:#fff;border:1px solid #e4dfd2;border-radius:12px;padding:10px 8px;font-size:13.5px}.ici-nav-g{margin:8px 8px 4px;font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:#7a847f;font-weight:700}
+.ici-nav a{display:flex;gap:8px;padding:5px 8px;border-radius:8px;color:inherit;text-decoration:none;line-height:1.25}.ici-nav a:hover{background:#f3f7f2}.ici-nav-ley{margin:10px 8px 2px;font-size:11.5px;color:#7a847f}
+.ici-nav .m,.ici-sec h3 .m,.ici-nav-ley .m{display:inline-block;width:11px;height:11px;border-radius:50%;flex:none;margin-top:3px;border:2px solid #b9c3bd;box-sizing:border-box}.ici-nav a.e-ok .m,.ici-sec h3 .m.e-ok,.ici-nav-ley .m.l-ok{background:#23533f;border-color:#23533f}.ici-nav a.e-parcial .m,.ici-sec h3 .m.e-parcial,.ici-nav-ley .m.l-par{background:#d9a441;border-color:#d9a441}.ici-sec h3 .m{margin-right:8px;vertical-align:middle}
+#v-ici table.ici-crit{width:100%;table-layout:fixed}#v-ici .ici-crit th,#v-ici .ici-crit td{vertical-align:top;white-space:normal;overflow-wrap:anywhere}#v-ici .ici-crit th:nth-child(1){width:30%}#v-ici .ici-crit th:nth-child(2){width:11%}#v-ici .ici-crit th:nth-child(3){width:26%}#v-ici .ici-crit select{width:100%;min-width:0;font-size:14px;padding:6px 4px}#v-ici .ici-crit textarea{width:100%;min-width:0;box-sizing:border-box}.ici-nav-ley .m{margin:0 2px 0 6px;vertical-align:-1px}.ici-sug{font-size:12.5px;padding:2px 8px;border-radius:6px;background:#eef1ef;white-space:nowrap}.ici-sug.s-ok{background:#eaf3de;color:#27500a}.ici-sug.s-falta{background:#fbe3df;color:#8a1f12}.ici-sug.s-aviso{background:#faeeda;color:#633806}
+@media (max-width:900px){.ici-layout{grid-template-columns:1fr}.ici-nav{position:static;max-height:none}}
 .ici-sec textarea{width:100%;font:15px/1.55 "Times New Roman",Times,serif;text-align:justify;padding:8px}.ici-h4{margin:12px 0 4px}
 .ici-est{font-size:15px;padding:2px 10px;border-radius:6px}.ici-BORRADOR{background:#eeeee8}.ici-EN_REVISION{background:#faeeda;color:#633806}.ici-APROBADO{background:#eaf3de;color:#27500a}
 .vf{position:fixed;inset:0;z-index:9000;background:rgba(10,20,15,.82);display:flex;flex-direction:column;padding:12px}
@@ -7712,7 +7723,7 @@ function docDe(ruta){
  if(ruta==='gestion/muestreo')return {muestreo:S.muestreo||null,proy:S.proy||{}};
  if(ruta==='gestion/cargas')return {cargas:S.cargas||[]};
  if(ruta==='gestion/archivo')return {archivo:S.archivo||{docs:[]}};
- if(ruta==='gestion/ici')return {ici:S.ici||{},iciInv:S.iciInv||{}};
+ if(ruta==='gestion/ici')return {ici:S.ici||{},iciInv:S.iciInv||{},iciNeu:S.iciNeu||{},iciNeuInv:S.iciNeuInv||{}};
  if(ruta==='gestion/nivel3')return {n3:n3()};
  if(ruta==='gestion/cultivo')return {cultivo:cultivo()};
  if(ruta==='gestion/cohortes')return {cohortes:cohortes()};
@@ -7971,7 +7982,7 @@ async function cargarDeLaBaseAhora(){
     var dg=await db.doc(dbr(GES[ig][0])).get();
     if(dg&&dg.exists&&dg.data&&dg.data[GES[ig][1]]!=null)S[GES[ig][1]]=dg.data[GES[ig][1]];
     if(GES[ig][0]==='gestion/muestreo'&&dg&&dg.exists&&dg.data&&dg.data.proy)S.proy=dg.data.proy;
-    if(GES[ig][0]==='gestion/ici'&&dg&&dg.exists&&dg.data&&dg.data.iciInv)S.iciInv=dg.data.iciInv;
+    if(GES[ig][0]==='gestion/ici'&&dg&&dg.exists&&dg.data){ ['iciInv','iciNeu','iciNeuInv'].forEach(function(k){ if(dg.data[k])S[k]=dg.data[k]; }); }
    }catch(e){}
   }
   /* Archivo de evidencias (06/12/2026): antes no se traía del servidor y un documento cargado podía perderse al
@@ -31907,8 +31918,8 @@ var ICI_META={
  inv:{clave:'iciInv',pref:'INF-CI-INV-',form:'-GEI-FOR-001',sub:'Inventario de gases de efecto invernadero de la organización',norma:'ISO 14064-1:2018 · IPCC 2006 y Refinamiento 2019 · AR6',sis:'Control interno del inventario de gases de efecto invernadero',tit:'Inventario de la organización'},
  bio:{clave:'ici',pref:'INF-CI-BIO-',form:'-BIO-FOR-001',sub:'Medición de biomasa de sombra',norma:'ISO 14064-2:2019 · IPCC 2006 y Refinamiento 2019, volumen 4',sis:'Control interno de la medición de biomasa de sombra',tit:'Biomasa de sombra'}};
 function iciTipo(){ try{ return sgTipoEstudio(); }catch(e){ return 'huella'; } }
-function iciMeta(){ return ICI_META[iciTipo()]||ICI_META.huella; }
-function iciSec(){ var t=iciTipo(); return t==='inv'?ICI_SEC_INV:(t==='bio'?ICI_SEC_BIO:ICI_SEC); }
+function iciMeta(){ return ICI_VAR[iciVar()]; }
+function iciSec(){ return ICI_VAR[iciVar()].sec(); }
 function iciBioDatos(){
  var f=pryActual()||{}, P=[], R=null, E=null, Q=[], al=[], org=S.perfil.organizacion||f.empresa||'la organización', fechas=[];
  try{ P=bioParcelasAnt(); R=bioResumen(); fechas=P.map(function(x){ return String(x.p.fecha||''); }).filter(Boolean).sort(); }catch(e){}
@@ -31918,12 +31929,9 @@ function iciBioDatos(){
 }
 /* Cuánto del contenido obligatorio de la norma está cubierto */
 function iciCumple(){
- var t=iciTipo();
- try{
-  if(t==='inv'){ var C=contenido9311(); return {ok:C.filter(function(x){ return x.ok||x.na; }).length,total:C.length,et:'contenidos de ISO 14064-1, 9.3.1'}; }
-  if(t==='bio'){ var B=iciBioDatos().C; return {ok:B.filter(function(x){ return x.ok||x.na; }).length,total:B.length,et:'contenidos de ISO 14064-2, 6.13 b)'}; }
- }catch(e){}
- var LC=listaCierre(); return {ok:LC.ok,total:LC.total,et:'requisitos de ISO 14067'};
+ var v=iciVar(), C=iciCriterios(), ok=C.filter(function(c){ var e=iciCritEstado(c); return e==='cumple'||e==='na'; }).length;
+ var et={h67:'requisitos de ISO 14067',h68:'requisitos de ISO 14068-1',i64:'contenidos de ISO 14064-1, 9.3.1',i68:'requisitos de ISO 14068-1',b64:'contenidos de ISO 14064-2, 6.13 b)'}[v];
+ return {ok:ok,total:C.length,et:et};
 }
 function iciComun(id){
  var I=ici(), D=I.datos, M=iciMeta();
@@ -31988,7 +31996,7 @@ function iciBorradorBio(id){
 }
 /* Tablas de apoyo de cada sección del inventario y de la biomasa */
 function iciBloqueGen(id,imp){
- var cls=imp?'datos':'tabla sx-tab', t=iciTipo();
+ var cls=imp?'datos':'tabla sx-tab', t={i64:'inv',b64:'bio'}[iciVar()]||'';
  function tab(cab,filas,num){ return '<table class="'+cls+'"><thead><tr>'+cab.map(function(c,i){return '<th'+((num||[]).indexOf(i)>=0?' class="n num"':'')+'>'+esc(c)+'</th>';}).join('')+'</tr></thead><tbody>'+filas.map(function(f){return '<tr>'+f.map(function(c,i){return '<td'+((num||[]).indexOf(i)>=0?' class="n num"':'')+'>'+c+'</td>';}).join('')+'</tr>';}).join('')+'</tbody></table>'; }
  try{
  if(t==='inv'){
@@ -32013,7 +32021,7 @@ function iciBloqueGen(id,imp){
 /* Impresión del informe interno del inventario y de la biomasa */
 function iciImprimirGen(){
  var I=ici(), fl=I.flujo, D=I.datos, M=iciMeta(), org=perV('razon')||S.perfil.organizacion||(pryActual()&&pryActual().empresa)||'', lg=iciLogo(), CU=iciCumple(), SEC=iciSec();
- var per=iciTipo()==='inv'?periodoInv().texto:(function(){ var B=iciBioDatos(); return B.fechas.length?(B.fechas[0]+' a '+B.fechas[B.fechas.length-1]):'Año '+(I.anio||''); })();
+ var vv=iciVar(), per=(vv==='i64'||vv==='i68')?periodoInv().texto:(vv==='h68')?((pv('per_inicio')||'?')+' a '+(pv('per_fin')||'?')):(function(){ var B=iciBioDatos(); return B.fechas.length?(B.fechas[0]+' a '+B.fechas[B.fechas.length-1]):'Año '+(I.anio||''); })();
  var h='<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>'+esc(I.codigo)+' · Informe interno de control</title><style>'+iciCssDoc()+'</style></head><body>'+
   '<div class="barra"><b style="flex:1">'+esc(I.codigo)+' · '+ICI_EST[fl.estado]+'</b><button onclick="window.print()">Imprimir o guardar en PDF</button></div>'+
   (fl.estado!=='APROBADO'?'<div class="borrador">BORRADOR</div>':'')+'<main>';
@@ -32043,7 +32051,7 @@ function iciImprimirGen(){
 }
 function iciActaGen(){
  var I=ici(), fl=I.flujo, D=I.datos, M=iciMeta(), org=perV('razon')||S.perfil.organizacion||(pryActual()&&pryActual().empresa)||'', CU=iciCumple();
- var cifra=''; try{ if(iciTipo()==='inv'){ var IV=inventario14064(); cifra='El inventario cuantifica '+fmt(IV.total,2)+' t CO₂e con las categorías incluidas, y '+fmt(IV.bruto,2)+' t CO₂e con todas. El CO₂ biogénico se informa aparte.'; }
+ var cifra=''; try{ if(iciEsNeu()){ cifra='Este informe evalúa la ruta de neutralidad con ISO 14068-1; no constituye la declaración de neutralidad, que requiere la verificación de un organismo independiente.'; } else if(iciTipo()==='inv'){ var IV=inventario14064(); cifra='El inventario cuantifica '+fmt(IV.total,2)+' t CO₂e con las categorías incluidas, y '+fmt(IV.bruto,2)+' t CO₂e con todas. El CO₂ biogénico se informa aparte.'; }
   else { var S0=iciBioDatos().E.S; cifra=S0&&S0.n?('La medición registra un valor contabilizable de '+bioF(S0.li,2)+' t CO₂e por hectárea en la sombra, con '+plural(S0.n,'parcela cerrada','parcelas cerradas')+'. Las remociones se informan aparte y no se restan de ninguna huella.'):''; } }catch(e){}
  var h='<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Acta '+esc((I.acta||{}).numero||'')+'</title><style>'+iciCssDoc()+'</style></head><body>'+
   '<div class="barra"><b style="flex:1">Acta de aprobación interna '+esc((I.acta||{}).numero||'')+'</b><button onclick="window.print()">Imprimir o guardar en PDF</button></div><main>'+
@@ -32055,6 +32063,156 @@ function iciActaGen(){
   '<div class="firmas-fin">'+[['Elaboró',fl.elaboro],['Revisó',fl.reviso],['Aprobó',fl.aprobo]].map(function(x){return '<div><b>'+x[0]+'</b><br>'+(x[1]?esc(x[1].nombre)+'<br>'+esc(x[1].fecha.slice(0,10)):'')+'</div>';}).join('')+'</div></main></body></html>';
  var w=window.open('','_blank'); if(!w){ msg('El navegador bloqueó la ventana: permita las ventanas emergentes'); return; }
  w.document.open(); w.document.write(h); w.document.close();
+}
+/* ====== Informes internos por norma, con la estructura del informe de inspección interna de Origen (14/12/2026) ======
+   Cada estudio tiene sus informes, uno por norma, elegidos con pestañas: huella (ISO 14067 e ISO 14068-1), inventario
+   (ISO 14064-1 e ISO 14068-1) y biomasa (ISO 14064-2). La pantalla sigue la de Origen: encabezado con código, formato,
+   norma y estado; botones de PDF, acta y Excel; barra de avance; indicadores; resultados del período; y, en dos
+   columnas, el índice fijo («Datos y tablas», «Redacción», «Cierre») y las tarjetas de trabajo. ISO 14068-1 evalúa la
+   ruta de neutralidad: ARRAIGO no emite la declaración y las remociones del programa se informan aparte. */
+var ICI_SEC_NEU=[
+ ['introduccion','Introducción y objetivo','Propósito del informe: evaluar, requisito por requisito, el avance hacia la neutralidad de carbono según ISO 14068-1:2023, sin emitir la declaración.'],
+ ['sujeto','Sujeto de la neutralidad y sus límites','Qué se pretende declarar neutral (el producto o la organización), sus límites y el período que cubre.'],
+ ['compromiso','Compromiso de la alta dirección','Compromiso escrito con la neutralidad, fecha objetivo y responsables.'],
+ ['huella','Cuantificación de la huella','Huella cuantificada con ISO 14067 o ISO 14064-1, su total, su intensidad y su estado de verificación.'],
+ ['anioBase','Año base y período','Año base de referencia y período de la evaluación.'],
+ ['plan','Plan de gestión de la neutralidad','Metas de reducción a corto y largo plazo, coherentes con la ciencia, con acciones, responsables y plazos.'],
+ ['reducciones','Reducciones logradas','Reducciones de emisiones logradas frente al año base y su evidencia. La reducción va antes que la compensación.'],
+ ['remociones','Remociones propias','Remociones que la organización logra en sus propios límites. En el Programa ARRAIGO se informan aparte y no se restan de las emisiones.'],
+ ['compensacion','Compensación con créditos de carbono','Créditos que cubrirían las emisiones residuales: estándar, registro, adicionalidad, permanencia, ausencia de doble conteo, verificación y retiro.'],
+ ['residuales','Emisiones residuales y balance','Emisiones que quedan después de reducir, y cómo se cubrirían; el balance se muestra sin restar remociones.'],
+ ['declaracion','Condiciones para la declaración','Qué falta para poder declarar la neutralidad con ISO 14068-1 y qué texto se usaría.'],
+ ['verificacion','Verificación independiente','Organismo previsto, alcance de la verificación y nivel de aseguramiento.'],
+ ['hallazgos','Hallazgos internos y acciones correctivas','No conformidades de la evaluación, responsable, plazo y estado.'],
+ ['comite','Decisión del comité','Fecha y acta del comité, criterio de decisión y lo resuelto.'],
+ ['conclusiones','Conclusiones y riesgos','Distancia a la neutralidad, riesgos de una declaración prematura y prioridades.'],
+ ['recomendaciones','Recomendaciones','Recomendaciones con responsable, plazo y prioridad.'],
+ ['dictamen','Dictamen del control interno','Dictamen sobre el avance hacia la neutralidad; no constituye la declaración.']
+];
+var NEU_CRIT=[
+ ['compromiso','Compromiso escrito con la neutralidad y fecha objetivo'],
+ ['sujeto','Sujeto de la neutralidad definido, con sus límites y su período'],
+ ['huella','Huella cuantificada con ISO 14067 o ISO 14064-1'],
+ ['huellaVer','Huella verificada por un organismo independiente'],
+ ['anioBase','Año base declarado'],
+ ['plan','Plan de gestión con metas de reducción a corto y largo plazo'],
+ ['reducciones','Reducciones logradas y documentadas'],
+ ['jerarquia','La reducción va antes que la compensación'],
+ ['remociones','Remociones propias documentadas, sin doble conteo'],
+ ['creditos','Créditos de calidad: adicionales, permanentes, sin doble conteo y verificados'],
+ ['retiro','Créditos retirados en un registro a nombre de la organización'],
+ ['declaracion','Declaración con su alcance, período y condiciones'],
+ ['verifDecl','Verificación independiente de la declaración'],
+ ['seguimiento','Seguimiento y renovación periódica']
+];
+var ICI_VAR={
+ h67:{tipo:'huella',sec:function(){ return ICI_SEC; },clave:'ici',pref:'INF-CI-',form:'-HCP-FOR-001',pest:'ISO 14067 · Huella de producto',sub:'Estudio de huella de carbono de producto',norma:'ISO 14067:2018 · IPCC 2006 y Refinamiento 2019 · AR6',sis:'Control interno del estudio de huella de carbono',tit:'Huella de carbono de producto'},
+ h68:{tipo:'huella',neu:true,sec:function(){ return ICI_SEC_NEU; },clave:'iciNeu',pref:'INF-CI-NEU-',form:'-NEU-FOR-001',pest:'ISO 14068-1 · Neutralidad del producto',sub:'Evaluación de la ruta de neutralidad de carbono del producto',norma:'ISO 14068-1:2023 · ISO 14067:2018',sis:'Control interno de la ruta de neutralidad de carbono',tit:'Neutralidad de carbono del producto'},
+ i64:{tipo:'inv',sec:function(){ return ICI_SEC_INV; },clave:'iciInv',pref:'INF-CI-INV-',form:'-GEI-FOR-001',pest:'ISO 14064-1 · Inventario',sub:'Inventario de gases de efecto invernadero de la organización',norma:'ISO 14064-1:2018 · IPCC 2006 y Refinamiento 2019 · AR6',sis:'Control interno del inventario de gases de efecto invernadero',tit:'Inventario de la organización'},
+ i68:{tipo:'inv',neu:true,sec:function(){ return ICI_SEC_NEU; },clave:'iciNeuInv',pref:'INF-CI-NEU-ORG-',form:'-NEU-FOR-002',pest:'ISO 14068-1 · Neutralidad de la organización',sub:'Evaluación de la ruta de neutralidad de carbono de la organización',norma:'ISO 14068-1:2023 · ISO 14064-1:2018',sis:'Control interno de la ruta de neutralidad de carbono',tit:'Neutralidad de carbono de la organización'},
+ b64:{tipo:'bio',sec:function(){ return ICI_SEC_BIO; },clave:'ici',pref:'INF-CI-BIO-',form:'-BIO-FOR-001',pest:'ISO 14064-2 · Biomasa de sombra',sub:'Medición de biomasa de sombra',norma:'ISO 14064-2:2019 · IPCC 2006 y Refinamiento 2019, volumen 4',sis:'Control interno de la medición de biomasa de sombra',tit:'Biomasa de sombra'}};
+var ICI_VARS_TIPO={huella:['h67','h68'],inv:['i64','i68'],bio:['b64']};
+function iciVariantes(){ return ICI_VARS_TIPO[iciTipo()]||['h67']; }
+function iciVar(){ var L=iciVariantes(), v=''; try{ v=localStorage.getItem('arraigo-ici-var-'+PRY+'-'+iciTipo())||''; }catch(e){} return L.indexOf(v)>=0?v:L[0]; }
+function iciPonerVar(v){ try{ localStorage.setItem('arraigo-ici-var-'+PRY+'-'+iciTipo(),v); }catch(e){} }
+function iciEsNeu(){ return !!ICI_VAR[iciVar()].neu; }
+/* Criterios de la tabla «Cumplimiento de la norma»: la evaluación sugerida por ARRAIGO y la del control interno */
+function iciCriterios(){
+ var v=iciVar(), out=[];
+ try{
+  if(ICI_VAR[v].neu){ var tot=iciTipo()==='inv'?inventario14064().total:sxDatos().total, ab=iciTipo()==='inv'?abTotal(abDatos()):0, D=ici().datos;
+   var sug={huella:tot>0?'ok':'falta',huellaVer:S.perfil.verificado?'ok':'falta',anioBase:(ab>0||S.perfil.anioBase)?'ok':'falta',creditos:numDe(D.creditos)>0?'aviso':'falta',retiro:String(D.registro||'').trim()?'aviso':'falta',declaracion:'falta',verifDecl:'falta'};
+   NEU_CRIT.forEach(function(c){ out.push({id:c[0],cl:'ISO 14068-1',t:c[1],sug:sug[c[0]]||'',nota:''}); }); return out; }
+  if(v==='i64'){ contenido9311().forEach(function(x){ out.push({id:'l'+x.l,cl:'9.3.1 '+x.l+')',t:x.t,sug:x.ok?'ok':(x.na?'na':'falta'),nota:x.donde||''}); }); return out; }
+  if(v==='b64'){ iciBioDatos().C.forEach(function(x){ out.push({id:'c'+x.n,cl:'6.13 b) '+x.n,t:x.t,sug:x.ok?'ok':(x.na?'na':'falta'),nota:x.donde||''}); }); return out; }
+  listaCierre().items.forEach(function(x,i){ out.push({id:'k'+i,cl:x.cl,t:x.t,sug:x.estado,nota:x.nota||''}); });
+ }catch(e){}
+ return out;
+}
+var ICI_CRIT_EST={cumple:'Cumple',parcial:'Cumple en parte',no:'No cumple',na:'No aplica'};
+function iciCritEstado(c){ var I=ici(), r=(I.crit||{})[c.id]||{}; if(r.estado)return r.estado; return c.sug==='ok'?'cumple':(c.sug==='na'?'na':(c.sug==='falta'?'no':(c.sug==='aviso'?'parcial':''))); }
+/* Estado de cada parte del índice: completa, en curso o vacía (como en Origen) */
+function iciIndice(){
+ var I=ici(), D=I.datos, fl=I.flujo, SEC=iciSec(), lleno=function(t){ return !!String(t||'').trim(); }, pend=function(t){ return /\[[^\]]*\]/.test(String(t||'')); };
+ var n=function(v,t){ return v===0?'vacio':(v>=t?'ok':'parcial'); };
+ var campos=['responsable','revisor','comite','fechaComite','verificador'].concat(iciEsNeu()?['creditos','registro']:[]);
+ var C=iciCriterios(), cr=C.filter(function(c){ return ((I.crit||{})[c.id]||{}).estado; }).length;
+ var tablas=[
+  {id:'ici-datos',t:'Datos generales',g:'Datos y tablas',e:n(campos.filter(function(k){ return lleno(D[k]); }).length,campos.length)},
+  {id:'ici-crit',t:'Cumplimiento de la norma',g:'Datos y tablas',e:n(cr,C.length)},
+  {id:'ici-recomendaciones',t:'Recomendaciones',g:'Datos y tablas',e:(I.recomendaciones||[]).filter(function(r){ return lleno(r.texto); }).length?'ok':'vacio'},
+  {id:'ici-dictamen',t:'Dictamen y acta',g:'Datos y tablas',e:(I.dictamen.resultado&&I.acta&&I.acta.numero)?'ok':(I.dictamen.resultado?'parcial':'vacio')}];
+ var secs=SEC.map(function(s,i){ var t=I.redaccion[s[0]]; return {id:'ici-'+s[0],t:(i+1)+'. '+s[1],g:'Redacción',e:!lleno(t)?'vacio':(pend(t)?'parcial':'ok')}; });
+ var cierre=[{id:'ici-flujo',t:'Revisión y aprobación',g:'Cierre',e:fl.estado==='APROBADO'?'ok':(fl.estado==='EN_REVISION'?'parcial':'vacio')}];
+ var todo=tablas.concat(secs,cierre), pts=todo.reduce(function(a,x){ return a+(x.e==='ok'?1:(x.e==='parcial'?0.5:0)); },0);
+ return {todo:todo,tablas:tablas,secs:secs,avance:Math.round(pts/todo.length*100),okSec:secs.filter(function(x){ return x.e==='ok'; }).length,okTab:tablas.filter(function(x){ return x.e==='ok'; }).length};
+}
+/* Indicadores y resultados del período de cada norma */
+function iciKpis(){
+ var v=iciVar(), K=[], I=ici(), nc=ncAbiertas().length, C=iciCriterios(), cum=C.filter(function(c){ return iciCritEstado(c)==='cumple'||iciCritEstado(c)==='na'; }).length;
+ try{
+  if(v==='i64'){ var IV=inventario14064(), M=matInvEstado(), sg=sigFuentes().filter(function(x){ return x.sig; }).length, tB=abTotal(abDatos());
+   K=[['t CO₂e del inventario',fmt(IV.total,2),'con las categorías incluidas · '+fmt(IV.bruto,2)+' t con todas'],['Fuentes indirectas significativas',String(sg),'según la matriz de significancia'],
+      ['Exclusiones frente a la materialidad',fmt(M.ex.pct,2)+' %','umbral '+fmt(M.mat,1)+' %',M.ex.supera?'mal':''],['Año base',tB>0?fmt(tB,2)+' t':'Sin declarar',tB>0?('variación '+fmt((IV.bruto-tB)/tB*100,1)+' %'):'literal k) pendiente',tB>0?'':'aviso'],
+      ['Criterios que cumplen',cum+' de '+C.length,'cláusula 9.3.1'],['No conformidades abiertas',String(nc),plural((S.nc||[]).length,'registrada','registradas'),nc?'mal':'']];
+  } else if(v==='b64'){ var B=iciBioDatos(), S0=B.E?B.E.S:{}, gr=B.al.filter(function(a){ return a.n==='r'; }).length;
+   K=[['Parcelas cerradas',String(B.cerr.length),'de '+(B.Q.length||B.P.length)+' levantadas'],['t CO₂e/ha contabilizables',S0&&S0.n?bioF(S0.li,2):'—','límite inferior al 90 %'],
+      ['Error de muestreo al 90 %',S0&&S0.u!=null?'± '+bioF(S0.u,1)+' %':'—','meta ± '+fmt(B.E?B.E.meta:10,0)+' %',S0&&S0.u!=null&&B.E&&S0.u>B.E.meta?'aviso':''],['Alertas graves de campo',String(gr),'en la sección Calidad',gr?'mal':''],
+      ['Contenidos que cumplen',cum+' de '+C.length,'cláusula 6.13 b)'],['No conformidades abiertas',String(nc),plural((S.nc||[]).length,'registrada','registradas'),nc?'mal':'']];
+  } else if(ICI_VAR[v].neu){ var tot=v==='i68'?inventario14064().total:sxDatos().total, cr=numDe(I.datos.creditos)||0;
+   K=[['Huella del sujeto, t CO₂e',fmt(tot,2),v==='i68'?'inventario ISO 14064-1':'huella ISO 14067'],['Créditos retirados, t CO₂e',cr?fmt(cr,2):'—',String(I.datos.registro||'sin registro declarado')],
+      ['Emisiones sin cubrir, t CO₂e',fmt(Math.max(0,tot-cr),2),'las remociones no se restan',tot-cr>0?'aviso':''],['Requisitos que cumplen',cum+' de '+C.length,'ISO 14068-1:2023'],
+      ['Declaración de neutralidad','No emitida','requiere verificación independiente','aviso'],['No conformidades abiertas',String(nc),plural((S.nc||[]).length,'registrada','registradas'),nc?'mal':'']];
+  } else { var X=sxDatos(), R=registros(), pv_=R.filter(function(x){ return x.porVerificar&&x.estado==='vigente'; }).length;
+   K=[['Huella, t CO₂e',fmt(X.total,2),'CO₂ biogénico aparte: '+fmt(X.bio,1)+' t'],['Fuentes con magnitud alta',String(X.filas.filter(function(r){ return r.mag==='alta'; }).length),'matriz de significancia'],
+      ['Facturas por verificar',String(pv_),plural(R.length,'factura o registro','facturas o registros'),pv_?'aviso':''],['t CO₂e sin factura',fmt(X.tSin,2),'evidencia pendiente',X.tSin>0.005?'aviso':''],
+      ['Requisitos que cumplen',cum+' de '+C.length,'lista de cierre ISO 14067'],['No conformidades abiertas',String(nc),plural((S.nc||[]).length,'registrada','registradas'),nc?'mal':'']];
+  }
+ }catch(e){}
+ return K;
+}
+function iciResultados(){
+ var v=iciVar(), F=[];
+ try{
+  if(v==='i64'){ var IV=inventario14064(), PI=periodoInv(); F=[['Período',PI.texto],['Enfoque de consolidación',(consolidacionNom(consolidacion())||['','Sin declarar'])[1]],['Total incluido',fmt(IV.total,2)+' t CO₂e'],['Inventario bruto',fmt(IV.bruto,2)+' t CO₂e'],['Fuera del total (no significativo)',fmt(IV.fuera,2)+' t CO₂e'],['CO₂ biogénico, aparte',fmt(IV.bio||0,2)+' t']];
+   CATS.forEach(function(k){ if((IV.T[k.n]||0)>0)F.push(['Categoría '+k.n+' · '+k.t,fmt(IV.T[k.n],2)+' t'+(IV.inc[k.n]?'':', se informa aparte')]); }); }
+  else if(v==='b64'){ var B=iciBioDatos(), S0=B.E?B.E.S:{}; F=[['Período de medición',B.fechas.length?(B.fechas[0]+' a '+B.fechas[B.fechas.length-1]):'Sin parcelas medidas'],['Parcelas levantadas',String(B.Q.length||B.P.length)],['Parcelas cerradas',String(B.cerr.length)],['Existencia media',S0&&S0.n?bioF(S0.m,2)+' t CO₂e/ha':'—'],['Valor contabilizable',S0&&S0.n?bioF(S0.li,2)+' t CO₂e/ha':'—'],['Coeficiente de variación',S0&&S0.cv!=null?bioF(S0.cv,1)+' %':'—'],['Parcelas que faltan para la meta',B.E&&B.E.faltan!=null?String(B.E.faltan):'—']]; }
+  else if(ICI_VAR[v].neu){ var I=ici(), tot=v==='i68'?inventario14064().total:sxDatos().total; F=[['Sujeto',v==='i68'?'La organización':'El producto del estudio'],['Huella',fmt(tot,2)+' t CO₂e'],['Meta de reducción',String(I.datos.meta||'Sin declarar')],['Créditos retirados',numDe(I.datos.creditos)?fmt(numDe(I.datos.creditos),2)+' t CO₂e':'Ninguno declarado'],['Estándar y registro',String(I.datos.registro||'Sin declarar')],['Declaración','No emitida: ARRAIGO no declara neutralidad sin verificación independiente']]; }
+  else { var X=sxDatos(); F=[['Período',(pv('per_inicio')||'?')+' a '+(pv('per_fin')||'?')],['Huella',fmt(X.total,2)+' t CO₂e'],['CO₂ biogénico, aparte',fmt(X.bio,1)+' t'],['Emisiones sin factura',fmt(X.tSin,2)+' t CO₂e']]; }
+ }catch(e){}
+ return F;
+}
+function iciFaltantes(){
+ var I=ici(), out=[], C=iciCriterios(), IX=iciIndice();
+ var no=C.filter(function(c){ var e=iciCritEstado(c); return e==='no'||e===''; }); if(no.length)out.push(plural(no.length,'criterio de la norma sin cumplir o sin evaluar','criterios de la norma sin cumplir o sin evaluar')+': '+no.slice(0,4).map(function(c){ return c.t.toLowerCase(); }).join('; ')+(no.length>4?'…':'')+'.');
+ var vac=IX.secs.filter(function(x){ return x.e==='vacio'; }).length, par=IX.secs.filter(function(x){ return x.e==='parcial'; }).length;
+ if(vac)out.push(plural(vac,'sección sin redactar','secciones sin redactar')+'.'); if(par)out.push(plural(par,'sección con datos por completar entre corchetes','secciones con datos por completar entre corchetes')+'.');
+ if(!I.dictamen.resultado)out.push('Falta el dictamen del control interno.');
+ var nc=ncAbiertas().length; if(nc)out.push(plural(nc,'no conformidad abierta','no conformidades abiertas')+'.');
+ if(iciEsNeu())out.push('La declaración de neutralidad no se emite en ARRAIGO: requiere la verificación de un organismo independiente.');
+ return out;
+}
+function iciBorradorNeu(id){
+ var c=iciComun(id); if(c!=null)return c;
+ var v=iciVar(), I=ici(), D=I.datos, org=S.perfil.organizacion||(pryActual()&&pryActual().empresa)||'la organización', esOrg=v==='i68';
+ var tot=0, ab=0; try{ tot=esOrg?inventario14064().total:sxDatos().total; ab=esOrg?abTotal(abDatos()):0; }catch(e){}
+ var cr=numDe(D.creditos)||0, suj=esOrg?('la organización '+org):('el producto del estudio de huella de '+org);
+ switch(id){
+ case 'introduccion': return 'Este informe evalúa, requisito por requisito, el avance de '+suj+' hacia la neutralidad de carbono conforme a ISO 14068-1:2023. Es una evaluación interna: no emite la declaración de neutralidad, que solo procede cuando un organismo independiente verifica que se cumplen todos los requisitos.';
+ case 'sujeto': return 'El sujeto de la neutralidad es '+suj+(esOrg?', con los límites del inventario ISO 14064-1 bajo control operacional':', con el límite del estudio de huella ISO 14067')+'. El período evaluado es '+(esOrg?periodoInv().texto:((pv('per_inicio')||'?')+' a '+(pv('per_fin')||'?')))+'.';
+ case 'compromiso': return D.compromiso?('La alta dirección se comprometió con la neutralidad: '+D.compromiso+'.'):'Indique aquí el compromiso escrito de la alta dirección con la neutralidad, su fecha y la fecha objetivo. [compromiso y fecha objetivo]';
+ case 'huella': return 'La huella '+(esOrg?'del inventario de la organización':'del producto')+' es de '+fmt(tot,2)+' t CO₂e, cuantificada con '+(esOrg?'ISO 14064-1':'ISO 14067')+'. '+(S.perfil.verificado?'Fue verificada por un organismo independiente.':'Todavía no ha sido verificada por un organismo independiente, requisito previo de cualquier declaración.');
+ case 'anioBase': return ab>0?('El año base es '+(abDatos().anio||S.perfil.anioBase||'')+', con '+fmt(ab,2)+' t CO₂e.'):('El año base '+(S.perfil.anioBase?('declarado es '+S.perfil.anioBase):'todavía no está declarado')+'. Es la referencia para medir las reducciones.');
+ case 'plan': return D.meta?('El plan de gestión fija como meta: '+D.meta+'. Describa las acciones, los responsables y los plazos.'):'Describa el plan de gestión de la neutralidad: metas de reducción a corto y largo plazo, acciones sobre las fuentes de mayor peso, responsables y plazos. [metas del plan]';
+ case 'reducciones': return ab>0?('Frente al año base, la huella '+(tot<ab?'bajó':'subió')+' '+fmt(Math.abs(tot-ab),2)+' t CO₂e ('+fmt((tot-ab)/ab*100,1)+' %). Documente aquí qué acciones explican el cambio y su evidencia.'):'Con el año base sin declarar no se puede medir la reducción lograda. Documente aquí las reducciones y su evidencia.';
+ case 'remociones': return 'Las remociones de la sombra de las fincas se miden en el estudio de biomasa con ISO 14064-2. En el Programa ARRAIGO se informan aparte y no se restan de las emisiones; tampoco se usan para compensar mientras no exista una verificación que descarte el doble conteo.';
+ case 'compensacion': return cr?('Se declaran '+fmt(cr,2)+' t CO₂e en créditos'+(D.registro?(' ('+D.registro+')'):'')+'. Para la norma, cada crédito debe ser adicional, permanente, sin doble conteo, verificado por un tercero y retirado en un registro a nombre de la organización.'):'No se han declarado créditos de carbono. Si se usan, deben ser adicionales, permanentes, sin doble conteo, verificados por un tercero y retirados en un registro a nombre de la organización.';
+ case 'residuales': return 'Después de las reducciones, las emisiones del período son '+fmt(tot,2)+' t CO₂e. Con '+fmt(cr,2)+' t en créditos declarados, quedan '+fmt(Math.max(0,tot-cr),2)+' t sin cubrir. El balance no resta las remociones.';
+ case 'declaracion': return 'Para declarar la neutralidad faltan, como mínimo, los requisitos marcados como no cumplidos en la tabla de cumplimiento, la verificación de la huella y la verificación independiente de la declaración. Hasta entonces, la organización no comunica que es neutral.';
+ case 'verificacion': return 'Organismo previsto: '+(D.verificador||'[organismo verificador]')+'. La verificación debe cubrir la huella, las reducciones, los créditos retirados y el texto de la declaración.';
+ case 'conclusiones': return 'La evaluación muestra la distancia que falta para la neutralidad y los requisitos pendientes. El riesgo principal es comunicar una neutralidad antes de verificarla. Las prioridades son reducir en las fuentes de mayor peso, completar el plan y verificar la huella.';
+ }
+ return '';
 }
 function ici(){
  var MI=iciMeta(), kI=MI.clave; S[kI]=S[kI]||{}; var I=S[kI];
@@ -32078,6 +32236,7 @@ function iciFirma(){ return {nombre:quienEdita(),fecha:new Date().toISOString()}
 function iciLogo(){ var lg=logoOrg(); if(lg)return lg; var o=perV('razon')||S.perfil.organizacion||''; if(/cafico/i.test(o))return location.origin+'/marca/cafico.png'; return ''; }
 /* Borrador de cada sección a partir de los datos del estudio */
 function iciBorrador(id){
+ if(iciEsNeu())return iciBorradorNeu(id);
  var tI=iciTipo(); if(tI==='inv')return iciBorradorInv(id); if(tI==='bio')return iciBorradorBio(id);
  var X=sxDatos(), HP=X.HP, P=S.prod||{}, org=perV('razon')||S.perfil.organizacion||'la organización', LC=listaCierre();
  var top=X.filas.filter(function(r){return r.mag==='alta';}), E=escenariosHuella(), SS=sxSensibilidad();
@@ -32119,7 +32278,7 @@ function iciBorrador(id){
 }
 /* Bloques de datos, tablas y gráficos de cada sección (pantalla e impresión) */
 function iciBloque(id,imp){
- if(iciTipo()!=='huella'&&id!=='recomendaciones'&&id!=='dictamen')return iciBloqueGen(id,imp);
+ if(iciVar()!=='h67'&&id!=='recomendaciones'&&id!=='dictamen')return iciBloqueGen(id,imp);
  var X=sxDatos(), cls=imp?'datos':'tabla sx-tab', I=ici(), L=sxLineas();
  function tab(cab,filas,num){ return '<table class="'+cls+'"><thead><tr>'+cab.map(function(c,i){return '<th'+((num||[]).indexOf(i)>=0?' class="n num"':'')+'>'+c+'</th>';}).join('')+'</tr></thead><tbody>'+filas.map(function(f){return '<tr>'+f.map(function(c,i){return '<td'+((num||[]).indexOf(i)>=0?' class="n num"':'')+'>'+c+'</td>';}).join('')+'</tr>';}).join('')+'</tbody></table>'; }
  function fig(t,s){ return '<figure class="ici-fig">'+s+'<figcaption>'+esc(t)+'</figcaption></figure>'; }
@@ -32174,48 +32333,79 @@ function iciDocsSel(id){
 }
 var ICI_EST={BORRADOR:'Borrador',EN_REVISION:'En revisión',APROBADO:'Aprobado'};
 function vistaInformeInterno(){
- var I=ici(), fl=I.flujo, ed=iciEditable(), D=I.datos, LC=iciCumple(), ICI_SEC=iciSec();
- var vacias=ICI_SEC.filter(function(s){ return !String(I.redaccion[s[0]]||'').trim(); });
- var h=cabModulo('ici','<p class="vista-sub">'+esc(iciMeta().sub)+' · '+esc(iciMeta().norma)+'. El informe interno de control del estudio: se revisa criterio por criterio con los datos del estudio, se firma por quien elabora, quien revisa y quien aprueba, y termina en el dictamen y el acta de aprobación interna.</p>');
- h+='<dl class="cifras">'+tarjetaCifra('Estado','<span class="ici-est ici-'+fl.estado+'">'+ICI_EST[fl.estado]+'</span>','versión '+String(fl.version||0).padStart(2,'0'))+
-  tarjetaCifra('Secciones redactadas',(ICI_SEC.length-vacias.length)+' de '+ICI_SEC.length,vacias.length?'faltan '+vacias.length:'completo')+
-  tarjetaCifra('Contenido de la norma',LC.ok+' de '+LC.total,LC.et)+
-  tarjetaCifra('Dictamen',esc(I.dictamen.resultado||'—'),I.acta&&I.acta.numero?('acta '+I.acta.numero):'sin acta')+'</dl>';
+ var I=ici(), fl=I.flujo, ed=iciEditable(), D=I.datos, ICI_SEC=iciSec(), M=iciMeta(), IX=iciIndice(), VV=iciVariantes(), v=iciVar(), q=quienEdita(), dis=ed?'':' disabled';
+ var h='<div class="ici-top"><div><h2 class="ici-titulo">Informe interno de control '+esc(I.anio||'')+'</h2>'+
+  '<p class="ici-linea"><span class="ici-cod">'+esc(I.codigo)+'</span> · Formato '+esc(I.formato)+' · '+esc(M.norma)+' · <span class="ici-est ici-'+fl.estado+'">'+ICI_EST[fl.estado]+'</span></p></div>'+
+  '<div class="acciones ici-acc"><button type="button" class="primario" data-ici="imprimir">Informe (PDF)</button>'+
+  '<button type="button" data-ici="acta"'+(fl.estado==='APROBADO'?'':' disabled title="El acta se emite al aprobar el informe"')+'>Acta</button>'+
+  '<button type="button" data-ici="excel">Excel</button>'+(fl.estado==='BORRADOR'&&puedeEditar()?'<button type="button" data-ici="borradores">Redactar las secciones vacías con los datos</button>':'')+'</div></div>';
+ if(VV.length>1)h+='<div class="ici-pest" role="tablist">'+VV.map(function(x){ return '<button type="button" role="tab" data-icivar="'+x+'"'+(x===v?' aria-selected="true" class="act"':'')+'>'+esc(ICI_VAR[x].pest)+'</button>'; }).join('')+'</div>';
+ h+='<div class="ici-avance" role="progressbar" aria-valuenow="'+IX.avance+'" aria-valuemin="0" aria-valuemax="100"><div class="ici-avance-txt"><b>Informe '+IX.avance+' % completo</b><span>'+IX.okSec+' de '+IX.secs.length+' secciones listas · '+IX.okTab+' de '+IX.tablas.length+' tablas completas · '+esc(iciCumple().ok+' de '+iciCumple().total+' '+iciCumple().et)+'</span></div><div class="ici-avance-barra"><div style="width:'+IX.avance+'%"></div></div></div>';
  if(fl.observaciones)h+='<p class="aviso"><b>Devuelto con observaciones:</b> '+esc(fl.observaciones)+'</p>';
- /* flujo y firmas */
- var q=quienEdita();
- h+='<div class="tarjeta"><h3>Flujo y firmas <small>'+esc(I.codigo)+' · '+esc(I.formato)+'</small></h3><div class="cuerpo">'+
-  '<table class="tabla sx-tab"><thead><tr><th>Elaboró</th><th>Revisó</th><th>Aprobó</th></tr></thead><tbody><tr>'+
-  [fl.elaboro,fl.reviso,fl.aprobo].map(function(f){return '<td>'+(f?('<b>'+esc(f.nombre)+'</b><br><small>'+esc(String(f.fecha).slice(0,16).replace('T',' '))+'</small>'):'—')+'</td>';}).join('')+'</tr></tbody></table><div class="acciones">'+
-  '<button type="button" class="primario" data-ici="imprimir">Vista previa e impresión</button>'+
-  (fl.estado==='BORRADOR'&&puedeEditar()?'<button type="button" data-ici="borradores">Completar las secciones vacías con los datos</button><button type="button" data-ici="enviar">Enviar a revisión</button>':'')+
-  (fl.estado==='EN_REVISION'&&!fl.reviso&&puedeGestionar()?'<button type="button" data-ici="revisar">Firmar la revisión</button>':'')+
-  (fl.estado==='EN_REVISION'&&fl.reviso?'<button type="button" data-ici="aprobar">Aprobar el informe</button>':'')+
-  (fl.estado!=='BORRADOR'&&puedeGestionar()?'<button type="button" data-ici="devolver">Devolver a borrador</button>':'')+
-  (fl.estado==='APROBADO'?'<button type="button" data-ici="acta">Acta de aprobación interna</button>':'')+
-  '</div><p class="pista">Quien elabora no puede revisar ni aprobar. La revisión la firma el auditor interno o un responsable distinto; la aprobación, un aprobador o un responsable que no haya elaborado ni revisado. Al aprobar se congela el archivo de evidencias. Usted está como: <b>'+esc(q)+'</b>.</p></div></div>';
+ if(M.neu||iciTipo()!=='bio')h+='';
+ h+='<div class="ici-kpis">'+iciKpis().map(function(k){ return '<div class="ici-kpi'+(k[3]?' k-'+k[3]:'')+'"><b>'+esc(k[1])+'</b><span>'+esc(k[0])+'</span><small>'+esc(k[2])+'</small></div>'; }).join('')+'</div>';
+ var F=iciFaltantes();
+ h+='<div class="ici-2c"><div class="tarjeta"><h3>Resultados del período</h3><div class="cuerpo"><table class="tg ici-res"><tbody>'+iciResultados().map(function(r){ return '<tr><th>'+esc(r[0])+'</th><td>'+esc(r[1])+'</td></tr>'; }).join('')+'</tbody></table></div></div>'+
+  '<div class="tarjeta"><h3>Lo que falta para cerrar el informe</h3><div class="cuerpo">'+(F.length?'<ul class="ici-falta">'+F.map(function(x){ return '<li>'+esc(x)+'</li>'; }).join('')+'</ul>':'<p>No quedan pendientes: el informe puede enviarse a revisión.</p>')+'</div></div></div>';
+ /* dos columnas: índice fijo y contenido */
+ var grupos=['Datos y tablas','Redacción','Cierre'];
+ h+='<div class="ici-layout"><nav class="ici-nav" aria-label="Índice del informe">'+grupos.map(function(g){ return '<p class="ici-nav-g">'+g+'</p>'+IX.todo.filter(function(x){ return x.g===g; }).map(function(x){ return '<a href="#'+x.id+'" class="e-'+x.e+'"><span class="m" aria-hidden="true"></span><span>'+esc(x.t)+'</span></a>'; }).join(''); }).join('')+
+  '<p class="ici-nav-ley"><span class="m l-ok"></span> completa <span class="m l-par"></span> en curso <span class="m"></span> vacía</p></nav><div class="ici-cont">';
  /* datos generales */
- var dis=ed?'':' disabled';
  function cd(k,et,tipo,ph){ return '<div class="campo'+(tipo==='ancho'?' ancho':'')+'"><label>'+et+'</label><input type="'+(tipo==='date'?'date':'text')+'" data-icidato="'+k+'" value="'+esc(D[k]||'')+'"'+(ph?' placeholder="'+esc(ph)+'"':'')+dis+'></div>'; }
  h+='<div class="tarjeta" id="ici-datos"><h3>Datos generales</h3><div class="cuerpo"><div class="campos">'+
-  cd('responsable','Responsable del estudio','',perV('responsable'))+cd('revisor','Revisor (auditor interno)','')+cd('comite','Comité de aprobación','ancho','nombres y cargos')+'</div><div class="campos">'+
-  cd('fechaComite','Fecha de la sesión del comité','date')+cd('actaComite','Acta del comité','')+cd('verificador','Organismo verificador previsto','')+'</div><div class="campos">'+
-  '<div class="campo"><label>Código</label><input type="text" data-icicod="codigo" value="'+esc(I.codigo)+'"'+dis+'></div><div class="campo"><label>Formato</label><input type="text" data-icicod="formato" value="'+esc(I.formato)+'"'+dis+'></div>'+
-  cd('competencia','Competencia del equipo (resumen)','ancho')+'</div></div></div>';
- /* índice */
- h+='<nav class="ici-indice" aria-label="Índice del informe">'+ICI_SEC.map(function(s,i){ var ok=String(I.redaccion[s[0]]||'').trim(); return '<a href="#ici-'+s[0]+'" class="'+(ok?'ok':'')+'">'+(i+1)+'. '+esc(s[1])+'</a>'; }).join('')+'</nav>';
+  '<div class="campo"><label>Código del formato</label><input type="text" data-icicod="formato" value="'+esc(I.formato)+'"'+dis+'></div><div class="campo"><label>Código del informe</label><input type="text" data-icicod="codigo" value="'+esc(I.codigo)+'"'+dis+'></div></div><div class="campos">'+
+  cd('responsable','Responsable del estudio','',perV('responsable'))+cd('revisor','Revisor (auditor interno)','')+'</div><div class="campos">'+cd('comite','Comité de aprobación (integrantes)','ancho','nombres y cargos')+'</div><div class="campos">'+
+  cd('fechaComite','Fecha de sesión del comité','date')+cd('actaComite','Acta del comité','','Ej.: Acta 05-2026')+'</div><div class="campos">'+cd('verificador','Organismo verificador previsto','','Ej.: organismo acreditado')+cd('competencia','Competencia del equipo (resumen)','')+'</div>'+
+  (M.neu?'<div class="campos">'+cd('compromiso','Compromiso de la alta dirección y fecha objetivo','ancho')+'</div><div class="campos">'+cd('meta','Meta de reducción del plan','ancho','Ej.: 30 % al 2030 frente al año base')+'</div><div class="campos">'+cd('creditos','Créditos de carbono retirados, t CO₂e','')+cd('registro','Estándar y registro de los créditos','')+'</div>':'')+
+  '</div></div>';
+ /* cumplimiento de la norma */
+ var C=iciCriterios(), sugTxt={ok:'Incluido',falta:'Falta',aviso:'Revisar',na:'No aplica'};
+ h+='<div class="tarjeta" id="ici-crit"><h3>Cumplimiento de la norma <small>'+esc(M.norma)+'</small></h3><div class="cuerpo"><p class="pista">ARRAIGO sugiere el estado con los datos del estudio; el control interno lo confirma o lo corrige y anota la evidencia revisada.</p><table class="tg ici-crit"><thead><tr><th>Requisito</th><th>Según los datos</th><th>Evaluación del control interno</th><th>Evidencia u observación</th></tr></thead><tbody>'+
+  C.map(function(c){ var r=(I.crit||{})[c.id]||{}, e=iciCritEstado(c);
+   return '<tr><td><b>'+esc(c.cl)+'</b><br>'+esc(c.t)+(c.nota?'<br><small>'+esc(String(c.nota).slice(0,140))+'</small>':'')+'</td><td>'+(c.sug?'<span class="ici-sug s-'+c.sug+'">'+(sugTxt[c.sug]||c.sug)+'</span>':'—')+'</td>'+
+    '<td><select data-icicrit="'+esc(c.id)+'" data-campo="estado"'+dis+'><option value="">Sin evaluar</option>'+Object.keys(ICI_CRIT_EST).map(function(k){ return '<option value="'+k+'"'+(e===k?' selected':'')+'>'+ICI_CRIT_EST[k]+'</option>'; }).join('')+'</select>'+(r.estado?'':(e?'<br><small>propuesto</small>':''))+'</td>'+
+    '<td><textarea rows="2" data-icicrit="'+esc(c.id)+'" data-campo="evid"'+dis+'>'+esc(r.evid||'')+'</textarea></td></tr>'; }).join('')+'</tbody></table></div></div>';
  /* secciones */
  ICI_SEC.forEach(function(s,i){
-  var txt=I.redaccion[s[0]]; if(txt==null)txt='';
-  h+='<section class="tarjeta ici-sec" id="ici-'+s[0]+'"><h3>'+(i+1)+'. '+esc(s[1])+(String(txt).trim()?' <span class="sx-niv sx-calta">redactada</span>':' <span class="sx-niv sx-baja">vacía</span>')+'</h3><div class="cuerpo">'+
+  var txt=I.redaccion[s[0]]; if(txt==null)txt=''; var est=IX.secs[i].e;
+  h+='<section class="tarjeta ici-sec" id="ici-'+s[0]+'"><h3><span class="m e-'+est+'" aria-hidden="true"></span>'+(i+1)+'. '+esc(s[1])+' <span class="sx-niv '+(est==='ok'?'sx-calta">lista':(est==='parcial'?'sx-cmedia">con datos por completar':'sx-baja">vacía'))+'</span></h3><div class="cuerpo">'+
    '<p class="pista">'+esc(s[2])+'</p>'+
-   '<textarea rows="'+Math.min(14,Math.max(4,Math.ceil(String(txt).length/110)+1))+'" data-icired="'+s[0]+'" spellcheck="true" lang="es"'+(ed?'':' disabled')+' placeholder="Escriba o use «Actualizar con los datos»">'+esc(txt)+'</textarea>'+
+   '<textarea rows="'+Math.min(14,Math.max(4,Math.ceil(String(txt).length/110)+1))+'" data-icired="'+s[0]+'" spellcheck="true" lang="es"'+dis+' placeholder="Escriba o use «Actualizar con los datos»">'+esc(txt)+'</textarea>'+
    (ed?'<div class="acciones"><button type="button" class="mini" data-ici="regenerar" data-sec="'+s[0]+'">Actualizar con los datos</button><button type="button" class="mini" data-ici="seguir" data-sec="'+s[0]+'">Guardar y seguir</button></div>':'')+
    '<div class="campos"><div class="campo ancho"><label>Documento de soporte</label>'+iciDocsSel(s[0])+'</div></div>'+
    iciBloque(s[0],false)+'</div></section>';
  });
- return h;
+ /* cierre: revisión y aprobación */
+ h+='<div class="tarjeta" id="ici-flujo"><h3>Revisión y aprobación <small>'+esc(I.codigo)+' · versión '+String(fl.version||0).padStart(2,'0')+'</small></h3><div class="cuerpo">'+
+  '<table class="tg"><thead><tr><th>Elaboró</th><th>Revisó</th><th>Aprobó</th></tr></thead><tbody><tr>'+
+  [fl.elaboro,fl.reviso,fl.aprobo].map(function(f){return '<td>'+(f?('<b>'+esc(f.nombre)+'</b><br><small>'+esc(String(f.fecha).slice(0,16).replace('T',' '))+'</small>'):'—')+'</td>';}).join('')+'</tr></tbody></table><div class="acciones">'+
+  (fl.estado==='BORRADOR'&&puedeEditar()?'<button type="button" class="primario" data-ici="enviar">Enviar a revisión</button>':'')+
+  (fl.estado==='EN_REVISION'&&!fl.reviso&&puedeGestionar()?'<button type="button" class="primario" data-ici="revisar">Firmar la revisión</button>':'')+
+  (fl.estado==='EN_REVISION'&&fl.reviso?'<button type="button" class="primario" data-ici="aprobar">Aprobar el informe</button>':'')+
+  (fl.estado!=='BORRADOR'&&puedeGestionar()?'<button type="button" data-ici="devolver">Devolver a borrador</button>':'')+
+  (fl.estado==='APROBADO'?'<button type="button" data-ici="acta">Acta de aprobación interna</button>':'')+
+  '</div><p class="pista">Quien elabora no puede revisar ni aprobar. La revisión la firma el auditor interno o un responsable distinto; la aprobación, un aprobador o un responsable que no haya elaborado ni revisado. Usted está como: <b>'+esc(q)+'</b>.</p></div></div>';
+ h+='</div></div>';
+ return cabModulo('ici','<p class="vista-sub">'+esc(M.sub)+'. Como el informe de inspección interna de Origen: se trabaja criterio por criterio de la norma, con los datos del estudio, y termina en firmas, dictamen y acta.</p>')+h;
 }
+/* Excel del informe: datos generales, cumplimiento, secciones, recomendaciones y firmas */
+function iciExcel(){
+ var I=ici(), M=iciMeta(), fl=I.flujo, C=iciCriterios(), D=I.datos;
+ var t=function(cab,filas){ return '<table border="1"><tr>'+cab.map(function(c){ return '<th style="background:#1f3a5f;color:#fff">'+esc(c)+'</th>'; }).join('')+'</tr>'+filas.map(function(f){ return '<tr>'+f.map(function(c){ return '<td style="vertical-align:top">'+esc(c==null?'':String(c))+'</td>'; }).join('')+'</tr>'; }).join('')+'</table><br>'; };
+ var h='<html><head><meta charset="utf-8"></head><body><h3>'+esc('Informe interno de control '+I.anio+' · '+I.codigo+' · '+M.norma)+'</h3>'+
+  t(['Dato','Valor'],[['Código',I.codigo],['Formato',I.formato],['Norma',M.norma],['Estado',ICI_EST[fl.estado]],['Responsable',D.responsable||''],['Revisor',D.revisor||''],['Comité',D.comite||''],['Sesión del comité',D.fechaComite||''],['Acta del comité',D.actaComite||''],['Verificador previsto',D.verificador||'']].concat(iciResultados()))+
+  t(['Requisito','Contenido','Según los datos','Evaluación del control interno','Evidencia'],C.map(function(c){ var r=(I.crit||{})[c.id]||{}; return [c.cl,c.t,c.sug,ICI_CRIT_EST[iciCritEstado(c)]||'Sin evaluar',r.evid||'']; }))+
+  t(['N.º','Sección','Redacción'],iciSec().map(function(s,i){ return [i+1,s[1],I.redaccion[s[0]]||'']; }))+
+  t(['Recomendación','Responsable','Plazo','Prioridad','Estado'],(I.recomendaciones||[]).map(function(r){ return [r.texto,r.resp,r.plazo,r.prio,r.estado]; }))+
+  t(['Elaboró','Revisó','Aprobó'],[[fl.elaboro?fl.elaboro.nombre+' '+fl.elaboro.fecha.slice(0,10):'',fl.reviso?fl.reviso.nombre+' '+fl.reviso.fecha.slice(0,10):'',fl.aprobo?fl.aprobo.nombre+' '+fl.aprobo.fecha.slice(0,10):'']])+'</body></html>';
+ var b=new Blob(['﻿'+h],{type:'application/vnd.ms-excel'}), a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=I.codigo+'.xls'; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },500);
+ msg('Excel del informe descargado');
+}
+document.addEventListener('click',function(ev){ var b=ev.target.closest&&ev.target.closest('[data-icivar]'); if(!b)return; iciPonerVar(b.dataset.icivar); pintar(); });
+document.addEventListener('change',function(ev){ var t=ev.target; if(!t||!t.dataset||!t.dataset.icicrit||!iciEditable())return;
+ var I=ici(); I.crit=I.crit||{}; var r=I.crit[t.dataset.icicrit]=I.crit[t.dataset.icicrit]||{}, k=t.dataset.campo, a=r[k]||''; r[k]=String(t.value).slice(0,1200);
+ iciGuardar('cumplimiento · '+t.dataset.icicrit+' · '+k,a,r[k]); if(k==='estado')pintar(); });
 function iciTextoHTML(t){ return String(t||'').split(/\n{2,}/).filter(function(p){return p.trim();}).map(function(p){return '<p>'+esc(p.trim()).replace(/\n/g,'<br>')+'</p>';}).join(''); }
 function iciCssDoc(){
  return '@page{size:letter;margin:22mm 20mm 20mm 22mm}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}'+
@@ -32251,7 +32441,7 @@ function iciCabControl(titulo,sub){
   '<div><dl><dt>FORMATO:</dt><dd>'+esc(I.formato)+'</dd><dt>CÓDIGO:</dt><dd>'+esc(I.codigo)+'</dd><dt>VERSIÓN:</dt><dd>'+String(fl.version||0).padStart(2,'0')+'</dd><dt>FECHA:</dt><dd>'+esc((fl.aprobo||fl.reviso||fl.elaboro||{fecha:new Date().toISOString()}).fecha.slice(0,10))+'</dd></dl></div></div>';
 }
 async function iciImprimir(){
- if(iciTipo()!=='huella')return iciImprimirGen();
+ if(iciVar()!=='h67')return iciImprimirGen();
  var I=ici(), fl=I.flujo, X=sxDatos(), D=I.datos, org=perV('razon')||S.perfil.organizacion||'', lg=iciLogo(), A=areasH();
  var fotos=[]; for(var k=0;k<AREAS_HUELLA.length;k++){ var a=AREAS_HUELLA[k]; var ad=(A[a[0]].adjuntos||[]).filter(function(m){return String(m.mime||'').indexOf('image/')===0;});
   for(var j=0;j<ad.length;j++){ var u=''; try{ u=await fuenteAdjunto(ad[j]); }catch(e){} if(u)fotos.push({u:u,a:a[1],m:ad[j]}); } }
@@ -32291,7 +32481,7 @@ async function iciImprimir(){
  w.document.open(); w.document.write(h); w.document.close();
 }
 function iciActa(){
- if(iciTipo()!=='huella')return iciActaGen();
+ if(iciVar()!=='h67')return iciActaGen();
  var I=ici(), fl=I.flujo, X=sxDatos(), E=escenariosHuella(), org=perV('razon')||S.perfil.organizacion||'', D=I.datos;
  var h='<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Acta '+esc((I.acta||{}).numero||'')+'</title><style>'+iciCssDoc()+'</style></head><body>'+
   '<div class="barra"><b style="flex:1">Acta de aprobación interna '+esc((I.acta||{}).numero||'')+'</b><button onclick="window.print()">Imprimir o guardar en PDF</button></div><main>'+
@@ -32309,6 +32499,7 @@ document.addEventListener('click',function(ev){
  var b=ev.target.closest&&ev.target.closest('[data-ici]'); if(!b)return;
  var I=ici(), fl=I.flujo, a=b.dataset.ici, q=quienEdita(), ICI_SEC=iciSec();
  if(a==='imprimir'){ iciImprimir(); return; }
+ if(a==='excel'){ iciExcel(); return; }
  if(a==='acta'){ iciActa(); return; }
  if(a==='regenerar'){ if(!iciEditable())return; var s=b.dataset.sec; I.redaccion[s]=iciBorrador(s); iciGuardar('sección actualizada con los datos',s,''); pintar(); setTimeout(function(){ var e=$('ici-'+s); if(e)e.scrollIntoView({block:'start'}); },40); return; }
  if(a==='seguir'){ var k=ICI_SEC.findIndex(function(x){return x[0]===b.dataset.sec;}); var sg=ICI_SEC[k+1]; msg('Sección '+(k+1)+' guardada'+(sg?'; siga con la '+(k+2):'')); if(sg){ var e2=$('ici-'+sg[0]); if(e2)e2.scrollIntoView({block:'start'}); } return; }
@@ -36796,7 +36987,7 @@ var medirBarra=(function(){
 function barraApartados(){
  var b=$('apartados'); if(!b)return;
  var sec=$('v-'+vista);
- if(!sec||pielEfectiva()!=='editorial'){ b.hidden=true; b.innerHTML=''; return; }
+ if(!sec||pielEfectiva()!=='editorial'||vista==='ici'){ b.hidden=true; b.innerHTML=''; return; } /* el informe interno trae su propio índice lateral */
  var tit=[].slice.call(sec.querySelectorAll('.tit-seccion,.tarjeta > h3'));
  tit=tit.filter(function(x){ return !x.closest('.no-imprimir'); });
  if(tit.length<3){ b.hidden=true; b.innerHTML=''; return; }
@@ -39037,7 +39228,7 @@ window.__nucleo=(function(){ var O={
   return o; },
  sigCaso:function(){ limpiarMemo(); tocaEstado(); return sigFuentes().map(function(x){ return {key:x.key,cat:x.cat,sig:x.sig,pts:x.pts,p:x.p}; }); },
  sigRev:function(){ limpiarMemo(); return sigRevisadas(); },
- abDatos:function(){ return JSON.parse(JSON.stringify(abDatos())); }, iciCaso:function(){ var I=ici(); return {tipo:iciTipo(),n:iciSec().length,red:Object.keys(I.redaccion||{}).filter(function(k){ return String(I.redaccion[k]||'').trim(); }).length,codigo:I.codigo,formato:I.formato,inv:Object.keys(((S.iciInv||{}).redaccion)||{}).length,cumple:iciCumple()}; }, invResumen:function(){ return invResumenCalc(); }, abTraer:function(id){ return abTraer(id); },
+ abDatos:function(){ return JSON.parse(JSON.stringify(abDatos())); }, iciCaso:function(){ var I=ici(); return {var_:iciVar(),crit:I.crit||{},avance:iciIndice().avance,tipo:iciTipo(),n:iciSec().length,red:Object.keys(I.redaccion||{}).filter(function(k){ return String(I.redaccion[k]||'').trim(); }).length,codigo:I.codigo,formato:I.formato,inv:Object.keys(((S.iciInv||{}).redaccion)||{}).length,neuInv:Object.keys(((S.iciNeuInv||{}).redaccion)||{}).length,cumple:iciCumple()}; }, invResumen:function(){ return invResumenCalc(); }, abTraer:function(id){ return abTraer(id); },
  matCaso:function(ex,ab,rec){ (S.excl=[]); (ex||[]).forEach(function(p,i){ nuevaExclusion({fuente:'Exclusión '+(i+1),razon:'prueba',peso:String(p)}); }); if(ab)S.perfil.anioBaseInv={anio:'2024',cats:{1:String(ab)},fuentes:[],origen:'manual'}; if(rec)S.recalculo=rec; limpiarMemo(); tocaEstado(); var M=matInvEstado(); return {mat:M.mat,base:M.base,tMat:M.tMat,exPct:M.ex.pct,exT:M.ex.t,supera:M.ex.supera,mb:M.MB.t,ab:M.MB.ab,recSobre:M.recSobre,recSinDec:M.recSinDec}; },
  invCaso:function(){ limpiarMemo(); tocaEstado(); var IV=inventario14064(); return {modo:normaEst(),T:IV.T.slice(),total:IV.total,fuera:IV.fuera,bruto:IV.bruto,cons:consolidacion(),fincasFuera:IV.fincasFuera,esq:esqActivo('i14064')}; },
  compostCaso:function(){ var v=S.beneficio.valores, a=v.n_compost_fincas, b=v.fincas_c1; v.n_compost_fincas='1000'; v.fincas_c1='10'; limpiarMemo(); tocaEstado(); var T=porCategoria().slice(); var lc=capLinea('org','n_compost_fincas'), lf=capLinea('org','fincas_c1'); var o={T:T,tc:tco2Linea(lc,'org',null),tf:tco2Linea(lf,'org',null)}; if(a==null)delete v.n_compost_fincas; else v.n_compost_fincas=a; if(b==null)delete v.fincas_c1; else v.fincas_c1=b; limpiarMemo(); tocaEstado(); return o; },
