@@ -30457,10 +30457,15 @@ var INF_REQ=[
  ['Anexo E','Cambio de uso del suelo y uso del suelo en productos agrícolas','luc']
 ];
 function infCumplimiento(S7){ var est={}; S7.forEach(function(s){ est[s.id]=s; });
- var F=INF_REQ.map(function(r){ var x=est[r[2]]; return [r[0],r[1],x?(x.num+'. '+x.t):'—',x&&x.est==='cumple'?'Atendido':'Por completar']; });
- var falta=F.filter(function(f){ return f[3]!=='Atendido'; }).length;
+ /* 16/12/2026: si el criterio ya se evaluó en la autoevaluación, la tabla muestra ese resultado; si no, lo que dicen los datos */
+ var Ac=(S.prod&&S.prod.ae67&&S.prod.ae67.c)||{}, NOM={cumple:'Cumple',parcial:'Cumple en parte',nocumple:'No cumple',na:'No aplica'}, ORD=['nocumple','parcial','cumple','na'];
+ var F=INF_REQ.map(function(r){ var x=est[r[2]], ks=(r[2]==='pri'&&/^5\./.test(r[0]))?AE67_PRIN.map(function(p){ return ae67Clave(p[0]); }):[ae67Clave(r[0])];
+  var ev=ks.map(function(k){ return (Ac[k]||{}).est||''; }), todos=ev.every(Boolean), e='';
+  if(todos){ e=ORD.filter(function(o){ return ev.indexOf(o)>=0; })[0]; if(e==='na'&&ev.some(function(v){ return v!=='na'; }))e='cumple'; }
+  return [r[0],r[1],x?(x.num+'. '+x.t):'—',todos?NOM[e]:(x&&x.est==='cumple'?'Atendido':'Por completar')]; });
+ var falta=F.filter(function(f){ return ['Atendido','Cumple','No aplica'].indexOf(f[3])<0; }).length;
  return {id:'anCum',num:'',t:'Tabla de cumplimiento de ISO 14067:2018',cl:'cláusulas 5 a 8 y anexos A, B, C y E',est:'cumple',falta:falta,b:[
-  {p:'La tabla recorre la norma completa, de la cláusula 5 a la 8 y sus anexos normativos, y señala el apartado de este informe que atiende cada requisito. Los contenidos de la norma se presentan resumidos.'},
+  {p:'La tabla recorre la norma completa, de la cláusula 5 a la 8 y sus anexos normativos, y señala el apartado de este informe que atiende cada requisito. Los contenidos de la norma se presentan resumidos. El estado es el resultado de la autoevaluación de cumplimiento cuando el criterio ya se evaluó; si no, el que resulta de los datos del estudio.'},
   {p:falta?('Este documento es un borrador: faltan '+falta+' de '+F.length+' requisitos por completar y, mientras falten, el informe no declara conformidad con ISO 14067:2018.'):('Los '+F.length+' requisitos están atendidos.')},
   {tabla:{c:['Cláusula','Requisito','Apartado del informe','Estado'],f:F}}]}; }
 function infNumerarFiguras(L){ var n=0; L.forEach(function(s){ (s.b||[]).forEach(function(x){ if(x&&x.fig)x.fig.num=++n; }); }); return L; }
@@ -30576,7 +30581,7 @@ function ae67Lista(){ var L=[];
   if(r[2]==='pri'&&/^5\./.test(r[0])){ AE67_PRIN.forEach(function(p){ L.push({cl:p[0],t:p[1],sec:'pri'}); }); return; }
   L.push({cl:r[0],t:r[1],sec:r[2]}); });
  L.forEach(function(x){ x.k=ae67Clave(x.cl); x.preg=AE67_GUIA[x.cl]||''; x.g=ae67Grupo(x.cl); }); return L; }
-function ae67Eval(S7){ S7=S7||infSecciones(); var A=ae67(), por={}; S7.forEach(function(s){ por[s.id]=s; });
+function ae67Eval(S7){ if(!S7)return memo('ae67ev',function(){ return ae67Eval(infSecciones()); }); var A=ae67(), por={}; S7.forEach(function(s){ por[s.id]=s; });
  var F=ae67Lista().map(function(x){ var s=por[x.sec], c=A.c[x.k]||{};
   x.secNum=s?((s.num?s.num+'. ':'')+s.t):'—'; x.prop=s&&s.est==='cumple'?'cumple':'nocumple'; x.faltan=s&&s.faltan?s.faltan:[];
   x.est=c.est||''; x.obs=c.obs||''; x.acc=c.acc||''; x.resp=c.resp||''; x.plazo=c.plazo||''; x.por=c.por||''; x.cuando=c.cuando||''; return x; });
@@ -30590,7 +30595,7 @@ function ae67Eval(S7){ S7=S7||infSecciones(); var A=ae67(), por={}; S7.forEach(f
   :{c:'ok',t:'Conforme',d:'Todos los criterios aplicables se cumplen según esta autoevaluación interna.'};
  return {F:F,n:n,apl:apl,pct:pct,avance:avance,grupos:grupos,dict:dict,total:F.length}; }
 function ae67HTML(S7){ var E=ae67Eval(S7), ed=puedeEditar(), dis=ed?'':' disabled';
- var h='<p class="ae-intro">Autoevaluación del estudio frente a ISO 14067:2018, criterio por criterio, de la cláusula 5 a la 8 y los anexos normativos. ARRAIGO propone el estado de cada criterio con los datos del estudio; el evaluador lo confirma o lo cambia, deja la evidencia y, si algo falta, la acción, el responsable y el plazo. Es una revisión interna y no sustituye la verificación de un organismo independiente.</p>';
+ var h='<p class="ae-intro">Autoevaluación del estudio frente a ISO 14067:2018, criterio por criterio, de la cláusula 5 a la 8 y los anexos normativos. ARRAIGO propone el estado de cada criterio con los datos del estudio; el evaluador lo confirma o lo cambia, deja la evidencia y, si algo falta, la acción, el responsable y el plazo. Es una revisión interna y no sustituye la verificación de un organismo independiente. Esta misma evaluación es la tabla «Cumplimiento de la norma» del informe interno de control y el estado de la tabla de cumplimiento del informe: se hace una sola vez y se ve en los tres lugares.</p>';
  h+='<dl class="cifras">'+tarjetaCifra('Criterios evaluados',(E.total-E.n.pend)+' de '+E.total,fmt(E.avance,0)+' % de avance')+
   tarjetaCifra('Cumplimiento',E.apl?fmt(E.pct,1)+' %':'—','de los criterios aplicables')+
   tarjetaCifra('No cumple o en parte',String(E.n.nocumple+E.n.parcial),E.n.nocumple+' no cumple, '+E.n.parcial+' en parte')+
@@ -30621,7 +30626,7 @@ function ae67HTML(S7){ var E=ae67Eval(S7), ed=puedeEditar(), dis=ed?'':' disable
  return h; }
 function ae67AceptarProp(){ if(!puedeEditar())return; var E=ae67Eval(), A=ae67(), n=0, q=quienEdita(), t=new Date().toISOString();
  E.F.forEach(function(x){ if(x.est)return; var c=A.c[x.k]||(A.c[x.k]={}); c.est=x.prop; if(!c.obs)c.obs=x.prop==='cumple'?('Atendido en el apartado '+x.secNum+'.'):('Pendiente en el apartado '+x.secNum+(x.faltan.length?': falta '+x.faltan.join(', '):'')+'.'); c.por=q; c.cuando=t; n++; });
- marcar('gestion/declaraciones'); anotar('dato','Autoevaluación ISO 14067 · propuesta aceptada',String(n)+' criterios sin evaluar','evaluados con la propuesta de ARRAIGO'); msg(plural(n,'criterio evaluado','criterios evaluados')+' con la propuesta de ARRAIGO; revise cada uno'); pintar(); }
+ marcar('gestion/declaraciones'); try{ limpiarMemo(); }catch(e){} anotar('dato','Autoevaluación ISO 14067 · propuesta aceptada',String(n)+' criterios sin evaluar','evaluados con la propuesta de ARRAIGO'); msg(plural(n,'criterio evaluado','criterios evaluados')+' con la propuesta de ARRAIGO; revise cada uno'); pintar(); }
 function reporteAE67(){ var E=ae67Eval(), org=perV('razon')||S.perfil.organizacion||(pryActual()||{}).empresa||'la organización';
  var h=encabezadoRep('Reporte de cumplimiento con ISO 14067:2018','Autoevaluación del estudio de la huella de carbono del producto, criterio por criterio');
  h=h.replace(/(<td>Normas de referencia<\/td><td colspan="3">)[\s\S]*?(<\/td>)/,'$1'+esc('ISO 14067:2018, cláusulas 5 a 8 y anexos normativos A, B, C y E')+'$2');
@@ -33308,18 +33313,24 @@ function iciCriterios(){
    NEU_CRIT.forEach(function(c){ out.push({id:c[0],cl:'ISO 14068-1',t:c[1],sug:sug[c[0]]||'',nota:''}); }); return out; }
   if(v==='i64'){ contenido9311().forEach(function(x){ out.push({id:'l'+x.l,cl:'9.3.1 '+x.l+')',t:x.t,sug:x.ok?'ok':(x.na?'na':'falta'),nota:x.donde||''}); }); return out; }
   if(v==='b64'){ iciBioDatos().C.forEach(function(x){ out.push({id:'c'+x.n,cl:'6.13 b) '+x.n,t:x.t,sug:x.ok?'ok':(x.na?'na':'falta'),nota:x.donde||''}); }); return out; }
+  /* 16/12/2026: en la huella, el cumplimiento de la norma del informe interno es la misma autoevaluación del módulo
+     «Informe ISO 14067» (S.prod.ae67): se evalúa una sola vez y se ve en los dos lugares */
+  if(v==='h67'){ ae67Eval().F.forEach(function(x){ out.push({id:'ae:'+x.k,cl:x.cl,t:x.t,sug:x.prop==='cumple'?'ok':'falta',nota:x.secNum}); }); return out; }
   listaCierre().items.forEach(function(x,i){ out.push({id:'k'+i,cl:x.cl,t:x.t,sug:x.estado,nota:x.nota||''}); });
  }catch(e){}
  return out;
 }
 var ICI_CRIT_EST={cumple:'Cumple',parcial:'Cumple en parte',no:'No cumple',na:'No aplica'};
-function iciCritEstado(c){ var I=ici(), r=(I.crit||{})[c.id]||{}; if(r.estado)return r.estado; return c.sug==='ok'?'cumple':(c.sug==='na'?'na':(c.sug==='falta'?'no':(c.sug==='aviso'?'parcial':''))); }
+var AE_A_ICI={cumple:'cumple',parcial:'parcial',nocumple:'no',na:'na'}, ICI_A_AE={cumple:'cumple',parcial:'parcial',no:'nocumple',na:'na'};
+/* Registro de un criterio: los de la autoevaluación ISO 14067 viven en S.prod.ae67; los demás en el informe interno */
+function iciCritReg(c){ var id=String(c&&c.id||c||''); if(id.indexOf('ae:')===0){ var r=ae67().c[id.slice(3)]||{}; return {estado:AE_A_ICI[r.est]||'',evid:r.obs||''}; } var I=ici(); return (I.crit||{})[id]||{}; }
+function iciCritEstado(c){ var r=iciCritReg(c); if(r.estado)return r.estado; return c.sug==='ok'?'cumple':(c.sug==='na'?'na':(c.sug==='falta'?'no':(c.sug==='aviso'?'parcial':''))); }
 /* Estado de cada parte del índice: completa, en curso o vacía (como en Origen) */
 function iciIndice(){
  var I=ici(), D=I.datos, fl=I.flujo, SEC=iciSec(), lleno=function(t){ return !!String(t||'').trim(); }, pend=function(t){ return /\[[^\]]*\]/.test(String(t||'')); };
  var n=function(v,t){ return v===0?'vacio':(v>=t?'ok':'parcial'); };
  var campos=['responsable','revisor','comite','fechaComite','verificador'].concat(iciEsNeu()?['creditos','registro']:[]);
- var C=iciCriterios(), cr=C.filter(function(c){ return ((I.crit||{})[c.id]||{}).estado; }).length;
+ var C=iciCriterios(), cr=C.filter(function(c){ return iciCritReg(c).estado; }).length;
  var tablas=[
   {id:'ici-datos',t:'Datos generales',g:'Datos y tablas',e:n(campos.filter(function(k){ return lleno(D[k]); }).length,campos.length)},
   {id:'ici-crit',t:'Cumplimiento de la norma',g:'Datos y tablas',e:n(cr,C.length)},
@@ -34186,7 +34197,7 @@ function vistaInformeInterno(){
  /* cumplimiento de la norma */
  var C=iciCriterios(), sugTxt={ok:'Incluido',falta:'Falta',aviso:'Revisar',na:'No aplica'};
  h+='<div class="tarjeta" id="ici-crit"><h3>Cumplimiento de la norma <small>'+esc(M.norma)+'</small></h3><div class="cuerpo"><p class="pista">ARRAIGO sugiere el estado con los datos del estudio; el control interno lo confirma o lo corrige y anota la evidencia revisada.</p><table class="tg ici-crit"><thead><tr><th>Requisito</th><th>Según los datos</th><th>Evaluación del control interno</th><th>Evidencia u observación</th></tr></thead><tbody>'+
-  C.map(function(c){ var r=(I.crit||{})[c.id]||{}, e=iciCritEstado(c);
+  C.map(function(c){ var r=iciCritReg(c), e=iciCritEstado(c);
    return '<tr><td><b>'+esc(c.cl)+'</b><br>'+esc(c.t)+(c.nota?'<br><small>'+esc(String(c.nota).slice(0,140))+'</small>':'')+'</td><td>'+(c.sug?'<span class="ici-sug s-'+c.sug+'">'+(sugTxt[c.sug]||c.sug)+'</span>':'—')+'</td>'+
     '<td><select data-icicrit="'+esc(c.id)+'" data-campo="estado"'+dis+'><option value="">Sin evaluar</option>'+Object.keys(ICI_CRIT_EST).map(function(k){ return '<option value="'+k+'"'+(e===k?' selected':'')+'>'+ICI_CRIT_EST[k]+'</option>'; }).join('')+'</select>'+(r.estado?'':(e?'<br><small>propuesto</small>':''))+'</td>'+
     '<td><textarea rows="2" data-icicrit="'+esc(c.id)+'" data-campo="evid"'+dis+'>'+esc(r.evid||'')+'</textarea></td></tr>'; }).join('')+'</tbody></table></div></div>';
@@ -34236,7 +34247,7 @@ function iciExcel(){
  var t=function(cab,filas){ return '<table border="1"><tr>'+cab.map(function(c){ return '<th style="background:#1f3a5f;color:#fff">'+esc(c)+'</th>'; }).join('')+'</tr>'+filas.map(function(f){ return '<tr>'+f.map(function(c){ return '<td style="vertical-align:top">'+esc(c==null?'':String(c))+'</td>'; }).join('')+'</tr>'; }).join('')+'</table><br>'; };
  var h='<html><head><meta charset="utf-8"></head><body><h3>'+esc('Informe interno de control '+I.anio+' · '+I.codigo+' · '+M.norma)+'</h3>'+
   t(['Dato','Valor'],[['Código',I.codigo],['Formato',I.formato],['Norma',M.norma],['Estado',ICI_EST[fl.estado]],['Responsable',D.responsable||''],['Revisor',D.revisor||''],['Comité',D.comite||''],['Sesión del comité',D.fechaComite||''],['Acta del comité',D.actaComite||''],['Verificador previsto',D.verificador||'']].concat(iciResultados()))+
-  t(['Requisito','Contenido','Según los datos','Evaluación del control interno','Evidencia'],C.map(function(c){ var r=(I.crit||{})[c.id]||{}; return [c.cl,c.t,c.sug,ICI_CRIT_EST[iciCritEstado(c)]||'Sin evaluar',r.evid||'']; }))+
+  t(['Requisito','Contenido','Según los datos','Evaluación del control interno','Evidencia'],C.map(function(c){ var r=iciCritReg(c); return [c.cl,c.t,c.sug,ICI_CRIT_EST[iciCritEstado(c)]||'Sin evaluar',r.evid||'']; }))+
   t(['N.º','Sección','Redacción','Revisión','Observación del revisor'],iciSec().map(function(s,i){ var rv=(I.rev||{})[s[0]]||{}; return [i+1,s[1],I.redaccion[s[0]]||'',ICI_REV[rv.estado]||'Sin revisar',rv.nota||'']; }))+
   t(['Área de riesgo','Dato','Riesgo inherente','Riesgo de control','Respuesta'],v3Areas().map(function(a){ var r=v3RiesgoDe(a); return [a.et,a.dato,V3_RIESGO[r.ri],V3_RIESGO[r.rc],r.resp]; }))+
   t(['Prueba','Área','Muestra','Resultado','Error','Corregido','Evidencia'],v3().pruebas.map(function(p){ return [p.prueba,p.area,p.sel?(p.sel.it.length+' de '+p.sel.N+' al azar, semilla '+p.sel.seed):p.muestra,V3_RES[v3ResP(p)],p.sel?fmt(v3ErrP(p),3):p.err,p.corr==='si'?'Sí':(p.res==='error'?'No':''),p.evid]; }))+
@@ -34248,6 +34259,9 @@ function iciExcel(){
 }
 document.addEventListener('click',function(ev){ var b=ev.target.closest&&ev.target.closest('[data-icivar]'); if(!b)return; iciPonerVar(b.dataset.icivar); pintar(); });
 document.addEventListener('change',function(ev){ var t=ev.target; if(!t||!t.dataset||!t.dataset.icicrit||!iciEditable())return;
+ if(t.dataset.icicrit.indexOf('ae:')===0){ var Ae=ae67(), kk=t.dataset.icicrit.slice(3), ce=Ae.c[kk]||(Ae.c[kk]={}), cpo=t.dataset.campo==='estado'?'est':'obs', ant=ce[cpo]||'';
+  ce[cpo]=cpo==='est'?(ICI_A_AE[t.value]||''):String(t.value).slice(0,1200); ce.por=quienEdita(); ce.cuando=new Date().toISOString(); marcar('gestion/declaraciones');
+  anotar('dato','Autoevaluación ISO 14067 desde el informe interno · '+kk+' · '+cpo,ant,ce[cpo]); limpiarMemo(); if(cpo==='est')pintar(); return; }
  var I=ici(); I.crit=I.crit||{}; var r=I.crit[t.dataset.icicrit]=I.crit[t.dataset.icicrit]||{}, k=t.dataset.campo, a=r[k]||''; r[k]=String(t.value).slice(0,1200);
  iciGuardar('cumplimiento · '+t.dataset.icicrit+' · '+k,a,r[k]); if(k==='estado')pintar(); });
 function iciTextoHTML(t){ return String(t||'').split(/\n{2,}/).filter(function(p){return p.trim();}).map(function(p){return '<p>'+esc(p.trim()).replace(/\n/g,'<br>')+'</p>';}).join(''); }
@@ -39512,7 +39526,7 @@ function ponRuta(ruta,val){
  if(p[0]==='perfil'&&p[1]==='rendim'){rendim()[p[2]]=val; marcar('org/perfil'); return;}
  if(p[0]==='perfil'){S.perfil[p[1]]=val; marcar('org/perfil'); return;}
  if(p[0]==='neu'){ var Nn=neu(), an=Nn[p[1]]; Nn[p[1]]=val; marcar('gestion/ici'); anotar('dato','Neutralidad · '+p[1],an==null?'':String(an).slice(0,120),String(val).slice(0,120)); try{ limpiarMemo(); if(vista==='neu'&&/^(objeto|ajuste|verTipo|verConcl|verOrg|verAcred)$/.test(p[1]))setTimeout(pintar,0); pintarNav(); }catch(e){} return;}
- if(p[0]==='ae67'&&p.length===3){ var Ae=ae67(), ce=Ae.c[p[1]]||(Ae.c[p[1]]={}); ce[p[2]]=val; ce.por=quienEdita(); ce.cuando=new Date().toISOString(); marcar('gestion/declaraciones'); if(p[2]==='est')setTimeout(function(){ if(vista==='inf'){ var y=window.scrollY; pintar(); window.scrollTo(0,y); } },30); return; }
+ if(p[0]==='ae67'&&p.length===3){ var Ae=ae67(), ce=Ae.c[p[1]]||(Ae.c[p[1]]={}); ce[p[2]]=val; ce.por=quienEdita(); ce.cuando=new Date().toISOString(); marcar('gestion/declaraciones'); try{ limpiarMemo(); }catch(e){} if(p[2]==='est')setTimeout(function(){ if(vista==='inf'){ var y=window.scrollY; pintar(); window.scrollTo(0,y); } },30); return; }
  if(p[0]==='prod'){S.prod=S.prod||{}; S.prod[p[1]]=val; marcar('gestion/declaraciones'); return;}
  if(p[0]==='cred'){S.cred=S.cred||{}; S.cred[p[1]]=val; marcar('gestion/declaraciones'); return;}
  if(p[0]==='comp'){S.comp=S.comp||{}; S.comp[p[1]]=val; marcar('gestion/declaraciones'); return;}

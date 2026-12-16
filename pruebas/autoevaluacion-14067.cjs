@@ -40,6 +40,16 @@ function servir(p,DB){ return p.route('**/arraigo-app/**', async r=>{ const path
  r.membrete=await p.evaluate(()=>!!document.querySelector('#modal .rep-membrete'));
  await p.evaluate(()=>{ const x=[...document.querySelectorAll('#modal h2,#modal h3')].find(h=>/Resultado y dictamen/.test(h.textContent)); x&&x.scrollIntoView({block:'start'}); }); await p.waitForTimeout(300);
  await p.screenshot({path:'/home/claude/capturas/46-reporte-cumplimiento-14067.png'});
+ /* 16/12/2026: sin duplicar trabajo: el informe interno usa la misma evaluación y la tabla de cumplimiento del informe la refleja */
+ await p.evaluate(()=>{ const c=document.querySelector('[data-accion="modal-cerrar"]'); c&&c.click(); });
+ await p.evaluate(()=>window.__nucleo.ir('ici')); await p.waitForTimeout(1500);
+ r.ici=await p.evaluate(()=>{ const sel=[...document.querySelectorAll('#ici-crit select[data-icicrit]')]; const s57=document.querySelector('#ici-crit select[data-icicrit="ae:5_7"]');
+  return {n:sel.length, s57:s57?s57.value:null, ed:s57?!s57.disabled:false}; });
+ if(r.ici.ed){ await p.evaluate(()=>{ const s=document.querySelector('#ici-crit select[data-icicrit="ae:6_3_6"]'); s.value='parcial'; s.dispatchEvent(new Event('change',{bubbles:true})); }); await p.waitForTimeout(800); }
+ await p.evaluate(()=>window.__nucleo.ir('inf')); await p.waitForTimeout(900);
+ r.vuelta=await p.evaluate(()=>{ const s=document.querySelector('[data-ruta="ae67.6_3_6.est"]'); return s?s.value:null; });
+ await p.evaluate(()=>document.querySelector('[data-inf="tab"][data-t="inf"]').click()); await p.waitForTimeout(900);
+ r.tablaInforme=await p.evaluate(()=>{ const t=document.querySelector('#inf-anCum'); const tx=t?t.innerText:''; return /No cumple/.test(tx)&&/Cumple en parte/.test(tx); });
  r.errores=errs; await b.close(); console.log(JSON.stringify(r));
- const ok=r.criterios===72&&r.preguntas===72&&r.sinEvaluar===0&&r.campoAccion&&r.dictamen&&r.porClausula&&r.guardado&&r.reporte&&r.membrete&&!errs.length;
+ const ok=r.criterios===72&&r.preguntas===72&&r.sinEvaluar===0&&r.campoAccion&&r.dictamen&&r.porClausula&&r.guardado&&r.reporte&&r.membrete&&r.ici.n===72&&r.ici.s57==='no'&&(!r.ici.ed||r.vuelta==='parcial')&&r.tablaInforme&&!errs.length;
  console.log(ok?'OK: autoevaluación ISO 14067 criterio por criterio y reporte de cumplimiento':'FALLA'); process.exit(ok?0:1); })();

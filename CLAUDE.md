@@ -362,3 +362,8 @@ como borrador y no declara conformidad.
   observaciones o conforme. Reporte membretado `abrirModal('ae67')` (`reporteAE67`): objeto, resultado y dictamen, por
   cláusula, criterio por criterio, plan de acción y alcance (revisión interna, no verificación de tercera parte).
   Si cambia `INF_REQ`, se revisan `AE67_GUIA` y esta prueba: `pruebas/autoevaluacion-14067.cjs`.
+- Sin trabajo duplicado: la tabla «Cumplimiento de la norma» del informe interno de la huella (variante h67) es la misma
+  autoevaluación: `iciCriterios` da los 72 criterios con id `ae:<clave>`, `iciCritReg` lee `S.prod.ae67` y el cambio en el
+  informe interno se escribe ahí (estado no ↔ nocumple, evidencia ↔ obs). La tabla de cumplimiento del informe ISO 14067
+  (`infCumplimiento`) muestra el resultado del evaluador cuando el criterio ya se evaluó (los principios toman el peor de
+  los once). La lista de cierre (`listaCierre`) queda solo como revisión operativa del panel, ya no en el informe interno.
