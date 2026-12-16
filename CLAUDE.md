@@ -367,3 +367,11 @@ como borrador y no declara conformidad.
   informe interno se escribe ahí (estado no ↔ nocumple, evidencia ↔ obs). La tabla de cumplimiento del informe ISO 14067
   (`infCumplimiento`) muestra el resultado del evaluador cuando el criterio ya se evaluó (los principios toman el peor de
   los once). La lista de cierre (`listaCierre`) queda solo como revisión operativa del panel, ya no en el informe interno.
+
+## Insignia del programa legible (16/12/2026, pedido de Joel Galeas)
+- `INSIGNIA_ARRAIGO` (PNG 400 px, generada de `icons/arraigo-insignia.svg`): «ARRAIGO» arriba y «JJ GLOBAL» abajo en
+  Montserrat gruesa y grande, aros más anchos, brote al centro. Se usa en membretes (`.iso-ins` 58 pt), firma de reportes
+  (80 px / 60 pt), Word (0,75 pulgadas en el encabezado), portada, marca de agua y arranque. `MARCA_ARRAIGO` (sin letras) va en
+  la barra lateral y la barra móvil (`marca-ins`, `marca-ins-cmp`, `tb-logo`), porque el nombre ya está escrito al lado.
+- Los Word y PDF de `sg/` llevan la misma insignia (se cambió la imagen y se agrandó 25 % en el encabezado, sin tocar el
+  contenido ni la versión); `/home/claude/poe/INSIGNIA_ARRAIGO.png` es la nueva para los generadores.
