@@ -375,3 +375,11 @@ como borrador y no declara conformidad.
   la barra lateral y la barra móvil (`marca-ins`, `marca-ins-cmp`, `tb-logo`), porque el nombre ya está escrito al lado.
 - Los Word y PDF de `sg/` llevan la misma insignia (se cambió la imagen y se agrandó 25 % en el encabezado, sin tocar el
   contenido ni la versión); `/home/claude/poe/INSIGNIA_ARRAIGO.png` es la nueva para los generadores.
+
+## Actualización en segundo plano sin sacar al usuario (16/12/2026, pedido de Joel Galeas)
+- La versión nueva (`/api/version`, `verComprobar`) se aplica sola solo cuando la pestaña lleva al menos tres minutos oculta
+  (`VER_OCULTA`, `VER_MIN_OCULTA`) y no hay trabajo en curso (`verLibre`: cámara, lectura de la IA, facturas o cambios por
+  subir, ventana abierta o campo con el cursor). Con la pestaña visible nunca recarga; queda «Versión nueva lista».
+- Antes de recargar (`actualizarApp`, también el botón «Actualizar ARRAIGO») se guarda el punto de retorno en sessionStorage
+  (`retornoGuardar`: estudio, vista, `sel`, `BIO`, `INF`, `NT`, altura) y al terminar el arranque se vuelve ahí
+  (`retornoAplicar`, `retornoScroll`; vale seis horas y solo para el mismo estudio). Prueba: `pruebas/actualizacion-fondo.cjs`.

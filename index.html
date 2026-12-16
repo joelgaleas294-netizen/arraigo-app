@@ -28887,6 +28887,25 @@ document.addEventListener('click',function(ev){
    La aplicación pregunta cada 10 minutos (y al volver a la pestaña) qué versión está publicada.
    Si hay una nueva, lo avisa y el botón «Actualizar» la carga: borra la copia guardada para trabajar
    sin señal y recarga. Los datos capturados viven en el equipo y en la base, y no se tocan. */
+/* Punto de retorno (16/12/2026, pedido de Joel Galeas): la versión nueva se aplica recargando la página, pero el usuario
+   vuelve exactamente a donde estaba: mismo estudio, misma pantalla, misma pestaña interna, misma ficha y misma altura de la
+   página. Se guarda en sessionStorage (solo esta pestaña) justo antes de recargar y se aplica al terminar el arranque. */
+var RET_KEY='arraigo-retorno';
+function retornoGuardar(){ try{
+ var sl={}; Object.keys(sel||{}).forEach(function(k){ var v=sel[k]; if(v==null||typeof v!=='object')sl[k]=v; });
+ sessionStorage.setItem(RET_KEY,JSON.stringify({t:Date.now(),pry:PRY,vista:vista,y:window.scrollY||0,sel:sl,
+  bio:(typeof BIO!=='undefined')?{tab:BIO.tab,pid:BIO.pid,i:BIO.i}:null,inf:(typeof INF!=='undefined')?{tab:INF.tab,abierto:INF.abierto}:null,
+  nt:(typeof NT!=='undefined')?{tab:NT.tab}:null})); }catch(e){} }
+function retornoAplicar(){ var o=null;
+ try{ o=JSON.parse(sessionStorage.getItem(RET_KEY)||'null'); sessionStorage.removeItem(RET_KEY); }catch(e){ o=null; }
+ if(!o||!SES||!o.vista||Date.now()-o.t>6*3600000||(o.pry||null)!==(PRY||null))return false;
+ try{ Object.keys(o.sel||{}).forEach(function(k){ sel[k]=o.sel[k]; }); }catch(e){}
+ try{ if(o.bio&&typeof BIO!=='undefined'){ BIO.tab=o.bio.tab||BIO.tab; BIO.pid=o.bio.pid||''; BIO.i=o.bio.i||0; } }catch(e){}
+ try{ if(o.inf&&typeof INF!=='undefined'){ INF.tab=o.inf.tab||'inf'; INF.abierto=o.inf.abierto||''; } }catch(e){}
+ try{ if(o.nt&&typeof NT!=='undefined')NT.tab=o.nt.tab||NT.tab; }catch(e){}
+ vista=o.vista; RET_Y=o.y||0; return true; }
+var RET_Y=0;
+function retornoScroll(){ if(!RET_Y)return; var y=RET_Y; RET_Y=0; [60,400,1200].forEach(function(ms){ setTimeout(function(){ try{ window.scrollTo(0,y); }catch(e){} },ms); }); }
 var VER={actual:null,nueva:null};
 function verComprobar(){
  if(!navigator.onLine)return;
@@ -28899,7 +28918,7 @@ function verComprobar(){
 /* Actualización en segundo plano: la versión nueva no interrumpe. Se aplica sola en un momento sin trabajo en curso
    (la pestaña o la aplicación en segundo plano, o el panel abierto sin nada escrito), cuando la IA no está leyendo,
    no queda nada por subir, la cámara está cerrada y no hay ninguna ventana ni campo a medio llenar. */
-var VER_ESPERA=null;
+var VER_ESPERA=null, VER_OCULTA=0, VER_MIN_OCULTA=3*60000;
 function verLibre(){
  try{
   if(CAM&&CAM.st)return false;
@@ -28912,7 +28931,8 @@ function verLibre(){
  }catch(e){ return false; }
 }
 function verAplicarSiSePuede(){
- if(!VER.nueva||!verLibre())return false;
+ /* solo cuando la pestaña lleva al menos tres minutos sin mirarse: una consulta rápida a otra aplicación no recarga nada */
+ if(!VER.nueva||!verLibre()||document.visibilityState!=='hidden'||!VER_OCULTA||Date.now()-VER_OCULTA<VER_MIN_OCULTA)return false;
  actualizarApp(true); return true;
 }
 function verAviso(){
@@ -28922,7 +28942,7 @@ function verAviso(){
  /* se revisa cada minuto; se aplica apenas haya un momento libre en segundo plano */
  VER_ESPERA=setInterval(function(){ if(document.visibilityState==='hidden')verAplicarSiSePuede(); },60000);
 }
-document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='hidden'&&VER.nueva)setTimeout(verAplicarSiSePuede,20000); });
+document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='hidden'){ VER_OCULTA=Date.now(); if(VER.nueva)setTimeout(verAplicarSiSePuede,VER_MIN_OCULTA+2000); } else VER_OCULTA=0; });
 async function actualizarApp(silencio){
  try{ guardarLocal(); }catch(e){}
  /* antes de recargar: la copia grande del equipo se termina de escribir y lo pendiente sube al servidor */
@@ -28931,6 +28951,7 @@ async function actualizarApp(silencio){
  if(!silencio)msg('Actualizando ARRAIGO…');
  try{ if(window.caches){ var ks=await caches.keys(); await Promise.all(ks.map(function(k){return caches.delete(k);})); } }catch(e){}
  try{ if(navigator.serviceWorker){ var rs=await navigator.serviceWorker.getRegistrations(); await Promise.all(rs.map(function(r){return r.update().catch(function(){});})); } }catch(e){}
+ retornoGuardar();
  location.reload();
 }
 document.addEventListener('click',function(ev){
@@ -41668,7 +41689,7 @@ function conectarBase(x){
   }).then(function(){
    if(!PRY)return null;
    return cargarDeLaBase();
-  }).then(function(){ if(S.fincas.length&&S.fincas[0].id.indexOf('f-demo')!==0)S.demo=false; pintar(); try{ pintarNav(); pintarSelAnio(); }catch(e){} quitarArranque(); sincronizar(true); subirLocalACentral(); },function(){ pintar(); quitarArranque(); });
+  }).then(function(){ if(S.fincas.length&&S.fincas[0].id.indexOf('f-demo')!==0)S.demo=false; var ret=false; try{ ret=retornoAplicar(); }catch(e){} pintar(); try{ pintarNav(); pintarSelAnio(); }catch(e){} quitarArranque(); if(ret)retornoScroll(); sincronizar(true); subirLocalACentral(); },function(){ pintar(); quitarArranque(); });
 }
 /* volcado técnico, para verificación y para exportar el ejemplo */
 /* Punto de comprobación para la batería de pruebas. El apartado M7.2 pide
@@ -41712,6 +41733,8 @@ window.__nucleo=(function(){ var O={
  eviFact:function(id){ var l=capLinea('org',id); return l?eviFacturasHTML(l,'org',null):''; },
  rep14064:function(){ return repInforme14064(); },
  inf67Word:function(){ return infWord(); },
+ verEstado:function(){ return {vista:vista,infTab:INF.tab,y:window.scrollY,pry:PRY}; },
+ verPrueba:function(ocultaMs){ VER.nueva='prueba'; VER_OCULTA=ocultaMs==null?0:Date.now()-ocultaMs; return verAplicarSiSePuede(); },
  inf67Completo:function(){ limpiarMemo(); var S7=infSecciones(), ids=S7.map(function(x){ return x.id; }), porId={}; S7.forEach(function(x){ porId[x.id]=x; });
   var sinSec=INF_REQ.filter(function(r){ return !porId[r[2]]; }).map(function(r){ return r[0]; });
   var cls=INF_REQ.map(function(r){ return r[0]; }).join('|');
