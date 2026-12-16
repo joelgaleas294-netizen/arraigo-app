@@ -329,3 +329,9 @@ como borrador y no declara conformidad.
 - La tabla de cumplimiento va al inicio (`infCumplimiento`, id `anCum`, sin número) con los 62 requisitos de `INF_REQ`
   (contenidos resumidos, nunca el texto de la norma); si falta uno, el informe dice que es borrador y no declara conformidad.
   Anexos del informe: A inventario de datos de actividad, B ODS. Prueba: `pruebas/informe-14067-completo.cjs`.
+
+## Ecuación alométrica en el informe ISO 14064-2 (16/12/2026, pedido de Joel Galeas)
+- El informe de biomasa (`reporteBiomasa`) lleva el apartado «Ecuaciones alométricas usadas y su fuente» después del método
+  de cálculo: por ecuación, nombre, publicación y nivel, expresión y coeficientes, rango de DAP válido y observado, árboles,
+  parcelas y biomasa aportada (`bioEcuUso(Q)`, el mismo cálculo del apartado H de Resultados y del Excel). El contenido 9 de
+  la tabla 6.13 b) remite a él. Prueba: `pruebas/ecuaciones-usadas.cjs`.

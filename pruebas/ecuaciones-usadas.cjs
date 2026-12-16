@@ -33,5 +33,7 @@ Q.forEach(q=>{ DB['parcelas/'+q.id]={parcela:q,proyecto_id:P,ciclo:'2026'}; DB['
  let xls=''; if(dl){ xls='/tmp/claude-0/-home-claude/50bc9491-bd0b-522c-bcdd-327e121031ae/scratchpad/ecu.xlsx'; await dl.saveAs(xls); }
  const tabla=/Segura|Chave/.test(t)&&/Agroforestry|Chave/.test(t)&&/árboles en/.test(t)&&/% del total/.test(t);
  const cabe=ancho&&ancho.t<=ancho.c+2;
- const r={tabla,cabe,ancho,xls:!!xls,errs:errs.slice(0,3),muestra:t.slice(0,300)}; console.log(JSON.stringify(r));
- const ok=tabla&&cabe&&!!xls&&!errs.length; console.log(ok?'OK: el apartado muestra cada ecuación con su fuente, rango y uso, y el Excel se descarga':'FALLA'); await b.close(); process.exit(ok?0:1); })();
+ /* 16/12/2026: el informe ISO 14064-2 también dice qué ecuación se usó */
+ const inf=await p.evaluate(()=>{ const h=window.__nucleo.cuerpoReporte('biomasa'); const i=h.lastIndexOf('Ecuaciones alométricas usadas y su fuente'); return {sec:i>0, tabla:i>0&&/Expresión y coeficientes/.test(h.slice(i,i+4000))&&/Nivel [123]/.test(h.slice(i,i+6000))&&!/&lt;b&gt;/.test(h.slice(i,i+6000)), c9:/Ecuaciones alométricas usadas y su fuente/.test(h.slice(0,i))}; });
+ const r={tabla,cabe,ancho,xls:!!xls,inf,errs:errs.slice(0,3),muestra:t.slice(0,300)}; console.log(JSON.stringify(r));
+ const ok=tabla&&cabe&&!!xls&&inf.sec&&inf.tabla&&inf.c9&&!errs.length; console.log(ok?'OK: el apartado muestra cada ecuación con su fuente, rango y uso, y el Excel se descarga':'FALLA'); await b.close(); process.exit(ok?0:1); })();

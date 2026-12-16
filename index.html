@@ -36425,7 +36425,7 @@ function contenido613(R,P,org,fechas){
   {n:6,t:'Remociones agregadas del proyecto en el período, en CO₂e',ok:hayRem,donde:hayRem?'Remoción del período':'Pendiente: hace falta la remedición'},
   {n:7,t:'Línea base agregada del período, en CO₂e',ok:(R.existencia1||0)>0||P.length>0,donde:'Existencia de la línea base'},
   {n:8,t:'Descripción de la línea base y demostración de que no se sobrestima',ok:true,donde:'Existencia de la línea base · Análisis estadístico (descuento conservador)'},
-  {n:9,t:'Criterios, procedimientos o buenas prácticas usados para calcular',ok:true,donde:'Método de cálculo (Directrices del IPCC y ecuaciones alométricas)'},
+  {n:9,t:'Criterios, procedimientos o buenas prácticas usados para calcular',ok:true,donde:'Método de cálculo (Directrices del IPCC) · Ecuaciones alométricas usadas y su fuente'},
   {n:10,t:'Incertidumbre, su efecto en la declaración y cómo se trató',ok:true,donde:'Análisis estadístico'},
   {n:11,t:'Fecha del informe y período que cubre',ok:fechas.length>0,donde:'Encabezado · Diseño de muestreo'},
   {n:12,t:'Evaluación de la permanencia',ok:true,donde:'Permanencia y riesgo de reversión'},
@@ -36460,6 +36460,20 @@ function reporteBiomasa(){
  var nMH=MH.clino+MH.telefono+MH.escrita+MH.ant;
  h+='<p>En la remedición se mide en cada árbol la circunferencia a 1,30 m con cinta, de la que se obtiene el DAP dividiendo entre π, y la altura del día, sin consultar los valores de la medición anterior. La comparación por placa se hace después, en el cálculo.'+(nMH?' De los '+fmt(nMH,0)+' árboles vivos remedidos, la altura se midió con clinómetro o hipsómetro en '+fmt(MH.clino,0)+', con el teléfono como clinómetro en '+fmt(MH.telefono,0)+' y se anotó directamente en '+fmt(MH.escrita+MH.ant,0)+'. Con el clinómetro y con el teléfono la altura se calcula con la distancia horizontal y las lecturas a la copa y a la base, que quedan guardadas con cada árbol.':'')+'</p>';
  h+='<p>Para que el cambio entre mediciones refleje solo crecimiento, cada árbol remedido conserva la ecuación de su línea base. La incertidumbre de las existencias se expresa al 90 % con la t de Student sobre la variación entre parcelas; en el total del proyecto se combina entre pisos como raíz de la suma de cuadrados, y el valor conservador es el límite inferior de ese intervalo.</p>';
+ /* 16/12/2026 (pedido de Joel Galeas): el informe dice qué ecuación alométrica se usó, con su fuente, expresión,
+    coeficientes, rango de validez y a qué árboles se aplicó (ISO 14064-2, 6.13 b), contenido 9) */
+ h+=secc('Ecuaciones alométricas usadas y su fuente');
+ var UE=null; try{ UE=esLev()?bioEcuUso():bioEcuUso(P.map(bioQ).filter(function(q){ return q&&(q.individuos||[]).length; })); }catch(e){ UE=null; }
+ if(!UE||!UE.L.length)h+='<p>La tabla de ecuaciones aparece cuando haya parcelas cerradas con árboles medidos.</p>';
+ else{
+  h+='<p>La biomasa aérea de cada árbol se calculó con la ecuación que le corresponde según la jerarquía del procedimiento JJG-ARR-POE-005: primero una ecuación local validada, después una nacional, luego una regional y solo al final una pantropical. La tabla presenta cada ecuación que intervino en las '+UE.nPar+' parcelas, la publicación de donde sale, su expresión con los coeficientes, el rango de diámetro en que es válida y los árboles a los que se aplicó.</p>';
+  h+=tabla(['Ecuación, fuente y nivel','Expresión y coeficientes','Rango de DAP','Árboles a los que se aplicó'],UE.L.map(function(u){ var e=u.e;
+   if(!e)return ['Sin ecuación aplicable','No se calcula biomasa','—',plural(u.n,'árbol','árboles')];
+   return [bioEcuNombre(e)+'. '+(e.pub||'Fuente no declarada')+'. Nivel '+bioTier(e)+(e.zona?', '+e.zona:'')+'.',
+    bioEcuGeneral(e)+(bioEcuCoefTxt(e)?'. Coeficientes: '+bioEcuCoefTxt(e)+'.':''),
+    'Válida de '+(nv(e.dmin)>0?fmt(nv(e.dmin),0):'sin mínimo')+' a '+(nv(e.dmax)>0?fmt(nv(e.dmax),0)+' cm':'sin máximo')+'. Observado de '+fmt(u.dmin,1)+' a '+fmt(u.dmax,1)+' cm.'+(u.fuera?(' '+plural(u.fuera,'árbol fuera de rango','árboles fuera de rango')+'.'):''),
+    plural(u.n,'árbol','árboles')+' en '+plural(Object.keys(u.par).length,'parcela','parcelas')+'; '+fmt(u.agb/1000,3)+' t de biomasa aérea, '+fmt(UE.tot>0?u.agb/UE.tot*100:0,1)+' % del total.']; }));
+  h+='<p>El cálculo árbol por árbol, con la ecuación aplicada y sus valores, está en la ficha de cada parcela y en el Excel de ecuaciones alométricas.</p>'; }
  h+=secc('Existencia de la línea base');
  if(PR){ h+=tabla(['Piso','Parcelas','t CO₂e/ha','Incertidumbre al 90 %','Área (ha)','t CO₂e del proyecto'],PR.filas.map(function(r){ return [r.k,r.n,fmt(r.m,1),r.u==null?'—':'± '+fmt(r.u,1)+' %',r.ha>0?fmt(r.ha,0):'—',r.ha>0?fmt(r.T,0)+' ± '+fmt(r.U,0):'—']; }));
   if(PR.H>0)h+='<p>Con '+fmt(PR.H,0)+' ha de café bajo sombra, la existencia de carbono en la sombra del proyecto se estima en '+fmt(PR.T,0)+' t CO₂e, con una incertidumbre de ± '+fmt(PR.U,0)+' t CO₂e (± '+fmt(PR.T>0?PR.U/PR.T*100:0,1)+' %) al 90 %. El valor conservador, que es el que se declara, es de '+fmt(Math.max(0,PR.T-PR.U),0)+' t CO₂e. '+(PR.propias?'Las hectáreas de cada piso fueron declaradas por la organización.':'Las hectáreas se repartieron entre pisos en proporción al número de parcelas de cada piso, supuesto que se reemplaza al declarar el área real de cada piso.')+'</p>';
@@ -37490,8 +37504,8 @@ function bioLevAlertasHTML(){
 function bioEcuGeneral(e){ if(!e)return ''; if(e.expr)return String(e.expr);
  var f=(FORMAS_ECU.filter(function(z){ return z[0]===e.forma; })[0]||[])[1]||String(e.forma||''); return f; }
 function bioEcuCoefTxt(e){ if(!e)return ''; return ['a','b','c','d','e'].filter(function(k){ return isFinite(coefEcu(e,k)); }).map(function(k){ return k+' = '+String(coefEcu(e,k)).replace('-','−'); }).join(', ')+(coefEcu(e,'cf')>0&&coefEcu(e,'cf')!==1?', factor de corrección = '+coefEcu(e,'cf'):''); }
-function bioEcuUso(){
- var Q=bioLevParcelas().filter(bioLevCerrada), M={}, orden=[], tot=0, filas=[];
+function bioEcuUso(Qin){
+ var Q=Qin||bioLevParcelas().filter(bioLevCerrada), M={}, orden=[], tot=0, filas=[];
  Q.forEach(function(q){ bioParcelaCalc(q).A.forEach(function(o){ var c=o.c, t=o.t, e=c.ecu, k=e?String(e.idint||e.id||bioEcuNombre(e)):'__sin';
   if(!M[k]){ M[k]={k:k,e:e,n:0,par:{},esp:{},dmin:Infinity,dmax:0,fuera:0,agb:0}; orden.push(k); }
   var u=M[k]; u.n++; u.par[q.codigo]=1; var en=(t.especie||t.nombre||'Sin nombre'); u.esp[en]=(u.esp[en]||0)+1;
