@@ -35,6 +35,8 @@ const {chromium}=require('playwright'); const fs=require('fs'); const path=requi
  fs.writeFileSync('/tmp/finca-prueba.kml',kml);
  await p.setInputFiles('#blm-fin input[data-bfp="arch"]','/tmp/finca-prueba.kml'); await p.waitForTimeout(700);
  const dlg=await p.evaluate(()=>document.getElementById('dialogo').innerText); ch.dialogo=/1 de 1 parcelas/.test(dlg);
+ // La ventana de confirmación debe quedar encima del mapa (antes quedaba detrás y la pantalla se trababa)
+ ch.dialogoEncima=await p.evaluate(()=>{ const bt=document.querySelector('[data-dlg="si"]'); const r=bt.getBoundingClientRect(); const e=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2); return !!e&&!!e.closest('#dialogo'); });
  await p.click('[data-dlg="si"]'); await p.waitForTimeout(900);
  const pol=await p.evaluate(()=>window.__nucleo.estado().fincas.find(f=>f.id==='f1').poligono); ch.guardado=!!(pol&&pol.anillos[0].length===4&&pol.areaHa>0.3&&pol.areaHa<0.5&&pol.archivo==='finca-prueba.kml');
  t=await p.evaluate(()=>document.getElementById('blm-fin').innerText);
@@ -48,6 +50,10 @@ const {chromium}=require('playwright'); const fs=require('fs'); const path=requi
  ch.seleccion=sinPol===0&&conPol>=1;
  await p.screenshot({path:'/home/claude/capturas/35-poligono-finca.png'});
  // Ficha de la parcela
+ await p.click('#v-bio [data-blm="full"]'); await p.waitForTimeout(300);
+ await p.setInputFiles('#blm-fin input[data-bfp="arch"]','/tmp/finca-prueba.kml'); await p.waitForTimeout(700);
+ ch.encimaPantallaCompleta=await p.evaluate(()=>{ const bt=document.querySelector('[data-dlg="si"]'); if(!bt)return false; const r=bt.getBoundingClientRect(); const e=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2); return !!e&&!!e.closest('#dialogo'); });
+ await p.click('[data-dlg="si"]'); await p.waitForTimeout(500); await p.click('#v-bio [data-blm="full"]'); await p.waitForTimeout(300);
  await p.click('#blm-fin [data-blm="fin-cerrar"]'); await p.selectOption('#blm-ir','M26-006'); await p.waitForTimeout(500);
  const fi=await p.evaluate(()=>document.getElementById('blm-ficha').innerText); ch.ficha=/Hay puntos fuera/.test(fi)&&/1 de 2 árboles/.test(fi);
  await p.evaluate(()=>{ const b=document.querySelector('[data-biotab="cal"]'); b&&b.click(); }); await p.waitForTimeout(800);

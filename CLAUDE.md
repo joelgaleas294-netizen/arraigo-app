@@ -248,6 +248,8 @@ como borrador y no declara conformidad.
   parcelas) o lo dibuja tocando el mapa. Se guarda en `f.poligono` (anillos, ha, fuente, archivo, fecha, quien; bitácora).
   `bfpVerif` comprueba centro, esquinas y árboles: lo que queda fuera se marca en rojo en el mapa, en la ficha y como alerta
   grave en el control de calidad (`bioLevAlertas`); sin polígono, alerta ámbar. Prueba `pruebas/finca-poligono.cjs`.
+  Las ventanas de confirmación (`#dialogo`, z-index 9600) y los avisos (`.msg`) van por encima del mapa, también en pantalla
+  completa; `.blm-marco` aísla las capas de Leaflet (`isolation:isolate`). Antes el diálogo quedaba detrás y la pantalla se trababa.
 - Constancia interna de remociones (`cirHTML`, `cirEmitir`, `cirDocHTML`, en «Remedición y remoción»): remoción
   contabilizable por ha por la superficie de sombra, menos la reserva por reversión (20 % por defecto), y registro de uso
   (neutralidad, terceros, sin asignar). Se guarda en `S.perfil.remConst` del estudio ISO 14064-2; la neutralidad la trae

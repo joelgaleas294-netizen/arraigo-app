@@ -977,7 +977,7 @@ nav button[aria-current="page"]{background:linear-gradient(90deg,color-mix(in sr
 .sesion button{margin-left:auto;flex:none}
 
 /* ---- diálogo propio: el navegador bloquea las ventanas del sistema dentro del panel ---- */
-#dialogo{z-index:95;align-items:center}
+#dialogo{z-index:9600;align-items:center}
 .dlg{width:min(520px,100%);margin:auto;background:var(--surface);border:1px solid var(--line);
  border-radius:var(--r-2);box-shadow:var(--sombra-alta);overflow:hidden}
 .dlg-cab{display:flex;align-items:center;gap:var(--e-4);padding:14px 18px;border-bottom:1px solid var(--line)}
@@ -1048,7 +1048,7 @@ nav button[aria-current="page"]{background:linear-gradient(90deg,color-mix(in sr
  border-bottom:1px dashed color-mix(in srgb,var(--acento) 55%,transparent);cursor:pointer}
 .cifra-traza:hover{background:color-mix(in srgb,var(--acento) 16%,transparent);color:var(--acento)}
 h4.sub-tit{font-size:var(--t-3);font-weight:600;color:var(--ink);margin:20px 0 10px;padding-top:var(--e-6);border-top:1px solid var(--line)}
-.msg{position:fixed;left:50%;transform:translateX(-50%);bottom:20px;z-index:70;background:var(--ink);color:var(--bg);
+.msg{position:fixed;left:50%;transform:translateX(-50%);bottom:20px;z-index:9700;background:var(--ink);color:var(--bg);
  padding:10px 16px;border-radius:999px;font-size:var(--t-3);box-shadow:var(--sombra);opacity:0;transition:opacity .18s;pointer-events:none}
 .msg.ver{opacity:1}
 @media (max-width:520px){.fila-2{grid-template-columns:1fr}}
@@ -2421,7 +2421,7 @@ html.blm-abierto,html.blm-abierto body{overflow:hidden}
 .blm-et{background:rgba(0,0,0,.55);color:#fff;border:0;box-shadow:none;font-size:11px;padding:1px 5px}.blm-et:before{display:none}
 .blm-lejos .blm-et{display:none}
 .leaflet-popup-content{font-size:13px;line-height:1.45}.leaflet-popup-content .mini{margin-top:6px}
-.blm-marco{position:relative}
+.blm-marco{position:relative;isolation:isolate}
 .blm-ficha{position:absolute;left:8px;right:8px;bottom:8px;z-index:1000;max-height:62%;overflow:auto;background:var(--surface,#fff);color:var(--ink,#14211B);border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.35);padding:12px 14px;-webkit-overflow-scrolling:touch}
 .blm-ficha[hidden]{display:none}
 @media (min-width:900px){.blm-ficha.blm-fin{right:auto;left:10px;width:380px}}
