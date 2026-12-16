@@ -350,3 +350,15 @@ como borrador y no declara conformidad.
 - `bioExcelLibro(P,inc,PRX,codPar)` arma el libro; las columnas del Resumen se calculan (`RC`, `RL`), así que las fórmulas
   siguen bien sin las de ubicación. Con hojas por parcela va siempre Parámetros; sin ellas, el Resumen lleva valores.
   `bioExcelGenerar(op)` descarga sin diálogo (pruebas). Prueba: `pruebas/medicion2026.cjs` (SELX).
+
+## Autoevaluación de cumplimiento con ISO 14067 (16/12/2026, pedido de Joel Galeas)
+- El módulo «Informe ISO 14067» (vista `inf`) tiene dos pestañas (`INF.tab`): «Informe del estudio» y «Autoevaluación de
+  cumplimiento» (`ae67HTML`). La autoevaluación recorre 72 criterios: los once principios (5.2 a 5.12, `AE67_PRIN`) uno por
+  uno y el resto de `INF_REQ`, cada uno con su pregunta de verificación (`AE67_GUIA`). ARRAIGO propone el estado con los datos
+  del apartado del informe; el evaluador lo confirma: cumple, en parte, no cumple o no aplica, con evidencia y, si falta algo,
+  acción, responsable y plazo. Datos en `S.prod.ae67.c[clave]` (`ae67Clave`, ruta `ae67.<clave>.<campo>` en `ponRuta`), con
+  quién y cuándo; «Aceptar la propuesta» (`ae67AceptarProp`) llena solo los no evaluados y va a la bitácora.
+- Cumplimiento = (cumple + ½ en parte) ÷ aplicables; dictamen (`ae67Eval`): incompleta, no conforme, conforme con
+  observaciones o conforme. Reporte membretado `abrirModal('ae67')` (`reporteAE67`): objeto, resultado y dictamen, por
+  cláusula, criterio por criterio, plan de acción y alcance (revisión interna, no verificación de tercera parte).
+  Si cambia `INF_REQ`, se revisan `AE67_GUIA` y esta prueba: `pruebas/autoevaluacion-14067.cjs`.

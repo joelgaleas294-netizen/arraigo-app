@@ -816,7 +816,8 @@ table.hoja th{position:sticky;top:0;z-index:3;background:var(--surface-2);font-s
 table.hoja td.n{text-align:right;font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums}
 table.hoja td.fue{max-width:260px;overflow:hidden;text-overflow:ellipsis}
 /* El informe ISO 14067 cabe en el panel: las celdas de texto parten línea (15/12/2026) */
-table.hoja.inf-tabla{width:100%;table-layout:auto}table.hoja.inf-tabla th,table.hoja.inf-tabla td{white-space:normal;overflow-wrap:break-word;word-break:normal;hyphens:manual}table.hoja.inf-tabla th{white-space:nowrap}table.hoja.inf-tabla td:first-child{min-width:7.5em}table.hoja.inf-tabla td:last-child{min-width:7em}table.hoja.inf-tabla td.n{white-space:nowrap}
+table.hoja.inf-tabla{width:100%;table-layout:auto}
+/* Autoevaluación ISO 14067 (16/12/2026) */.ae-tabs{display:flex;gap:6px;margin:0 0 14px;border-bottom:1px solid var(--borde,#dde3d6)}.ae-tabs button[data-inf]{border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;padding:8px 14px;border-bottom:3px solid transparent!important;cursor:pointer;font:inherit;color:#5f6b66}.ae-tabs button[data-inf].activo{border-bottom-color:#2f6f4f!important;font-weight:600;color:inherit}.ae-intro{margin:0 0 12px;line-height:1.5}.ae-acc{display:grid;grid-template-columns:1fr minmax(160px,220px) minmax(140px,170px);gap:8px 12px;align-items:start;margin-top:8px}.ae-acc textarea{width:100%;resize:vertical}.ae-crit{border:1px solid #dde3d6;border-left:4px solid #b9c2b5;border-radius:6px;padding:10px 12px;margin-bottom:10px;background:#fff}.ae-crit.ae-cumple{border-left-color:#2f7d4f}.ae-crit.ae-parcial{border-left-color:#c79a2b}.ae-crit.ae-nocumple{border-left-color:#b3412f}.ae-crit.ae-na{border-left-color:#8a948c}.ae-cab{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.ae-cl{font-family:'IBM Plex Mono',monospace;font-size:.85em;color:#5f6b66;min-width:4.5em}.ae-cab .cds-est{margin-left:auto}.ae-preg{margin:6px 0 2px;font-style:italic}.ae-campos{display:grid;grid-template-columns:minmax(150px,200px) 1fr;gap:8px 12px;align-items:start}.ae-campos .ae-ancho textarea{width:100%;resize:vertical}.ae-res td,.ae-res th{white-space:normal}.ae-dict.ae-ok{border-left:4px solid #2f7d4f}.ae-dict.ae-no{border-left:4px solid #b3412f}.ae-dict.ae-obs{border-left:4px solid #c79a2b}@media(max-width:700px){.ae-campos,.ae-acc{grid-template-columns:1fr}}table.hoja.inf-tabla th,table.hoja.inf-tabla td{white-space:normal;overflow-wrap:break-word;word-break:normal;hyphens:manual}table.hoja.inf-tabla th{white-space:nowrap}table.hoja.inf-tabla td:first-child{min-width:7.5em}table.hoja.inf-tabla td:last-child{min-width:7em}table.hoja.inf-tabla td.n{white-space:nowrap}
 table.hoja tbody tr:hover td{background:var(--surface-2)}
 table.hoja tr.sep td{background:var(--surface-3);font-weight:600;font-size:var(--t-1);letter-spacing:.04em;
  text-transform:uppercase;color:var(--ink-2);position:sticky;top:27px;z-index:2}
@@ -10361,6 +10362,7 @@ function resumenTexto(tipo,id){
 }
 function nombreReporte(tipo){
  if(tipo==='biomasa')return 'Informe de biomasa de sombra';
+ if(tipo==='ae67')return 'Reporte de cumplimiento con ISO 14067:2018';
  for(var i=0;i<REPORTES.length;i++)if(REPORTES[i][0]===tipo)return REPORTES[i][1];
  if(tipo==='hoja')return 'Hoja de cálculo del proyecto';
  if(tipo==='expediente')return 'Expediente de verificación';
@@ -10457,7 +10459,7 @@ function sinRemociones(html){
  [].forEach.call(d.querySelectorAll('*'),function(x){ if(x.children.length===0&&/existencias de carbono/i.test(x.textContent))x.textContent=x.textContent.replace(/ y existencias de carbono/i,'').replace(/existencias de carbono/i,''); });
  return d.innerHTML;
 }
-function cuerpoReporte(tipo,id){ if(tipo==='biomasa')return refSecciones(reporteBiomasa()); var h=sinRemociones(reglaArraigo(refPublica(refSecciones(cuerpoReporteRaw(tipo,id))))); return tipo==='informe14064'?refA14064(h):h; }
+function cuerpoReporte(tipo,id){ if(tipo==='biomasa')return refSecciones(reporteBiomasa()); if(tipo==='ae67')return refSecciones(reporteAE67()); var h=sinRemociones(reglaArraigo(refPublica(refSecciones(cuerpoReporteRaw(tipo,id))))); return tipo==='informe14064'?refA14064(h):h; }
 /* 14/12/2026: en el informe del inventario las referencias de cada apartado citan ISO 14064-1, no la norma de producto */
 function refA14064(h){ return String(h).replace(/(<p class="rep-ref">)([^<]*)(<\/p>)/g,function(m,a,t,c){
  return a+t.replace(/ISO 14067:2018, cláusula 7/g,'ISO 14064-1:2018, cláusula 9.3').replace(/ISO 14067:2018, cláusula 6\.3/g,'ISO 14064-1:2018, cláusula 5').replace(/ISO 14067:2018, cláusula 6\.6/g,'ISO 14064-1:2018, cláusula 8.3').replace(/ISO 14067:2018, cláusula 6\.4/g,'ISO 14064-1:2018, cláusula 6.4').replace(/ISO 14067:2018, cláusula 8 \(revisión crítica\)/g,'ISO 14064-1:2018, cláusula 10 e ISO 14064-3:2019')+c; }); }
@@ -30487,12 +30489,169 @@ function infHtmlBloques(b){
   return '';
  }).join('');
 }
-var INF={abierto:''};
+/* ====== Autoevaluación de cumplimiento con ISO 14067:2018, criterio por criterio (16/12/2026, pedido de Joel Galeas) ======
+   Recorre los requisitos de INF_REQ (los principios, uno por uno). ARRAIGO propone el estado con los datos del estudio y el
+   evaluador lo confirma: cumple, cumple en parte, no cumple o no aplica, con evidencia u observación y, si falta algo, la
+   acción, el responsable y el plazo. Se guarda en S.prod.ae67 (documento gestion/declaraciones) y genera el reporte de
+   cumplimiento membretado (tipo 'ae67'). Es una autoevaluación interna: no sustituye la verificación de tercera parte. */
+var AE67_PRIN=[['5.2','Perspectiva de ciclo de vida'],['5.3','Enfoque relativo y unidad funcional o declarada'],['5.4','Enfoque iterativo'],['5.5','Prioridad del enfoque científico'],['5.6','Pertinencia'],['5.7','Integridad'],['5.8','Coherencia'],['5.9','Consistencia'],['5.10','Exactitud'],['5.11','Transparencia'],['5.12','Evitar la doble contabilidad']];
+var AE67_GUIA={
+ '5.2':'¿El estudio considera todas las etapas del ciclo de vida que entran en su límite, sin trasladar emisiones de una etapa a otra?',
+ '5.3':'¿Todo el inventario y el resultado se refieren a la unidad funcional o declarada?',
+ '5.4':'¿Se revisaron el límite, los datos y las exclusiones después del primer cálculo?',
+ '5.5':'¿Los factores y métodos vienen de fuentes científicas u oficiales, con preferencia sobre otros criterios?',
+ '5.6':'¿Los datos y métodos elegidos son los adecuados para cuantificar este producto?',
+ '5.7':'¿Están incluidas todas las emisiones y remociones significativas dentro del límite?',
+ '5.8':'¿Se aplican los mismos supuestos, métodos y datos a todas las fuentes y etapas?',
+ '5.9':'¿Los métodos permiten comparar el resultado con estudios hechos con las mismas reglas?',
+ '5.10':'¿Se redujeron los sesgos y la incertidumbre tanto como fue posible?',
+ '5.11':'¿Se presenta la información con claridad suficiente para que un tercero pueda revisar el cálculo?',
+ '5.12':'¿Cada emisión se cuenta una sola vez dentro del sistema del producto?',
+ '6.1':'¿La cuantificación sigue las fases del análisis del ciclo de vida: objetivo y alcance, inventario, evaluación e interpretación?',
+ '6.2':'¿Se declara si se adoptó una regla de categoría de producto y, si se adoptó, se siguió?',
+ '6.3.1':'¿El objetivo declara la aplicación prevista, las razones, el público y si el resultado se comunicará?',
+ '6.3.2':'¿El alcance define el sistema, la unidad, el límite, los datos, el período, la asignación y los supuestos?',
+ '6.3.3':'¿Está definida la unidad funcional o declarada con su flujo de referencia, de forma clara y medible?',
+ '6.3.4.1 y 6.3.4.2':'¿El límite del sistema identifica los procesos unitarios incluidos y cómo se estableció?',
+ '6.3.4.2':'¿Se indican las etapas del ciclo de vida incluidas y las que quedan fuera?',
+ '6.3.4.3':'¿Los criterios de corte están declarados, con su efecto estimado sobre el resultado?',
+ '6.3.5':'¿Se definieron los requisitos de calidad de los datos y se informa su cumplimiento?',
+ '6.3.6':'¿Se declara el período al que corresponden los datos y su representatividad?',
+ '6.3.7':'¿Se trata la etapa de uso según el límite, con su perfil de uso si aplica?',
+ '6.3.8':'¿Se trata la etapa de fin de vida según el límite, con sus escenarios si aplica?',
+ '6.4.1 y 6.4.2':'¿Se recolectaron los datos de cada proceso unitario y se documentaron sus fuentes?',
+ '6.4.3':'¿Se validaron los datos contra sus respaldos y se trataron las inconsistencias?',
+ '6.4.4':'¿Los datos se relacionan con cada proceso unitario y con la unidad del estudio?',
+ '6.4.5':'¿Se refinó el límite del sistema con el análisis de sensibilidad o de significancia?',
+ '6.4.6':'¿El procedimiento de asignación está declarado, justificado y aplicado de forma coherente?',
+ '6.4.7':'¿Se describe cómo se dará seguimiento al desempeño de la huella en el tiempo?',
+ '6.4.8':'¿Se declara si se evaluó el efecto del momento de las emisiones y remociones?',
+ '6.4.9.2':'¿El carbono fósil y el biogénico se cuantifican y documentan por separado?',
+ '6.4.9.3':'¿Se trata y declara el carbono biogénico contenido en el producto?',
+ '6.4.9.4':'¿La electricidad se trata según su origen: generación propia, proveedor conectado o red?',
+ '6.4.9.5':'¿Se evaluó el cambio directo de uso del suelo y se declara su tratamiento?',
+ '6.4.9.6':'¿Se declara el tratamiento de las emisiones y remociones por uso del suelo?',
+ '6.4.9.7':'¿Se declara si hay transporte aéreo y cómo se trata?',
+ '6.4.9.8':'¿Se presenta el resumen del tratamiento de las emisiones y remociones específicas?',
+ '6.5.1':'¿Se usan los potenciales de calentamiento a 100 años del IPCC vigentes, con su serie declarada?',
+ '6.5.2':'¿El carbono biogénico se trata de forma separada y declarada en la evaluación del impacto?',
+ '6.6':'¿La interpretación identifica las cuestiones significativas, la integridad, la sensibilidad, las conclusiones y las limitaciones?',
+ '7.1':'¿El informe presenta el estudio de forma completa, exacta, imparcial y transparente para el público previsto?',
+ '7.2 a)':'¿Se informan las emisiones por etapa del ciclo de vida, en valores absolutos y relativos?',
+ '7.2 b)':'¿Se informan las emisiones y remociones fósiles?',
+ '7.2 c)':'¿Se informan las emisiones y remociones biogénicas?',
+ '7.2 d)':'¿Se informa el cambio directo de uso del suelo?',
+ '7.2 e)':'¿Se informan las emisiones del transporte aéreo, si las hay?',
+ '7.3 a)':'¿El informe presenta la unidad y el flujo de referencia?','7.3 b)':'¿El informe describe el límite del sistema?',
+ '7.3 c)':'¿Se presentan los procesos unitarios importantes?','7.3 d)':'¿Se describe la recolección de datos y sus fuentes?',
+ '7.3 e)':'¿Se listan los gases de efecto invernadero considerados?','7.3 f)':'¿Se presentan los factores de caracterización usados?',
+ '7.3 g)':'¿Se presentan los criterios de corte y las exclusiones?','7.3 h)':'¿Se describe la asignación aplicada?',
+ '7.3 i)':'¿Se declara el tratamiento del momento de las emisiones?','7.3 j)':'¿Se describen los datos y su calidad?',
+ '7.3 k)':'¿Se presentan el análisis de sensibilidad y la incertidumbre?','7.3 l)':'¿Se describe el tratamiento de la electricidad?',
+ '7.3 m)':'¿Se presentan la interpretación, las conclusiones y las limitaciones?','7.3 n)':'¿Se declaran los juicios de valor con su justificación?',
+ '7.3 o)':'¿Se presentan el alcance y las exclusiones con su justificación?','7.3 p)':'¿Se describen las etapas del ciclo de vida?',
+ '7.3 q)':'¿Se describen los escenarios alternativos de uso y fin de vida, o se declara que no aplican?','7.3 r)':'¿Se indica el período que representa el estudio?',
+ '7.3 s)':'¿Se cita la regla de categoría de producto u otros requisitos complementarios?','7.3 t)':'¿Se describe el seguimiento del desempeño, si aplica?',
+ '7.4':'¿La información opcional se presenta separada de la huella y sin confundirla con ella?',
+ '8':'¿Se declara si hubo revisión crítica, de qué tipo y con qué resultado?',
+ 'Anexo A':'¿Se reconocen las limitaciones propias de una huella de carbono?',
+ 'Anexo B':'¿Se declara si el estudio sirve o no para comparar productos y en qué condiciones?',
+ 'Anexo C':'¿Se declara si se aplicó el enfoque sistemático de la huella?',
+ 'Anexo E':'¿Se siguieron las orientaciones para el cambio de uso del suelo y el uso del suelo en productos agrícolas?'};
+var AE67_EST={cumple:'Cumple',parcial:'Cumple en parte',nocumple:'No cumple',na:'No aplica'};
+function ae67Clave(cl){ return String(cl).replace(/[^0-9A-Za-z]+/g,'_').replace(/^_|_$/g,''); }
+function ae67(){ S.prod=S.prod||{}; var A=S.prod.ae67; if(!A||typeof A!=='object'){ A=S.prod.ae67={c:{}}; } A.c=A.c||{}; return A; }
+function ae67Grupo(cl){ cl=String(cl);
+ if(/^5\./.test(cl))return '5. Principios';
+ if(/^6\.[12]$/.test(cl))return '6.1 y 6.2. Método y reglas de categoría';
+ if(/^6\.3/.test(cl))return '6.3. Objetivo y alcance';
+ if(/^6\.4/.test(cl))return '6.4. Análisis del inventario';
+ if(/^6\.5/.test(cl))return '6.5. Evaluación del impacto';
+ if(/^6\.6/.test(cl))return '6.6. Interpretación';
+ if(/^7\./.test(cl))return '7. Informe del estudio';
+ if(/^8$/.test(cl))return '8. Revisión crítica';
+ return 'Anexos normativos'; }
+function ae67Lista(){ var L=[];
+ INF_REQ.forEach(function(r){
+  if(r[2]==='pri'&&/^5\./.test(r[0])){ AE67_PRIN.forEach(function(p){ L.push({cl:p[0],t:p[1],sec:'pri'}); }); return; }
+  L.push({cl:r[0],t:r[1],sec:r[2]}); });
+ L.forEach(function(x){ x.k=ae67Clave(x.cl); x.preg=AE67_GUIA[x.cl]||''; x.g=ae67Grupo(x.cl); }); return L; }
+function ae67Eval(S7){ S7=S7||infSecciones(); var A=ae67(), por={}; S7.forEach(function(s){ por[s.id]=s; });
+ var F=ae67Lista().map(function(x){ var s=por[x.sec], c=A.c[x.k]||{};
+  x.secNum=s?((s.num?s.num+'. ':'')+s.t):'—'; x.prop=s&&s.est==='cumple'?'cumple':'nocumple'; x.faltan=s&&s.faltan?s.faltan:[];
+  x.est=c.est||''; x.obs=c.obs||''; x.acc=c.acc||''; x.resp=c.resp||''; x.plazo=c.plazo||''; x.por=c.por||''; x.cuando=c.cuando||''; return x; });
+ var n={cumple:0,parcial:0,nocumple:0,na:0,pend:0}; F.forEach(function(x){ n[x.est||'pend']++; });
+ var apl=n.cumple+n.parcial+n.nocumple, pct=apl>0?(n.cumple+n.parcial*0.5)/apl*100:0, avance=F.length?(F.length-n.pend)/F.length*100:0;
+ var G={}; F.forEach(function(x){ var g=G[x.g]||(G[x.g]={g:x.g,n:0,cumple:0,parcial:0,nocumple:0,na:0,pend:0}); g.n++; g[x.est||'pend']++; });
+ var grupos=Object.keys(G).map(function(k){ var g=G[k], a=g.cumple+g.parcial+g.nocumple; g.pct=a>0?(g.cumple+g.parcial*0.5)/a*100:null; return g; });
+ var dict=n.pend?{c:'pend',t:'Autoevaluación incompleta',d:'Faltan '+plural(n.pend,'criterio por evaluar','criterios por evaluar')+'. No se emite dictamen hasta evaluarlos todos.'}
+  :n.nocumple?{c:'no',t:'No conforme',d:plural(n.nocumple,'criterio no se cumple','criterios no se cumplen')+(n.parcial?(' y '+plural(n.parcial,'se cumple en parte','se cumplen en parte')):'')+'. El estudio no puede declararse conforme con ISO 14067:2018 hasta cerrar las acciones.'}
+  :n.parcial?{c:'obs',t:'Conforme con observaciones',d:plural(n.parcial,'criterio se cumple en parte','criterios se cumplen en parte')+'. Se recomienda cerrar las acciones antes de la verificación externa.'}
+  :{c:'ok',t:'Conforme',d:'Todos los criterios aplicables se cumplen según esta autoevaluación interna.'};
+ return {F:F,n:n,apl:apl,pct:pct,avance:avance,grupos:grupos,dict:dict,total:F.length}; }
+function ae67HTML(S7){ var E=ae67Eval(S7), ed=puedeEditar(), dis=ed?'':' disabled';
+ var h='<p class="ae-intro">Autoevaluación del estudio frente a ISO 14067:2018, criterio por criterio, de la cláusula 5 a la 8 y los anexos normativos. ARRAIGO propone el estado de cada criterio con los datos del estudio; el evaluador lo confirma o lo cambia, deja la evidencia y, si algo falta, la acción, el responsable y el plazo. Es una revisión interna y no sustituye la verificación de un organismo independiente.</p>';
+ h+='<dl class="cifras">'+tarjetaCifra('Criterios evaluados',(E.total-E.n.pend)+' de '+E.total,fmt(E.avance,0)+' % de avance')+
+  tarjetaCifra('Cumplimiento',E.apl?fmt(E.pct,1)+' %':'—','de los criterios aplicables')+
+  tarjetaCifra('No cumple o en parte',String(E.n.nocumple+E.n.parcial),E.n.nocumple+' no cumple, '+E.n.parcial+' en parte')+
+  tarjetaCifra('Dictamen',esc(E.dict.t),E.n.na?plural(E.n.na,'criterio no aplica','criterios no aplican'):'')+'</dl>';
+ h+='<div class="aviso ae-dict ae-'+E.dict.c+'"><b>'+esc(E.dict.t)+'.</b> '+esc(E.dict.d)+'</div>';
+ h+='<div class="tarjeta"><h3>Datos de la autoevaluación</h3><div class="cuerpo"><div class="campos">'+
+  hcpTx('ae67_evaluador',['Evaluador',perV('responsable')])+hcpTx('ae67_fecha',['Fecha de la evaluación','','date'])+hcpTx('ae67_revisor',['Revisado por',''])+hcpTx('ae67_codigo',['Código del reporte','ACN-'+((pryActual()||{}).codigo||'')+'-14067'])+'</div>'+
+  '<div class="acciones">'+(ed&&E.n.pend?'<button type="button" data-inf="ae-prop">Aceptar la propuesta de ARRAIGO en los '+E.n.pend+' criterios sin evaluar</button>':'')+
+  '<button type="button" class="primario" data-inf="ae-rep">Reporte de cumplimiento (PDF)</button></div></div></div>';
+ h+='<div class="tarjeta"><h3>Cumplimiento por cláusula</h3><div class="cuerpo"><table class="tg ae-res"><thead><tr><th>Cláusula</th><th class="n">Criterios</th><th class="n">Cumple</th><th class="n">En parte</th><th class="n">No cumple</th><th class="n">No aplica</th><th class="n">Sin evaluar</th><th class="n">Cumplimiento</th></tr></thead><tbody>'+
+  E.grupos.map(function(g){ return '<tr><td>'+esc(g.g)+'</td><td class="n">'+g.n+'</td><td class="n">'+g.cumple+'</td><td class="n">'+g.parcial+'</td><td class="n">'+g.nocumple+'</td><td class="n">'+g.na+'</td><td class="n">'+g.pend+'</td><td class="n">'+(g.pct==null?'—':fmt(g.pct,0)+' %')+'</td></tr>'; }).join('')+'</tbody></table></div></div>';
+ var gv='';
+ E.F.forEach(function(x){
+  if(x.g!==gv){ if(gv)h+='</div></div>'; gv=x.g; h+='<div class="tarjeta"><h3>'+esc(x.g)+'</h3><div class="cuerpo ae-lista">'; }
+  var R='ae67.'+x.k+'.', abierta=x.est==='parcial'||x.est==='nocumple';
+  h+='<div class="ae-crit ae-'+(x.est||'pend')+'" id="ae-'+x.k+'"><div class="ae-cab"><span class="ae-cl">'+esc(x.cl)+'</span><b>'+esc(x.t)+'</b>'+
+   '<span class="cds-est '+(x.est==='cumple'?'cds-conciliado':x.est==='na'?'':'cds-sin')+'">'+(x.est?esc(AE67_EST[x.est]):'Sin evaluar')+'</span></div>'+
+   (x.preg?'<p class="ae-preg">'+esc(x.preg)+'</p>':'')+
+   '<p class="pista">Apartado del informe: '+esc(x.secNum)+'. Propuesta de ARRAIGO con los datos: <b>'+esc(AE67_EST[x.prop])+'</b>'+(x.prop!=='cumple'&&x.faltan.length?(' (falta '+esc(x.faltan.join(', '))+')'):'')+'.</p>'+
+   '<div class="campos ae-campos"><div class="campo"><label for="c-'+R+'est">Resultado</label><select id="c-'+R+'est" data-ruta="'+R+'est"'+dis+'><option value="">Sin evaluar</option>'+
+   Object.keys(AE67_EST).map(function(k){ return '<option value="'+k+'"'+(x.est===k?' selected':'')+'>'+AE67_EST[k]+'</option>'; }).join('')+'</select></div>'+
+   '<div class="campo ae-ancho"><label for="c-'+R+'obs">Evidencia u observación</label><textarea id="c-'+R+'obs" data-ruta="'+R+'obs" rows="2"'+dis+'>'+esc(x.obs)+'</textarea></div></div>'+
+   (abierta?('<div class="campos ae-acc"><div class="campo ae-ancho"><label for="c-'+R+'acc">Acción para cumplir</label><textarea id="c-'+R+'acc" data-ruta="'+R+'acc" rows="2"'+dis+'>'+esc(x.acc)+'</textarea></div>'+
+    '<div class="campo"><label for="c-'+R+'resp">Responsable</label><input id="c-'+R+'resp" type="text" data-ruta="'+R+'resp" value="'+esc(x.resp)+'"'+dis+'></div>'+
+    '<div class="campo"><label for="c-'+R+'plazo">Plazo</label><input id="c-'+R+'plazo" type="date" data-ruta="'+R+'plazo" value="'+esc(x.plazo)+'"'+dis+'></div></div>'):'')+
+   (x.por?'<p class="pista ae-quien">Evaluado por '+esc(x.por)+(x.cuando?', '+esc(fechaLarga(String(x.cuando).slice(0,10))):'')+'.</p>':'')+'</div>'; });
+ if(gv)h+='</div></div>';
+ return h; }
+function ae67AceptarProp(){ if(!puedeEditar())return; var E=ae67Eval(), A=ae67(), n=0, q=quienEdita(), t=new Date().toISOString();
+ E.F.forEach(function(x){ if(x.est)return; var c=A.c[x.k]||(A.c[x.k]={}); c.est=x.prop; if(!c.obs)c.obs=x.prop==='cumple'?('Atendido en el apartado '+x.secNum+'.'):('Pendiente en el apartado '+x.secNum+(x.faltan.length?': falta '+x.faltan.join(', '):'')+'.'); c.por=q; c.cuando=t; n++; });
+ marcar('gestion/declaraciones'); anotar('dato','Autoevaluación ISO 14067 · propuesta aceptada',String(n)+' criterios sin evaluar','evaluados con la propuesta de ARRAIGO'); msg(plural(n,'criterio evaluado','criterios evaluados')+' con la propuesta de ARRAIGO; revise cada uno'); pintar(); }
+function reporteAE67(){ var E=ae67Eval(), org=perV('razon')||S.perfil.organizacion||(pryActual()||{}).empresa||'la organización';
+ var h=encabezadoRep('Reporte de cumplimiento con ISO 14067:2018','Autoevaluación del estudio de la huella de carbono del producto, criterio por criterio');
+ h=h.replace(/(<td>Normas de referencia<\/td><td colspan="3">)[\s\S]*?(<\/td>)/,'$1'+esc('ISO 14067:2018, cláusulas 5 a 8 y anexos normativos A, B, C y E')+'$2');
+ h+=secc('Objeto y alcance de la autoevaluación');
+ h+='<p>Este reporte presenta la autoevaluación del estudio de la huella de carbono de '+esc(pv('producto','café verde (oro) exportable'))+' de '+esc(org)+' frente a ISO 14067:2018. Se revisaron '+E.total+' criterios: los once principios de la cláusula 5, los requisitos de método, objetivo, alcance, inventario, evaluación del impacto e interpretación de la cláusula 6, los contenidos del informe de la cláusula 7, la revisión crítica de la cláusula 8 y los anexos normativos. Para cada criterio, ARRAIGO propuso un estado con los datos del estudio y el evaluador lo confirmó con su evidencia.</p>';
+ h+=tabla(['Dato','Valor'],[['Evaluador',pv('ae67_evaluador',perV('responsable'))||'—'],['Fecha de la evaluación',pv('ae67_fecha')?fechaLarga(pv('ae67_fecha')):'sin fecha'],['Revisado por',pv('ae67_revisor')||'—'],['Código del reporte',pv('ae67_codigo','ACN-'+((pryActual()||{}).codigo||'')+'-14067')],['Informe evaluado',pv('inf_codigo',infCodDef())+', versión '+pv('inf_version','1.0')]]);
+ h+=secc('Resultado y dictamen');
+ h+='<p><b>'+esc(E.dict.t)+'.</b> '+esc(E.dict.d)+'</p>';
+ h+=tabla(['Indicador','Resultado'],[['Criterios evaluados',(E.total-E.n.pend)+' de '+E.total],['Cumple',String(E.n.cumple)],['Cumple en parte',String(E.n.parcial)],['No cumple',String(E.n.nocumple)],['No aplica',String(E.n.na)],['Cumplimiento de los criterios aplicables',E.apl?fmt(E.pct,1)+' %':'—']]);
+ h+='<p>El cumplimiento se calcula sobre los criterios aplicables: un criterio que se cumple cuenta completo, uno que se cumple en parte cuenta la mitad y uno que no se cumple no suma. Los criterios que no aplican quedan fuera del cálculo.</p>';
+ h+=secc('Cumplimiento por cláusula');
+ h+=tabla(['Cláusula','Criterios','Cumple','En parte','No cumple','No aplica','Sin evaluar','Cumplimiento'],E.grupos.map(function(g){ return [g.g,String(g.n),String(g.cumple),String(g.parcial),String(g.nocumple),String(g.na),String(g.pend),g.pct==null?'—':fmt(g.pct,0)+' %']; }));
+ h+=secc('Evaluación criterio por criterio');
+ h+=tabla(['Cláusula','Criterio','Resultado','Evidencia u observación','Apartado del informe'],E.F.map(function(x){ return [x.cl,x.t,x.est?AE67_EST[x.est]:'Sin evaluar',x.obs||'—',x.secNum]; }));
+ var AC=E.F.filter(function(x){ return x.est==='nocumple'||x.est==='parcial'; });
+ h+=secc('Plan de acción');
+ h+=AC.length?tabla(['Cláusula','Criterio','Resultado','Acción para cumplir','Responsable','Plazo'],AC.map(function(x){ return [x.cl,x.t,AE67_EST[x.est],x.acc||'Por definir',x.resp||'Por definir',x.plazo?fechaLarga(x.plazo):'Por definir']; }))
+  :'<p>No hay criterios que requieran acción.</p>';
+ h+=secc('Alcance de esta autoevaluación');
+ h+='<p>Esta autoevaluación es una revisión interna de la organización con la plataforma ARRAIGO. No constituye una verificación ni una revisión crítica de tercera parte y no sustituye la evaluación de un organismo acreditado. La huella de carbono es una medición propia de la organización hasta que un organismo independiente la verifique.</p>';
+ h+=pieRep();
+ return h; }
+var INF={abierto:'',tab:'inf'};
 function vistaInforme(){
  var S7=infSecciones(), AN=infAnexos(S7), ed=puedeEditar(); infNumerarFiguras(S7.concat(AN));
  var falt=S7.filter(function(s){return s.est!=='cumple';});
  var req=INF_REQ.filter(function(r){ var s=S7.filter(function(x){return x.id===r[2];})[0]; return s&&s.est==='cumple'; }).length;
  var h=cabModulo('inf','<p class="vista-sub">El informe del estudio de la huella de carbono del producto, ordenado según la estructura completa de ISO 14067:2018: principios (cláusula 5), método, objetivo y alcance, inventario, evaluación del impacto e interpretación (cláusula 6), informe (cláusula 7), revisión crítica (cláusula 8) y anexos normativos, con la tabla de cumplimiento al inicio. Se arma solo con el perfil de la organización, la definición del estudio, los datos de actividad y el cálculo. Cada apartado admite una redacción propia.</p>');
+ h+='<div class="ae-tabs" role="tablist"><button type="button" role="tab" data-inf="tab" data-t="inf" aria-selected="'+(INF.tab!=='ae')+'" class="'+(INF.tab!=='ae'?'activo':'')+'">Informe del estudio</button><button type="button" role="tab" data-inf="tab" data-t="ae" aria-selected="'+(INF.tab==='ae')+'" class="'+(INF.tab==='ae'?'activo':'')+'">Autoevaluación de cumplimiento</button></div>';
+ if(INF.tab==='ae')return h+ae67HTML(S7);
  h+='<dl class="cifras">'+tarjetaCifra('Requisitos atendidos',req+' de '+INF_REQ.length,'cláusulas 5 a 8 y anexos')+
   tarjetaCifra('Apartados por completar',String(falt.length),falt.length?'ver la lista':'ninguno')+
   tarjetaCifra('Huella del producto',fx(huellaProducto().porU,2),'kg CO₂e por '+esc(huellaProducto().unidad))+
@@ -30522,6 +30681,9 @@ document.addEventListener('click',function(ev){
  if(a==='editar'){ INF.abierto=(INF.abierto===b.dataset.id)?'':b.dataset.id; pintar(); var e=$('inf-'+b.dataset.id); if(e)e.scrollIntoView({block:'start'}); }
  else if(a==='docx')infWord();
  else if(a==='pdf')infPdf();
+ else if(a==='tab'){ INF.tab=b.dataset.t==='ae'?'ae':'inf'; pintar(); }
+ else if(a==='ae-prop')ae67AceptarProp();
+ else if(a==='ae-rep')abrirModal('ae67');
 });
 function infTitulo(){ return {t:'Informe del estudio de la huella de carbono del producto',p:pv('producto','Café verde (oro) exportable'),o:perV('razon')||S.perfil.organizacion||'',
  per:pv('per_inicio')?('Período del '+fechaLarga(pv('per_inicio'))+' al '+fechaLarga(pv('per_fin'))):('Año '+(S.perfil.ciclo||'')),
@@ -39350,6 +39512,7 @@ function ponRuta(ruta,val){
  if(p[0]==='perfil'&&p[1]==='rendim'){rendim()[p[2]]=val; marcar('org/perfil'); return;}
  if(p[0]==='perfil'){S.perfil[p[1]]=val; marcar('org/perfil'); return;}
  if(p[0]==='neu'){ var Nn=neu(), an=Nn[p[1]]; Nn[p[1]]=val; marcar('gestion/ici'); anotar('dato','Neutralidad · '+p[1],an==null?'':String(an).slice(0,120),String(val).slice(0,120)); try{ limpiarMemo(); if(vista==='neu'&&/^(objeto|ajuste|verTipo|verConcl|verOrg|verAcred)$/.test(p[1]))setTimeout(pintar,0); pintarNav(); }catch(e){} return;}
+ if(p[0]==='ae67'&&p.length===3){ var Ae=ae67(), ce=Ae.c[p[1]]||(Ae.c[p[1]]={}); ce[p[2]]=val; ce.por=quienEdita(); ce.cuando=new Date().toISOString(); marcar('gestion/declaraciones'); if(p[2]==='est')setTimeout(function(){ if(vista==='inf'){ var y=window.scrollY; pintar(); window.scrollTo(0,y); } },30); return; }
  if(p[0]==='prod'){S.prod=S.prod||{}; S.prod[p[1]]=val; marcar('gestion/declaraciones'); return;}
  if(p[0]==='cred'){S.cred=S.cred||{}; S.cred[p[1]]=val; marcar('gestion/declaraciones'); return;}
  if(p[0]==='comp'){S.comp=S.comp||{}; S.comp[p[1]]=val; marcar('gestion/declaraciones'); return;}
