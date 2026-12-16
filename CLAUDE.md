@@ -66,6 +66,11 @@ como borrador y no declara conformidad.
   justificación (mínimo 20 caracteres) y la aprueba (`q.discrepancia`, bitácora). La alerta pasa a verde
   (`bioDiscAprobada`); la aprobación queda ligada a la cifra y caduca si cambian los datos. Prueba:
   `pruebas/discrepancia-parcela.cjs`.
+- Ecuaciones alométricas usadas y su fuente (16/12/2026, pedido de Joel Galeas): apartado H en Resultados
+  (`bioLevEcuHTML`, `bioEcuUso`) con cada ecuación aplicada a las parcelas cerradas: nombre, publicación, nivel, zona y
+  muestra de ajuste, expresión y coeficientes, rango de DAP válido y observado, árboles fuera de rango, especies, árboles,
+  parcelas y biomasa aportada. Botón «Excel de ecuaciones alométricas» (`bioEcuExcel`): hojas «Ecuaciones usadas» y
+  «Árboles por ecuación» con el cálculo de cada árbol. Prueba: `pruebas/ecuaciones-usadas.cjs`.
 - Meta de error del estudio por defecto ± 10 % (`bioMetaU()`). En el mapa, el color por existencias usa verdes; el rojo
   queda para las emisiones.
 
