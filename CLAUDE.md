@@ -242,6 +242,12 @@ como borrador y no declara conformidad.
   y a `q.reaperturas`; mientras está reabierta solo ellos la modifican (`bioPuedeEditarParcela`, también en
   `bioLevGuardarArbol`). Se corrigen productor y lugar (`bioLevCabHTML`, `bioLevCabGuardar`) y cada árbol (nombre,
   circunferencia o DAP, altura). Una parcela cerrada no se modifica sin reabrirla. Prueba `pruebas/parcela-reabrir.cjs`.
+- Polígono de la finca en el mapa (16/12/2026, pedido de Joel Galeas): botón «Polígonos de fincas» en el mapa de la biomasa
+  (`bfpPanelHTML`): elige qué fincas se ven (todas, ninguna o una), carga el contorno completo de la finca desde KML, KMZ,
+  GeoJSON, GPX, WKT o lista de coordenadas (`bfpTexto`, `bfpParse`, con confirmación y aviso si el contorno queda lejos de las
+  parcelas) o lo dibuja tocando el mapa. Se guarda en `f.poligono` (anillos, ha, fuente, archivo, fecha, quien; bitácora).
+  `bfpVerif` comprueba centro, esquinas y árboles: lo que queda fuera se marca en rojo en el mapa, en la ficha y como alerta
+  grave en el control de calidad (`bioLevAlertas`); sin polígono, alerta ámbar. Prueba `pruebas/finca-poligono.cjs`.
 - Constancia interna de remociones (`cirHTML`, `cirEmitir`, `cirDocHTML`, en «Remedición y remoción»): remoción
   contabilizable por ha por la superficie de sombra, menos la reserva por reversión (20 % por defecto), y registro de uso
   (neutralidad, terceros, sin asignar). Se guarda en `S.perfil.remConst` del estudio ISO 14064-2; la neutralidad la trae

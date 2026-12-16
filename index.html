@@ -2423,6 +2423,14 @@ html.blm-abierto,html.blm-abierto body{overflow:hidden}
 .blm-marco{position:relative}
 .blm-ficha{position:absolute;left:8px;right:8px;bottom:8px;z-index:1000;max-height:62%;overflow:auto;background:var(--surface,#fff);color:var(--ink,#14211B);border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.35);padding:12px 14px;-webkit-overflow-scrolling:touch}
 .blm-ficha[hidden]{display:none}
+@media (min-width:900px){.blm-ficha.blm-fin{right:auto;left:10px;width:380px}}
+.bfp-sel{display:grid;gap:4px;font-size:13px;margin:6px 0 8px}.bfp-sel select{width:100%}
+.bfp-f{border-top:1px solid var(--line,#e3e6e1);padding:8px 0 6px;font-size:13px}.bfp-f p{margin:4px 0}.bfp-t{display:flex;flex-direction:column}.bfp-t span{color:var(--ink-2,#4C5B53);font-size:12px}
+.bfp-f.bien .bfp-t b:after{content:' · todo dentro';color:#1b7837;font-weight:600}.bfp-f.mal .bfp-t b:after{content:' · hay puntos fuera';color:#c62828;font-weight:600}
+.bfp-f ul{margin:4px 0;padding-left:18px}.bfp-f li.ok{color:#1b5e20}.bfp-f li.no{color:#c62828}.bfp-sin{color:#8a6d00}.bfp-dib{background:#fff8dc;border:1px solid #e6c84f;border-radius:8px;padding:6px 8px;font-size:13px}
+.bfp-arch{text-transform:none;letter-spacing:normal;cursor:pointer;display:inline-flex;align-items:center;min-height:40px;padding:5px 12px;border-radius:10px;border:1px solid #1b6b45;background:#1b6b45;color:#fff;font-weight:600;font-size:13px}.blm-acc button.mini.activo{background:#ffd54a;border-color:#c9a400;color:#14211B}.bfp-dibujando{cursor:crosshair!important}
+.bio-ley i.bfp-ley{background:transparent;border:2px solid #e0b400}.bio-ley i.bfp-fuera{background:transparent;border:2px solid #ff2d2d;border-radius:50%}
+.bio-e.no{background:#fde4e1;color:#a52714}
 @media (min-width:900px){.blm-ficha{left:auto;right:10px;top:10px;bottom:auto;width:360px;max-height:calc(100% - 20px)}}
 .blm-fc{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:6px}.blm-fc small{font-size:11px;letter-spacing:.06em;color:var(--ink-2,#4C5B53)}.blm-fc h4{margin:2px 0 0;font-size:18px}
 .blm-fg{display:grid;gap:6px}.blm-f{display:grid;grid-template-columns:118px 1fr;gap:8px;font-size:13px;border-top:1px solid var(--line,#e3e6e1);padding-top:6px}.blm-f span{color:var(--ink-2,#4C5B53)}.blm-f b{font-weight:600}.blm-f em{display:block;font-style:normal;font-weight:400;font-size:12px;color:var(--ink-2,#4C5B53);margin-top:2px}
@@ -36193,9 +36201,9 @@ function bioLMapaHTML(){
  var P=bioLDatos(), ok=P.filter(function(p){ return !p.lejos; }), nA=P.reduce(function(a,p){ return a+p.arb.length; },0), nT=P.reduce(function(a,p){ return a+p.n; },0), nH=P.filter(function(p){ return p.hecha; }).length;
  var h='<div class="blm'+(BLM.full?' full':'')+'" id="blm"><div class="blm-barra"><div class="blm-cif"><span><b>'+ok.length+'</b> parcelas</span><span><b>'+fmt(nA,0)+'</b> de '+fmt(nT,0)+' árboles ubicados</span><span><b>'+nH+'</b> visitas cerradas</span></div>'+
   '<div class="blm-acc"><select id="blm-ir" aria-label="Ir a una parcela"><option value="">Ir a parcela…</option>'+ok.map(function(p){ return '<option value="'+esc(p.cod)+'">'+esc(p.cod+' · '+p.finca)+'</option>'; }).join('')+'</select>'+
-  '<button type="button" class="mini" data-blm="modo">'+(BLM.modo==='ex'?'Color por piso':'Color por existencias')+'</button><button type="button" class="mini" data-blm="todo">Ver todo</button><button type="button" class="mini" data-blm="yo">'+(BLM.yoId!=null?'Dejar de seguirme':'Mi ubicación')+'</button><button type="button" class="mini" data-blm="full">'+(BLM.full?'Salir de pantalla completa':'Pantalla completa')+'</button></div></div>'+
-  '<div class="blm-marco"><div id="blm-mapa" class="blm-mapa" role="application" aria-label="Mapa satelital interactivo de las parcelas de biomasa"></div><div id="blm-ficha" class="blm-ficha"'+(BLM.ficha?'':' hidden')+'>'+(BLM.ficha?bioLFichaHTML(BLM.ficha):'')+'</div></div>'+
-  (BLM.modo==='ex'?bioLeyEx():'')+'<div class="bio-ley"><span><i style="background:'+BIO_COL_PISO[0]+'"></i>Zona baja</span><span><i style="background:'+BIO_COL_PISO[1]+'"></i>Zona media</span><span><i style="background:'+BIO_COL_PISO[2]+'"></i>Zona alta</span><span><i style="background:#43c26b"></i>Árbol remedido</span><span><i style="background:#5bc0eb"></i>Nuevo</span><span><i style="background:#e05a47"></i>Muerto o cortado</span><span><i style="background:#f2c14e"></i>Sin remedir</span></div>'+
+  '<button type="button" class="mini'+(BLM.finPanel?' activo':'')+'" data-blm="fin">Polígonos de fincas</button><button type="button" class="mini" data-blm="modo">'+(BLM.modo==='ex'?'Color por piso':'Color por existencias')+'</button><button type="button" class="mini" data-blm="todo">Ver todo</button><button type="button" class="mini" data-blm="yo">'+(BLM.yoId!=null?'Dejar de seguirme':'Mi ubicación')+'</button><button type="button" class="mini" data-blm="full">'+(BLM.full?'Salir de pantalla completa':'Pantalla completa')+'</button></div></div>'+
+  '<div class="blm-marco"><div id="blm-mapa" class="blm-mapa" role="application" aria-label="Mapa satelital interactivo de las parcelas de biomasa"></div><div id="blm-ficha" class="blm-ficha"'+(BLM.ficha?'':' hidden')+'>'+(BLM.ficha?bioLFichaHTML(BLM.ficha):'')+'</div><div id="blm-fin" class="blm-ficha blm-fin"'+(BLM.finPanel?'':' hidden')+'>'+(BLM.finPanel?bfpPanelHTML():'')+'</div></div>'+
+  (BLM.modo==='ex'?bioLeyEx():'')+'<div class="bio-ley"><span><i style="background:'+BIO_COL_PISO[0]+'"></i>Zona baja</span><span><i style="background:'+BIO_COL_PISO[1]+'"></i>Zona media</span><span><i style="background:'+BIO_COL_PISO[2]+'"></i>Zona alta</span><span><i style="background:#43c26b"></i>Árbol remedido</span><span><i style="background:#5bc0eb"></i>Nuevo</span><span><i style="background:#e05a47"></i>Muerto o cortado</span><span><i style="background:#f2c14e"></i>Sin remedir</span><span><i class="bfp-ley"></i>Polígono de la finca</span><span><i class="bfp-fuera"></i>Fuera del polígono</span></div>'+
   '<p class="pista" id="blm-nota">Toque el número de una parcela para ver su ficha técnica. Acerque con los dedos o con la rueda del ratón. Los árboles aparecen al acercarse a una parcela; toque un punto para ver su placa, especie y medidas. La capa se elige en el botón de capas, arriba a la derecha.'+
   (P.length>ok.length?' Fuera del mapa por tener la coordenada a más de 40 km de las demás: '+P.filter(function(p){ return p.lejos; }).map(function(p){ return esc(p.cod); }).join(', ')+'.':'')+'</p></div>';
  setTimeout(bioLMapaIniciar,0); return h; }
@@ -36221,8 +36229,9 @@ function bioLMapaIniciar(){
   nitido.addTo(m); var ctl=L.control.layers({'Satélite nítido (Esri)':nitido,'Satélite (Esri)':sat,'Calles':calles},{},{position:'topright'}).addTo(m); L.control.scale({imperial:false}).addTo(m);
   bioGoogleCapa().then(function(g){ if(!g||BLM.m!==m)return; var cg=function(ses){ return L.tileLayer('https://tile.googleapis.com/v1/2dtiles/{z}/{x}/{y}?session='+encodeURIComponent(ses)+'&key='+encodeURIComponent(g.key),{maxZoom:21,maxNativeZoom:20,attribution:'Imágenes © Google'}); };
    var gh=cg(g.hibrido), gs=cg(g.satelite); ctl.addBaseLayer(gh,'Google satélite con nombres'); ctl.addBaseLayer(gs,'Google satélite'); m.removeLayer(nitido); gh.addTo(m); });
-  BLM.gPar=L.layerGroup().addTo(m); BLM.gCont=L.layerGroup().addTo(m); BLM.gArb=L.layerGroup();
-  ctl.addOverlay(BLM.gCont,'Contornos de parcela'); ctl.addOverlay(BLM.gArb,'Árboles (al acercarse)');
+  BLM.gFin=L.layerGroup().addTo(m); BLM.gPar=L.layerGroup().addTo(m); BLM.gCont=L.layerGroup().addTo(m); BLM.gArb=L.layerGroup();
+  ctl.addOverlay(BLM.gFin,'Polígonos de fincas'); ctl.addOverlay(BLM.gCont,'Contornos de parcela');
+  m.on('click',function(e){ if(!BLM.dib)return; BLM.dib.pts.push([e.latlng.lat,e.latlng.lng]); bfpCapa(L); bfpPanel(); }); ctl.addOverlay(BLM.gArb,'Árboles (al acercarse)');
   var verArb=function(){ var z=m.getZoom(); if(z>=17){ if(!m.hasLayer(BLM.gArb))m.addLayer(BLM.gArb); } else if(m.hasLayer(BLM.gArb))m.removeLayer(BLM.gArb); BLM.div.classList.toggle('blm-lejos',z<12); };
   m.on('zoomend',verArb);
   /* Los botones de las ventanas emergentes: Leaflet no deja pasar el toque al resto de la página, así que se atienden aquí */
@@ -36238,19 +36247,21 @@ function bioLMapaIniciar(){
  }).catch(function(){ var c=$('blm-mapa'); if(c)c.innerHTML='<div class="blm-sin">No se pudo cargar el mapa interactivo. Revise la conexión y vuelva a abrir esta pestaña.</div>'; });
 }
 function bioLCapas(L){
- var P=BLM.P=bioLDatos().filter(function(p){ return !p.lejos; }); BLM.gPar.clearLayers(); BLM.gCont.clearLayers(); BLM.gArb.clearLayers();
+ var P=BLM.P=bioLDatos().filter(function(p){ return !p.lejos; }); BLM.gPar.clearLayers(); BLM.gCont.clearLayers(); BLM.gArb.clearLayers(); bfpCapa(L);
  P.forEach(function(p){ var col=BLM.modo==='ex'?bioColEx(p):(BIO_COL_PISO[p.rk]||'#999'), C=p.C;
-  var mk=L.circleMarker([C.lat,C.lng],{radius:p.arb.length?8:6.5,color:'#fff',weight:p.apr?1.5:2.5,dashArray:p.apr?'3 3':null,fillColor:col,fillOpacity:.95}).addTo(BLM.gPar);
-  mk.bindTooltip(esc(p.cod),{permanent:true,interactive:true,direction:'right',offset:[8,0],className:'blm-et blm-et-p'});
+  var VF=bfpVerif(p), cFuera=VF&&VF.cen===false, aFuera=VF?VF.arF:[];
+  var mk=L.circleMarker([C.lat,C.lng],{radius:p.arb.length?8:6.5,color:cFuera?'#ff2d2d':'#fff',weight:cFuera?4:(p.apr?1.5:2.5),dashArray:p.apr?'3 3':null,fillColor:col,fillOpacity:.95}).addTo(BLM.gPar);
+  mk.bindTooltip(esc(p.cod)+(cFuera?' · fuera de la finca':''),{permanent:true,interactive:true,direction:'right',offset:[8,0],className:'blm-et blm-et-p'});
   /* Al tocar el punto o el número de la parcela se abre su ficha técnica (10/12/2026) */
-  mk.on('click',function(){ bioLFicha(p.cod,true); });
+  mk.on('click',function(){ if(BLM.dib)return; bioLFicha(p.cod,true); });
   try{ var te=mk.getTooltip().getElement(); if(te){ te.setAttribute('role','button'); te.setAttribute('aria-label','Ficha de la parcela '+p.cod); L.DomEvent.on(te,'click',function(ev){ L.DomEvent.stop(ev); bioLFicha(p.cod,true); }); } }catch(e){}
   if(p.es.length>=3)L.polygon(p.es.map(function(e){ return [e.lat,e.lng]; }),{color:'#fff',weight:2,fillColor:col,fillOpacity:.12}).addTo(BLM.gCont).bindTooltip('Contorno medido · '+fmt(bioArea(p.es),0)+' m²');
   else { var dLa=15/111320, dLo=15/(111320*Math.cos(C.lat*Math.PI/180)); L.rectangle([[C.lat-dLa,C.lng-dLo],[C.lat+dLa,C.lng+dLo]],{color:'#fff',weight:1.5,dashArray:'6 4',fillOpacity:.04}).addTo(BLM.gCont).bindTooltip('Cuadro de 30 × 30 m de referencia'); }
   p.arb.forEach(function(t){ var g=t.gps, col2=!t.bioHecho?'#f2c14e':(!estaVivo(t)?'#e05a47':(t.bioNuevo?'#5bc0eb':'#43c26b')), dap=numDe(t.bioHecho&&estaVivo(t)?t.dap:t.dapAnt)||0, al=numDe(t.alt)||numDe(t.altAnt);
    L.circle([g.lat,g.lng],{radius:g.precision||3,color:col2,weight:1,opacity:.6,fill:false,interactive:false}).addTo(BLM.gArb);
+   var fueraF=aFuera.indexOf(t)>=0; if(fueraF)L.circleMarker([g.lat,g.lng],{radius:Math.max(4,Math.min(11,dap/6))+5,color:'#ff2d2d',weight:3,fill:false,interactive:false}).addTo(BLM.gArb);
    L.circleMarker([g.lat,g.lng],{radius:Math.max(4,Math.min(11,dap/6)),color:'#fff',weight:1.5,fillColor:col2,fillOpacity:.95}).addTo(BLM.gArb)
-    .bindPopup('<b>'+esc(t.placa||'')+'</b> · '+esc(t.nombre||t.especie||'')+'<br>DAP '+fmt(dap,1)+' cm'+(al?' · altura '+fmt(al,1)+' m':'')+'<br>Parcela '+esc(p.cod)+' · ±'+fmt(g.precision,1)+' m'+(g.manual?' · escrita a mano':''))
+    .bindPopup('<b>'+esc(t.placa||'')+'</b> · '+esc(t.nombre||t.especie||'')+'<br>DAP '+fmt(dap,1)+' cm'+(al?' · altura '+fmt(al,1)+' m':'')+'<br>Parcela '+esc(p.cod)+' · ±'+fmt(g.precision,1)+' m'+(g.manual?' · escrita a mano':'')+(fueraF?'<br><b style="color:#c62828">Fuera del polígono de la finca</b>':''))
     .bindTooltip(esc(t.placa||''),{direction:'right',offset:[6,0],className:'blm-et blm-et-a'}); }); });
 }
 /* Ficha técnica corta de la parcela (10/12/2026): lo necesario para ubicarse y llegar: finca, piso y altitud, coordenada
@@ -36279,6 +36290,7 @@ function bioLFichaHTML(cod){
  h+=fila('Centro de la parcela',p.C.lat.toFixed(6)+', '+p.C.lng.toFixed(6)+'<em>'+esc(p.C.fuente)+'</em>');
  if(BLM.yoPos){ var d=bioDistM(BLM.yoPos.lat,BLM.yoPos.lng,p.C.lat,p.C.lng), rb=bioRumbo(BLM.yoPos.lat,BLM.yoPos.lng,p.C.lat,p.C.lng);
   h+=fila('Desde donde está',(d<1000?fmt(d,0)+' m':fmt(d/1000,2)+' km')+' al '+rb.t+' ('+fmt(rb.g,0)+'°)<em>en línea recta · GPS ±'+fmt(BLM.yoPos.acc,0)+' m</em>'); }
+ var VF=bfpVerif(p); h+=fila('Polígono de la finca',VF?(VF.ok?'<span class="bio-e ok">Todo dentro</span><em>centro'+(p.es.length?', esquinas':'')+' y '+plural(VF.nArb,'árbol','árboles')+' · finca de '+fmt(bfpAreaHa(bfpAnillos(x.f)),2)+' ha</em>':'<span class="bio-e no">Hay puntos fuera</span><em>'+[VF.cen===false?'el centro':'',VF.esF?plural(VF.esF,'esquina','esquinas'):'',VF.arF.length?VF.arF.length+' de '+VF.nArb+' árboles ('+VF.arF.slice(0,5).map(function(t){ return esc(t.placa||'?'); }).join(', ')+')':''].filter(Boolean).join(', ')+' quedan fuera de la finca</em>'):'Sin polígono cargado<em>cárguelo en «Polígonos de fincas» para comprobar la ubicación</em>');
  h+=fila('Superficie',fmt(sup,0)+' m²'+(A?'<em>medida con '+p.es.length+' esquinas: '+fmt(A,0)+' m²</em>':'<em>cuadro de 30 × 30 m de referencia</em>'));
  h+=fila('Árboles con placa',L.length+' · '+p.arb.length+' con coordenada'+(esp.length?'<em>'+esp.slice(0,3).map(function(k){ return esc(k)+' ('+cnt[k]+')'; }).join(', ')+(esp.length>3?' y '+(esp.length-3)+' especies más':'')+'</em>':''));
  h+=fila('Existencia 1.ª medición',(r.co2ha!=null?fmt(r.co2ha,1)+' t CO₂e/ha':'—')+(x.p.fecha?'<em>medida el '+esc(/^\d{4}-\d{2}-\d{2}/.test(x.p.fecha)?String(x.p.fecha).slice(0,10).split('-').reverse().join('/'):x.p.fecha)+'</em>':''));
@@ -36295,6 +36307,112 @@ function bioLFicha(cod,centrar){ BLM.ficha=cod||''; var e=$('blm-ficha'); if(!e)
  if(centrar&&BLM.m){ var p=(BLM.P||[]).filter(function(y){ return String(y.cod)===String(cod); })[0]; if(p){ try{ var m=BLM.m, sz=m.getSize(), pt=m.latLngToContainerPoint([p.C.lat,p.C.lng]), ancho=window.innerWidth>=900;
    var cx=ancho?Math.max(60,(sz.x-e.offsetWidth-20)/2):sz.x/2, cy=ancho?sz.y/2:Math.max(50,(sz.y-e.offsetHeight-8)/2);
    m.closePopup(); m.panBy([pt.x-cx,pt.y-cy]); }catch(e2){} } } }
+/* Polígono de la finca en el mapa de biomasa (16/12/2026, pedido de Joel Galeas): se carga el contorno completo de cada
+   finca (KML, KMZ, GeoJSON, GPX, WKT o lista de coordenadas, o dibujado sobre la imagen) para comprobar que el centro de
+   cada parcela, sus esquinas y sus árboles quedan dentro del área de la finca. El polígono se guarda en la finca
+   (`f.poligono`), con su fuente, fecha y quien lo cargó, y cada cambio va a la bitácora. Un punto fuera se marca en rojo en
+   el mapa, en la ficha de la parcela y en el control de calidad. «Polígonos de fincas» permite elegir qué fincas se ven. */
+function bfpFinca(fid){ return (S.fincas||[]).filter(function(f){ return f.id===fid; })[0]||null; }
+function bfpAnillos(f){ var o=f&&f.id?bfpFinca(f.id)||f:f, P=o&&o.poligono; return P&&P.anillos&&P.anillos.length?P.anillos.filter(function(a){ return a&&a.length>=3; }):[]; }
+function bfpDentro(f,lat,lng){ var A=bfpAnillos(f); if(!A.length||lat==null||lng==null)return null;
+ return A.some(function(a){ return bioDentro({lat:lat,lng:lng},a.map(function(c){ return {lat:c[0],lng:c[1]}; })); }); }
+function bfpAreaHa(A){ return (A||[]).reduce(function(s,a){ return s+bioArea(a.map(function(c){ return {lat:c[0],lng:c[1]}; })); },0)/10000; }
+/* Qué tanto de la parcela cae dentro del polígono de su finca */
+function bfpVerif(p){ var f=p.x?p.x.f:p.f; if(!bfpAnillos(f).length)return null;
+ var cen=bfpDentro(f,p.C.lat,p.C.lng), esF=(p.es||[]).filter(function(e){ return bfpDentro(f,e.lat,e.lng)===false; }).length,
+  arF=(p.arb||[]).filter(function(t){ return bfpDentro(f,t.gps.lat,t.gps.lng)===false; });
+ return {cen:cen,esF:esF,arF:arF,nArb:(p.arb||[]).length,ok:cen&&!esF&&!arF.length}; }
+/* Lectura del archivo: se toma cada contorno exterior; los huecos interiores no se usan */
+function bfpTexto(file){ var n=String(file.name||'').toLowerCase();
+ if(/\.kmz$/.test(n))return file.arrayBuffer().then(leerZip).then(function(Z){ var e=Z.entradas.filter(function(x){ return /\.kml$/i.test(x.nombre); })[0];
+  if(!e)throw new Error('El KMZ no trae un archivo KML adentro'); return sacarDelZip(Z,e.nombre); }).then(function(t){ return {t:String(t||''),tipo:'kml'}; });
+ return file.text().then(function(t){ var tipo=/\.kml$/.test(n)?'kml':/\.gpx$/.test(n)?'gpx':/\.(geo)?json$/.test(n)?'json':/\.wkt$/.test(n)?'wkt':'';
+  if(!tipo){ var s=t.trim(); tipo=/^[\[{]/.test(s)?'json':/<kml/i.test(s)?'kml':/<gpx/i.test(s)?'gpx':/^(MULTI)?POLYGON/i.test(s)?'wkt':'txt'; } return {t:t,tipo:tipo}; }); }
+function bfpParse(t,tipo){ var A=[], r6=function(x){ return Math.round(x*1e6)/1e6; }, ok=function(la,lo){ return isFinite(la)&&isFinite(lo)&&Math.abs(la)<=90&&Math.abs(lo)<=180&&!(la===0&&lo===0); };
+ var anillo=function(L){ L=L.filter(function(c){ return ok(c[0],c[1]); }).map(function(c){ return [r6(c[0]),r6(c[1])]; });
+  if(L.length>1&&L[0][0]===L[L.length-1][0]&&L[0][1]===L[L.length-1][1])L.pop(); if(L.length>=3)A.push(L); };
+ if(tipo==='kml'){ var d=new DOMParser().parseFromString(t,'application/xml'), tx=function(e){ return String(e&&e.textContent||'').trim(); };
+  var lnLa=function(s){ return s.split(/\s+/).filter(Boolean).map(function(z){ var c=z.split(','); return [parseFloat(c[1]),parseFloat(c[0])]; }); };
+  Array.prototype.forEach.call(d.getElementsByTagName('Polygon'),function(pg){ var ob=pg.getElementsByTagName('outerBoundaryIs')[0]||pg, co=ob.getElementsByTagName('coordinates')[0]; if(co)anillo(lnLa(tx(co))); });
+  if(!A.length)Array.prototype.forEach.call(d.getElementsByTagName('LineString'),function(ls){ var co=ls.getElementsByTagName('coordinates')[0]; if(co)anillo(lnLa(tx(co))); }); }
+ else if(tipo==='gpx'){ var g=new DOMParser().parseFromString(t,'application/xml');
+  ['trkseg','rte'].forEach(function(tg){ Array.prototype.forEach.call(g.getElementsByTagName(tg),function(s){ anillo(Array.prototype.map.call(s.querySelectorAll('trkpt,rtept'),function(p){ return [parseFloat(p.getAttribute('lat')),parseFloat(p.getAttribute('lon'))]; })); }); });
+  if(!A.length)anillo(Array.prototype.map.call(g.getElementsByTagName('wpt'),function(p){ return [parseFloat(p.getAttribute('lat')),parseFloat(p.getAttribute('lon'))]; })); }
+ else if(tipo==='json'){ var j=JSON.parse(t), geo=function(G){ if(!G)return; if(G.type==='FeatureCollection')(G.features||[]).forEach(function(f){ geo(f.geometry); });
+   else if(G.type==='Feature')geo(G.geometry); else if(G.type==='GeometryCollection')(G.geometries||[]).forEach(geo);
+   else if(G.type==='Polygon')anillo((G.coordinates[0]||[]).map(function(c){ return [c[1],c[0]]; }));
+   else if(G.type==='MultiPolygon')G.coordinates.forEach(function(pg){ anillo((pg[0]||[]).map(function(c){ return [c[1],c[0]]; })); }); }; geo(j); }
+ else if(tipo==='wkt'){ var m=t.match(/\(\(([^()]+)\)/g)||[]; m.forEach(function(s){ anillo(s.replace(/[()]/g,'').split(',').map(function(z){ var c=z.trim().split(/\s+/); return [parseFloat(c[1]),parseFloat(c[0])]; })); }); }
+ else { /* Lista de vértices: una línea por punto, latitud y longitud en grados decimales (el orden se corrige si viene al revés) */
+  var L=t.split(/\r?\n/).map(function(l){ var n=(l.match(/-?\d+(?:[.,]\d+)?/g)||[]).map(function(x){ return parseFloat(x.replace(',','.')); }).filter(function(x){ return Math.abs(x)>=1; });
+   if(n.length<2)return null; var a=n[0], b=n[1]; return Math.abs(a)>Math.abs(b)?[b,a]:[a,b]; }).filter(Boolean); anillo(L); }
+ return A; }
+function bfpGuardar(fid,A,fuente,archivo){ var f=bfpFinca(fid); if(!f||!A.length)return false;
+ var ant=f.poligono?fmt(bfpAreaHa(f.poligono.anillos),2)+' ha':'sin polígono', ha=bfpAreaHa(A);
+ f.poligono={anillos:A,areaHa:Math.round(ha*1e4)/1e4,fuente:fuente,archivo:archivo||'',fecha:new Date().toISOString(),quien:(typeof CENTRAL!=='undefined'&&CENTRAL&&CENTRAL.nombre)||tecnico()||''};
+ marcar('fincas/'+f.id); guardarLocal(); try{ anotar('dato','Polígono de la finca · '+(f.nombre||f.codigo||f.id),ant,fmt(ha,2)+' ha en '+plural(A.length,'contorno','contornos'),fuente+(archivo?' · '+archivo:'')); }catch(e){}
+ return true; }
+/* Panel de los polígonos: qué fincas se ven y, por finca, su estado y la comprobación de sus parcelas */
+function bfpFincasMapa(){ var M={}, orden=[]; (BLM.P||bioLDatos().filter(function(p){ return !p.lejos; })).forEach(function(p){ var f=p.x.f; if(!M[f.id]){ M[f.id]={f:f,P:[]}; orden.push(f.id); } M[f.id].P.push(p); });
+ return orden.map(function(k){ return M[k]; }).sort(function(a,b){ return String(a.f.nombre||'').localeCompare(String(b.f.nombre||''),'es'); }); }
+function bfpVisible(fid){ var s=BLM.finSel==null?'':BLM.finSel; return s===''||s===fid; }
+function bfpPanelHTML(){ var F=bfpFincasMapa(), ed=puedeEditar(), con=F.filter(function(g){ return bfpAnillos(g.f).length; }).length;
+ var h='<div class="blm-fc"><div><small>POLÍGONOS DE LAS FINCAS</small><h4>'+con+' de '+F.length+' fincas con polígono</h4></div><button type="button" class="mini" data-blm="fin-cerrar">Cerrar</button></div>';
+ h+='<label class="bfp-sel">Mostrar en el mapa<select id="bfp-ver"><option value=""'+(!BLM.finSel?' selected':'')+'>Todas las fincas</option><option value="-"'+(BLM.finSel==='-'?' selected':'')+'>Ninguna</option>'+
+  F.map(function(g){ return '<option value="'+esc(g.f.id)+'"'+(BLM.finSel===g.f.id?' selected':'')+'>'+esc(bioFincaPartes(g.f).productor||g.f.nombre||g.f.id)+(bfpAnillos(g.f).length?'':' (sin polígono)')+'</option>'; }).join('')+'</select></label>';
+ if(BLM.dib)h+='<p class="bfp-dib">Dibujando el polígono de <b>'+esc(bioFincaPartes(bfpFinca(BLM.dib.fid)||{}).productor||'la finca')+'</b>: toque el mapa en cada vértice, siguiendo el lindero. '+BLM.dib.pts.length+' puntos.</p>'+
+  '<div class="blm-fa"><button type="button" class="mini" data-blm="dib-deshacer"'+(BLM.dib.pts.length?'':' disabled')+'>Quitar el último punto</button><button type="button" class="primario mini" data-blm="dib-fin"'+(BLM.dib.pts.length>=3?'':' disabled')+'>Terminar y guardar</button><button type="button" class="mini" data-blm="dib-cancelar">Cancelar</button></div>';
+ F.filter(function(g){ return !BLM.finSel||BLM.finSel==='-'||BLM.finSel===g.f.id; }).forEach(function(g){ var A=bfpAnillos(g.f), o=bfpFinca(g.f.id)||g.f, Po=o.poligono, FP=bioFincaPartes(g.f);
+  var V=g.P.map(function(p){ return {p:p,v:bfpVerif(p)}; }), mal=V.filter(function(z){ return z.v&&!z.v.ok; });
+  h+='<div class="bfp-f'+(A.length?(mal.length?' mal':' bien'):'')+'"><div class="bfp-t"><b>'+esc(FP.productor||g.f.nombre||g.f.id)+'</b><span>'+esc([FP.aldea,FP.municipio].filter(Boolean).join(', '))+'</span></div>';
+  if(A.length){ h+='<p>'+fmt(bfpAreaHa(A),2)+' ha'+(A.length>1?' en '+A.length+' contornos':'')+' · '+esc(Po.fuente||'')+(Po.archivo?' ('+esc(Po.archivo)+')':'')+(Po.fecha?' · '+esc(String(Po.fecha).slice(0,10).split('-').reverse().join('/')):'')+'</p>';
+   h+='<ul>'+V.map(function(z){ var v=z.v, p=z.p; return '<li class="'+(v.ok?'ok':'no')+'"><a href="#" data-blm="fin-par" data-c="'+esc(p.cod)+'">'+esc(p.cod)+'</a> '+(v.ok?'dentro: centro'+(p.es.length?', esquinas':'')+' y '+plural(v.nArb,'árbol','árboles'):
+     [v.cen===false?'el centro queda fuera':'', v.esF?plural(v.esF,'esquina','esquinas')+' fuera':'', v.arF.length?v.arF.length+' de '+v.nArb+' árboles fuera ('+v.arF.slice(0,6).map(function(t){ return esc(t.placa||'?'); }).join(', ')+(v.arF.length>6?'…':'')+')':''].filter(Boolean).join(' · '))+'</li>'; }).join('')+'</ul>'; }
+  else h+='<p class="bfp-sin">Sin polígono: no se puede comprobar que '+plural(g.P.length,'parcela','parcelas')+' estén dentro de la finca.</p>';
+  if(ed)h+='<div class="blm-fa"><label class="mini bfp-arch">'+(A.length?'Reemplazar con archivo':'Cargar archivo')+'<input type="file" hidden accept=".kml,.kmz,.geojson,.json,.gpx,.wkt,.csv,.txt" data-bfp="arch" data-f="'+esc(g.f.id)+'"></label>'+
+   '<button type="button" class="mini" data-blm="dib" data-f="'+esc(g.f.id)+'">Dibujar en el mapa</button>'+
+   (A.length?'<button type="button" class="mini" data-blm="fin-ver" data-f="'+esc(g.f.id)+'">Ver la finca</button><button type="button" class="mini" data-blm="fin-quitar" data-f="'+esc(g.f.id)+'">Quitar</button>':'')+'</div>';
+  else if(A.length)h+='<div class="blm-fa"><button type="button" class="mini" data-blm="fin-ver" data-f="'+esc(g.f.id)+'">Ver la finca</button></div>';
+  h+='</div>'; });
+ h+='<p class="pista">Archivos admitidos: KML o KMZ (Google Earth, Smart Map de Origen), GeoJSON, GPX, WKT o una lista de coordenadas con latitud y longitud por línea. Si el archivo trae varios lotes, la finca es la suma de todos.</p>';
+ return h; }
+function bfpPanel(abrir){ if(abrir!=null)BLM.finPanel=!!abrir; var e=$('blm-fin'); if(!e)return; e.hidden=!BLM.finPanel; e.innerHTML=BLM.finPanel?bfpPanelHTML():''; }
+/* Capa de polígonos en el mapa interactivo */
+function bfpCapa(L){ if(!BLM.gFin)return; BLM.gFin.clearLayers();
+ bfpFincasMapa().forEach(function(g){ if(!bfpVisible(g.f.id)||BLM.finSel==='-')return; var A=bfpAnillos(g.f); if(!A.length)return; var FP=bioFincaPartes(g.f);
+  A.forEach(function(a){ L.polygon(a,{color:'#ffd54a',weight:3,fillColor:'#ffd54a',fillOpacity:.07,interactive:!BLM.dib}).addTo(BLM.gFin)
+   .bindTooltip('Finca '+esc(FP.productor||g.f.nombre||'')+' · '+fmt(bfpAreaHa(A),2)+' ha',{sticky:true}); }); });
+ if(BLM.dib&&BLM.dib.pts.length){ L.polyline(BLM.dib.pts.concat(BLM.dib.pts.length>=3?[BLM.dib.pts[0]]:[]),{color:'#ffd54a',weight:3,dashArray:'6 5'}).addTo(BLM.gFin);
+  BLM.dib.pts.forEach(function(c,i){ L.circleMarker(c,{radius:5,color:'#000',weight:1.5,fillColor:'#ffd54a',fillOpacity:1,interactive:false}).addTo(BLM.gFin).bindTooltip(String(i+1),{permanent:true,direction:'right',className:'blm-et'}); }); } }
+function bfpVerFinca(fid){ var A=bfpAnillos(bfpFinca(fid)); if(!A.length||!BLM.m)return; var pts=[]; A.forEach(function(a){ pts=pts.concat(a); }); BLM.m.fitBounds(pts,{padding:[30,30],maxZoom:19}); }
+function bfpRepintar(){ if(window.L&&BLM.m){ bioLCapas(window.L); } bfpPanel(); if(BLM.ficha)bioLFicha(BLM.ficha,false); }
+function bfpArchivo(inp){ var file=inp.files&&inp.files[0], fid=inp.getAttribute('data-f'); if(!file)return; inp.value='';
+ if(file.size>15e6){ msg('El archivo pesa más de 15 MB'); return; }
+ bfpTexto(file).then(function(r){ var A=bfpParse(r.t,r.tipo); if(!A.length)throw new Error('No se encontró ningún polígono en '+file.name);
+  var g=bfpFincasMapa().filter(function(z){ return z.f.id===fid; })[0], P=g?g.P:[], dentro=P.filter(function(p){ return A.some(function(a){ return bioDentro({lat:p.C.lat,lng:p.C.lng},a.map(function(c){ return {lat:c[0],lng:c[1]}; })); }); }).length;
+  var cen=A[0].reduce(function(s,c){ return [s[0]+c[0]/A[0].length,s[1]+c[1]/A[0].length]; },[0,0]), dmin=P.length?Math.min.apply(null,P.map(function(p){ return bioDistM(cen[0],cen[1],p.C.lat,p.C.lng); })):0;
+  var texto=['El archivo trae '+plural(A.length,'contorno','contornos')+' con '+fmt(bfpAreaHa(A),2)+' ha.',P.length?(dentro+' de '+P.length+' parcelas de esta finca tienen el centro dentro del polígono.'+(dentro?'':' El contorno queda a '+(dmin<1000?fmt(dmin,0)+' m':fmt(dmin/1000,1)+' km')+' de las parcelas: revise que sea el archivo de esta finca.')):''].filter(Boolean);
+  var o=bfpFinca(fid); if(o&&o.poligono)texto.push('Reemplaza el polígono actual de '+fmt(bfpAreaHa(o.poligono.anillos),2)+' ha.');
+  return pedir({titulo:'Guardar el polígono de la finca',texto:texto,ok:'Guardar el polígono',peligro:P.length>0&&!dentro}).then(function(si){ if(!si)return;
+   bfpGuardar(fid,A,'archivo '+r.tipo.toUpperCase(),file.name); BLM.finSel=fid; bfpRepintar(); bfpVerFinca(fid); msg('Polígono guardado: '+fmt(bfpAreaHa(A),2)+' ha'); }); })
+ .catch(function(e){ msg(e&&e.message?e.message:'No se pudo leer el archivo'); }); }
+document.addEventListener('change',function(ev){ var t=ev.target; if(!t)return;
+ if(t.getAttribute&&t.getAttribute('data-bfp')==='arch')bfpArchivo(t);
+ else if(t.id==='bfp-ver'){ BLM.finSel=t.value===''?'':t.value; if(window.L&&BLM.m)bfpCapa(window.L); bfpPanel(); if(BLM.finSel&&BLM.finSel!=='-')bfpVerFinca(BLM.finSel); } });
+document.addEventListener('click',function(ev){ var b=ev.target&&ev.target.closest&&ev.target.closest('[data-blm]'); if(!b)return; var a=b.getAttribute('data-blm'), fid=b.getAttribute('data-f');
+ if(a==='fin'){ bfpPanel(!BLM.finPanel); if(BLM.finPanel)bioLFicha(''); }
+ else if(a==='fin-cerrar'){ if(BLM.dib){ BLM.dib=null; if(window.L)bfpCapa(window.L); } bfpPanel(false); }
+ else if(a==='fin-ver')bfpVerFinca(fid);
+ else if(a==='fin-par'){ ev.preventDefault(); var c=b.getAttribute('data-c'); if(BLM.ir)BLM.ir(c); }
+ else if(a==='fin-quitar'){ var f=bfpFinca(fid); if(!f||!f.poligono)return;
+  pedir({titulo:'Quitar el polígono de la finca',texto:['Se quita el polígono de '+fmt(bfpAreaHa(f.poligono.anillos),2)+' ha. Las parcelas quedan sin comprobación hasta que se cargue otro.'],ok:'Quitar',peligro:true,motivo:'Motivo'}).then(function(mot){ if(!mot)return;
+   var ant=fmt(bfpAreaHa(f.poligono.anillos),2)+' ha'; delete f.poligono; marcar('fincas/'+f.id); guardarLocal(); try{ anotar('dato','Polígono de la finca quitado · '+(f.nombre||f.id),ant,'sin polígono',mot); }catch(e){} bfpRepintar(); msg('Polígono quitado'); }); }
+ else if(a==='dib'){ if(!puedeEditar())return; BLM.dib={fid:fid,pts:[]}; BLM.finSel=fid; if(BLM.m){ BLM.m.getContainer().classList.add('bfp-dibujando'); var A=bfpAnillos(bfpFinca(fid)); if(A.length)bfpVerFinca(fid); else { var g=bfpFincasMapa().filter(function(z){ return z.f.id===fid; })[0]; if(g&&g.P[0])BLM.ir(g.P[0].cod); } BLM.m.setZoom(Math.min(BLM.m.getZoom(),17)); } if(window.L)bfpCapa(window.L); bfpPanel(); msg('Toque el mapa en cada vértice del lindero'); }
+ else if(a==='dib-deshacer'&&BLM.dib){ BLM.dib.pts.pop(); if(window.L)bfpCapa(window.L); bfpPanel(); }
+ else if(a==='dib-cancelar'){ BLM.dib=null; if(BLM.m)BLM.m.getContainer().classList.remove('bfp-dibujando'); if(window.L)bfpCapa(window.L); bfpPanel(); }
+ else if(a==='dib-fin'&&BLM.dib&&BLM.dib.pts.length>=3){ var d=BLM.dib, r6=function(x){ return Math.round(x*1e6)/1e6; }; BLM.dib=null; if(BLM.m)BLM.m.getContainer().classList.remove('bfp-dibujando');
+  bfpGuardar(d.fid,[d.pts.map(function(c){ return [r6(c[0]),r6(c[1])]; })],'dibujado sobre la imagen satelital'); bfpRepintar(); msg('Polígono guardado'); }
+});
 function bioLYo(){ var m=BLM.m; if(!m||!window.L)return; var L=window.L;
  if(BLM.yoId!=null){ try{ navigator.geolocation.clearWatch(BLM.yoId); }catch(e){} BLM.yoId=null; if(BLM.yo){ try{ BLM.yo.remove(); }catch(e){} } BLM.yo=null; return; }
  if(!('geolocation' in navigator)){ msg('Este equipo no tiene GPS'); return; }
@@ -37480,6 +37598,11 @@ function bioLevAlertas(){
   if(v.cierre&&nf<3)ad('r','Fotos '+nf+' de 3: la evidencia está incompleta');
   if(v.lat&&v.altDem==null&&v.altGps==null)ad('a','Sin altitud: no se puede asignar el piso');
   if(!U.F.productor)ad('a','Sin nombre de productor');
+  var fP=(S.fincas||[]).filter(function(z){ return z.id===q.fincaId; })[0];
+  if(fP&&bfpAnillos(fP).length){ if(v.lat&&bfpDentro(fP,v.lat,v.lng)===false)ad('r','El centro de la parcela queda fuera del polígono de la finca');
+   var esF=bioEsquinasDe(q).filter(function(e){ return bfpDentro(fP,e.lat,e.lng)===false; }).length; if(esF)ad('r',plural(esF,'esquina','esquinas')+' fuera del polígono de la finca');
+   var arF=(q.individuos||[]).filter(function(t){ return !t.pendiente&&t.gps&&t.gps.lat&&bfpDentro(fP,t.gps.lat,t.gps.lng)===false; }); if(arF.length)ad('r',plural(arF.length,'árbol','árboles')+' fuera del polígono de la finca: '+arF.slice(0,8).map(function(t){ return esc(t.placa||'?'); }).join(', ')+(arF.length>8?'…':'')); }
+  else if(fP&&v.lat)ad('a','La finca no tiene polígono cargado: no se puede comprobar que la parcela esté dentro');
   var sinEsp=0, hEst=0, pl={};
   P.A.forEach(function(a){ var t=a.t, c=a.c; if(!t.especie)sinEsp++; if(c.hEst)hEst++;
    if(c.D>120)ad('a','Árbol '+esc(t.placa||'?')+': DAP de '+fmt(c.D,1)+' cm, confirmar la medida');
