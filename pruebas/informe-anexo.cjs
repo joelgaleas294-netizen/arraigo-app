@@ -66,7 +66,7 @@ const tesela=fs.existsSync('/tmp/claude-0/-home-claude/50bc9491-bd0b-522c-bcdd-3
 
  await p.setViewportSize({width:1366,height:900}); await p.waitForTimeout(300); await p.evaluate(()=>{ const d=document.querySelector('.bio-calc'); d.scrollIntoView({block:'start'}); window.scrollBy(0,-80); }); await p.waitForTimeout(200); await p.screenshot({path:SAL+'/m26-calc-pc.png'}); await p.evaluate(()=>{ const d=document.querySelector('.bio-fxpc .bio-fxd'); d.open=true; document.querySelector('.bio-fxpc').scrollIntoView({block:'start'}); window.scrollBy(0,-120); }); await p.waitForTimeout(150); await p.screenshot({path:SAL+'/m26-fx-pc.png'}); await p.setViewportSize({width:390,height:844}); await p.waitForTimeout(200);
  const T=await p.evaluate(()=>{ const q=(window.__nucleo.estado().parcelas||[]).find(x=>x.bioLev); return window.__nucleo.bioParcelaCalc(q).T; });
- const xls=await p.evaluate(async()=>{ const b=await window.__nucleo.bioExcel(); return b?Array.from(b):null; }).catch(e=>'ERR '+e.message);
+ const xls=await p.evaluate(async()=>{ const pr=window.__nucleo.bioExcel(); await new Promise(r=>setTimeout(r,250)); document.querySelector('#dialogo [data-dlg="si"]').click(); const b=await pr; return b&&b[0]?Array.from(b[0]):null; }).catch(e=>'ERR '+e.message);
  if(Array.isArray(xls))fs.writeFileSync(SAL+'/m26-biomasa.xlsx',Buffer.from(xls));
  console.log('T',JSON.stringify(T)); console.log('calc',calc.slice(0,500)); console.log('xls',Array.isArray(xls)?xls.length:xls);
 

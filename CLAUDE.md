@@ -335,3 +335,12 @@ como borrador y no declara conformidad.
   de cálculo: por ecuación, nombre, publicación y nivel, expresión y coeficientes, rango de DAP válido y observado, árboles,
   parcelas y biomasa aportada (`bioEcuUso(Q)`, el mismo cálculo del apartado H de Resultados y del Excel). El contenido 9 de
   la tabla 6.13 b) remite a él. Prueba: `pruebas/ecuaciones-usadas.cjs`.
+
+## Excel de las parcelas con selección (16/12/2026, pedido de Joel Galeas)
+- «Descargar Excel de biomasa» abre un diálogo (`bioExcel(soloId)`, `bioExcelOpcHTML`, `pedir` con `html` y `leer`): un solo
+  libro con las parcelas elegidas o un libro por parcela, lista de parcelas (Todas, Ninguna) y contenido (`BXL_INC`: portada,
+  resumen, productor y ubicación, hoja árbol por árbol, fórmulas, ecuaciones, parámetros, estadística). La elección se recuerda
+  (localStorage `arraigo-bioexcel-inc`). Cada fila de la tabla de Parcelas tiene «Excel» para esa parcela sola.
+- `bioExcelLibro(P,inc,PRX,codPar)` arma el libro; las columnas del Resumen se calculan (`RC`, `RL`), así que las fórmulas
+  siguen bien sin las de ubicación. Con hojas por parcela va siempre Parámetros; sin ellas, el Resumen lleva valores.
+  `bioExcelGenerar(op)` descarga sin diálogo (pruebas). Prueba: `pruebas/medicion2026.cjs` (SELX).
