@@ -219,6 +219,13 @@ como borrador y no declara conformidad.
 - Sistema de gestión propio por estudio: los POE y manuales no se heredan de otro estudio (`SG_DOCS.aplica`); los
   documentos propios de la carpeta 10 quedan marcados con el estudio en que se cargan (`arcNuevo().estudio`,
   `arcDelEstudio`); los anteriores, sin marca, son de la huella y del inventario.
+- Declaración imprimible propia (17/12/2026, pedido de Joel Galeas): en el paso 12, tarjeta «Documento de la declaración»
+  (`neuDecHTML`). Documento en hoja membretada (`neuDecDocHTML`, datos de `neuDecDatos`): declaración, organización, objeto y
+  período, huella, reducciones, créditos válidos retirados con serie, remociones aparte, verificación, compromiso y metas,
+  informe de respaldo, alcance y limitaciones (ISO 14021) y firma de la alta dirección. Sin los ocho requisitos sale como
+  «Proyecto de declaración» con la marca «BORRADOR, NO DECLARABLE» y la lista de lo pendiente. Con ellos se emite
+  (`neuDecEmitir`, código DEC-NEU-<estudio>-<año>, versión, bitácora); los datos quedan congelados en `S.neu.decEmit` y
+  una emisión nueva reemplaza a la anterior. Prueba: `pruebas/declaracion-neutralidad.cjs`.
 - Prueba: `pruebas/neutralidad-14068.cjs`.
 
 ## Año base 2025 y remedición (biomasa, 15/12/2026, pedido de Joel Galeas)
