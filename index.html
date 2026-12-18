@@ -2425,6 +2425,7 @@ html.blm-abierto,html.blm-abierto body{overflow:hidden}
 .blm-ficha{position:absolute;left:8px;right:8px;bottom:8px;z-index:1000;max-height:62%;overflow:auto;background:var(--surface,#fff);color:var(--ink,#14211B);border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.35);padding:12px 14px;-webkit-overflow-scrolling:touch}
 .blm-ficha[hidden]{display:none}
 @media (min-width:900px){.blm-ficha.blm-fin{right:auto;left:10px;width:380px}}
+.asig-excl{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:4px 16px;margin:6px 0 10px}.asig-excl .neu-chk span{text-transform:none;letter-spacing:normal}.asig-nom{width:100%;min-width:220px;resize:vertical}
 .bfp-sel{display:grid;gap:4px;font-size:13px;margin:6px 0 8px}.bfp-sel select{width:100%}
 .bfp-f{border-top:1px solid var(--line,#e3e6e1);padding:8px 0 6px;font-size:13px}.bfp-f p{margin:4px 0}.bfp-t{display:flex;flex-direction:column}.bfp-t span{color:var(--ink-2,#4C5B53);font-size:12px}
 .bfp-f.bien .bfp-t b:after{content:' · todo dentro';color:#1b7837;font-weight:600}.bfp-f.mal .bfp-t b:after{content:' · hay puntos fuera';color:#c62828;font-weight:600}
@@ -8652,17 +8653,91 @@ function emisionesEnLimite(nom,omitir){
  else fuera+=poda+cult;
  return {total:total,fuera:fuera,det:det,omitido:omitido,partes:Object.keys(partes).map(function(k){return partes[k];}),limite:String(nom||'').trim()||LIMITES_PROD[3][0],regla:G};
 }
+/* Texto de la asignación para informes y narrativas (ISO 14067, 6.4.6 y 7.3 h) */
+function asigTexto(HP){ var A=HP&&HP.A; if(!A)return 'Regla de asignación: '+((S.prod||{}).asignacion||'por masa')+'.';
+ var cop=A.cop.filter(function(c){ return c.t>0||c.kg>0; });
+ return 'La asignación siguió el orden de ISO 14067, 6.4.6. Primero se separaron los procesos que solo sirven al café exportable después de la clasificación (empaque de exportación, flete al puerto y flete internacional), con '+fmt(A.Eex,2)+' t CO₂e que van completas al producto. '+
+  (A.sinA?'Las '+fmt(A.Eco,2)+' t CO₂e de los procesos comunes se asignaron por completo al café exportable, sin reparto a coproductos.':
+  'Las '+fmt(A.Eco,2)+' t CO₂e de los procesos comunes, hasta la trilla y la clasificación, se repartieron '+(A.metodo==='Económica'&&A.fE!=null?'por valor económico':'por masa')+' entre el café exportable ('+fmt(A.kgP,0)+' kg)'+(cop.length?' y '+cop.map(function(c){ return c.nom.charAt(0).toLowerCase()+c.nom.slice(1)+' ('+fmt(c.kg,0)+' kg, '+fmt(c.t,2)+' t CO₂e)'; }).join(', '):' sin coproductos declarados')+', con un factor de '+fmt(A.f*100,1)+' %.')+
+  ' Al café exportable le corresponden '+fmt(A.emisAsig,2)+' t CO₂e, el '+fmt(A.pct,1)+' % de las emisiones del sistema; la suma de lo asignado a todos los productos es igual al total. Los residuos y lo que se reaprovecha dentro del sistema no reciben carga. '+
+  'Con la regla por masa el resultado sería '+fmt(A.sens.masa,3)+' kg CO₂e por kg'+(A.sens.econ!=null?', con la económica '+fmt(A.sens.econ,3):'')+' y sin asignación '+fmt(A.sens.sin,3)+'.'; }
+/* Asignación entre el café exportable y los coproductos de la reclasificación (17/12/2026, pedido de Joel Galeas;
+   ISO 14067:2018, 6.4.6). Antes el porcentaje al producto principal se escribía a mano y venía en 100 %, de modo que
+   todas las emisiones del sistema caían sobre el café exportable. Ahora se sigue el orden de la norma:
+   1) evitar la asignación separando los procesos: lo que solo sirve al café exportable, después de la clasificación
+      (empaque de exportación, flete al puerto y flete internacional), va completo al producto (`asigExcl`);
+   2) los procesos comunes hasta la trilla y la clasificación se reparten entre el café exportable y los coproductos
+      que salen con valor (café de segunda, reclasificado o vendido en el país) por su masa, o por su valor económico
+      si así se declara y justifica; los residuos y lo que se reaprovecha dentro del sistema no reciben carga.
+   La suma de lo asignado a todos los productos es igual al total del sistema (6.4.6.1), y la vista muestra la
+   sensibilidad del resultado a las tres reglas. `HP.asig` queda como el porcentaje efectivo del total. */
+var ASIG_EXCL_DEF={tm_maritimo:1,mar_teu_na:1,mar_teu_eu:1,mar_teu_as:1,tm_aereo:1,frio_transito:1,big_bag:1,bolsa_hermetica:1,empaque_exp:1,flete_puerto:1,km_puerto:1,yute:1};
+var ASIG_TRATO=[['co','Coproducto: recibe carga'],['res','Residuo: sin carga'],['int','Se reaprovecha: sin carga']];
+function asigCoFilas(){ var P=S.prod=S.prod||{};
+ if(!Array.isArray(P.asigCo)){ var kn=numDe(P.ventaNacionalKg);
+  P.asigCo=[{id:'segunda',nom:'Café de segunda y reclasificado (inferiores) vendido en el país',kg:isFinite(kn)&&kn>0?String(kn):'',precio:'',trato:'co'},
+   {id:'cascarilla',nom:'Cascarilla de la trilla',kg:'',precio:'',trato:'int'},{id:'pulpa',nom:'Pulpa y mucílago del beneficio húmedo',kg:'',precio:'',trato:'int'}]; }
+ return P.asigCo; }
+function asigExcl(id){ var P=S.prod||{}, o=P.asigExcl||{}; return o[id]!=null?!!o[id]:!!ASIG_EXCL_DEF[id]; }
+function asigDatos(LIM,prod,kgU){ var P=S.prod||{}, M=P.asignacion||'Por masa', kgP=(prod||0)*(kgU||0), pP=numDe(P.asigPrecio);
+ var Eex=0, Eco=0; (LIM.partes||[]).forEach(function(x){ if(asigExcl(x.id))Eex+=x.t; else Eco+=x.t; });
+ /* el cultivo, la poda y lo que no tiene partes (por compatibilidad) quedan como comunes */
+ var resto=LIM.total-Eex-Eco; if(Math.abs(resto)>1e-9)Eco+=resto;
+ var C=asigCoFilas().map(function(c){ return {id:c.id,nom:c.nom,kg:numDe(c.kg),precio:numDe(c.precio),trato:c.trato||'co'}; }), CO=C.filter(function(c){ return c.trato==='co'&&c.kg>0; });
+ var mT=kgP+CO.reduce(function(s,c){ return s+c.kg; },0), fM=mT>0?kgP/mT:1;
+ var econOk=isFinite(pP)&&pP>0&&CO.every(function(c){ return isFinite(c.precio)&&c.precio>=0; }), vT=econOk?kgP*pP+CO.reduce(function(s,c){ return s+c.kg*c.precio; },0):0, fE=econOk&&vT>0?kgP*pP/vT:null;
+ var sinA=M==='Sin asignación, todo al producto principal', f=sinA?1:(M==='Económica'?(fE!=null?fE:fM):fM);
+ var emisAsig=Eex+Eco*f, cop=CO.map(function(c){ var w=M==='Económica'&&fE!=null?(c.kg*c.precio/vT):(c.kg/(mT||1)); return {nom:c.nom,kg:c.kg,t:sinA?0:Eco*w}; });
+ var falta=[]; if(!kgP)falta.push('la producción de café exportable');
+ if(!CO.length&&!sinA)falta.push('los kilos de café de segunda, reclasificado o vendido en el país que salieron de la misma trilla (si no hubo, anótelo en la justificación)');
+ if(M==='Económica'&&fE==null)falta.push('los precios del café exportable y de cada coproducto; mientras falten se usa la masa');
+ var porKg=function(ff){ return kgP>0?(Eex+Eco*ff)*1000/kgP:0; };
+ return {metodo:M,kgP:kgP,pP:pP,Eex:Eex,Eco:Eco,total:LIM.total,fM:fM,fE:fE,f:f,emisAsig:emisAsig,pct:LIM.total>0?emisAsig/LIM.total*100:100,cop:cop,C:C,
+  econOk:econOk,sinA:sinA,falta:falta,sens:{masa:porKg(fM),econ:fE!=null?porKg(fE):null,sin:porKg(1)},suma:emisAsig+cop.reduce(function(s,c){ return s+c.t; },0)}; }
+/* Factor por renglón: 1 para lo exclusivo del exportable, f para lo común (para las tablas por etapa y por proceso) */
+function asigFactorLinea(id,A){ return asigExcl(id)?1:A.f; }
+function asigCardHTML(){ var P=S.prod||{}, HP=huellaProducto(), A=HP.A, LIM=emisionesEnLimite(P.limites), ed=puedeEditar()?'':' disabled';
+ var C=asigCoFilas(), f2=function(x,d){ return x==null||!isFinite(x)?'—':fmt(x,d); };
+ var h='<p class="pista">ISO 14067, 6.4.6: primero se separan los procesos que solo sirven al café exportable; los procesos comunes hasta la trilla y la clasificación se reparten entre el café exportable y los coproductos que salen con valor, por masa o, si se justifica, por valor económico. Los residuos y lo que se reaprovecha dentro del sistema no reciben carga.</p>';
+ h+='<div class="campos">'+campoSel('Regla de asignación de los procesos comunes','prod.asignacion',['Por masa','Económica','Sin asignación, todo al producto principal'],P.asignacion||'Por masa')+
+  campo('Precio del café exportable, por kg (para la regla económica)','prod.asigPrecio','number',P.asigPrecio==null?'':P.asigPrecio)+'</div>';
+ h+='<h4>Productos que salen del sistema</h4><div class="cx-tabla"><table class="tabla"><thead><tr><th>Producto</th><th class="n">kg en el período</th><th class="n">Precio por kg</th><th>Tratamiento</th><th></th></tr></thead><tbody>'+
+  '<tr><td><b>Café oro exportable</b> (producto estudiado)</td><td class="n">'+fmt(A.kgP,0)+'</td><td class="n">'+f2(A.pP,2)+'</td><td>Producto principal</td><td></td></tr>'+
+  C.map(function(c,i){ return '<tr><td><textarea rows="2" class="asig-nom" data-asigco="nom" data-i="'+i+'"'+ed+'>'+esc(c.nom||'')+'</textarea></td><td class="n"><input type="number" data-asigco="kg" data-i="'+i+'" value="'+esc(c.kg||'')+'"'+ed+' style="width:7.5em"></td>'+
+   '<td class="n"><input type="number" step="any" data-asigco="precio" data-i="'+i+'" value="'+esc(c.precio||'')+'"'+ed+' style="width:6em"></td><td><select data-asigco="trato" data-i="'+i+'"'+ed+' style="min-width:14em">'+ASIG_TRATO.map(function(t){ return '<option value="'+t[0]+'"'+((c.trato||'co')===t[0]?' selected':'')+'>'+esc(t[1])+'</option>'; }).join('')+'</select></td>'+
+   '<td>'+(ed?'':'<button type="button" class="mini" data-asigacc="quitar" data-i="'+i+'">Quitar</button>')+'</td></tr>'; }).join('')+'</tbody></table></div>'+
+  (ed?'':'<div class="acciones"><button type="button" class="mini" data-asigacc="agregar">Agregar producto</button></div>');
+ var L=(LIM.partes||[]).filter(function(x){ return x.t>0; }).sort(function(a,b){ return b.t-a.t; });
+ h+='<h4>Procesos que solo sirven al café exportable</h4><p class="pista">Lo marcado va completo al café exportable; lo demás es común y se reparte. Vienen marcados el empaque de exportación, el flete al puerto y el flete internacional; cambie lo que en su planta sea distinto.</p>'+
+  '<div class="asig-excl">'+L.map(function(x){ return '<label class="neu-chk"><input type="checkbox" data-asigex="'+esc(x.id)+'"'+(asigExcl(x.id)?' checked':'')+ed+'><span>'+esc(x.et)+' · '+fmt(x.t,2)+' t</span></label>'; }).join('')+'</div>';
+ var fil=[['Emisiones del sistema dentro del límite',fmt(A.total,2)+' t CO₂e'],['Exclusivas del café exportable (van completas)',fmt(A.Eex,2)+' t CO₂e'],['Comunes hasta la clasificación (se reparten)',fmt(A.Eco,2)+' t CO₂e'],
+  ['Factor por masa',fmt(A.fM*100,1)+' %'],['Factor económico',A.fE!=null?fmt(A.fE*100,1)+' %':'sin precios'],['Factor aplicado a lo común ('+esc(A.metodo.toLowerCase())+')',fmt(A.f*100,1)+' %'],
+  ['Asignado al café exportable','<b>'+fmt(A.emisAsig,2)+' t CO₂e ('+fmt(A.pct,1)+' % del total)</b>']].concat(A.cop.map(function(c){ return ['Asignado a '+esc(c.nom),fmt(c.t,2)+' t CO₂e']; }))
+  .concat([['Comprobación: suma de lo asignado',fmt(A.suma,2)+' t CO₂e '+(Math.abs(A.suma-A.total)<0.005?'(igual al total del sistema)':'<b>(no cuadra con el total)</b>')]]);
+ h+='<h4>Resultado de la asignación</h4><table class="tabla"><tbody>'+fil.map(function(r){ return '<tr><th>'+r[0]+'</th><td class="n">'+r[1]+'</td></tr>'; }).join('')+'</tbody></table>';
+ h+='<h4>Sensibilidad a la regla</h4><table class="tabla"><thead><tr><th>Regla</th><th class="n">kg CO₂e por kg de café exportable</th></tr></thead><tbody>'+
+  [['Por masa',A.sens.masa],['Económica',A.sens.econ],['Sin asignación (todo al exportable)',A.sens.sin]].map(function(r){ return '<tr><td>'+r[0]+(A.metodo.indexOf(r[0].split(' ')[0])===0?' (aplicada)':'')+'</td><td class="n">'+(r[1]==null?'sin precios':fmt(r[1],3))+'</td></tr>'; }).join('')+'</tbody></table>';
+ if(A.falta.length)h+='<p class="aviso">Falta declarar '+A.falta.map(esc).join('; ')+'.</p>';
+ if(A.sinA)h+='<p class="aviso">Sin asignación, todas las emisiones comunes van al café exportable aunque salgan coproductos con valor de la misma trilla. ISO 14067, 6.4.6, pide repartirlas; use esta opción solo si no hubo coproductos y déjelo justificado.</p>';
+ return h; }
+document.addEventListener('change',function(ev){ var t=ev.target; if(!t||!t.getAttribute)return; var k=t.getAttribute('data-asigco'), x=t.getAttribute('data-asigex');
+ if(k){ var C=asigCoFilas(), i=+t.getAttribute('data-i'); if(!C[i])return; var ant=C[i][k]; C[i][k]=t.value; marcar('gestion/declaraciones'); guardarLocal(); tocaEstado();
+  try{ anotar('dato','Asignación · '+(C[i].nom||'coproducto')+' · '+k,String(ant||''),String(t.value||''),'ISO 14067, 6.4.6'); }catch(e){} pintar(); }
+ else if(x!=null){ var P=S.prod=S.prod||{}; P.asigExcl=P.asigExcl||{}; P.asigExcl[x]=t.checked; marcar('gestion/declaraciones'); guardarLocal(); tocaEstado();
+  try{ anotar('dato','Asignación · proceso exclusivo del café exportable',x,t.checked?'exclusivo':'común','ISO 14067, 6.4.6'); }catch(e){} pintar(); } });
+document.addEventListener('click',function(ev){ var b=ev.target.closest&&ev.target.closest('[data-asigacc]'); if(!b||!puedeEditar())return; var C=asigCoFilas(), a=b.getAttribute('data-asigacc');
+ if(a==='agregar')C.push({id:'co'+Date.now(),nom:'',kg:'',precio:'',trato:'co'}); else if(a==='quitar')C.splice(+b.getAttribute('data-i'),1);
+ marcar('gestion/declaraciones'); guardarLocal(); tocaEstado(); pintar(); });
 function huellaProducto(){
  var R=resumenGlobal(), P=S.prod||{};
  var prod=nv(P.produccion)||produccionTotal();
  var kgU=nv(P.kg)||45.36;
- var asig=(P.asignacion==='Sin asignación, todo al producto principal')?100:(isFinite(numOpc(P.pct))?numOpc(P.pct):100);
  var LIM=emisionesEnLimite(P.limites);
  var emisLim=LIM.total;
- var emisAsig=emisLim*asig/100;
+ var A=asigDatos(LIM,prod,kgU), asig=A.pct, emisAsig=A.emisAsig;
  var porU=prod>0?(emisAsig*1000/prod):0;
  var porKg=(prod>0&&kgU>0)?(porU/kgU):0;
- return {prod:prod,kgU:kgU,asig:asig,emis:emisLim,emisOrg:R.emisiones,emisAsig:emisAsig,
+ return {prod:prod,kgU:kgU,asig:asig,A:A,emis:emisLim,emisOrg:R.emisiones,emisAsig:emisAsig,
   porU:porU,porKg:porKg,limite:LIM.limite,fueraLimite:LIM.fuera,detLimite:LIM.det,
   remo:R.remociones,unidad:P.unidad||'quintal de café oro'};
 }
@@ -8813,7 +8888,7 @@ function revisionPresentaciones(C){
  r('6.3.5','Factores de empaque con fuente citable',supuestos.length?'aviso':'ok',supuestos.length?('Sin fuente o aproximados: '+supuestos.filter(function(v,i,a){return a.indexOf(v)===i;}).join('; ')+'. Su efecto se muestra en el análisis de sensibilidad.'):'Todos los factores cotejados.');
  var kmDef=dest.filter(function(d){return /aproximada/i.test(String(d.origen||''));});
  r('6.3.5','Distancia marítima documentada por ruta',kmDef.length?'aviso':'ok',kmDef.length?('Distancias aproximadas en: '+kmDef.map(function(d){return d.nom;}).join(', ')+'. Usar la del conocimiento de embarque o de la naviera.'):'Distancias con respaldo.');
- r('6.4.6','Regla de asignación declarada',P.asignacion?'ok':'aviso','Regla: '+(P.asignacion||'Por masa (valor por defecto, confirmar)')+'; '+fmt(C.asig,0)+' % al café oro.');
+ var A6=huellaProducto().A; r('6.4.6','Asignación entre el café exportable y los coproductos',P.asignacion&&A6&&!A6.falta.length&&!(A6.sinA&&!String(pv('asig_justif','')).trim())?'ok':'aviso','Regla: '+(P.asignacion||'Por masa (valor por defecto, confirmar)')+'; '+fmt(C.asig,1)+' % del total al café exportable'+(A6&&A6.falta.length?'. Falta declarar '+A6.falta.join('; '):'')+'.');
  r('6.4.9.4','Sin doble conteo del empaque',C.generico>0?'aviso':'ok',C.generico>0?('Los renglones de empaque de exportación: sacos de yute, big bag y bolsas herméticas ('+fmt(C.generico,2)+' t CO₂e'+((empAuto({id:'yute'},'org')||empAuto({id:'big_bag'},'org')||empAuto({id:'bolsa_hermetica'},'org'))?', consolidados del reporte de exportaciones':'')+') cuentan en el inventario del período; en la huella por presentación se reemplazan por la lista de materiales de cada presentación y no se suman dos veces. Los sacos quintaleros de polipropileno del acopio siguen en el tramo común porque no son empaque de exportación.'):'No hay renglón genérico de sacos que pueda duplicarse.');
  r('6.6','Análisis de sensibilidad','ok','Rango con el factor de tejido del yute en cero y al doble, y la distancia marítima ±15 %.');
  if(C.kgTot>0){ var KI=incCfg(), II=C.res.map(function(x){return incertidumbreCaso(x,C);}).filter(Boolean);
@@ -9095,7 +9170,7 @@ function repCFPPresentaciones(){
  try{ h+='<h3 class="rep-h3">Significancia de las fuentes</h3>'+tabla(['Fuente','t CO₂e','% del total','kg CO₂e/kg oro','Nivel','Calidad del dato'],sxFilasInforme());
   h+='<h3 class="rep-h3">Análisis de sensibilidad por supuesto</h3>'+tabla(['Supuesto','Rango y fuente','Efecto, t CO₂e','Huella resultante, kg CO₂e/kg'],sxSensInforme()); }catch(e){}
  h+='<h3 class="rep-h3">Electricidad</h3>'+par(narr('nElectricidad',C));
- h+='<h2 class="rep-h2">Asignación</h2><p>Regla aplicada: '+esc(P.asignacion||'Por masa')+', con '+fmt(C.asig,0)+' % de la carga asignada al café oro.</p>';
+ h+='<h2 class="rep-h2">Asignación</h2><p>'+esc(asigTexto(huellaProducto()))+'</p>';
  h+='<h2 class="rep-h2">Carbono biogénico, uso del suelo y remociones</h2>'+par(narr('nBiogenico',C));
  h+='<h2 class="rep-h2">Supuestos y juicios de valor</h2>'+par(narr('nSupuestos',C));
  h+='<h2 class="rep-h2">Resultados</h2>';
@@ -29932,8 +30007,7 @@ function vistaEstudio(){
   campo('Umbral de corte, % del total','perfil.materialidad','number',S.perfil.materialidad==null?5:S.perfil.materialidad)+
   hcpArea('Descripción del criterio','corte_desc','',3,1)+'</div></div></div>';
  h+='<div class="tarjeta"><h3>6. Asignación <small class="cl">6.4.6</small></h3><div class="cuerpo"><div class="campos">'+
-  campoSel('Regla de asignación','prod.asignacion',['Por masa','Económica','Sin asignación, todo al producto principal'],P.asignacion||'Por masa')+
-  campo('Porcentaje asignado al producto principal','prod.pct','number',(P.pct==null?100:P.pct))+
+  '</div>'+asigCardHTML()+'<div class="campos">'+
   hcpArea('Coproductos del sistema','asig_coproductos','',2,1)+
   hcpArea('Justificación de la regla','asig_justif','',3,1)+'</div></div></div>';
  h+='<div class="tarjeta"><h3>7. Gases y factores de caracterización <small class="cl">6.4.2 y 6.4.4</small></h3><div class="cuerpo"><div class="campos">'+
@@ -29995,9 +30069,10 @@ function infEtapa(id){
 function infDatos(){
  var P=S.prod||{}, HP=huellaProducto(), LIM=emisionesEnLimite(P.limites), F=HP.prod>0?(HP.asig/100*1000/HP.prod):0;
  var et={}, orden=['Producción agrícola en las fincas','Beneficiado y procesamiento','Preparación para la exportación','Transporte internacional'];
- LIM.partes.forEach(function(x){ var k=infEtapa(x.id); et[k]=(et[k]||0)+x.t; });
- var etapas=orden.filter(function(k){return et[k]>0;}).map(function(k){ return {t:k,tco2:et[k],porU:et[k]*F,pct:LIM.total>0?et[k]/LIM.total*100:0}; });
- var procesos=LIM.partes.slice().sort(function(a,b){return b.t-a.t;}).map(function(x){ return {et:x.et,etapa:infEtapa(x.id),t:x.t,porU:x.t*F,pct:LIM.total>0?x.t/LIM.total*100:0,niv:x.niv}; });
+ var FU=HP.prod>0?1000/HP.prod:0, etU={}, fl=function(x){ return HP.A?asigFactorLinea(x.id,HP.A):HP.asig/100; };
+ LIM.partes.forEach(function(x){ var k=infEtapa(x.id); et[k]=(et[k]||0)+x.t; etU[k]=(etU[k]||0)+x.t*fl(x)*FU; });
+ var etapas=orden.filter(function(k){return et[k]>0;}).map(function(k){ return {t:k,tco2:et[k],porU:etU[k],pct:LIM.total>0?et[k]/LIM.total*100:0}; });
+ var procesos=LIM.partes.slice().sort(function(a,b){return b.t-a.t;}).map(function(x){ return {et:x.et,etapa:infEtapa(x.id),t:x.t,porU:x.t*fl(x)*FU,pct:LIM.total>0?x.t/LIM.total*100:0,niv:x.niv}; });
  var regs=registros().filter(function(r){return r.estado!=='anulado';});
  var filas=filasHojaTodo();
  return {P:P,HP:HP,LIM:LIM,F:F,etapas:etapas,procesos:procesos,G:desgloseGases(),B:co2Biogenico(),FA:factoresAplicados(),EX:exclusiones(),
@@ -30254,7 +30329,7 @@ function infSecciones(){
   D.EX.length?{tabla:{c:['Fuente excluida','Ámbito','Estimación, % del total','Justificación'],f:D.EX.map(function(x){return [x.fuente,x.ambito,x.peso||'—',x.razon||'—'];})}}:{p:'No se registraron exclusiones de fuentes dentro del límite del sistema.'}
  ]);
  sec('asi','4.5','Asignación','7.3 h)',ok(pv('asig_justif')),[
-  {p:'Regla aplicada: '+String(P.asignacion||'Por masa').toLowerCase()+'. Se asigna al producto principal el '+fx(HP.asig,1)+' % de las emisiones del sistema. Coproductos: '+minus(pv('asig_coproductos',hcpBase('asig_coproductos')))},
+  {p:asigTexto(HP)+' Coproductos del sistema: '+minus(pv('asig_coproductos',hcpBase('asig_coproductos')))},
   {p:pv('asig_justif',hcpBase('asig_justif'))}
  ]);
  /* 5 · método */
@@ -34167,7 +34242,7 @@ function iciBorrador(id){
  case 'ods': return odsParrafo(null);
  case 'sensibilidad': return SS.length?('Los supuestos de mayor efecto son: '+SS.slice(0,3).map(function(x){return x.s.nom.toLowerCase()+' (de '+fmt(x.dLo,1)+' a +'+fmt(x.dHi,1)+' t CO₂e)';}).join('; ')+'. Con ellos, la huella podría ir de '+fmt(SS[0].kLo,3)+' a '+fmt(SS[0].kHi,3)+' kg CO₂e/kg solo por el primero.\n\nLos rangos son los publicados por el IPCC o los de la fuente de cada supuesto, y cada uno se mueve por separado.'):'No hay supuestos con efecto calculable.';
  case 'biogenico': return 'El CO₂ biogénico de la combustión de leña y casulla y del compostaje suma '+fmt(X.bio,1)+' t; se cuantifica y se informa aparte, sin sumarlo a la huella. El metano de origen biológico sí se suma, con su potencial de 27.\n\nNo hubo cambio directo de uso del suelo en las fincas del estudio, según las visitas técnicas y la evaluación de no deforestación del Reglamento (UE) 2023/1115. El carbono almacenado en la sombra de las fincas se informa por separado y no se resta de la huella.';
- case 'asignacion': var kgN=numDe(P.ventaNacionalKg); return 'Regla de asignación: '+(P.asignacion||'por masa')+', con el '+fmt(HP.asig,0)+' % de las emisiones asignado al café oro. Coproductos: '+pv('asig_coproductos','pulpa y cascarilla, que vuelven al sistema como compost')+'.\n\n'+(isFinite(kgN)&&kgN>0?('En el período se vendieron '+fmt(kgN,0)+' kg de café oro en el mercado nacional; su tratamiento en el denominador se declara en el estudio.'):'La venta nacional del período debe declararse para decidir si entra en el denominador o recibe una parte de las emisiones.');
+ case 'asignacion': return asigTexto(HP)+(HP.A&&HP.A.falta.length?'\n\nFalta declarar '+HP.A.falta.join('; ')+'.':'');
  case 'escenarios': if(!E)return 'Declare las presentaciones y los destinos en el Estudio ISO 14067 para calcular los escenarios.';
   return 'Escenario A, de la finca a Puerto Cortés: '+E.A.map(function(p){return 'el '+p.nom.toLowerCase()+' genera '+fmt(p.porU,1)+' kg CO₂e por unidad ('+fmt(p.kgkg,3)+' kg CO₂e/kg)';}).join('; ')+'.\n\nEscenario B, hasta el puerto de destino: al escenario A se suma el flete marítimo de cada ruta. '+E.A.map(function(p){return p.dest.map(function(x){return p.nom.toLowerCase()+' a '+(x.dest.nom||'')+': '+fmt(x.porU,1)+' kg CO₂e por unidad';}).join('; ');}).join('; ')+'.';
  case 'comparativo': return 'Las referencias internacionales para café convencional van de 0,38 a 15,33 kg CO₂e por kg de café verde según CBI, con una mediana de 2,18 en la revisión publicada en Environmental Reviews en 2025, y un promedio mundial de 28,53 kg CO₂e por kg de café cuando se incluye el cambio de uso del suelo (Poore y Nemecek, 2018). En América Latina, los policultivos con sombra registran 6,2 a 7,3 kg CO₂e por kg de pergamino frente a 9,0 a 10,8 de los monocultivos (van Rikxoort et al., 2014).\n\nEste café orgánico bajo manejo agroforestal resulta en '+fmt(E&&E.A.length?E.A[0].kgkg:X.porKg,3)+' kg CO₂e por kg de café oro hasta Puerto Cortés y '+fmt(X.porKg,3)+' hasta el puerto de destino. La comparación es referencial: los estudios difieren en límite, unidad, potenciales de calentamiento y tratamiento del uso del suelo, e ISO 14067 no admite afirmaciones comparativas sin una misma regla de categoría de producto y revisión crítica.';
@@ -39372,17 +39447,12 @@ function vistaSignificancia(){
    '</tbody></table></div><p class="pista">La venta nacional no lleva flete marítimo: su huella es la de embarque más su empaque. Presentaciones y destinos se editan en el Estudio ISO 14067.</p>';
  } else h+='<p>Declare las presentaciones de venta y los destinos en el Estudio ISO 14067 para ver la huella de cada una.</p>';
  h+='<div class="acciones"><button type="button" class="mini" data-vista="hcp">Editar presentaciones y destinos</button></div></div></div>';
- /* 6 · asignación */
- var kgN=numDe(P.ventaNacionalKg), tMar=0; X.filas.forEach(function(r){ if(r.id==='tm_maritimo'||/^mar_teu_/.test(r.id))tMar+=r.t; });
+ /* 6 · asignación (ISO 14067, 6.4.6): la calcula asigDatos con los coproductos de la reclasificación */
+ var A6=X.HP.A;
  h+='<div class="tarjeta"><h3>Asignación declarada <small class="cl">ISO 14067, 6.4.6</small></h3><div class="cuerpo">'+
-  '<p>Regla: <b>'+esc(P.asignacion||'Por masa, valor por defecto sin confirmar')+'</b> · '+fmt(X.HP.asig,0)+' % al café oro · producción base: '+fmt(X.kg/1000,1)+' t de café oro.</p>'+
-  '<p>Coproductos declarados: '+esc(pv('asig_coproductos','sin declarar'))+'</p>'+
-  '<div class="campos">'+campo('Café oro vendido en el mercado nacional en el período (kg)','prod.ventaNacionalKg','number',P.ventaNacionalKg==null?'':P.ventaNacionalKg)+'</div>';
- if(isFinite(kgN)&&kgN>0&&X.kg>0){
-  var base=(X.total-tMar)*X.HP.asig/100*1000, kEx=base/X.kg, kTo=base/(X.kg+kgN);
-  h+='<p class="aviso">Si la venta nacional pasó por la misma planta, el denominador debe incluirla o asignarse una parte de las emisiones. Hasta el puerto de embarque, la intensidad pasa de '+fmt(kEx,3)+' a '+fmt(kTo,3)+' kg CO₂e/kg ('+fmt((kTo/kEx-1)*100,1)+' %). Declare la decisión en el Estudio ISO 14067.</p>';
- } else h+='<p class="pista">Si parte del café se vendió en el país (OG, LDC) después de pasar por la misma planta, anote aquí los kilos para ver su efecto en la intensidad.</p>';
- h+='<div class="acciones"><button type="button" class="mini" data-vista="hcp">Abrir la sección de asignación</button></div></div></div>';
+  '<p>Regla: <b>'+esc(P.asignacion||'Por masa')+'</b> · '+fmt(X.HP.asig,1)+' % de las emisiones del sistema al café exportable · producción base: '+fmt(X.kg/1000,1)+' t de café oro.</p>'+
+  (A6?'<p>'+esc(asigTexto(X.HP))+'</p>'+(A6.falta.length?'<p class="aviso">Falta declarar '+A6.falta.map(esc).join('; ')+'.</p>':''):'')+
+  '<div class="acciones"><button type="button" class="mini" data-vista="hcp">Abrir la sección de asignación</button></div></div></div>';
  return h;
 }
 function sxFilasInforme(){ var X=sxDatos(); return X.filas.map(function(r){ return [r.et,fmt(r.t,3),fmt(r.pct,1)+' %',fmt(r.kgkg,4),r.mag,r.cal]; }); }
@@ -41787,6 +41857,7 @@ window.__nucleo=(function(){ var O={
   try{ var S7=infSecciones(), d=S7.filter(function(x){ return x.id==='dat'; })[0]; o.inf67=d?JSON.stringify(d.b):''; }catch(e){ o.inf67='error'; }
   return o; }, capPasos:function(l,c,f,q){return capPasos(capLinea(c,l),c,f,q);}, capUniLinea:function(c,l){return capUniLinea(capLinea(c,l));},
  presentacionesCalc:function(){return presentacionesCalc();},
+ asigCaso:function(){ limpiarMemo(); tocaEstado(); var H=huellaProducto(), A=H.A; return {pct:H.asig,emisAsig:H.emisAsig,porKg:H.porKg,Eex:A.Eex,Eco:A.Eco,fM:A.fM,fE:A.fE,f:A.f,suma:A.suma,total:A.total,falta:A.falta,sens:A.sens,texto:asigTexto(H)}; },
  empCaso:function(){ var o={}; ['yute','big_bag','bolsa_hermetica'].forEach(function(id){ var l=capLinea('org',id); o[id]=l?{q:cantidad(l,'org',null),cv:conver(l,'org',null),t:tco2Linea(l,'org',null),f:factor(l,'org',null)}:null; }); o.base=presentacionesCalc().base;
   ['big_bag','bolsa_hermetica'].forEach(function(id){ var l=capLinea('org',id); if(!l)return; var antes=proxyAut()[l.id]; proxyAut()[l.id]={fecha:'2026-12-14',razon:'prueba'}; limpiarMemo(); tocaEstado(); o[id].tAut=tco2Linea(l,'org',null); o[id].esperadaAut=o[id].q*3.0908/1000*ajusteCons(l)*ajusteDato(l,'org',null); if(antes)proxyAut()[l.id]=antes; else delete proxyAut()[l.id]; limpiarMemo(); tocaEstado(); });
   return o; },

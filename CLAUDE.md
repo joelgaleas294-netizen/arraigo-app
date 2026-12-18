@@ -329,6 +329,21 @@ como borrador y no declara conformidad.
   informe interno h67 y taller de exclusiones por etapa o por procesos (`catCab`, `catCol`, `etiquetaFuente`, `TALLER_GRP_HUE`).
   El inventario sigue con sus categorías. Prueba: `pruebas/huella-ciclo-vida.cjs`.
 
+## Asignación entre el café exportable y los coproductos de la reclasificación (17/12/2026, pedido de Joel Galeas)
+- ISO 14067, 6.4.6: la huella no se asigna toda al café exportable. Antes el porcentaje al producto principal se escribía a
+  mano y venía en 100 %; ese campo ya no existe y el porcentaje se calcula (`asigDatos`, dentro de `huellaProducto`, que
+  devuelve `HP.A`; `HP.asig` es el porcentaje efectivo del total).
+- Orden de la norma: 1) los procesos que solo sirven al café exportable después de la clasificación van completos al producto
+  (`asigExcl`, por defecto `ASIG_EXCL_DEF`: flete internacional, empaque de exportación, flete y km al puerto; editable por
+  renglón en `S.prod.asigExcl`); 2) lo común hasta la trilla y la clasificación se reparte entre el café exportable
+  (producción × kg por unidad) y los coproductos con valor de `S.prod.asigCo` (café de segunda, reclasificado o vendido en el
+  país; el primero toma `ventaNacionalKg`) por masa o, si se declara, por valor económico (`asigPrecio` y precio de cada
+  coproducto; sin precios se usa la masa y se avisa). Residuos y lo reaprovechado dentro del sistema no reciben carga.
+- La suma de lo asignado a todos los productos es igual al total; la tarjeta 6 del Estudio ISO 14067 (`asigCardHTML`) muestra
+  productos, procesos exclusivos, resultado, comprobación y sensibilidad (masa, económica, sin asignación). Las tablas por etapa
+  y proceso del informe usan el factor de cada renglón (`asigFactorLinea`). Texto común en informes y narrativas (`asigTexto`).
+  El requisito 6.4.6 queda en aviso mientras falten los kilos de los coproductos. Prueba: `pruebas/asignacion-14067.cjs`.
+
 ## Regla de categoría de producto declarada (15/12/2026, pedido de Joel Galeas)
 - En «Estudio ISO 14067», tarjeta 8, se elige la RCP adoptada (`PCR_CAT`, `pcrSel`): PCR 2025:03 Alimentos y bebidas del
   International EPD System (por defecto), INTE/RCP 01:2020 Café verde de Costa Rica, otra (nombre, programa y vigencia) o
