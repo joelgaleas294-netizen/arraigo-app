@@ -2,7 +2,7 @@
 const {chromium}=require('playwright'); const fs=require('fs'); const os=require('os'); const html=fs.readFileSync('/home/claude/arraigo-app/index.html','utf8');
 const B='pry-ab'; const fic=(id,cod,m)=>({id,codigo:cod,empresa:'Cafes Finos',ciclo:'2025',pais:'HN',orgId:'o',estado:'activo',_m:m});
 fs.writeFileSync(os.tmpdir()+'/inventario-2024.txt','Inventario de GEI 2024. Alcance 1: 2000 t CO2e (diésel 300, compostaje 1700). Alcance 2: 200 t. Transporte 150 t. Productos usados 300 t.');
-(async()=>{ const b=await chromium.launch(); const p=await (await b.newContext({viewport:{width:1300,height:900}})).newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
+(async()=>{ const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{}); const p=await (await b.newContext({viewport:{width:1300,height:900}})).newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
  const DB={[`proyectos/${B}`]:{proyecto:fic(B,'CFC2026',1000)},[`beneficio/${B}`]:{proyecto_id:B,beneficio:{uLitros:true,valores:{diesel_org:'1000'},conversiones:{}}},[`gestion/${B}`]:{proyecto_id:B,prod:{produccion:'100',kg:'46'}},[`captura/registros__${B}`]:{proyecto_id:B,registros:[],capBase:{}}};
  let leido=null;
  await p.route('**/arraigo-app/**', async r=>{ const path=new URL(r.request().url()).pathname;

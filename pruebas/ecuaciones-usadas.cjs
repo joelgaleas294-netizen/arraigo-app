@@ -8,7 +8,7 @@ const DB={[`proyectos/${P}`]:{proyecto:F}};
 const Q=[par(1,guamas(10)),par(2,guamas(12)),par(3,guamas(11)),par(4,guamas(9)),par(5,guamas(10)),
  par(8,[...Array.from({length:10},(_,i)=>arb(i,'pino','Pinus oocarpa',135+i*2,22,0.56)),...guamas(10).map((t,i)=>({...t,placa:String(10+i)}))])];
 Q.forEach(q=>{ DB['parcelas/'+q.id]={parcela:q,proyecto_id:P,ciclo:'2026'}; DB['fincas/f'+q.id.slice(1)]={finca:{id:'f'+q.id.slice(1),nombre:'Productor '+q.id,productor:'Productor '+q.id},proyecto_id:P}; });
-(async()=>{ const b=await chromium.launch(); const p=await (await b.newContext({viewport:{width:1300,height:900}})).newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
+(async()=>{ const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{}); const p=await (await b.newContext({viewport:{width:1300,height:900}})).newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
  await p.route(/arcgis|openstreetmap|open-meteo|googleapis/, r=>r.fulfill({status:404,body:''}));
  await p.route('**/arraigo-app/**', async r=>{ const path=new URL(r.request().url()).pathname;
   if(path==='/arraigo-app/')return r.fulfill({contentType:'text/html',body:html});

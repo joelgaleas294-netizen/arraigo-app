@@ -13,7 +13,7 @@ async function abrir(b,F,norma,DB){ const p=await (await b.newContext({viewport:
  await p.goto('http://localhost/arraigo-app/'); await p.waitForTimeout(9000); return {p,errs}; }
 // 15/12/2026: bloque 1 de calidad del informe interno (todas las variantes): cifras citadas ligadas a su evidencia,
 // muestreo al azar con error proyectado, fotografía al aprobar y conciliación de cifras.
-(async()=>{ const b=await chromium.launch(), ch={};
+(async()=>{ const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{}), ch={};
  const A='pry-b1', FA={id:A,codigo:'CFC2026',empresa:'Cafes Finos',ciclo:'2026',pais:'HN',orgId:'o',estado:'activo',_m:1};
  const regs=[]; for(let i=0;i<12;i++)regs.push({id:'reg-'+i,pry:A,fecha:'2026-0'+(1+i%9)+'-10',mes:1+i%9,cat:'org',linea:'diesel_org',cantidad:100,unidad:'L',estado:'vigente',proveedor:'Gasolinera '+i,numero:'F-'+(100+i),adjuntoId:''});
  for(const [norma,et] of [['i14064','inv'],['','huella']]){

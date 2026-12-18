@@ -14,7 +14,7 @@ async function abrir(b,F,norma,DB){ const p=await (await b.newContext({viewport:
  await p.goto('http://localhost/arraigo-app/'); await p.waitForTimeout(9000); return {p,errs}; }
 // 15/12/2026: la ficha de la fuente muestra todas sus evidencias (las que se habían quedado fuera al sincronizar vuelven a
 // su fuente) y las facturas de «Facturas y registros»; y explica cómo se obtuvo el factor de la red eléctrica.
-(async()=>{ const b=await chromium.launch(), ch={};
+(async()=>{ const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{}), ch={};
  const A='pry-evi', FA={id:A,codigo:'DEMO2026',empresa:'Organización de ejemplo',ciclo:'2025',pais:'Honduras',orgId:'o',estado:'activo',_m:1};
  const adj=[1,2,3,4,5].map(n=>({id:'ev-mi'+n+'-aa'+n,tipo:'documento',nombre:'factura-luz-'+n+'.pdf',mime:'application/pdf',bytes:1500000,fecha:'2026-12-15T10:00:00Z',assetId:'srv:x'+n,claveSrv:'x'+n}));
  for(let n=6;n<=10;n++)SRV.push({clave:'arraigo-archivos/'+A+'/documentos/f/'+n+'.pdf',pry:A,mes:'documentos',fuente:'Beneficio · Electricidad de red de planta, bodega y oficinas',numero:'x',nombre:'factura-luz-'+n+'.pdf',mime:'application/pdf',bytes:1500000,sello:'',adjuntoId:'ev-mj'+n+'-bb'+n,por:'Joel',cuando:'2026-12-15T11:00:00Z'});

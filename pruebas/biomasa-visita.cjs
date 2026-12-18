@@ -3,7 +3,7 @@ const {chromium}=require('playwright'); const fs=require('fs'); const os=require
 const hoja=['Finca\tParcela\tSuperficie (m2)\tFecha\tEstrato\tPlaca\tEspecie\tDAP (cm)\tAltura (m)\tEstado\tIntervención\tLatitud\tLongitud\tAltitud (msnm)\tOrigen de la coordenada'];
 for(const [pa,la,lo,alt] of [['A07',14.59974,-88.83768,1076],['A08',14.5,-88.8,1326]]) for(let k=1;k<=3;k++) hoja.push(['Adelmo Paz · El Sapote, San Pedro, Copán',pa,900,'16/07/2025',alt<1100?'Zona baja (hasta 1 100 msnm)':'Zona media (1 101 a 1 350 msnm)','A'+k,'Guanijiquil',12+k*4,8,'Vivo','',la,lo,alt,'escrita en el formulario'].join('\t'));
 fs.writeFileSync(os.tmpdir()+'/visita.tsv',hoja.join('\n'));
-(async()=>{ const b=await chromium.launch(); const ctx=await b.newContext({viewport:{width:390,height:844},geolocation:{latitude:14.59980,longitude:-88.83770,accuracy:3},permissions:['geolocation']}); const p=await ctx.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
+(async()=>{ const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{}); const ctx=await b.newContext({viewport:{width:390,height:844},geolocation:{latitude:14.59980,longitude:-88.83770,accuracy:3},permissions:['geolocation']}); const p=await ctx.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
  const F={id:P,codigo:'BIOCFC2026',empresa:'Cafes Finos',ciclo:'2026',pais:'HN',orgId:'o',estado:'activo',tipo:'biomasa',bioEnAlcance:true}; const DB={[`proyectos/${P}`]:{proyecto:F}};
  await p.route('https://api.open-meteo.com/**', r=>r.fulfill({contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:'{"elevation":[1081.0]}'}));
  await p.route('**/arraigo-app/**', async r=>{ const path=new URL(r.request().url()).pathname;

@@ -2425,6 +2425,13 @@ html.blm-abierto,html.blm-abierto body{overflow:hidden}
 .blm-ficha{position:absolute;left:8px;right:8px;bottom:8px;z-index:1000;max-height:62%;overflow:auto;background:var(--surface,#fff);color:var(--ink,#14211B);border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.35);padding:12px 14px;-webkit-overflow-scrolling:touch}
 .blm-ficha[hidden]{display:none}
 @media (min-width:900px){.blm-ficha.blm-fin{right:auto;left:10px;width:380px}}
+.ruta-est{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:0 0 14px;padding:8px;background:var(--surface,#fff);border:1px solid var(--line,#e3e6e1);border-radius:12px}
+.ruta-p{display:flex;gap:8px;align-items:flex-start;text-align:left;background:none;border:0;border-radius:8px;padding:6px 8px;cursor:pointer;font:inherit;color:inherit;min-width:0}
+.ruta-p:hover{background:var(--bg2,#f3f5f1)}.ruta-p.act{background:color-mix(in srgb,var(--s1,#1b6b45) 10%,transparent);outline:1px solid color-mix(in srgb,var(--s1,#1b6b45) 35%,transparent)}
+.ruta-p b{flex:0 0 26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px;border:2px solid #c9cfc6;color:#6b7a70;background:#fff}
+.ruta-p.ok b{background:#1b6b45;border-color:#1b6b45;color:#fff}.ruta-p.par b{border-color:#c9a400;color:#8a6d00;background:#fff8dc}
+.ruta-p span{display:flex;flex-direction:column;font-weight:600;font-size:13px;min-width:0}.ruta-p small{font-weight:400;font-size:11.5px;color:var(--ink-2,#4C5B53);overflow-wrap:anywhere}
+@media (max-width:900px){.ruta-est{grid-template-columns:repeat(3,minmax(0,1fr))}}@media (max-width:520px){.ruta-est{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .asig-excl{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:4px 16px;margin:6px 0 10px}.asig-excl .neu-chk span{text-transform:none;letter-spacing:normal}.asig-nom{width:100%;min-width:220px;resize:vertical}
 .bfp-sel{display:grid;gap:4px;font-size:13px;margin:6px 0 8px}.bfp-sel select{width:100%}
 .bfp-f{border-top:1px solid var(--line,#e3e6e1);padding:8px 0 6px;font-size:13px}.bfp-f p{margin:4px 0}.bfp-t{display:flex;flex-direction:column}.bfp-t span{color:var(--ink-2,#4C5B53);font-size:12px}
@@ -3291,6 +3298,7 @@ try{ if(navigator.onLine!==false)document.getElementById('arranque').hidden=fals
    <section id="v-fla" hidden></section>
    <section id="v-sgd" hidden></section>
    <section id="v-conf" hidden></section>
+   <section id="v-emi" hidden></section>
    <section id="v-exc" hidden></section>
    <section id="v-sig" hidden></section>
    <section id="v-ici" hidden></section>
@@ -7955,7 +7963,7 @@ async function sincronizarAhora(silencio){
  /* Facturas que el servidor no ha confirmado vuelven a enviarse siempre (07/12/2026): antes, un rechazo quitaba la
     marca de pendiente y las facturas se quedaban en el teléfono aunque el permiso ya estuviera corregido */
  try{ if(PRY&&db.central&&capSinSubir()>0)pendientes['captura/registros']=true; }catch(e){}
- var rutas=Object.keys(pendientes), fallo=0, negados=0;
+ var rutas=Object.keys(pendientes), fallo=0, negados=0, protMsg=null;
  for(var i=0;i<rutas.length;i++){
   var r=rutas[i], cuerpo=docDe(r);
   if(!cuerpo){delete pendientes[r];continue;}
@@ -7975,6 +7983,8 @@ async function sincronizarAhora(silencio){
    if(SYNC.error&&SYNC.error.ruta===r)SYNC.error=null; }
   catch(e){
    if(e&&e.code==='invalid_argument'){ negados++; rechazos[r]=true; delete pendientes[r];
+    /* Reglas del servidor (18/12/2026): parcela cerrada, documento emitido. Se muestra el motivo y se recarga lo guardado */
+    if(r.indexOf('parcelas/')===0&&e.message&&/parcela/i.test(e.message)){ protMsg=e.message; try{ anotar('dato','Cambio rechazado por el servidor',r,'',e.message); }catch(e5){} }
     /* Facturas rechazadas por permiso (07/12/2026): se avisa a JJ Global con el estudio, para no quedar en silencio */
     if(r==='captura/registros'){ SYNC.error={ruta:r,motivo:'el servidor no acepta este estudio ('+((pryActual()||{}).codigo||PRY)+')',cuando:new Date().toISOString(),n:envio?envio.lista.length:0};
      alertarJJ('Facturas rechazadas por el servidor','Estudio abierto en el equipo: '+((pryActual()||{}).codigo||'')+' ('+PRY+'). '+capSinSubir()+' facturas solo en el equipo de '+quienEdita()+'.'); } }
@@ -7986,7 +7996,8 @@ async function sincronizarAhora(silencio){
  setTimeout(function(){ equipoReportar(); },1500);
  if(SYNC.error&&!SYNC.error.sinRed&&SYNC.error.ruta==='captura/registros'&&Date.now()-(SYNC.avisado||0)>60000){ SYNC.avisado=Date.now(); alertarJJ('Facturas que no se pueden guardar en el servidor','Motivo: '+SYNC.error.motivo+'. Quedan '+capSinSubir()+' facturas solo en el equipo de '+quienEdita()+'.'); msg('Las facturas no se pudieron guardar en el servidor ('+SYNC.error.motivo+'). Siguen en este equipo y se reintenta solo.'); }
  if(rutas.length)guardarSnapshotAui();
- if(negados&&!silencio)msg('Su acceso no permite cambiar la configuración ni el beneficio');
+ if(protMsg){ msg(protMsg); setTimeout(function(){ cargarDeLaBase().then(function(){ pintar(); }); },300); }
+ else if(negados&&!silencio)msg('Su acceso no permite cambiar la configuración ni el beneficio');
  else if(negados)msg('Cambio no guardado: necesita acceso de edición');
  else if(!silencio)msg(fallo?('No se pudieron subir '+fallo):'Datos subidos');
 }
@@ -9232,7 +9243,7 @@ function repCFPPresentaciones(){
 }
 
 /* ====== navegación ====== */
-var VISTAS=['rsg','neu','bio','sgd','conf','inv','invlim','invab','invcat','invsig','sigm','evo','fla','usu','rvm','calc','dsh','flu','exc','sig','ici','fot','ing','per','hcp','inf','portada','cap','cds','pre','asi','aju','map','rep','apr','org','pry','pai','bib','cfg','tal','fincas','pod','ins','ben','cal','ods','car','con','evi','arc','dia','res','mit','ver','aui','iai','vqr'];
+var VISTAS=['rsg','neu','bio','sgd','conf','emi','inv','invlim','invab','invcat','invsig','sigm','evo','fla','usu','rvm','calc','dsh','flu','exc','sig','ici','fot','ing','per','hcp','inf','portada','cap','cds','pre','asi','aju','map','rep','apr','org','pry','pai','bib','cfg','tal','fincas','pod','ins','ben','cal','ods','car','con','evi','arc','dia','res','mit','ver','aui','iai','vqr'];
 var VISTA_HIST=[];
 /* Botón «Regresar» en la barra superior (13/12/2026, pedido de Joel Galeas): en toda pantalla que no es Inicio vuelve a la
    pantalla anterior; si no hay anterior, a Inicio. */
@@ -16009,6 +16020,37 @@ function sgSeccionRep(tipo){
  return '<h2 class="rep-h2">Sustentos metodológicos · Archivos del Sistema de Gestión</h2>'+tabla(['Código','Documento','Norma que desarrolla','Versión y fecha'],L.map(function(x){ return [x.cod||'—',x.tit,x.norma||'—',(x.ver?('v'+x.ver+' · '):'')+(x.fecha||'')]; }))+
   '<p class="rep-p">Estos documentos describen cómo se hace el cálculo de este estudio y se conservan en la carpeta 10 «Archivos del Sistema de Gestión» del Archivo de evidencias.</p>';
 }
+/* ====== Registro de documentos emitidos (18/12/2026, pedido de Joel Galeas) ======
+   Un solo lugar para todo lo que la plataforma emite y que un verificador o un cliente puede pedir: informes internos de
+   control (con su versión aprobada), actas del comité, declaraciones de neutralidad y constancias internas de remociones.
+   Cada documento muestra código, versión, fecha, quién lo emitió, estado (vigente, reemplazado, anulado, borrador) y, en
+   las declaraciones, la fecha de renovación: la neutralidad vale para el período declarado y debe renovarse con una nueva
+   cuantificación, compensación y verificación (ISO 14068, 13). Se avisa a los 90 y 30 días y al vencer. El servidor de
+   Origen congela las declaraciones y constancias emitidas (lib/arraigo-protecciones.ts). */
+function emiRenov(hasta){ if(!hasta)return null; var d=new Date(String(hasta).slice(0,10)+'T12:00:00'); if(isNaN(d))return null; d.setFullYear(d.getFullYear()+1); return d.toISOString().slice(0,10); }
+function emiDias(f){ if(!f)return null; return Math.round((new Date(f+'T12:00:00')-new Date(hoy()+'T12:00:00'))/864e5); }
+function emiLista(){ var L=[], fc=function(x){ return x?String(x).slice(0,10):''; };
+ [['ici',S.ici,'Informe interno de control'],['iciInv',S.iciInv,'Informe interno de control, inventario'],['iciN68',S.iciN68,'Informe de neutralidad']].forEach(function(z){ var I=z[1];
+  if(!I||!I.codigo)return; var fl=I.flujo||{}, ap=fl.aprobo||{};
+  L.push({tipo:z[2],codigo:I.codigo,version:fl.version?String(fl.version).padStart(2,'0'):'—',fecha:fc(ap.fecha||(I.foto&&I.foto.f)),por:ap.nombre||'',estado:fl.estado==='APROBADO'?'Aprobado':((ICI_EST||{})[fl.estado]||'Borrador'),ver:'ici'});
+  if(I.acta&&I.acta.numero)L.push({tipo:'Acta del comité',codigo:I.acta.numero,version:'—',fecha:fc(I.acta.fecha),por:I.acta.preside||'',estado:fl.estado==='APROBADO'?'Vigente':'Borrador',ver:'ici'}); });
+ var N=S.neu||{}; (N.decEmit||[]).forEach(function(e,i){ var r=emiRenov(e.datos&&e.datos.hasta), d=emiDias(r);
+  L.push({tipo:'Declaración de neutralidad',codigo:e.codigo,version:e.version,fecha:fc(e.fecha),por:e.por,estado:e.reemplazada?'Reemplazada':(d!=null&&d<0?'Vencida':'Vigente'),renov:e.reemplazada?null:r,dias:e.reemplazada?null:d,dec:i}); });
+ var C=(S.perfil&&S.perfil.remConst)||[], vig=C.length?cirVigente(C):null;
+ C.forEach(function(c,i){ L.push({tipo:'Constancia interna de remociones',codigo:c.codigo,version:'—',fecha:fc(c.fecha),por:c.emitidaPor||'',estado:c.anulada?'Anulada':(vig===c?'Vigente':'Reemplazada'),cir:i}); });
+ if(N.remConst&&!C.length)L.push({tipo:'Constancia de remociones vinculada',codigo:N.remConst.codigo,version:'—',fecha:fc(N.remConst.fecha),por:'Estudio '+(N.remConst.estudio||''),estado:'Vinculada',ver:'neu'});
+ return L.sort(function(a,b){ return String(b.fecha).localeCompare(String(a.fecha)); }); }
+function emiAvisos(L){ return (L||emiLista()).filter(function(x){ return x.dias!=null&&x.dias<=90; }).map(function(x){
+ return {n:x.dias<0?'r':(x.dias<=30?'r':'a'),t:x.dias<0?'La declaración '+x.codigo+' venció el '+fechaDMA(x.renov)+': hay que renovarla con un nuevo período cuantificado, compensado y verificado.':'La declaración '+x.codigo+' se renueva el '+fechaDMA(x.renov)+' (faltan '+plural(x.dias,'día','días')+').'}; }); }
+function vistaEmitidos(){ var L=emiLista(), A=emiAvisos(L), cls={Aprobado:'ok',Vigente:'ok',Vinculada:'ok',Reemplazada:'v',Anulada:'a',Vencida:'a',Borrador:'v','En revisión':'v'};
+ var h='<div class="sgd-cab"><h2>Documentos emitidos</h2><p class="vista-sub">Registro de lo que el estudio ha emitido: informes, actas, declaraciones y constancias, con su versión y su estado. Lo emitido queda congelado: no se cambia, se reemplaza con una versión nueva.</p></div>';
+ if(A.length)h+=A.map(function(a){ return '<p class="aviso'+(a.n==='r'?' grave':'')+'">'+esc(a.t)+'</p>'; }).join('');
+ if(!L.length)return h+'<div class="tarjeta"><div class="cuerpo"><p>Este estudio todavía no ha emitido documentos.</p></div></div>';
+ h+='<div class="tarjeta"><div class="cuerpo"><div class="cx-tabla"><table class="tabla"><thead><tr><th>Documento</th><th>Código</th><th class="n">Versión</th><th>Fecha</th><th>Emitió o aprobó</th><th>Estado</th><th>Renovación</th><th></th></tr></thead><tbody>'+
+  L.map(function(x){ var btn=x.dec!=null?'<button type="button" class="mini" data-neudec="ver" data-i="'+x.dec+'">Ver</button>':(x.cir!=null?'<button type="button" class="mini" data-cir-a="ver" data-i="'+x.cir+'">Ver</button>':'<button type="button" class="mini" data-vista="'+x.ver+'">Abrir</button>');
+   return '<tr><td>'+esc(x.tipo)+'</td><td><b>'+esc(x.codigo)+'</b></td><td class="n">'+esc(x.version)+'</td><td>'+esc(x.fecha?fechaDMA(x.fecha):'—')+'</td><td>'+esc(x.por||'—')+'</td><td><span class="bio-e '+(cls[x.estado]||'v')+'">'+esc(x.estado)+'</span></td>'+
+    '<td>'+(x.renov?esc(fechaDMA(x.renov))+(x.dias!=null&&x.dias<=90?'<br><small>'+(x.dias<0?'vencida':'faltan '+plural(x.dias,'día','días'))+'</small>':''):'—')+'</td><td>'+btn+'</td></tr>'; }).join('')+'</tbody></table></div></div></div>';
+ return h+'<p class="pista">Las declaraciones y las constancias emitidas las protege también el servidor: aunque un equipo envíe una versión distinta, se conservan como se emitieron.</p>'; }
 /* ====== Confidencialidad de los datos, JJG-ARR-FOR-001 (15/12/2026, pedido de Joel Galeas) ======
    Es el acuerdo del Programa ARRAIGO, no de una empresa: protege los datos y la información de los clientes del programa.
    Lo que corresponde a cada empresa cliente se maneja en sus contratos aparte. Cada persona con acceso a la plataforma,
@@ -32930,7 +32972,36 @@ var ODS_CAB=['Objetivo','Meta','Descripción de la meta','Indicador del estudio'
 function odsParrafo(S7){ var n=odshResumen(S7), L=ODSH.filter(function(f){return odshEstado(f,S7).est==='aplica';});
  return 'El estudio se vincula con '+n+' de '+ODSH.length+' metas de los Objetivos de Desarrollo Sostenible'+(L.length?(': '+L.map(function(f){return 'meta '+f.meta+' (ODS '+f.ods+')';}).join(', ')):'')+'. Una meta se vincula solo cuando su indicador tiene dato del período; las demás se declaran sin dato o como no aplicables, con su justificación. La vinculación es informativa: no cambia la huella ni constituye una declaración de impacto.'; }
 
-function pintar(){ try{ arcLista(); }catch(e){} /* La pantalla visible siempre es la de la vista activa: si un arranque o un inicio de sesión fijó la vista sin pasar por ir(), aquí se alinean, para que las pestañas (Campo, Parcelas, Mapa, Tablero) no repinten una sección oculta */ try{ if(vista==='portada'&&esEstudioBio()){ vista='bio'; if(esLev()){ BIO.tab='pan'; BIO.pid=''; } } if(vista==='portada'&&modoInv())vista='inv'; if(/^inv/.test(vista)&&!modoInv())vista='portada'; var _sv=$('v-'+vista); if(_sv&&_sv.hidden&&VISTAS.indexOf(vista)>=0){ VISTAS.forEach(function(x){ var e=$('v-'+x); if(e)e.hidden=(x!==vista); }); document.body.classList.toggle('vista-bio',vista==='bio'); try{ pintarNav(); }catch(e){} } }catch(e){} migrarLitros(); try{ periodoVigilar(); }catch(e){} pintarBase.apply(this,arguments); try{ if(vista==='portada'||vista==='dsh'||vista==='calc')setTimeout(function(){ evoFoto(false); },400); }catch(e){} try{ ponSubpestanas(); }catch(e){} try{ limpiarRemo(document.getElementById('v-'+vista)); }catch(e){} try{ confFranja(); }catch(e){} }
+/* Línea de pasos del proceso en la huella y el inventario (18/12/2026, pedido de Joel Galeas): definir, capturar,
+   calcular, revisar, informar y verificar, con el estado de cada paso calculado con los datos y clic para ir. La
+   neutralidad tiene su propia línea de 12 pasos (neuCab) y la Medición 2026 su portada por etapas (bioPanelHTML). */
+var RUTA_VISTAS={portada:1,inv:1,hcp:1,cap:1,ben:1,dsh:1,calc:1,rsg:1,inf:1,ici:1,ver:1,invlim:1,invab:1,invsig:1,invcat:1,rep:1,sigm:1,fla:1,emi:1};
+function rutaPasos(){ return memo('rutaPasos',function(){ var inv=modoInv(), HP=null, LIM=null, I=null; try{ HP=huellaProducto(); }catch(e){} try{ LIM=emisionesEnLimite((S.prod||{}).limites); }catch(e){} try{ I=ici(); }catch(e){}
+ var est=function(ok,par){ return ok?'ok':(par?'par':'vac'); }, nFu=LIM?(LIM.partes||[]).filter(function(x){ return x.t>0; }).length:0;
+ var ver=I&&I.flujo?I.flujo.estado:'', P=[];
+ if(!inv){ var A=null, Sx=null; try{ A=ae67Eval(); }catch(e){} try{ Sx=infSecciones(); }catch(e){}
+  var nOk=Sx?Sx.filter(function(s){ return s.est==='cumple'; }).length:0;
+  P=[['hcp','Definir','estudio, unidad y límites',est(HP&&HP.prod>0&&(S.prod||{}).unidad,HP&&HP.prod>0)],
+   ['cap','Capturar',nFu?plural(nFu,'fuente con datos','fuentes con datos'):'facturas y fuentes',est(nFu>0,false)],
+   ['dsh','Calcular',HP&&HP.porKg>0?fmt(HP.porKg,3)+' kg CO₂e por kg':'huella por unidad',est(HP&&HP.porKg>0&&HP.A&&!HP.A.falta.length,HP&&HP.porKg>0)],
+   ['inf','Revisar',A?fmt(A.avance,0)+' % autoevaluado':'autoevaluación',est(A&&!A.n.pend,A&&A.avance>0)],
+   ['inf','Informar',Sx?nOk+' de '+Sx.length+' apartados':'informe ISO 14067',est(Sx&&nOk===Sx.length,nOk>0)],
+   ['ici','Verificar',ver==='APROBADO'?'informe interno aprobado':(ver==='EN_REVISION'?'en revisión':'informe interno'),est(ver==='APROBADO',ver==='EN_REVISION')]]; }
+ else { var C=null; try{ C=contenido9311(); }catch(e){} var cOk=C?C.filter(function(x){ return x.ok; }).length:0;
+  P=[['invlim','Definir','límites y año base',est(C&&C.slice(0,4).every(function(x){ return x.ok; }),C&&C.slice(0,4).some(function(x){ return x.ok; }))],
+   ['cap','Capturar',nFu?plural(nFu,'fuente con datos','fuentes con datos'):'facturas y fuentes',est(nFu>0,false)],
+   ['invcat','Calcular',HP&&HP.emis>0?fmt(HP.emis,2)+' t CO₂e':'inventario por categoría',est(HP&&HP.emis>0,false)],
+   ['rsg','Revisar','riesgos y materialidad',est(I&&I.v3&&I.v3.riesgo&&Object.keys(I.v3.riesgo).length,false)],
+   ['rep14','Informar',C?cOk+' de '+C.length+' literales':'informe ISO 14064-1',est(C&&cOk===C.length,cOk>0)],
+   ['ici','Verificar',ver==='APROBADO'?'informe interno aprobado':(ver==='EN_REVISION'?'en revisión':'informe interno'),est(ver==='APROBADO',ver==='EN_REVISION')]]; }
+ return P; }); }
+function rutaEstudio(){ var sec=$('v-'+vista); if(!sec)return; var vieja=sec.querySelector(':scope > .ruta-est'); if(vieja)vieja.remove();
+ if(modoNeu()||esEstudioBio()||!RUTA_VISTAS[vista]||!PRY)return;
+ var P=rutaPasos(), ir2={rep:'rep14'}, act=ir2[vista]||vista, d=document.createElement('nav'); d.className='ruta-est'; d.setAttribute('aria-label','Pasos del estudio');
+ d.innerHTML=P.map(function(p,i){ var a=(p[0]===act&&P.findIndex(function(z){ return z[0]===act; })===i);
+  return '<button type="button" class="ruta-p '+p[3]+(a?' act':'')+'" data-vista="'+(p[0]==='rep14'?'rep':p[0])+'"><b>'+(i+1)+'</b><span>'+esc(p[1])+'<small>'+esc(p[2])+'</small></span></button>'; }).join('');
+ sec.insertBefore(d,sec.firstChild); }
+function pintar(){ try{ arcLista(); }catch(e){} /* La pantalla visible siempre es la de la vista activa: si un arranque o un inicio de sesión fijó la vista sin pasar por ir(), aquí se alinean, para que las pestañas (Campo, Parcelas, Mapa, Tablero) no repinten una sección oculta */ try{ if(vista==='portada'&&esEstudioBio()){ vista='bio'; if(esLev()){ BIO.tab='pan'; BIO.pid=''; } } if(vista==='portada'&&modoInv())vista='inv'; if(/^inv/.test(vista)&&!modoInv())vista='portada'; var _sv=$('v-'+vista); if(_sv&&_sv.hidden&&VISTAS.indexOf(vista)>=0){ VISTAS.forEach(function(x){ var e=$('v-'+x); if(e)e.hidden=(x!==vista); }); document.body.classList.toggle('vista-bio',vista==='bio'); try{ pintarNav(); }catch(e){} } }catch(e){} migrarLitros(); try{ periodoVigilar(); }catch(e){} pintarBase.apply(this,arguments); try{ if(vista==='portada'||vista==='dsh'||vista==='calc')setTimeout(function(){ evoFoto(false); },400); }catch(e){} try{ ponSubpestanas(); }catch(e){} try{ limpiarRemo(document.getElementById('v-'+vista)); }catch(e){} try{ confFranja(); }catch(e){} try{ rutaEstudio(); }catch(e){} }
 function ponSubpestanas(){
  var cv=document.getElementById('v-'+vista); if(!cv||vista==='portada')return;
  var html=subPestanas()+leyendaMedicion(); if(!html)return;
@@ -33658,7 +33729,7 @@ function navNeuHTML(){
    h+='<button type="button" '+(ici_?'data-vista="ici"':'data-neutab="'+x[0]+'"')+' style="--mod:var(--s8)"'+(act?' aria-current="page"':'')+'><span class="nv-ico">'+svgIco(x[2])+'</span><span class="nv-txt">'+esc(x[1])+'</span><span class="nv-num'+(est===false?' nv-alerta':'')+'">'+(est===true?'listo':(est===false?'falta':''))+'</span></button>'; });
   if(gi===4)h+='<button type="button" data-vista="rsg" style="--mod:var(--s8)"'+(vista==='rsg'?' aria-current="page"':'')+'><span class="nv-ico">'+svgIco('rsg')+'</span><span class="nv-txt">Análisis de riesgos</span><span class="nv-num"></span></button>';
   h+='</div>'; });
- h+='<div class="nv-bloque"><span class="nv-grupo">Sistema de gestión</span><button type="button" data-vista="sgd" style="--mod:var(--s6)"'+(vista==='sgd'?' aria-current="page"':'')+'><span class="nv-ico">'+svgIco('sgd')+'</span><span class="nv-txt">POE, manuales y vinculantes</span><span class="nv-num"></span></button><button type="button" data-vista="conf" style="--mod:var(--s6)"'+(vista==='conf'?' aria-current="page"':'')+'><span class="nv-ico">'+svgIco('conf')+'</span><span class="nv-txt">Confidencialidad de los datos</span><span class="nv-num"></span></button></div>';
+ h+='<div class="nv-bloque"><span class="nv-grupo">Sistema de gestión</span><button type="button" data-vista="sgd" style="--mod:var(--s6)"'+(vista==='sgd'?' aria-current="page"':'')+'><span class="nv-ico">'+svgIco('sgd')+'</span><span class="nv-txt">POE, manuales y vinculantes</span><span class="nv-num"></span></button><button type="button" data-vista="emi" style="--mod:var(--s6)"'+(vista==='emi'?' aria-current="page"':'')+'><span class="nv-ico">'+svgIco('emi')+'</span><span class="nv-txt">Documentos emitidos</span><span class="nv-num'+(emiAvisos().length?' nv-alerta':'')+'">'+(emiAvisos().length?'renovar':'')+'</span></button><button type="button" data-vista="conf" style="--mod:var(--s6)"'+(vista==='conf'?' aria-current="page"':'')+'><span class="nv-ico">'+svgIco('conf')+'</span><span class="nv-txt">Confidencialidad de los datos</span><span class="nv-num"></span></button></div>';
  return h; }
 /* Diseño de trabajo compacto (14/12/2026, pedido de Joel Galeas): encabezado de una línea con la línea de pasos
    clicable, guía plegada, campos en rejilla y pie con paso anterior y siguiente, para no bajar ni volver al menú. */
@@ -33820,7 +33891,7 @@ function neuDecDatos(){ var N=neu(), P=neuPeriodo(), B=neuBalance(), R=neuRequis
   firmante:N.firmante||'',cargo:N.cargo||'',fechaCompromiso:N.fechaCompromiso||'',metaCorta:N.metaCorta||'',metaLarga:N.metaLarga||'',anioBase:N.anioBase||'',
   informe:I.codigo||'',pend:R.filter(function(r){ return !r.ok; }).map(function(r){ return (r.cl?('Cláusula '+r.cl+'. '):'')+r.t+': '+r.d; }),ok:neuDeclarable()}; }
 function neuDecCodigo(D){ return 'DEC-NEU-'+String(D.estudio||'SIN-CODIGO').replace(/[^\w-]+/g,'')+'-'+String(D.hasta||'').slice(0,4); }
-function neuDecDocHTML(D,emi){ var f=fmt, br=!emi, T=br?'Proyecto de declaración de neutralidad de carbono':'Declaración de neutralidad de carbono', cod=emi?emi.codigo:neuDecCodigo(D)+' (borrador)';
+function neuDecDocHTML(D,emi){ D=Object.assign({objeto:'',descObjeto:'',periodo:'',limite:'',texto:'',org:'',estudio:'',norma:'',base:'',E:0,En:0,aj:0,Ec:0,Cv:0,falta:0,red:0,rem:0,reds:[],cred:[],pend:[],ver:{},firmante:'',cargo:''},D||{}); D.ver=D.ver||{}; var f=fmt, br=!emi, T=br?'Proyecto de declaración de neutralidad de carbono':'Declaración de neutralidad de carbono', cod=emi?emi.codigo:neuDecCodigo(D)+' (borrador)';
  var tab=function(cab,filas){ return '<table><thead><tr>'+cab.map(function(x){ return '<th>'+x+'</th>'; }).join('')+'</tr></thead><tbody>'+filas.map(function(r){ return '<tr>'+r.map(function(x,i){ return '<td'+(i&&/^[\d−\-.,\s%]+$/.test(String(x).replace(/<[^>]+>/g,''))?' class="n"':'')+'>'+x+'</td>'; }).join('')+'</tr>'; }).join('')+'</tbody></table>'; };
  var ficha=function(filas){ return '<table class="fi"><tbody>'+filas.filter(function(r){ return r; }).map(function(r){ return '<tr><th>'+r[0]+'</th><td>'+r[1]+'</td></tr>'; }).join('')+'</tbody></table>'; };
  var nd=function(x){ return String(x||'').trim()?esc(x):'<i class="nd">no declarado</i>'; };
@@ -33831,7 +33902,7 @@ function neuDecDocHTML(D,emi){ var f=fmt, br=!emi, T=br?'Proyecto de declaració
   '.pend{border:1.5pt solid #000;padding:6pt 10pt;margin:8pt 0}.pend ul{margin:4pt 0 0 16pt;padding:0}'+
   (br?'.marca{position:fixed;top:42%;left:0;right:0;text-align:center;font:bold 54pt "Times New Roman",serif;color:rgba(160,0,0,.13);transform:rotate(-28deg);pointer-events:none;z-index:0}':'')+
   '.fir td{height:60pt;vertical-align:bottom;text-align:center}.barra{position:sticky;top:0;background:#14211B;color:#fff;padding:8px 12px;display:flex;gap:10px;align-items:center;font:14px system-ui,sans-serif}.barra button{font:inherit;padding:6px 12px;border-radius:6px;border:0;background:#ffd54a;cursor:pointer}@media print{.barra{display:none!important}}';
- var c='<h1>'+T+'</h1><p class="sub">'+esc(D.objeto.replace(/\s*\(.*\)$/,''))+', '+esc(D.periodo)+'<br>ISO 14068:2026, cláusula 13</p>';
+ var c='<h1>'+T+'</h1><p class="sub">'+esc(String(D.objeto||'').replace(/\s*\(.*\)$/,''))+', '+esc(D.periodo)+'<br>ISO 14068:2026, cláusula 13</p>';
  if(br)c+='<div class="pend"><b>Documento en borrador: no constituye una declaración de neutralidad de carbono y no debe publicarse.</b>'+(D.pend.length?' Faltan los siguientes requisitos:<ul>'+D.pend.map(function(x){ return '<li>'+esc(x)+'</li>'; }).join('')+'</ul>':' Todos los requisitos están cumplidos; falta emitir la declaración en ARRAIGO.')+'</div>';
  c+='<h2>1. Declaración</h2><div class="decl">'+esc(D.texto)+'</div>';
  c+='<h2>2. Organización, objeto y período</h2>'+ficha([['Organización que declara',esc(D.org)],['Objeto de la neutralidad',nd(D.objeto)],D.descObjeto?['Descripción del objeto',esc(D.descObjeto)]:null,['Período de la declaración',esc(D.periodo)],['Límite',nd(D.limite)]]);
@@ -34637,6 +34708,7 @@ var NAV_GRUPOS=[
   ['ver','Verificación externa',['ver','con']]]],
  ['Sistema de gestión',[
   ['sgd','POE, manuales y vinculantes',['sgd']],
+  ['emi','Documentos emitidos',['emi']],
   ['conf','Confidencialidad de los datos',['conf']]]]
 ];
 /* 14/12/2026: el inventario ISO 14064-1 es un programa con su propio panel y su propio menú, como la biomasa. Los
@@ -34661,6 +34733,7 @@ var NAV_GRUPOS_INV=[
   ['ver','Verificación externa',['ver','con']]]],
  ['Sistema de gestión',[
   ['sgd','POE, manuales y vinculantes',['sgd']],
+  ['emi','Documentos emitidos',['emi']],
   ['conf','Confidencialidad de los datos',['conf']]]]
 ];
 function navGrupos(){ return (modoInv()&&!esEstudioBio())?NAV_GRUPOS_INV:NAV_GRUPOS; }
@@ -34674,7 +34747,7 @@ var NAV_SOLO_HUELLA={sig:1,inf:1}; /* 14/12/2026: el informe interno de control 
 function navItemVisible(it){ if(it[0]==='sigm')return !modoInv()&&!esEstudioBio(); if(it[0]==='rep14'||/^inv/.test(it[0]))return modoInv()&&!esEstudioBio(); if(modoInv()&&NAV_SOLO_HUELLA[it[0]])return false; return true; }
 function navEtiqueta(it){ if(modoInv()&&it[0]==='hcp')return 'Inventario ISO 14064-1'; return it[1]; }
 function navMiembroVisible(id){
- if(id==='sgd'||id==='conf')return true;
+ if(id==='sgd'||id==='conf'||id==='emi')return true;
  if(id==='sigm')return !modoInv()&&!esEstudioBio();
  if(/^inv/.test(id))return modoInv();
  if(modoInv()&&id==='hcp')return false;
@@ -34700,9 +34773,10 @@ function subPestanas(){
 function leyendaMedicion(){
  if(S.perfil&&S.perfil.verificado)return '';
  /* En la biomasa el encabezado del estudio ya lo declara y la barra superior lleva «medición propia» */
- if(vista==='bio'||vista==='sgd'||vista==='conf'||vista==='neu')return ''; /* la neutralidad muestra su propio estado de declaración */
+ if(vista==='bio'||vista==='sgd'||vista==='conf'||vista==='emi'||vista==='neu')return ''; /* la neutralidad muestra su propio estado de declaración */
  return '<p class="leyenda-mp">Medición propia de la organización, sin verificación de un organismo independiente. No es una declaración de neutralidad.</p>';
 }
+ICO.emi='<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 13h6M10 17h4"/><circle cx="6" cy="18" r="0"/>';
 ICO.conf='<rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14v2"/>';
 ICO.sgd='<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 13l2 2 4-4"/>';
 ICO.vin='<path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12h6M12 9v6"/>';
@@ -39582,6 +39656,7 @@ function pintarBase(){
  else if(vista==='flu')$('v-flu').innerHTML=vistaFlujoEmisiones();
  else if(vista==='fla')$('v-fla').innerHTML=vistaFlujoAlcance();
  else if(vista==='sgd')$('v-sgd').innerHTML=vistaSistemaGestion();
+ else if(vista==='emi')$('v-emi').innerHTML=vistaEmitidos();
  else if(vista==='conf'){ $('v-conf').innerHTML=vistaConfidencialidad(); if(CONF.tipo)confCanvasPrep($('v-conf')); }
  else if(vista==='exc')$('v-exc').innerHTML=vistaExclusiones();
  else if(vista==='sig')$('v-sig').innerHTML=vistaSignificancia();
@@ -41890,9 +41965,10 @@ window.__nucleo=(function(){ var O={
   return o; }, capPasos:function(l,c,f,q){return capPasos(capLinea(c,l),c,f,q);}, capUniLinea:function(c,l){return capUniLinea(capLinea(c,l));},
  presentacionesCalc:function(){return presentacionesCalc();},
  neuRemCaso:function(){ limpiarMemo(); tocaEstado(); var B=neuBalance(); return {E:B.E,En:B.En,Ec:B.Ec,inc:B.inc,remInc:B.remInc,rev:B.rev,cond:B.RC.C.map(function(x){ return x.ok; }),pedido:B.RC.pedido,just:neuRemJust(B),hue:hueRemJust(),bor:ntBorrador('remociones'),cua:ntBorrador('cuantificacion')}; },
+ sxTotal:function(){ limpiarMemo(); tocaEstado(); return {total:sxDatos().total}; }, flaLista:function(){ return JSON.parse(JSON.stringify(flaLista())); }, flaU:function(id){ var u=flaU(id); return u?JSON.parse(JSON.stringify(u)):null; },
  asigCaso:function(){ limpiarMemo(); tocaEstado(); var H=huellaProducto(), A=H.A; return {pct:H.asig,emisAsig:H.emisAsig,porKg:H.porKg,Eex:A.Eex,Eco:A.Eco,fM:A.fM,fE:A.fE,f:A.f,suma:A.suma,total:A.total,falta:A.falta,sens:A.sens,texto:asigTexto(H)}; },
  empCaso:function(){ var o={}; ['yute','big_bag','bolsa_hermetica'].forEach(function(id){ var l=capLinea('org',id); o[id]=l?{q:cantidad(l,'org',null),cv:conver(l,'org',null),t:tco2Linea(l,'org',null),f:factor(l,'org',null)}:null; }); o.base=presentacionesCalc().base;
-  ['big_bag','bolsa_hermetica'].forEach(function(id){ var l=capLinea('org',id); if(!l)return; var antes=proxyAut()[l.id]; proxyAut()[l.id]={fecha:'2026-12-14',razon:'prueba'}; limpiarMemo(); tocaEstado(); o[id].tAut=tco2Linea(l,'org',null); o[id].esperadaAut=o[id].q*3.0908/1000*ajusteCons(l)*ajusteDato(l,'org',null); if(antes)proxyAut()[l.id]=antes; else delete proxyAut()[l.id]; limpiarMemo(); tocaEstado(); });
+  ['big_bag','bolsa_hermetica'].forEach(function(id){ var l=capLinea('org',id); if(!l)return; var antes=proxyAut()[l.id]; proxyAut()[l.id]={fecha:'2026-12-14',razon:'prueba'}; limpiarMemo(); tocaEstado(); o[id].tAut=tco2Linea(l,'org',null); o[id].esperadaAut=o[id].q*({big_bag:2.5753,bolsa_hermetica:3.0929}[id])/1000*ajusteCons(l)*ajusteDato(l,'org',null); if(antes)proxyAut()[l.id]=antes; else delete proxyAut()[l.id]; limpiarMemo(); tocaEstado(); });
   return o; },
  sigCaso:function(){ limpiarMemo(); tocaEstado(); return sigFuentes().map(function(x){ return {key:x.key,cat:x.cat,sig:x.sig,pts:x.pts,p:x.p}; }); },
  sigRev:function(){ limpiarMemo(); return sigRevisadas(); },

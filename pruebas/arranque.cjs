@@ -1,7 +1,7 @@
 // Arranque: el equipo guardó como abierto un estudio viejo (PRY-001, ya no está en el servidor). Mientras llegan los
 // datos se ve el velo, no la portada de otro estudio en 0.00; al quitarse el velo ya está abierto CFC2026 (10/12/2026)
 const {chromium}=require('playwright'); const fs=require('fs'); const html=fs.readFileSync('/home/claude/arraigo-app/index.html','utf8'); const P='pry-cfc';
-(async()=>{ const b=await chromium.launch(); const p=await (await b.newContext({viewport:{width:390,height:844}})).newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
+(async()=>{ const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{}); const p=await (await b.newContext({viewport:{width:390,height:844}})).newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
  const DB={[`proyectos/${P}`]:{proyecto:{id:P,codigo:'CFC2026',empresa:'Cafes Finos Corquin S.A',ciclo:'2026',pais:'HN',orgId:'o',estado:'activo'}},
   [`beneficio/${P}`]:{beneficio:{valores:{elec_org:'1000'}},proyecto_id:P}};
  await p.route('**/arraigo-app/**', async r=>{ const path=new URL(r.request().url()).pathname;

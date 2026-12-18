@@ -4,7 +4,7 @@ const {chromium}=require('playwright'); const fs=require('fs');
 const P='pry-vivo-2026', V='pry-viejo-2026';
 const html=fs.readFileSync('/home/claude/arraigo-app/index.html','utf8');
 (async()=>{
- const b=await chromium.launch(); const ctx=await b.newContext(); const p=await ctx.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
+ const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{}); const ctx=await b.newContext(); const p=await ctx.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
  const DB={ [`proyectos/${P}`]:{proyecto:{id:P,codigo:'CFC2026',empresa:'Cafes Finos Corquin S.A',ciclo:'2026',pais:'HN',orgId:'org-1',estado:'activo',_m:1}},
   [`captura/registros__${P}`]:{registros:[{id:'reg-srv-1',pry:P,fecha:'2026-01-10',cat:'org',linea:'diesel_org',cantidad:10,unidad:'L',adjuntoId:''}],capBase:{},proyecto_id:P} };
  const sets=[], negados=[];

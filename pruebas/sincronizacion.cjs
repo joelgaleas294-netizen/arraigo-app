@@ -4,7 +4,7 @@ const {chromium}=require('playwright'); const fs=require('fs');
 const P='pry-test-cfc2026';
 const html=fs.readFileSync('/home/claude/arraigo-app/index.html','utf8');
 (async()=>{
- const b=await chromium.launch(); const ctx=await b.newContext(); const p=await ctx.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
+ const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{}); const ctx=await b.newContext(); const p=await ctx.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
  const DB={ [`proyectos/${P}`]:{proyecto:{id:P,codigo:'CFC2026',empresa:'Cafés Finos',ciclo:'2026',pais:'HN',orgId:'org-1',_m:1}},
   [`gestion/${P}__archivo`]:{archivo:{docs:[{id:'arc-1',carpeta:'02.1',nombre:'Análisis de laboratorio del compost FHIA',adjuntos:[{id:'ev-1',nombre:'Sol.48713.CAFICO.pdf',mime:'application/pdf',claveSrv:'k1',assetId:'srv:k1',bytes:10}]},{id:'arc-2',carpeta:'02.1',nombre:'Segunda copia',adjuntos:[]}],borrados:[]},proyecto_id:P},
   [`gestion/${P}`]:{prod:{limites:'Del servidor',nota:'vieja'},proyecto_id:P},

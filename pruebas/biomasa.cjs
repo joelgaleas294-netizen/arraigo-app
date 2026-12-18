@@ -3,7 +3,7 @@ const hoja=['Finca\tParcela\tSuperficie (m2)\tFecha\tEstrato\tPlaca\tEspecie\tDA
 const esp=['Inga punctata','Cordia alliodora','Guama','Laurel','Inga spp.','Aguacate'];
 let n=1; for(const [f,ha] of [['El Aruco',12],['Las Mesas',8]]) for(const pa of ['P-01','P-02']) for(let k=0;k<12;k++){ hoja.push([f,pa,900,'12/03/2025','Piso medio',String(n++).padStart(4,'0'),esp[k%esp.length],(10+((k*7)%45)).toFixed(1),(6+k%9),'Vivo',['I0','I2','I3'][k%3],ha].join('\t')); }
 fs.writeFileSync(require('os').tmpdir()+'/primera.tsv',hoja.join('\n'));
-(async()=>{ const b=await chromium.launch(); const ctx=await b.newContext({viewport:{width:390,height:844}}); const p=await ctx.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
+(async()=>{ const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{}); const ctx=await b.newContext({viewport:{width:390,height:844}}); const p=await ctx.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
  const DB={[`proyectos/${P}`]:{proyecto:{id:P,codigo:'BIO2026',empresa:'Cafes Finos',ciclo:'2026',pais:'HN',orgId:'o',estado:'activo',tipo:'biomasa',bioEnAlcance:true}}}; const sets=[];
  await p.route('**/arraigo-app/**', async r=>{ const u=new URL(r.request().url()), path=u.pathname;
   if(path==='/arraigo-app/')return r.fulfill({contentType:'text/html',body:html});

@@ -2,7 +2,7 @@
 const {chromium}=require('playwright'); const fs=require('fs'); const html=fs.readFileSync('/home/claude/arraigo-app/index.html','utf8');
 const B='pry-b'; const fic=(id,cod,m)=>({id,codigo:cod,empresa:'Cafes Finos',ciclo:'2026',pais:'HN',orgId:'o',estado:'activo',_m:m});
 const adj=n=>({adjuntos:[{id:'ev-'+n,tipo:'documento',nombre:'Reporte de exportaciones.xlsx',fecha:'2026-12-13'}]});
-(async()=>{ const b=await chromium.launch(); const p=await (await b.newContext({viewport:{width:1300,height:900}})).newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
+(async()=>{ const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{}); const p=await (await b.newContext({viewport:{width:1300,height:900}})).newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
  const DB={[`proyectos/${B}`]:{proyecto:fic(B,'CFC2026',1000)},
   [`beneficio/${B}`]:{proyecto_id:B,beneficio:{uLitros:true,valores:{mar_teu_eu:'124',mar_teu_na:'77',flete_puerto:'4030.12'},conversiones:{mar_teu_na:'3000'},evi:{mar_teu_eu:adj(1),flete_puerto:adj(2)}}},
   [`gestion/${B}`]:{proyecto_id:B,prod:{produccion:'106812',kg:'46',limites:'De la cuna al puerto de destino'}},

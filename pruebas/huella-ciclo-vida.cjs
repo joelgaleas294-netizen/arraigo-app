@@ -15,7 +15,7 @@ async function abrir(b,F,norma,DB){ const p=await (await b.newContext({viewport:
 function base(A){ const FA={id:A,codigo:'CV2026',empresa:'Demo',ciclo:'2026',pais:'Honduras',orgId:'o',estado:'activo',_m:1};
  const DB={[`proyectos/${A}`]:{proyecto:FA},[`beneficio/${A}`]:{proyecto_id:A,beneficio:{uLitros:true,valores:{diesel_org:'600',elec_org:'20000',diesel_gen:'200',producto_term:'1000',certificacion:'500'},conversiones:{}}},[`gestion/${A}`]:{proyecto_id:A,prod:{produccion:'100',kg:'46',limites:'De la cuna al puerto de destino'}}};
  return {FA,DB}; }
-(async()=>{ const b=await chromium.launch(); const r={};
+(async()=>{ const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{}); const r={};
  const A='pry-cv'; let {FA,DB}=base(A);
  let {p,errs}=await abrir(b,FA,'',DB);
  Object.assign(r,await p.evaluate(()=>window.__nucleo.cicloVida()));

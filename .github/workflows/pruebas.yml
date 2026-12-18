@@ -1,0 +1,26 @@
+# Pruebas de ARRAIGO en cada cambio (18/12/2026, pedido de Joel Galeas).
+# Corre las mismas pruebas que se corren antes de publicar (pruebas/correr-todas.cjs). Si una falla, el cambio queda
+# marcado en rojo en GitHub y llega el aviso por correo a quien lo subió.
+name: Pruebas de ARRAIGO
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Instalar Playwright
+        run: |
+          npm i --no-save --no-audit --no-fund playwright@1.66.0
+          npx playwright install --with-deps chromium
+      - name: Correr todas las pruebas
+        env:
+          PRUEBAS_A_LA_VEZ: '2'
+          LIMITE_PRUEBA: '300000'
+        run: node pruebas/correr-todas.cjs

@@ -12,7 +12,7 @@ async function abrir(b,F,norma,DB){ const p=await (await b.newContext({viewport:
  await servir(p,DB); await p.addInitScript(([F,n])=>{ localStorage.setItem('arraigo-proyectos-v1',JSON.stringify({proy:[F],actual:F.id})); if(n)localStorage.setItem('arraigo-norma-'+F.id,n); },[F,norma]);
  await p.goto('http://localhost/arraigo-app/'); await p.waitForTimeout(9000); return {p,errs}; }
 // 15/12/2026: la descripción de cada fuente dice el factor exacto que se usó (valor y unidad), no solo la fuente.
-(async()=>{ const b=await chromium.launch();
+(async()=>{ const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{});
  const A='pry-fac', FA={id:A,codigo:'CFC2026',empresa:'Cafes Finos',ciclo:'2026',pais:'HN',orgId:'o',estado:'activo',_m:1};
  const regs=[{id:'r1',pry:A,fecha:'2026-03-10',cat:'org',linea:'diesel_org',cantidad:600,unidad:'L',estado:'vigente',proveedor:'Gasolinera',numero:'F-1',adjuntoId:''}];
  const DB={[`proyectos/${A}`]:{proyecto:FA},[`beneficio/${A}`]:{proyecto_id:A,beneficio:{uLitros:true,valores:{diesel_org:'600'},conversiones:{}}},[`gestion/${A}`]:{proyecto_id:A,prod:{produccion:'100',kg:'46'}},[`captura/registros__${A}`]:{proyecto_id:A,registros:regs,capBase:{}}};

@@ -86,7 +86,33 @@ como borrador y no declara conformidad.
   pantalla de computadora: agrupar columnas, permitir saltos de línea en los encabezados y usar campos de varias líneas
   para las justificaciones.
 
+## Reglas que hace cumplir el servidor de Origen (18/12/2026, pedido de Joel Galeas)
+- `lib/arraigo-protecciones.ts` en jjglobal-sgd, llamado desde /api/arraigo/db: una parcela cerrada de la Medición 2026 no
+  cambia sus datos de campo (`firmaCampo`: finca, superficie, medidor, fecha, visita, esquinas y árboles) sin reabrirse con un
+  motivo nuevo en `reaperturas`; solo la reabren y corrigen el autor (`medidor`), el administrador de la empresa o JJ Global;
+  no se elimina (salvo JJ Global). Lo calculado (densidad, grupo) y la aprobación de discrepancias sí pueden cambiar.
+  `protegerEmitidos` restituye las declaraciones (`neu.decEmit`) y constancias (`perfil.remConst`) emitidas: solo se agregan
+  nuevas o se marcan reemplazada o anulada. `borradoProhibido`: bitácora y documentos con emisiones no se eliminan.
+  Pruebas: tests/seguridad-arraigo-protecciones.test.ts. Si se agrega un documento emitido, se protege aquí también.
+- Cuando el servidor rechaza un cambio de parcela, ARRAIGO muestra el motivo, lo anota en la bitácora y recarga (`protMsg`).
+
+## Registro de documentos emitidos (vista `emi`, 18/12/2026, pedido de Joel Galeas)
+- «Documentos emitidos» en el grupo Sistema de gestión de los cuatro estudios (`vistaEmitidos`, `emiLista`): informes
+  internos (S.ici, S.iciInv, S.iciN68) con versión aprobada, actas, declaraciones (S.neu.decEmit) y constancias
+  (S.perfil.remConst), con código, versión, fecha, quien, estado y renovación de las declaraciones (fin del período más un
+  año, `emiRenov`); `emiAvisos` avisa a 90 y 30 días y al vencer (también en el menú de la neutralidad). Prueba:
+  `pruebas/documentos-emitidos.cjs`. Un documento emitido nuevo se agrega a `emiLista`.
+
+## Línea de pasos del estudio (18/12/2026, pedido de Joel Galeas)
+- En la huella y el inventario, arriba de las vistas de trabajo (`RUTA_VISTAS`): Definir, Capturar, Calcular, Revisar,
+  Informar y Verificar, con estado calculado (`rutaPasos`, memo) y clic para ir; se inserta en `pintar` (`rutaEstudio`). La
+  neutralidad usa su línea de 12 pasos y la Medición 2026 su portada. Sin símbolos: el paso listo va en verde con su número.
+  Prueba: `pruebas/ruta-estudio.cjs`.
+
 ## Pruebas
+- `node pruebas/correr-todas.cjs [filtro]` corre todas (dos a la vez, tiempo límite, lista de fallas); con CHROME definido
+  usa ese navegador (todas las pruebas lo aceptan). GitHub las corre en cada cambio (.github/workflows/pruebas.yml).
+  `.vercelignore` deja fuera de la publicación las pruebas, .github y este CLAUDE.md.
 - Todo el programa vive en un solo archivo con funciones globales: antes de crear una función, buscar que el nombre no
   exista (`grep -o "^function nombre" index.html`). El 15/12/2026 dos `abGuardar` (año base del inventario y año base 2025 de
   la biomasa) se pisaban; la del inventario pasó a `abInvGuardar`.

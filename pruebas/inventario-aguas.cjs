@@ -12,7 +12,7 @@ async function abrir(b,F,norma,DB){ const p=await (await b.newContext({viewport:
  await servir(p,DB); await p.addInitScript(([F,n])=>{ localStorage.setItem('arraigo-proyectos-v1',JSON.stringify({proy:[F],actual:F.id})); if(n)localStorage.setItem('arraigo-norma-'+F.id,n); },[F,norma]);
  await p.goto('http://localhost/arraigo-app/'); await p.waitForTimeout(9000); return {p,errs}; }
 // 15/12/2026: en ISO 14064-1 las indirectas se declaran aguas arriba y aguas abajo, por categoría y subcategoría del anexo B.
-(async()=>{ const b=await chromium.launch(), ch={};
+(async()=>{ const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{}), ch={};
  const A='pry-ag', FA={id:A,codigo:'CFC2026',empresa:'Cafes Finos',ciclo:'2026',pais:'HN',orgId:'o',estado:'activo',_m:1};
  const DB={[`proyectos/${A}`]:{proyecto:FA},[`beneficio/${A}`]:{proyecto_id:A,beneficio:{uLitros:true,valores:{diesel_org:'1000',elec_org:'20000',km_nacional:'3000',km_personal:'5000',yute:'2000',residuos_terceros:'3000',producto_term:'100'},conversiones:{}}},[`gestion/${A}`]:{proyecto_id:A,prod:{produccion:'100',kg:'46'}},[`org/${A}`]:{perfil:{modoPais:"abierto",organizacion:"Cafes Finos",ciclo:"2026",pais:"HN"}}};
  const {p,errs}=await abrir(b,FA,'i14064',DB);

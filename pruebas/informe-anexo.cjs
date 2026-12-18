@@ -6,7 +6,7 @@ const hoja=['Finca\tParcela\tSuperficie (m2)\tFecha\tEstrato\tPlaca\tEspecie\tDA
 for(let k=1;k<=3;k++) hoja.push(['Adelmo Paz · El Sapote, San Pedro, Copán','A07',900,'16/07/2025','Zona baja (hasta 1 100 msnm)','A'+k,'Guanijiquil',12+k*4,8,'Vivo','',14.59974,-88.83768,1076,'GPS'].join('\t'));
 fs.writeFileSync(os.tmpdir()+'/m26.tsv',hoja.join('\n'));
 const tesela=fs.existsSync('/tmp/claude-0/-home-claude/50bc9491-bd0b-522c-bcdd-327e121031ae/scratchpad/tesela.png')?fs.readFileSync('/tmp/claude-0/-home-claude/50bc9491-bd0b-522c-bcdd-327e121031ae/scratchpad/tesela.png'):Buffer.alloc(0);
-(async()=>{ const b=await chromium.launch(); const ctx=await b.newContext({viewport:{width:390,height:844},geolocation:{latitude:14.61010,longitude:-88.84020,accuracy:3},permissions:['geolocation']}); const p=await ctx.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
+(async()=>{ const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{}); const ctx=await b.newContext({viewport:{width:390,height:844},geolocation:{latitude:14.61010,longitude:-88.84020,accuracy:3},permissions:['geolocation']}); const p=await ctx.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
  const F={id:P,codigo:'BIOCFC2026',empresa:'Cafes Finos',ciclo:'2026',pais:'HN',orgId:'o',estado:'activo',tipo:'biomasa',bioEnAlcance:true,bioDe:'pry-h'}; const H={id:'pry-h',codigo:'CFC2026',empresa:'Cafes Finos',ciclo:'2026',pais:'HN',orgId:'o',estado:'activo'};
  const DB={[`proyectos/${P}`]:{proyecto:F},['proyectos/pry-h']:{proyecto:H}};
  await p.route('https://api.open-meteo.com/**', r=>r.fulfill({contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:'{"elevation":[1180.0]}'}));
@@ -72,11 +72,13 @@ const tesela=fs.existsSync('/tmp/claude-0/-home-claude/50bc9491-bd0b-522c-bcdd-3
 
  // fotos de la parcela y anexo del informe
  await p.evaluate(()=>document.querySelector('[data-bio="lev-reabrir"]')&&document.querySelector('[data-bio="lev-reabrir"]').click()); await p.waitForTimeout(300);
- const SPX=process.env.FOTOS||'/tmp/claude-0/-home-claude/50bc9491-bd0b-522c-bcdd-327e121031ae/scratchpad/';
+ /* 15/12/2026: reabrir pide el motivo de la corrección */
+ if(await p.$('#dialogo textarea')){ await p.fill('#dialogo textarea','Agregar las fotos de la parcela'); await p.click('[data-dlg="si"]'); await p.waitForTimeout(600); }
+ const SPX=process.env.FOTOS||(()=>{ const d=require('os').tmpdir()+'/arraigo-fotos-prueba/'; fs.mkdirSync(d,{recursive:true}); const J=Buffer.from('/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAoHBwgHBgoICAgLCgoLDhgQDg0NDh0VFhEYIx8lJCIfIiEmKzcvJik0KSEiMEExNDk7Pj4+JS5ESUM8SDc9Pjv/2wBDAQoLCw4NDhwQEBw7KCIoOzs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozv/wAARCAAwAEADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDFooorjPKCiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooA//2Q==','base64'); [1,2,3].forEach(k=>fs.writeFileSync(d+'foto'+k+'.jpg',J)); return d; })();
  for(const [k,t] of [[1,'foto-centro'],[2,'foto-dosel'],[3,'foto-general']]){ await p.setInputFiles('input[data-tipo="'+t+'"]',SPX+'foto'+k+'.jpg'); await p.waitForTimeout(2500); }
  const nf=await p.evaluate(()=>document.querySelectorAll('.bio-fotos img[data-foto]').length); console.log('fotos',nf);
- await p.evaluate(()=>document.querySelector('[data-bio="lev-volver"]').click()); await p.waitForTimeout(300);
- await p.evaluate(()=>document.querySelector('.m26-tabs [data-t="tab"]').click()); await p.waitForTimeout(400);
+ await p.evaluate(()=>{ const x=document.querySelector('[data-bio="lev-volver"]'); x&&x.click(); }); await p.waitForTimeout(300);
+ await p.evaluate(()=>{ const x=document.querySelector('.m26-tabs [data-t="tab"]')||document.querySelector('#nav [data-biotab="tab"]'); x&&x.click(); }); await p.waitForTimeout(400);
  await p.evaluate(()=>document.querySelector('[data-bio="informe"]').click()); await p.waitForTimeout(4000);
  const inf=await p.evaluate(()=>{ const t=document.body.innerHTML; return {anexo:/Anexo fotográfico de las parcelas/.test(t),est:/Análisis estadístico/.test(t)&&/Coef\. de variación/.test(t),imgs:(t.match(/<img src="data:image\/jpeg/g)||[]).length}; });
  console.log('informe',JSON.stringify(inf));

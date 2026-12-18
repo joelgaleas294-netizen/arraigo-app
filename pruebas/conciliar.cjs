@@ -2,7 +2,7 @@
 // edita las repone con lo anotado aparte más la suma de sus facturas (09/12/2026)
 const {chromium}=require('playwright'); const fs=require('fs'); const html=fs.readFileSync('/home/claude/arraigo-app/index.html','utf8'); const P='pry-cfc';
 const reg=(id,linea,c,f)=>({id,cat:'org',linea,lineaNom:linea,cantidad:c,unidad:'L',cantidadLinea:c,unidadLinea:'L',fecha:f,mes:f.slice(0,7),estado:'vigente',pry:P,cuando:f+'T10:00:00Z'});
-(async()=>{ const b=await chromium.launch(); const p=await (await b.newContext()).newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
+(async()=>{ const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{}); const p=await (await b.newContext()).newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
  const DB={[`proyectos/${P}`]:{proyecto:{id:P,codigo:'CFC2026',empresa:'Cafes Finos',ciclo:'2026',pais:'HN',orgId:'o',estado:'activo'}},
   [`beneficio/${P}`]:{beneficio:{valores:{elec_org:'1000'}},proyecto_id:P},
   [`captura/registros__${P}`]:{proyecto_id:P,registros:[reg('r1','diesel_org',100,'2026-01-05'),reg('r2','diesel_org',50,'2026-02-05'),reg('r3','gasolina_org',20,'2026-02-07'),reg('r4','diesel_gen',30,'2026-03-01'),reg('r5','lubricantes',12,'2026-03-02')],

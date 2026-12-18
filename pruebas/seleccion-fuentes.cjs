@@ -12,7 +12,7 @@ async function abrir(b,F,norma,DB){ const p=await (await b.newContext({viewport:
  await servir(p,DB); await p.addInitScript(([F,n])=>{ localStorage.setItem('arraigo-proyectos-v1',JSON.stringify({proy:[F],actual:F.id})); if(n)localStorage.setItem('arraigo-norma-'+F.id,n); },[F,norma]);
  await p.goto('http://localhost/arraigo-app/'); await p.waitForTimeout(9000); return {p,errs}; }
 // 15/12/2026: JJG-ARR-POE-008 (identificación y selección de fuentes) en el sistema de gestión, y el informe declara cómo se hizo.
-(async()=>{ const b=await chromium.launch(), ch={};
+(async()=>{ const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{}), ch={};
  const A='pry-sf', FA={id:A,codigo:'CFC2026',empresa:'Cafes Finos',ciclo:'2026',pais:'HN',orgId:'o',estado:'activo',_m:1};
  for(const [norma,et] of [['i14064','inv'],['','huella']]){
   const DB={[`proyectos/${A}`]:{proyecto:FA},[`beneficio/${A}`]:{proyecto_id:A,beneficio:{uLitros:true,valores:{diesel_org:'1000',elec_org:'20000',km_nacional:'3000',yute:'2000',residuos_terceros:'3000',producto_term:'100'},conversiones:{}}},[`gestion/${A}`]:{proyecto_id:A,prod:{produccion:'100',kg:'46'}},[`org/${A}`]:{perfil:{modoPais:'abierto',organizacion:'Cafes Finos',ciclo:'2026',pais:'HN'}}};

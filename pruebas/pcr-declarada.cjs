@@ -1,7 +1,7 @@
 // 15/12/2026 (pedido de Joel Galeas): la regla de categoría de producto queda declarada en el estudio de huella
 // (ISO 14067:2018, 6.2 y 7.3 s): regla adoptada, referencia complementaria, justificación y desviaciones.
 const {chromium}=require('playwright'); const fs=require('fs'); const html=fs.readFileSync(process.env.HTML||(__dirname+'/../index.html'),'utf8');
-(async()=>{ const b=await chromium.launch(); const p=await b.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
+(async()=>{ const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{}); const p=await b.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
  await p.route('**/*',r=>{ const u=new URL(r.request().url()); if(u.pathname==='/arraigo-app/')return r.fulfill({contentType:'text/html',body:html}); if(u.pathname.includes('/api/'))return r.fulfill({contentType:'application/json',body:'{"ok":true}'}); return r.fulfill({status:404,body:''}); });
  await p.goto('http://localhost/arraigo-app/'); await p.waitForTimeout(4000);
  const r={};

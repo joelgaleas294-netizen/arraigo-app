@@ -13,25 +13,25 @@ const {chromium}=require('playwright'); const fs=require('fs'); const html=fs.re
  await p.addInitScript(P=>{ localStorage.setItem('arraigo-proyectos-v1',JSON.stringify({proy:[{id:P,codigo:'CFC2026',empresa:'Cafes Finos',ciclo:'2026',pais:'HN',orgId:'o',estado:'activo'}],actual:P})); },P);
  await p.goto('http://localhost/arraigo-app/'); await p.waitForTimeout(8000);
  const r={};
- await p.evaluate(()=>{ ir('fla'); });
+ await p.evaluate(()=>{ window.__nucleo.ir('fla'); });
  await p.waitForTimeout(500);
- r.inicial=await p.evaluate(()=>({cajas:document.querySelectorAll('.fla-svg g[data-fla-u]').length, total:sxDatos().total, sinTumba:!document.querySelector('.fla-svg g[data-fla-u="aguasabajo"]')}));
+ r.inicial=await p.evaluate(()=>({cajas:document.querySelectorAll('.fla-svg g[data-fla-u]').length, total:window.__nucleo.sxTotal().total, sinTumba:!document.querySelector('.fla-svg g[data-fla-u="aguasabajo"]')}));
  // agregar una unidad propia en Beneficiado
  await p.click('[data-fla-nueva="org"]'); await p.waitForTimeout(300);
  await p.fill('#fla-ed input[data-fla-campo="n"]','Torrefactora de muestras'); await p.press('#fla-ed input[data-fla-campo="n"]','Tab');
  await p.selectOption('#fla-ed select[data-fla-af]','glp'); await p.waitForTimeout(300);
  await p.click('[data-fla-listo]'); await p.waitForTimeout(300);
- r.agregada=await p.evaluate(()=>{ var u=flaLista().filter(z=>z.propia)[0]; return {n:u&&u.n, lineas:u&&u.lineas.join(), enSvg:!!document.querySelector('.fla-svg g[data-fla-u="'+(u&&u.id)+'"]'), glpEnSecado:flaU('secado').lineas.indexOf('glp')>=0}; });
+ r.agregada=await p.evaluate(()=>{ var u=window.__nucleo.flaLista().filter(z=>z.propia)[0]; return {n:u&&u.n, lineas:u&&u.lineas.join(), enSvg:!!document.querySelector('.fla-svg g[data-fla-u="'+(u&&u.id)+'"]'), glpEnSecado:window.__nucleo.flaU('secado').lineas.indexOf('glp')>=0}; });
  // quitar el beneficio húmedo (sin dato) y el tratamiento de aguas mieles (con dato): pide confirmación
- const antes=await p.evaluate(()=>sxDatos().total);
+ const antes=await p.evaluate(()=>window.__nucleo.sxTotal().total);
  await p.click('[data-fla-quitar="aguas"]'); await p.waitForTimeout(300);
  r.confirmacion=await p.evaluate(()=>{ var c=document.querySelector('.fla-conf'); return c?c.textContent:''; });
- r.sigueAntesDeConfirmar=await p.evaluate(()=>!!flaU('aguas'));
+ r.sigueAntesDeConfirmar=await p.evaluate(()=>!!window.__nucleo.flaU('aguas'));
  await p.click('[data-fla-siquitar="aguas"]'); await p.waitForTimeout(300);
- r.quitada=await p.evaluate(()=>({existe:!!flaU('aguas'), aviso:(document.querySelector('.fla-aviso')||{}).textContent||'', totalIgual:sxDatos().total, rest:!!document.querySelector('[data-fla-rest="aguas"]'), bit:S.bitacora.slice(-1)[0].que}));
+ r.quitada=await p.evaluate(()=>({existe:!!window.__nucleo.flaU('aguas'), aviso:(document.querySelector('.fla-aviso')||{}).textContent||'', totalIgual:window.__nucleo.sxTotal().total, rest:!!document.querySelector('[data-fla-rest="aguas"]'), bit:window.__nucleo.estado().bitacora.slice(-1)[0].que}));
  r.totalAntes=antes;
  await p.click('[data-fla-rest="aguas"]'); await p.waitForTimeout(300);
- r.restaurada=await p.evaluate(()=>!!flaU('aguas')&&!document.querySelector('.fla-aviso'));
+ r.restaurada=await p.evaluate(()=>!!window.__nucleo.flaU('aguas')&&!document.querySelector('.fla-aviso'));
  await p.screenshot({path:'/home/user/t/fla.png',fullPage:true});
  console.log(JSON.stringify(r,null,1));
  const ok=r.inicial.cajas>10&&r.inicial.sinTumba&&r.agregada.n==='Torrefactora de muestras'&&r.agregada.lineas==='glp'&&r.agregada.enSvg&&!r.agregada.glpEnSecado&&/no se borran/.test(r.confirmacion)&&r.sigueAntesDeConfirmar&&!r.quitada.existe&&/Aguas mieles/i.test(r.quitada.aviso)&&Math.abs(r.quitada.totalIgual-antes)<1e-9&&r.quitada.rest&&r.restaurada;

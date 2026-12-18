@@ -5,7 +5,7 @@ const B='pry-y'; const fic=(id,cod,m)=>({id,codigo:cod,empresa:'Cafes Finos',cic
 const adj=n=>({adjuntos:[{id:'ev-'+n,tipo:'documento',nombre:'Reporte de exportaciones.xlsx',fecha:'2026-12-13'}]});
 const pres=[{id:'saco69',nom:'Saco de yute de 69 kg',kg:69,uds:'60000',udsOrigen:'Reporte de exportaciones 2025',mat:[{m:'yute',kg:0.784,origen:'x'},{m:'pe',kg:0.15,origen:'x'}]},
  {id:'bigbag1t',nom:'Big bag de polipropileno de 1 t',kg:1000,uds:'700',mat:[{m:'pp',kg:3.0,origen:'x'}]}];
-(async()=>{ const b=await chromium.launch(); const p=await (await b.newContext({viewport:{width:1300,height:900}})).newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
+(async()=>{ const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{}); const p=await (await b.newContext({viewport:{width:1300,height:900}})).newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
  const DB={[`proyectos/${B}`]:{proyecto:fic(B,'CFC2026',1000)},
   [`beneficio/${B}`]:{proyecto_id:B,beneficio:{uLitros:true,valores:{mar_teu_eu:'124',flete_puerto:'4030.12'},conversiones:{},evi:{mar_teu_eu:adj(1)}}},
   [`gestion/${B}`]:{proyecto_id:B,prod:{produccion:'106812',kg:'46',limites:'De la cuna al puerto de destino',pres}},

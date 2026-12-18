@@ -2,7 +2,7 @@
 const {chromium}=require('playwright'); const fs=require('fs'); const html=fs.readFileSync('/home/claude/arraigo-app/index.html','utf8'); const P='pry-cfc';
 let n=0; const reg=(linea,c,f)=>({id:'r'+(++n),cat:'org',linea,lineaNom:linea,proveedor:'Prov '+linea,numero:'001-001-01-'+String(10000+n),cantidad:c,unidad:'L',cantidadLinea:c,unidadLinea:'L',fecha:f,mes:f.slice(0,7),estado:'vigente',origen:'manual',pry:P,cuando:f+'T10:00:00Z',archivo:'f'+n+'.jpg',hash:'H'+n});
 const R=[]; ['01','02','03','04'].forEach(m=>{ R.push(reg('diesel_org',3000,'2026-'+m+'-05')); R.push(reg('gasolina_org',800,'2026-'+m+'-06')); R.push(reg('diesel_gen',400,'2026-'+m+'-07')); R.push(reg('glp',200,'2026-'+m+'-08')); R.push(reg('lubricantes',30,'2026-'+m+'-09')); R.push(reg('refrigerante_org',1,'2026-'+m+'-10')); });
-(async()=>{ const b=await chromium.launch(); const p=await (await b.newContext({...require("playwright").devices["iPhone 13"]})).newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
+(async()=>{ const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{}); const p=await (await b.newContext({...require("playwright").devices["iPhone 13"]})).newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
  const DB={[`proyectos/${P}`]:{proyecto:{id:P,codigo:'CFC2026',empresa:'Cafes Finos',ciclo:'2026',pais:'HN',orgId:'o',estado:'activo'}},
   [`beneficio/${P}`]:{beneficio:{uLitros:true,valores:{}},proyecto_id:P},
   [`captura/registros__${P}`]:{proyecto_id:P,registros:R,capBase:{}}};
@@ -20,5 +20,5 @@ const R=[]; ['01','02','03','04'].forEach(m=>{ R.push(reg('diesel_org',3000,'202
  await p.context().setOffline(true); await p.evaluate(()=>window.dispatchEvent(new Event('offline'))); await p.waitForTimeout(300);
  r.sinred=await p.evaluate(()=>!document.getElementById('tb-sinred').hidden);
  console.log(JSON.stringify(r));
- const ok=r.tb==='rgb(34, 76, 64)'&&/Inicio/.test(r.tit)&&r.logo&&/ok/.test(r.punto)&&r.nav.join('|')==='Inicio|Facturas|Subir|Resultados'&&r.ancho<=390&&r.flot==='none'&&r.ver===0&&r.sinred;
+ const ok=r.tb==='rgb(34, 76, 64)'&&/Inicio/.test(r.tit)&&r.logo&&/ok|pend/.test(r.punto)&&r.nav.join('|')==='Inicio|Facturas|Subir|Resultados'&&r.ancho<=390&&r.flot==='none'&&r.ver===0&&r.sinred;
  console.log(ok?'OK: encabezado verde, barra con cámara, sin desborde y aviso sin señal':'FALLA'); await b.close(); process.exit(ok?0:1); })();

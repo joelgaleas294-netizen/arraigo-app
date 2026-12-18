@@ -8,7 +8,7 @@ function servir(p,DB){ return p.route('**/arraigo-app/**', async r=>{ const path
    return r.fulfill({contentType:'application/json',body:JSON.stringify(o)}); }
   if(path.includes('/api/'))return r.fulfill({contentType:'application/json',body:'{"ok":true,"archivos":[]}'});
   return r.fulfill({status:404,body:''}); }); }
-(async()=>{ const b=await chromium.launch(); const A='pry-act';
+(async()=>{ const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{}); const A='pry-act';
  const F={id:A,codigo:'AC2026',empresa:'Demo',ciclo:'2026',pais:'Honduras',orgId:'o',estado:'activo',_m:1};
  const DB={[`proyectos/${A}`]:{proyecto:F},[`beneficio/${A}`]:{proyecto_id:A,beneficio:{uLitros:true,valores:{diesel_org:'600',elec_org:'20000'},conversiones:{}}},[`gestion/${A}`]:{proyecto_id:A,prod:{produccion:'100',kg:'46',limites:'De la cuna al puerto de destino'}}};
  const p=await (await b.newContext({viewport:{width:1300,height:900}})).newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));

@@ -18,7 +18,7 @@ const casos = [];
 const cerca = (a, b, tol) => Math.abs(a - b) <= tol;
 function caso(nombre, ok, detalle) { casos.push({ nombre, ok: !!ok, detalle }); }
 
-const b = await chromium.launch(); const p = await b.newPage(); const errores = [];
+const b = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {}); const p = await b.newPage(); const errores = [];
 p.on('pageerror', (e) => errores.push(e.message));
 await p.route(/fonts\.g|gstatic|googleapis/, (r) => r.abort());
 await p.goto(`http://127.0.0.1:${puerto}/index.html`); await p.waitForTimeout(4000);

@@ -1,7 +1,7 @@
 // 15/12/2026 (pedido de Joel Galeas): el diésel y la gasolina de bombas y plantas generadoras son combustión
 // estacionaria (IPCC 2006, vol. 2, cap. 2) y tienen su propio renglón y factor, distinto del de vehículos y maquinaria móvil.
 const {chromium}=require('playwright'); const fs=require('fs'); const html=fs.readFileSync(__dirname+'/../index.html','utf8');
-(async()=>{ const b=await chromium.launch(); const p=await b.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
+(async()=>{ const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{}); const p=await b.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
  await p.route('**/*',r=>{ const u=new URL(r.request().url()); if(u.pathname==='/arraigo-app/')return r.fulfill({contentType:'text/html',body:html}); if(u.pathname.includes('/api/'))return r.fulfill({contentType:'application/json',body:'{"ok":true}'}); return r.fulfill({status:404,body:''}); });
  await p.goto('http://localhost/arraigo-app/'); await p.waitForTimeout(4000);
  await p.evaluate(()=>{ const S=window.__nucleo.estado(); S.beneficio={uLitros:true,valores:{diesel_org:'1000',diesel_gen:'500',gasolina_gen:'200'},conversiones:{}}; S.prod=S.prod||{}; S.prod.produccion='100'; S.prod.kg='46'; });
