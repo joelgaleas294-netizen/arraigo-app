@@ -1,5 +1,5 @@
 // 14/12/2026: el informe en pantalla sale con la hoja membretada de JJ Global (JJG-SGC-FOR-001)
-const {chromium}=require('playwright'); const fs=require('fs'); const os=require('os'); const html=fs.readFileSync('/home/claude/arraigo-app/index.html','utf8');
+const {chromium}=require('playwright'); const fs=require('fs'); const os=require('os'); const html=fs.readFileSync(require('path').join(__dirname,'..')+'/index.html','utf8');
 const B='pry-ab'; const fic=(id,cod,m)=>({id,codigo:cod,empresa:'Cafes Finos',ciclo:'2025',pais:'HN',orgId:'o',estado:'activo',_m:m});
 fs.writeFileSync(os.tmpdir()+'/inventario-2024.txt','Inventario de GEI 2024. Alcance 1: 2000 t CO2e (diésel 300, compostaje 1700). Alcance 2: 200 t. Transporte 150 t. Productos usados 300 t.');
 (async()=>{ const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{}); const p=await (await b.newContext({viewport:{width:1300,height:900}})).newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
@@ -21,6 +21,6 @@ fs.writeFileSync(os.tmpdir()+'/inventario-2024.txt','Inventario de GEI 2024. Alc
  const btn=await p.$('[data-abrir-rep="informe14064"]'); if(btn)await btn.click(); await p.waitForTimeout(1500);
  const m=await p.evaluate(()=>{ const r=document.querySelector('#modal .reporte'); if(!r)return null; const cab=r.querySelector('.iso-cab'), pie=r.querySelector('.iso-pie');
   return {cab:!!cab&&r.firstElementChild&&(r.children[1]===cab||r.children[0]===cab), txtCab:cab?cab.innerText:'', pie:!!pie, logoCli:!!r.querySelector('.rep-logo'), ancho:cab?cab.getBoundingClientRect().width<=r.getBoundingClientRect().width+1:false}; });
- await p.screenshot({path:'/home/claude/capturas/20-informe-membretado.png'});
+ await p.screenshot({path:require('os').tmpdir()+'/20-informe-membretado.png'});
  const ch={hay:!!m&&m.cab&&m.pie, jj:!!m&&/JJ GLOBAL/.test(m.txtCab)&&/Programa ARRAIGO/.test(m.txtCab)&&/Código/.test(m.txtCab), sinLogoCliente:!!m&&!m.logoCli, cabe:!!m&&m.ancho};
  console.log(JSON.stringify(ch)); const ok=Object.values(ch).every(Boolean)&&!errs.length; console.log(ok?'OK: informe con la hoja membretada de JJ Global':'FALLA'); console.log('errores',errs.slice(0,3)); await b.close(); process.exit(ok?0:1); })();

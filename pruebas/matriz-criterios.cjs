@@ -1,6 +1,6 @@
 // 15/12/2026, pedido de Joel Galeas: la matriz de evaluación por criterios del inventario ISO 14064-1 es editable por completo:
 // magnitud ajustable con justificación, escala de cada criterio reescribible y fuentes que se arrastran en la matriz de magnitud e influencia.
-const {chromium}=require('playwright'); const ch={}; const fs=require('fs'); const html=fs.readFileSync('/home/claude/arraigo-app/index.html','utf8');
+const {chromium}=require('playwright'); const ch={}; const fs=require('fs'); const html=fs.readFileSync(require('path').join(__dirname,'..')+'/index.html','utf8');
 const B='pry-i'; const fic=(id,cod,m)=>({id,codigo:cod,empresa:'Cafes Finos',ciclo:'2025',pais:'HN',orgId:'o',estado:'activo',_m:m});
 (async()=>{ const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{}); const p=await (await b.newContext({viewport:{width:1300,height:900}})).newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
  const DB={[`proyectos/${B}`]:{proyecto:fic(B,'CFC2026',1000)},
@@ -22,7 +22,7 @@ const B='pry-i'; const fic=(id,cod,m)=>({id,codigo:cod,empresa:'Cafes Finos',cic
  const h0=await N(()=>window.__nucleo.invCaso());
  await p.selectOption('#sel-prog-pry',{label:'Inventario · ISO 14064-1'}); await p.waitForTimeout(2500);
  const i1=await N(()=>window.__nucleo.invCaso());
- const calc=await N(()=>document.body.innerText); const navInv=await N(()=>document.getElementById('nav').innerText); const pInv={}; for(const [k,v] of [['lim','invlim'],['ab','invab'],['cat','invcat'],['dsh','dsh']]){ await p.evaluate(v=>window.__nucleo.ir(v),v); await p.waitForTimeout(800); pInv[k]=await p.evaluate(v=>document.getElementById('v-'+v).innerText,v); if(k==='lim')await p.screenshot({path:'/home/claude/capturas/9-limites.png'}); if(k==='cat')await p.screenshot({path:'/home/claude/capturas/10-categorias.png'}); if(k==='dsh')await p.screenshot({path:'/home/claude/capturas/11-dashboard-inventario.png',fullPage:true}); } await N(()=>window.__nucleo.ir('inv')); await p.waitForTimeout(800); await p.screenshot({path:'/home/claude/capturas/8-panel-inventario.png'}); await N(()=>window.__nucleo.ir('invcat')); await p.waitForTimeout(800);
+ const calc=await N(()=>document.body.innerText); const navInv=await N(()=>document.getElementById('nav').innerText); const pInv={}; for(const [k,v] of [['lim','invlim'],['ab','invab'],['cat','invcat'],['dsh','dsh']]){ await p.evaluate(v=>window.__nucleo.ir(v),v); await p.waitForTimeout(800); pInv[k]=await p.evaluate(v=>document.getElementById('v-'+v).innerText,v); if(k==='lim')await p.screenshot({path:require('os').tmpdir()+'/9-limites.png'}); if(k==='cat')await p.screenshot({path:require('os').tmpdir()+'/10-categorias.png'}); if(k==='dsh')await p.screenshot({path:require('os').tmpdir()+'/11-dashboard-inventario.png',fullPage:true}); } await N(()=>window.__nucleo.ir('inv')); await p.waitForTimeout(800); await p.screenshot({path:require('os').tmpdir()+'/8-panel-inventario.png'}); await N(()=>window.__nucleo.ir('invcat')); await p.waitForTimeout(800);
 
  await N(()=>window.__nucleo.ir('invsig')); await p.waitForTimeout(1000);
  const k=await N(()=>{ const s=document.querySelector('#v-invsig select[data-c="mag"]'); return s?s.dataset.sigf:''; });
@@ -45,8 +45,8 @@ const B='pry-i'; const fic=(id,cod,m)=>({id,codigo:cod,empresa:'Cafes Finos',cic
  const fin=await p.evaluate(k=>{ const c=document.querySelector(`#v-invsig [data-sigfk="${k}"]`); return c?c.closest('[data-sigmi]').dataset.sigmi:''; },k);
  ch.arrastre=fin===dest;
  await N(()=>{ const e=document.querySelector('#v-invsig .sig-mat'); if(e)e.scrollIntoView({block:'center'}); }); await p.waitForTimeout(300);
- await p.screenshot({path:'/home/claude/capturas/29-matriz-criterios.png'});
+ await p.screenshot({path:require('os').tmpdir()+'/29-matriz-criterios.png'});
  await N(()=>{ const e=document.querySelector('#v-invsig .sig-tab'); if(e)e.scrollIntoView({block:'start'}); }); await p.waitForTimeout(300);
- await p.screenshot({path:'/home/claude/capturas/30-evaluacion-por-fuente.png'});
+ await p.screenshot({path:require('os').tmpdir()+'/30-evaluacion-por-fuente.png'});
  ch.errores=!errs.length; if(errs.length)console.log(errs.slice(0,3));
  await b.close(); console.log(JSON.stringify(ch)); const ok=Object.values(ch).every(Boolean); console.log(ok?'OK: matriz de evaluación por criterios editable':'FALLA'); process.exit(ok?0:1); })();

@@ -32,7 +32,7 @@ const {chromium}=require('playwright'); const fs=require('fs'); const html=fs.re
  r.totalAntes=antes;
  await p.click('[data-fla-rest="aguas"]'); await p.waitForTimeout(300);
  r.restaurada=await p.evaluate(()=>!!window.__nucleo.flaU('aguas')&&!document.querySelector('.fla-aviso'));
- await p.screenshot({path:'/home/user/t/fla.png',fullPage:true});
+ await p.screenshot({path:require('os').tmpdir()+'/fla.png',fullPage:true});
  console.log(JSON.stringify(r,null,1));
  const ok=r.inicial.cajas>10&&r.inicial.sinTumba&&r.agregada.n==='Torrefactora de muestras'&&r.agregada.lineas==='glp'&&r.agregada.enSvg&&!r.agregada.glpEnSecado&&/no se borran/.test(r.confirmacion)&&r.sigueAntesDeConfirmar&&!r.quitada.existe&&/Aguas mieles/i.test(r.quitada.aviso)&&Math.abs(r.quitada.totalIgual-antes)<1e-9&&r.quitada.rest&&r.restaurada;
  console.log(ok?'OK: unidad agregada con su fuente, quitada con confirmación sin tocar datos, restaurada':'FALLA'); console.log('errores',errs.slice(0,3)); await b.close(); process.exit(ok?0:1); })();

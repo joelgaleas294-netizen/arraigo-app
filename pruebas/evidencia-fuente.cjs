@@ -1,6 +1,6 @@
 // 14/12/2026: informe interno de control en los tres estudios, criterio por criterio de su norma: huella ISO 14067,
 // inventario ISO 14064-1 (9.3.1) y biomasa ISO 14064-2 (6.13 b). Redacción editable, borradores con datos y guardado aparte.
-const {chromium}=require('playwright'); const SRV=[]; const fs=require('fs'); const html=fs.readFileSync('/home/claude/arraigo-app/index.html','utf8');
+const {chromium}=require('playwright'); const SRV=[]; const fs=require('fs'); const html=fs.readFileSync(require('path').join(__dirname,'..')+'/index.html','utf8');
 function servir(p,DB){ return p.route('**/arraigo-app/**', async r=>{ const path=new URL(r.request().url()).pathname;
   if(path==='/arraigo-app/')return r.fulfill({contentType:'text/html',body:html});
   if(path.endsWith('/api/db')){ const q=JSON.parse(r.request().postData()||'{}'); const get=x=>DB[x]?{ok:true,exists:true,data:JSON.parse(JSON.stringify(DB[x]))}:{ok:true,exists:false}; const list=(c,w)=>({ok:true,docs:Object.keys(DB).filter(k=>k.startsWith(c+'/')&&(!w||(DB[k]||{})[w.campo]===w.valor)).map(k=>({id:k.split('/')[1],data:DB[k]}))});
@@ -28,7 +28,7 @@ async function abrir(b,F,norma,DB){ const p=await (await b.newContext({viewport:
  await p.evaluate(()=>window.__nucleo.ir('calc')); await p.waitForTimeout(800);
  await p.click('#v-calc tr[data-cxrow]:has-text("Electricidad")'); await p.waitForTimeout(500);
  await p.evaluate(()=>{ const d=document.querySelector('#v-calc .fac-como'); if(d){ d.open=true; d.scrollIntoView({block:'center'}); } }); await p.waitForTimeout(300);
- await p.screenshot({path:'/home/claude/capturas/39-factor-red-como.png'});
+ await p.screenshot({path:require('os').tmpdir()+'/39-factor-red-como.png'});
  console.log(JSON.stringify({n,como:como.replace(/<[^>]+>/g,' ').slice(0,300),fac:fac.replace(/<[^>]+>/g,' ').slice(0,160)}));
  ch.recupera=n===10;
  ch.noAjeno=await p.evaluate(()=>window.__nucleo.eviN('elec_org'))===10;

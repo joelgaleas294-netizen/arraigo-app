@@ -1,6 +1,6 @@
 // 18/12/2026, pedido de Joel Galeas: registro único de documentos emitidos (informes internos, actas, declaraciones, constancias)
 // con versión, estado y renovación de las declaraciones (aviso a 90 y 30 días y al vencer).
-const {chromium}=require('playwright'); const fs=require('fs'); const html=fs.readFileSync('/home/claude/arraigo-app/index.html','utf8');
+const {chromium}=require('playwright'); const fs=require('fs'); const html=fs.readFileSync(require('path').join(__dirname,'..')+'/index.html','utf8');
 function servir(p,DB){ return p.route('**/arraigo-app/**', async r=>{ const path=new URL(r.request().url()).pathname;
   if(path==='/arraigo-app/')return r.fulfill({contentType:'text/html',body:html});
   if(path.endsWith('/api/db')){ const q=JSON.parse(r.request().postData()||'{}'); const get=x=>DB[x]?{ok:true,exists:true,data:JSON.parse(JSON.stringify(DB[x]))}:{ok:true,exists:false}; const list=(c,w)=>({ok:true,docs:Object.keys(DB).filter(k=>k.startsWith(c+'/')&&(!w||(DB[k]||{})[w.campo]===w.valor)).map(k=>({id:k.split('/')[1],data:DB[k]}))});
@@ -30,6 +30,6 @@ function servir(p,DB){ return p.route('**/arraigo-app/**', async r=>{ const path
  ch.informe=/INF-NEU-2025/.test(t)&&/Aprobado/.test(t)&&/ACTA-2026-01/.test(t)&&/Comité/.test(t);
  ch.menu=await p.evaluate(()=>!!document.querySelector('#nav [data-vista="emi"]'));
  await p.click('#v-emi [data-neudec="ver"]').catch(()=>{}); 
- await p.screenshot({path:'/home/claude/capturas/39-documentos-emitidos.png'});
+ await p.screenshot({path:require('os').tmpdir()+'/39-documentos-emitidos.png'});
  ch.sinErrores=!errs.length; if(errs.length)console.log(errs.slice(0,3));
  await b.close(); console.log(JSON.stringify(ch)); const ok=Object.values(ch).every(Boolean); console.log(ok?'OK: registro de documentos emitidos':'FALLA'); process.exit(ok?0:1); })();

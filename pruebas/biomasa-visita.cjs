@@ -1,5 +1,5 @@
 // Visita de remedición: toma de coordenada y altitud automática al abrir la parcela
-const {chromium}=require('playwright'); const fs=require('fs'); const os=require('os'); const html=fs.readFileSync('/home/claude/arraigo-app/index.html','utf8'); const P='pry-bio';
+const {chromium}=require('playwright'); const fs=require('fs'); const os=require('os'); const html=fs.readFileSync(require('path').join(__dirname,'..')+'/index.html','utf8'); const P='pry-bio';
 const hoja=['Finca\tParcela\tSuperficie (m2)\tFecha\tEstrato\tPlaca\tEspecie\tDAP (cm)\tAltura (m)\tEstado\tIntervención\tLatitud\tLongitud\tAltitud (msnm)\tOrigen de la coordenada'];
 for(const [pa,la,lo,alt] of [['A07',14.59974,-88.83768,1076],['A08',14.5,-88.8,1326]]) for(let k=1;k<=3;k++) hoja.push(['Adelmo Paz · El Sapote, San Pedro, Copán',pa,900,'16/07/2025',alt<1100?'Zona baja (hasta 1 100 msnm)':'Zona media (1 101 a 1 350 msnm)','A'+k,'Guanijiquil',12+k*4,8,'Vivo','',la,lo,alt,'escrita en el formulario'].join('\t'));
 fs.writeFileSync(os.tmpdir()+'/visita.tsv',hoja.join('\n'));

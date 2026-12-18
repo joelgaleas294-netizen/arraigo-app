@@ -1,4 +1,4 @@
-const {chromium}=require('playwright'); const fs=require('fs'); const os=require('os'); const html=fs.readFileSync('/home/claude/arraigo-app/index.html','utf8'); const P='pry-huella';
+const {chromium}=require('playwright'); const fs=require('fs'); const os=require('os'); const html=fs.readFileSync(require('path').join(__dirname,'..')+'/index.html','utf8'); const P='pry-huella';
 const hoja=['Finca\tParcela\tSuperficie (m2)\tFecha\tEstrato\tPlaca\tEspecie\tDAP (cm)\tAltura (m)\tEstado\tIntervención\tSuperficie de la finca (ha)'];
 let n=1; for(const pa of ['P-01','P-02']) for(let k=0;k<10;k++) hoja.push(['El Aruco',pa,900,'12/03/2025','Piso medio',String(n++).padStart(4,'0'),['Inga punctata','Cordia alliodora'][k%2],(12+k*3).toFixed(1),7+k%5,'Vivo','I0',12].join('\t'));
 fs.writeFileSync(os.tmpdir()+'/primera2.tsv',hoja.join('\n'));

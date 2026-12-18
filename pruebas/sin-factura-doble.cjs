@@ -1,7 +1,7 @@
 // Dato sin factura fantasma (11/12/2026): el inventario llega de otro equipo con más facturas que la suma guardada en este.
 // Antes la diferencia se tomaba como «anotado aparte» y esas facturas se contaban dos veces (34 481 L de diésel en CFC2026).
 // Ahora lo anotado aparte solo cambia cuando alguien escribe la cantidad a mano.
-const {chromium}=require('playwright'); const fs=require('fs'); const R='/home/claude/arraigo-app'; const html=fs.readFileSync(R+'/index.html','utf8'); const P='pry-cfc';
+const {chromium}=require('playwright'); const fs=require('fs'); const R=require('path').join(__dirname,'..'); const html=fs.readFileSync(R+'/index.html','utf8'); const P='pry-cfc';
 (async()=>{ const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{}); const p=await (await b.newContext({viewport:{width:1280,height:900}})).newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
  const F=(n,c,f)=>({id:'reg-'+n,pry:P,linea:'diesel_org',cat:'org',lineaNom:'Diésel de vehículos y planta propios',estado:'vigente',cantidad:c,cantidadLinea:c,unidad:'L',unidadLinea:'litros comprados',fecha:f,proveedor:'Gasolinera',numero:'F-'+n,cuando:f});
  const regs=[F(1,100,'2026-03-02'),F(2,120,'2026-04-02'),F(3,80,'2026-05-02')]; // 300 L en facturas

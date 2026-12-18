@@ -1,6 +1,6 @@
 // 18/12/2026, pedido de Joel Galeas: línea de pasos del proceso (definir, capturar, calcular, revisar, informar, verificar)
 // en la huella y el inventario, con estado calculado y clic para ir al paso.
-const {chromium}=require('playwright'); const fs=require('fs'); const html=fs.readFileSync('/home/claude/arraigo-app/index.html','utf8');
+const {chromium}=require('playwright'); const fs=require('fs'); const html=fs.readFileSync(require('path').join(__dirname,'..')+'/index.html','utf8');
 function servir(p,DB){ return p.route('**/arraigo-app/**', async r=>{ const path=new URL(r.request().url()).pathname;
   if(path==='/arraigo-app/')return r.fulfill({contentType:'text/html',body:html});
   if(path.endsWith('/api/db')){ const q=JSON.parse(r.request().postData()||'{}'); const get=x=>DB[x]?{ok:true,exists:true,data:JSON.parse(JSON.stringify(DB[x]))}:{ok:true,exists:false}; const list=(c,w)=>({ok:true,docs:Object.keys(DB).filter(k=>k.startsWith(c+'/')&&(!w||(DB[k]||{})[w.campo]===w.valor)).map(k=>({id:k.split('/')[1],data:DB[k]}))});
@@ -22,7 +22,7 @@ function servir(p,DB){ return p.route('**/arraigo-app/**', async r=>{ const path
  ch.estado=/ok|par/.test(r[1].c)&&/fuente/.test(r[1].t);
  await p.click('#v-hcp > .ruta-est .ruta-p[data-vista="dsh"]'); await p.waitForTimeout(700);
  ch.navega=await p.evaluate(()=>window.__nucleo.verEstado().vista==='dsh'&&!!document.querySelector('#v-dsh > .ruta-est .ruta-p.act'));
- await p.screenshot({path:'/home/claude/capturas/40-ruta-estudio.png'});
+ await p.screenshot({path:require('os').tmpdir()+'/40-ruta-estudio.png'});
  // Inventario
  await p.evaluate(()=>{ localStorage.setItem('arraigo-norma-pry-hue','i14064'); }); await p.reload(); await p.waitForTimeout(9000); await p.evaluate(()=>{ try{ CONF.pospuesto='x'; }catch(e){} });
  await p.evaluate(()=>window.__nucleo.ir('cap')); await p.waitForTimeout(700);

@@ -1,6 +1,6 @@
 // 17/12/2026, pedido de Joel Galeas: la declaración de neutralidad es un documento imprimible propio en hoja membretada
 // (ISO 14068:2026, cláusula 13; ISO 14021). Borrador con marca y requisitos pendientes; al cumplir los ocho requisitos se emite y sus datos quedan congelados.
-const {chromium}=require('playwright'); const fs=require('fs'); const html=fs.readFileSync('/home/claude/arraigo-app/index.html','utf8');
+const {chromium}=require('playwright'); const fs=require('fs'); const html=fs.readFileSync(require('path').join(__dirname,'..')+'/index.html','utf8');
 function servir(p,DB){ return p.route('**/arraigo-app/**', async r=>{ const path=new URL(r.request().url()).pathname;
   if(path==='/arraigo-app/')return r.fulfill({contentType:'text/html',body:html});
   if(path.endsWith('/api/db')){ const q=JSON.parse(r.request().postData()||'{}'); const get=x=>DB[x]?{ok:true,exists:true,data:JSON.parse(JSON.stringify(DB[x]))}:{ok:true,exists:false}; const list=(c,w)=>({ok:true,docs:Object.keys(DB).filter(k=>k.startsWith(c+'/')&&(!w||(DB[k]||{})[w.campo]===w.valor)).map(k=>({id:k.split('/')[1],data:DB[k]}))});
@@ -44,7 +44,7 @@ function servir(p,DB){ return p.route('**/arraigo-app/**', async r=>{ const path
  await p.click('#nav [data-neutab="balance"]'); await p.waitForTimeout(300); await p.click('#nav [data-neutab="declaracion"]'); await p.waitForTimeout(500);
  await p.click('#v-neu [data-neudec="ver"][data-i="0"]'); d=await ultimo();
  ch.congelada=/5,000\.00|5 000,00|5000,00|5,000/.test(d.replace(/\u00a0/g,' '))&&/emitida/.test(d);
- await p.screenshot({path:'/home/claude/capturas/36-declaracion-neutralidad.png'});
- fs.writeFileSync('/home/claude/capturas/declaracion-neutralidad.html',d);
+ await p.screenshot({path:require('os').tmpdir()+'/36-declaracion-neutralidad.png'});
+ fs.writeFileSync(require('os').tmpdir()+'/declaracion-neutralidad.html',d);
  ch.sinErrores=!errs.length; if(errs.length)console.log(errs.slice(0,3));
  await b.close(); console.log(JSON.stringify(ch)); const ok=Object.values(ch).every(Boolean); console.log(ok?'OK: declaración de neutralidad imprimible':'FALLA'); process.exit(ok?0:1); })();

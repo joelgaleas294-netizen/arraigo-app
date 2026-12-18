@@ -1,5 +1,5 @@
 // 14/12/2026: módulo para justificar y aprobar la discrepancia de una parcela atípica de la Medición 2026
-const {chromium}=require('playwright'); const fs=require('fs'); const R='/home/claude/arraigo-app'; const html=fs.readFileSync(R+'/index.html','utf8'); const P='pry-lev';
+const {chromium}=require('playwright'); const fs=require('fs'); const R=require('path').join(__dirname,'..'); const html=fs.readFileSync(R+'/index.html','utf8'); const P='pry-lev';
 const F={id:P,codigo:'MEDICION-2026',empresa:'Cafes Finos',ciclo:'2026',pais:'HN',orgId:'o',estado:'activo',tipo:'biomasa',bioModo:'lev',nombre:'Medición 2026',bioEnAlcance:true,_m:1};
 const arb=(pl,nom,esp,cap,alt,rho)=>({placa:String(pl),nombre:nom,especie:esp,grupo:'B',rho,cap:String(cap),dap:String(Math.round(cap/Math.PI*10)/10),altura:String(alt),medidaCon:'circunferencia',caso:'normal',estrato:'',clase:'I2',fecha:'2026-12-12',medidor:'Prueba'});
 const par=(k,trees)=>({id:'q'+k,fincaId:'f'+k,codigo:'M26-00'+k,bioLev:true,superficie:'900',individuos:trees,visita:{lat:14.6+k/1000,lng:-88.84,precision:3,altDem:1000,cierre:'2026-12-12T10:00:00Z',cierrePor:'Prueba'},fecha:'2026-12-12',medidor:'Prueba',_m:1});

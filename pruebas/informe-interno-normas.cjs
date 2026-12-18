@@ -1,6 +1,6 @@
 // 14/12/2026: informe interno de control en los tres estudios, criterio por criterio de su norma: huella ISO 14067,
 // inventario ISO 14064-1 (9.3.1) y biomasa ISO 14064-2 (6.13 b). Redacción editable, borradores con datos y guardado aparte.
-const {chromium}=require('playwright'); const fs=require('fs'); const html=fs.readFileSync('/home/claude/arraigo-app/index.html','utf8');
+const {chromium}=require('playwright'); const fs=require('fs'); const html=fs.readFileSync(require('path').join(__dirname,'..')+'/index.html','utf8');
 function servir(p,DB){ return p.route('**/arraigo-app/**', async r=>{ const path=new URL(r.request().url()).pathname;
   if(path==='/arraigo-app/')return r.fulfill({contentType:'text/html',body:html});
   if(path.endsWith('/api/db')){ const q=JSON.parse(r.request().postData()||'{}'); const get=x=>DB[x]?{ok:true,exists:true,data:JSON.parse(JSON.stringify(DB[x]))}:{ok:true,exists:false}; const list=(c,w)=>({ok:true,docs:Object.keys(DB).filter(k=>k.startsWith(c+'/')&&(!w||(DB[k]||{})[w.campo]===w.valor)).map(k=>({id:k.split('/')[1],data:DB[k]}))});
@@ -35,10 +35,10 @@ async function abrir(b,F,norma,DB){ const p=await (await b.newContext({viewport:
  await p.selectOption('#v-ici select[data-icirev="limitesInforme"]','obs'); await p.waitForTimeout(500);
  await p.fill('#v-ici textarea[data-icirev="limitesInforme"]','Falta la justificación escrita de la categoría 6.'); await p.press('#v-ici textarea[data-icirev="limitesInforme"]','Tab'); await p.waitForTimeout(500);
  const rev=await p.evaluate(()=>window.__nucleo.iciCaso().rev||null);
- await p.evaluate(()=>{ const e=document.getElementById('ici-s-limitesInforme'); if(e)e.scrollIntoView({block:'start'}); window.scrollBy(0,-110); }); await p.waitForTimeout(400); await p.screenshot({path:'/home/claude/capturas/27-seccion-profesional.png'});
+ await p.evaluate(()=>{ const e=document.getElementById('ici-s-limitesInforme'); if(e)e.scrollIntoView({block:'start'}); window.scrollBy(0,-110); }); await p.waitForTimeout(400); await p.screenshot({path:require('os').tmpdir()+'/27-seccion-profesional.png'});
  ch.revision=!!rev&&rev.limitesInforme&&rev.limitesInforme.estado==='obs'&&/categoría 6/.test(rev.limitesInforme.nota);
  const per=await p.evaluate(()=>{ const x=document.querySelector('#v-ici textarea[data-icired="periodo"]'); return x?x.value:''; });
- await p.evaluate(()=>{ const e=document.getElementById('ici-s-limitesInforme'); if(e)e.scrollIntoView({block:'start'}); }); await p.waitForTimeout(400); await p.evaluate(()=>window.scrollTo(0,0)); await p.waitForTimeout(300); await p.screenshot({path:'/home/claude/capturas/21-informe-interno-inventario.png'});
+ await p.evaluate(()=>{ const e=document.getElementById('ici-s-limitesInforme'); if(e)e.scrollIntoView({block:'start'}); }); await p.waitForTimeout(400); await p.evaluate(()=>window.scrollTo(0,0)); await p.waitForTimeout(300); await p.screenshot({path:require('os').tmpdir()+'/21-informe-interno-inventario.png'});
  // verificación ISO 14064-3 dentro del informe
  const navV=await p.evaluate(()=>document.querySelector('#v-ici .ici-nav').innerText);
  await p.click('#v-ici [data-v3act="proponer"]'); await p.waitForTimeout(600);
@@ -51,7 +51,7 @@ async function abrir(b,F,norma,DB){ const p=await (await b.newContext({viewport:
  const v2=await p.evaluate(()=>window.__nucleo.v3Caso());
  await p.selectOption('#v-ici select[data-v3="plan.nivel"]','razonable'); await p.waitForTimeout(400);
  await p.evaluate(()=>{ const e=document.getElementById('ici-v3pruebas'); if(e)e.scrollIntoView({block:'start'}); window.scrollBy(0,-100); }); await p.waitForTimeout(300);
- await p.screenshot({path:'/home/claude/capturas/25-verificacion-14064-3.png'}); await p.evaluate(()=>{ const e=document.getElementById('ici-v3errores'); if(e)e.scrollIntoView({block:'start'}); window.scrollBy(0,-100); }); await p.waitForTimeout(300); await p.screenshot({path:'/home/claude/capturas/26-opinion-14064-3.png'});
+ await p.screenshot({path:require('os').tmpdir()+'/25-verificacion-14064-3.png'}); await p.evaluate(()=>{ const e=document.getElementById('ici-v3errores'); if(e)e.scrollIntoView({block:'start'}); window.scrollBy(0,-100); }); await p.waitForTimeout(300); await p.screenshot({path:require('os').tmpdir()+'/26-opinion-14064-3.png'});
  console.log(JSON.stringify({v0:{p:v0.pruebas,a:v0.areas,sug:v0.sug},v1:{sug:v1.sug,est:v1.est},v2:{tMat:v2.tMat,sin:v2.sinCorr,mat:v2.material,sug:v2.sug}}));
  ch.v3=/Verificación ISO 14064-3/i.test(navV)&&v0.pruebas>0&&v0.sug==='abst'&&v1.sug==='sin'&&v1.est.pruebas==='ok'&&v2.sinCorr===5&&v2.material===(5>v2.tMat)&&(v2.material?v2.sug==='adversa':v2.sug==='con');
  // 14/12/2026: la neutralidad vive solo en su estudio; el inventario ya no muestra la pestaña ISO 14068-1
@@ -74,7 +74,7 @@ async function abrir(b,F,norma,DB){ const p=await (await b.newContext({viewport:
  const bv=await p.$('#v-ici [data-ici="borradores"]'); if(bv){ await bv.click(); await p.waitForTimeout(800); }
  const cb=await p.evaluate(()=>window.__nucleo.iciCaso());
  const t3=await p.evaluate(()=>document.getElementById('v-ici').innerText+' '+[].map.call(document.querySelectorAll('#v-ici textarea'),x=>x.value).join(' '));
- await p.screenshot({path:'/home/claude/capturas/22-informe-interno-biomasa.png'});
+ await p.screenshot({path:require('os').tmpdir()+'/22-informe-interno-biomasa.png'});
  console.log(JSON.stringify({a:!!boton,b:/Informe interno de control/.test(navB),c:/ISO 14064-2/.test(t),d:/Proponente del proyecto/.test(t),e:/remociones se informan aparte/.test(t3)}));
  ch.bio=!!boton&&/Informe interno de control/.test(navB)&&/ISO 14064-2/.test(t)&&/Proponente del proyecto/.test(t)&&cb.tipo==='bio'&&cb.n===26&&cb.red===26&&/^INF-CI-BIO-/.test(cb.codigo)&&/remociones se informan aparte/.test(t3);
  ch.errBio=!errs.length; if(errs.length)console.log(errs.slice(0,3));

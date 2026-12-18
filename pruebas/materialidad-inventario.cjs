@@ -1,5 +1,5 @@
 // 14/12/2026: materialidad del inventario ISO 14064-1 (POE-002): exclusiones en por ciento, base del recálculo y tarjeta
-const {chromium}=require('playwright'); const fs=require('fs'); const os=require('os'); const html=fs.readFileSync('/home/claude/arraigo-app/index.html','utf8');
+const {chromium}=require('playwright'); const fs=require('fs'); const os=require('os'); const html=fs.readFileSync(require('path').join(__dirname,'..')+'/index.html','utf8');
 const B='pry-ab'; const fic=(id,cod,m)=>({id,codigo:cod,empresa:'Cafes Finos',ciclo:'2025',pais:'HN',orgId:'o',estado:'activo',_m:m});
 fs.writeFileSync(os.tmpdir()+'/inventario-2024.txt','Inventario de GEI 2024. Alcance 1: 2000 t CO2e (diésel 300, compostaje 1700). Alcance 2: 200 t. Transporte 150 t. Productos usados 300 t.');
 (async()=>{ const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{}); const p=await (await b.newContext({viewport:{width:1300,height:900}})).newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
@@ -22,7 +22,7 @@ fs.writeFileSync(os.tmpdir()+'/inventario-2024.txt','Inventario de GEI 2024. Alc
  await p.evaluate(()=>window.__nucleo.ir('invab')); await p.waitForTimeout(800);
  const txt=await p.evaluate(()=>document.getElementById('v-invab').innerText);
  const href=await p.evaluate(()=>{ const a=document.querySelector('#v-invab a[href*="POE-002"]'); return a?a.getAttribute('href'):''; });
- await p.screenshot({path:'/home/claude/capturas/18-materialidad.png',fullPage:true});
+ await p.screenshot({path:require('os').tmpdir()+'/18-materialidad.png',fullPage:true});
  const ch={
   suma:Math.abs(r.a.exPct-4.5)<1e-9&&!r.a.supera&&Math.abs(r.a.exT-r.a.base*0.045)<1e-6&&r.a.base>0,
   supera:Math.abs(r.b.exPct-6)<1e-9&&r.b.supera,

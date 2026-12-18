@@ -1,6 +1,6 @@
 // 14/12/2026: informe interno de control en los tres estudios, criterio por criterio de su norma: huella ISO 14067,
 // inventario ISO 14064-1 (9.3.1) y biomasa ISO 14064-2 (6.13 b). Redacción editable, borradores con datos y guardado aparte.
-const {chromium}=require('playwright'); const fs=require('fs'); const html=fs.readFileSync('/home/claude/arraigo-app/index.html','utf8');
+const {chromium}=require('playwright'); const fs=require('fs'); const html=fs.readFileSync(require('path').join(__dirname,'..')+'/index.html','utf8');
 function servir(p,DB){ return p.route('**/arraigo-app/**', async r=>{ const path=new URL(r.request().url()).pathname;
   if(path==='/arraigo-app/')return r.fulfill({contentType:'text/html',body:html});
   if(path.endsWith('/api/db')){ const q=JSON.parse(r.request().postData()||'{}'); const get=x=>DB[x]?{ok:true,exists:true,data:JSON.parse(JSON.stringify(DB[x]))}:{ok:true,exists:false}; const list=(c,w)=>({ok:true,docs:Object.keys(DB).filter(k=>k.startsWith(c+'/')&&(!w||(DB[k]||{})[w.campo]===w.valor)).map(k=>({id:k.split('/')[1],data:DB[k]}))});
@@ -24,7 +24,7 @@ async function abrir(b,F,norma,DB){ const p=await (await b.newContext({viewport:
   if(et==='inv'){ rep=await p.evaluate(()=>window.__nucleo.rep14064());
    const m=rep.indexOf('Identificación y selección de las fuentes de emisión');
    await p.setContent('<html><body style="font-family:Times New Roman;max-width:900px;margin:20px auto">'+rep.slice(Math.max(0,m-40),rep.indexOf('9.3 · Emisiones por categoría',m))+'</body></html>');
-   await p.screenshot({path:'/home/claude/capturas/32-seleccion-fuentes-informe.png',fullPage:true}); }
+   await p.screenshot({path:require('os').tmpdir()+'/32-seleccion-fuentes-informe.png',fullPage:true}); }
   console.log(et,fs.txt.slice(0,400));
   ch[et+'Texto']=/JJG-ARR-POE-008/.test(fs.txt)&&/flujograma/.test(fs.txt)&&/JJG-ARR-POE-007/.test(fs.txt)&&(et==='inv'?/categoría 1/.test(fs.txt)&&/anexo B/.test(fs.txt):/límite del sistema/.test(fs.txt));
   ch[et+'Poe']=/JJG-ARR-POE-008/.test(sg)&&/Identificación, clasificación y selección/.test(sg);

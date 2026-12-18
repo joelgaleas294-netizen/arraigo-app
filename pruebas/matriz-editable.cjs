@@ -1,6 +1,6 @@
 // 15/12/2026, pedido de Joel Galeas: la matriz de significancia (huella) es editable. Se arrastra una fuente a otra celda,
 // se reclasifica en la tabla con su justificación y se reescribe la acción de una celda; todo queda en el perfil y en la bitácora.
-const {chromium}=require('playwright'); const fs=require('fs'); const html=fs.readFileSync('/home/claude/arraigo-app/index.html','utf8');
+const {chromium}=require('playwright'); const fs=require('fs'); const html=fs.readFileSync(require('path').join(__dirname,'..')+'/index.html','utf8');
 function servir(p,DB){ return p.route('**/arraigo-app/**', async r=>{ const path=new URL(r.request().url()).pathname;
   if(path==='/arraigo-app/')return r.fulfill({contentType:'text/html',body:html});
   if(path.endsWith('/api/db')){ const q=JSON.parse(r.request().postData()||'{}'); const get=x=>DB[x]?{ok:true,exists:true,data:JSON.parse(JSON.stringify(DB[x]))}:{ok:true,exists:false}; const list=(c,w)=>({ok:true,docs:Object.keys(DB).filter(k=>k.startsWith(c+'/')&&(!w||(DB[k]||{})[w.campo]===w.valor)).map(k=>({id:k.split('/')[1],data:DB[k]}))});
@@ -33,7 +33,7 @@ function servir(p,DB){ return p.route('**/arraigo-app/**', async r=>{ const path
  const P=await p.evaluate(()=>window.__nucleo.perfil?window.__nucleo.perfil():null);
  const t=await p.evaluate(()=>document.getElementById('v-sigm').innerText);
  await p.evaluate(()=>{ const e=document.querySelector('#v-sigm .sx-matriz'); if(e)e.scrollIntoView({block:'start'}); }); await p.waitForTimeout(300);
- await p.screenshot({path:'/home/claude/capturas/28-matriz-editable.png'});
+ await p.screenshot({path:require('os').tmpdir()+'/28-matriz-editable.png'});
  const st=await p.evaluate(()=>{ try{ return JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k=>/arraigo-estado/.test(k))||'null')); }catch(e){ return null; } });
  const just=await p.evaluate(i=>{ const x=document.querySelector(`#v-sigm textarea[data-sigaj="${i}"]`); return x?x.value:''; },id);
  const cons=await p.evaluate(()=>{ const x=document.querySelector('#v-sigm [data-sigcons="alta|baja"]'); return x?x.value:''; });

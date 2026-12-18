@@ -1,6 +1,6 @@
 // 16/12/2026 (pedido de Joel Galeas): el módulo «Informe ISO 14067» lleva la autoevaluación de la norma criterio por criterio
 // y genera el reporte de cumplimiento membretado.
-const {chromium}=require('playwright'); const fs=require('fs'); const html=fs.readFileSync('/home/claude/arraigo-app/index.html','utf8');
+const {chromium}=require('playwright'); const fs=require('fs'); const html=fs.readFileSync(require('path').join(__dirname,'..')+'/index.html','utf8');
 function servir(p,DB){ return p.route('**/arraigo-app/**', async r=>{ const path=new URL(r.request().url()).pathname;
   if(path==='/arraigo-app/')return r.fulfill({contentType:'text/html',body:html});
   if(path.endsWith('/api/db')){ const q=JSON.parse(r.request().postData()||'{}'); const get=x=>DB[x]?{ok:true,exists:true,data:JSON.parse(JSON.stringify(DB[x]))}:{ok:true,exists:false}; const list=(c,w)=>({ok:true,docs:Object.keys(DB).filter(k=>k.startsWith(c+'/')&&(!w||(DB[k]||{})[w.campo]===w.valor)).map(k=>({id:k.split('/')[1],data:DB[k]}))});
@@ -28,9 +28,9 @@ function servir(p,DB){ return p.route('**/arraigo-app/**', async r=>{ const path
  const txt=await p.evaluate(()=>document.querySelector('#v-inf').innerText);
  r.dictamen=/No conforme/.test(txt); r.porClausula=/Cumplimiento por cláusula/.test(txt)&&/6\.4\. Análisis del inventario/.test(txt);
  await p.evaluate(()=>{ const e=document.getElementById('ae-5_7'); e&&e.scrollIntoView({block:'center'}); }); await p.waitForTimeout(300);
- await p.screenshot({path:'/home/claude/capturas/44-autoevaluacion-14067.png'});
+ await p.screenshot({path:require('os').tmpdir()+'/44-autoevaluacion-14067.png'});
  await p.evaluate(()=>window.scrollTo(0,0)); await p.waitForTimeout(200);
- await p.screenshot({path:'/home/claude/capturas/45-autoevaluacion-14067-resumen.png'});
+ await p.screenshot({path:require('os').tmpdir()+'/45-autoevaluacion-14067-resumen.png'});
  await p.waitForTimeout(3500);
  const g=DB[`gestion/${A}`]||{}; const dd=Object.keys(DB).filter(k=>/declaraciones/.test(k)).map(k=>DB[k]);
  r.guardado=dd.some(d=>d&&d.prod&&d.prod.ae67&&d.prod.ae67.c&&d.prod.ae67.c['5_7']&&d.prod.ae67.c['5_7'].est==='nocumple')||!!(g.prod&&g.prod.ae67);
@@ -39,7 +39,7 @@ function servir(p,DB){ return p.route('**/arraigo-app/**', async r=>{ const path
  r.reporte=/Reporte de cumplimiento con ISO 14067:2018/.test(rep)&&/Evaluación criterio por criterio/.test(rep)&&/Plan de acción/.test(rep)&&/Incluir el transporte del café cereza/.test(rep)&&/No conforme/.test(rep);
  r.membrete=await p.evaluate(()=>!!document.querySelector('#modal .rep-membrete'));
  await p.evaluate(()=>{ const x=[...document.querySelectorAll('#modal h2,#modal h3')].find(h=>/Resultado y dictamen/.test(h.textContent)); x&&x.scrollIntoView({block:'start'}); }); await p.waitForTimeout(300);
- await p.screenshot({path:'/home/claude/capturas/46-reporte-cumplimiento-14067.png'});
+ await p.screenshot({path:require('os').tmpdir()+'/46-reporte-cumplimiento-14067.png'});
  /* 16/12/2026: sin duplicar trabajo: el informe interno usa la misma evaluación y la tabla de cumplimiento del informe la refleja */
  await p.evaluate(()=>{ const c=document.querySelector('[data-accion="modal-cerrar"]'); c&&c.click(); });
  await p.evaluate(()=>window.__nucleo.ir('ici')); await p.waitForTimeout(1500);

@@ -1,7 +1,7 @@
 // 13/12/2026: el teléfono que arranca sin poder hablar con el servidor (señal débil, servidor lento) se quedaba para
 // siempre en la copia del equipo: abría un estudio local viejo (PRY-001) y mostraba la huella en 0,00 con el punto verde.
 // Ahora reintenta solo, avisa que no está conectado y, al conectar, abre el estudio vivo del año (CFC2026) con su huella.
-const {chromium}=require('playwright'); const fs=require('fs'); const html=fs.readFileSync(process.argv[2]||'/home/claude/arraigo-app/index.html','utf8'); const P='pry-cfc', L='pry-local1';
+const {chromium}=require('playwright'); const fs=require('fs'); const html=fs.readFileSync(process.argv[2]||require('path').join(__dirname,'..')+'/index.html','utf8'); const P='pry-cfc', L='pry-local1';
 let n=0; const reg=(linea,c,f)=>({id:'r'+(++n),cat:'org',linea,lineaNom:linea,proveedor:'Prov '+linea,numero:'001-001-01-'+String(10000+n),cantidad:c,unidad:'L',cantidadLinea:c,unidadLinea:'L',fecha:f,mes:f.slice(0,7),estado:'vigente',origen:'manual',pry:P,cuando:f+'T10:00:00Z',archivo:'f'+n+'.jpg',hash:'H'+n});
 const R=[]; ['01','02','03','04'].forEach(m=>{ R.push(reg('diesel_org',3000,'2026-'+m+'-05')); R.push(reg('gasolina_org',800,'2026-'+m+'-06')); });
 const FALLAS=+(process.env.FALLAS||4);

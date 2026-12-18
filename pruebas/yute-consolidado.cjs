@@ -1,6 +1,6 @@
 // 14/12/2026: los sacos de yute exportados (reporte de exportaciones, por presentación) se consolidan en el renglón
 // «Sacos de yute» de la categoría 4 (y big bag y bolsa hermética en kg); la cantidad propia (facturas o dato anotado) manda; sin doble conteo en la huella por presentación
-const {chromium}=require('playwright'); const fs=require('fs'); const html=fs.readFileSync('/home/claude/arraigo-app/index.html','utf8');
+const {chromium}=require('playwright'); const fs=require('fs'); const html=fs.readFileSync(require('path').join(__dirname,'..')+'/index.html','utf8');
 const B='pry-y'; const fic=(id,cod,m)=>({id,codigo:cod,empresa:'Cafes Finos',ciclo:'2026',pais:'HN',orgId:'o',estado:'activo',_m:m});
 const adj=n=>({adjuntos:[{id:'ev-'+n,tipo:'documento',nombre:'Reporte de exportaciones.xlsx',fecha:'2026-12-13'}]});
 const pres=[{id:'saco69',nom:'Saco de yute de 69 kg',kg:69,uds:'60000',udsOrigen:'Reporte de exportaciones 2025',mat:[{m:'yute',kg:0.784,origen:'x'},{m:'pe',kg:0.15,origen:'x'}]},

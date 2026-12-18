@@ -1,6 +1,6 @@
 // 16/12/2026 (pedido de Joel Galeas): la versión nueva se aplica en segundo plano sin sacar al usuario: solo con la pestaña
 // oculta al menos tres minutos y sin trabajo en curso, y al recargar vuelve a la misma pantalla, pestaña y altura.
-const {chromium}=require('playwright'); const fs=require('fs'); const html=fs.readFileSync('/home/claude/arraigo-app/index.html','utf8');
+const {chromium}=require('playwright'); const fs=require('fs'); const html=fs.readFileSync(require('path').join(__dirname,'..')+'/index.html','utf8');
 function servir(p,DB){ return p.route('**/arraigo-app/**', async r=>{ const path=new URL(r.request().url()).pathname;
   if(path==='/arraigo-app/')return r.fulfill({contentType:'text/html',body:html});
   if(path.endsWith('/api/db')){ const q=JSON.parse(r.request().postData()||'{}'); const get=x=>DB[x]?{ok:true,exists:true,data:JSON.parse(JSON.stringify(DB[x]))}:{ok:true,exists:false}; const list=(c,w)=>({ok:true,docs:Object.keys(DB).filter(k=>k.startsWith(c+'/')&&(!w||(DB[k]||{})[w.campo]===w.valor)).map(k=>({id:k.split('/')[1],data:DB[k]}))});
@@ -31,7 +31,7 @@ function servir(p,DB){ return p.route('**/arraigo-app/**', async r=>{ const path
  await p.evaluate(()=>{ window.__oculta=false; }); await p.waitForTimeout(1500);
  const despues=await p.evaluate(()=>window.__nucleo.verEstado()); r.despues=despues; r.recargo=await p.evaluate(()=>window.__marca!==1);
  r.mismaPantalla=despues.vista==='inf'&&despues.infTab==='ae'&&despues.pry===antes.pry&&Math.abs(despues.y-antes.y)<200;
- await p.screenshot({path:'/home/claude/capturas/50-despues-actualizar.png'});
+ await p.screenshot({path:require('os').tmpdir()+'/50-despues-actualizar.png'});
  r.errores=errs; await b.close(); console.log(JSON.stringify(r));
  const ok=r.visibleNo&&r.unMinutoNo&&r.cuatroMinSi&&r.recargo&&r.mismaPantalla&&!errs.length;
  console.log(ok?'OK: la actualización entra en segundo plano y el usuario vuelve a donde estaba':'FALLA'); process.exit(ok?0:1); })();

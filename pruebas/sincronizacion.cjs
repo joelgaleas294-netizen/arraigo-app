@@ -2,7 +2,7 @@
 // servidor y que el archivo de evidencias aparezca de inmediato.
 const {chromium}=require('playwright'); const fs=require('fs');
 const P='pry-test-cfc2026';
-const html=fs.readFileSync('/home/claude/arraigo-app/index.html','utf8');
+const html=fs.readFileSync(require('path').join(__dirname,'..')+'/index.html','utf8');
 (async()=>{
  const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{}); const ctx=await b.newContext(); const p=await ctx.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
  const DB={ [`proyectos/${P}`]:{proyecto:{id:P,codigo:'CFC2026',empresa:'Cafés Finos',ciclo:'2026',pais:'HN',orgId:'org-1',_m:1}},

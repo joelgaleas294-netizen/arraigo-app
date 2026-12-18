@@ -1,6 +1,6 @@
 // 15/12/2026, pedido de Joel Galeas: el análisis de riesgos es un módulo aparte en el menú de cada estudio, vinculado al
 // informe interno: mismos datos (I.v3.riesgo), mapa de riesgos con arrastre, evaluación por área y pruebas.
-const {chromium}=require('playwright'); const fs=require('fs'); const html=fs.readFileSync('/home/claude/arraigo-app/index.html','utf8');
+const {chromium}=require('playwright'); const fs=require('fs'); const html=fs.readFileSync(require('path').join(__dirname,'..')+'/index.html','utf8');
 function servir(p,DB){ return p.route('**/arraigo-app/**', async r=>{ const path=new URL(r.request().url()).pathname;
   if(path==='/arraigo-app/')return r.fulfill({contentType:'text/html',body:html});
   if(path.endsWith('/api/db')){ const q=JSON.parse(r.request().postData()||'{}'); const get=x=>DB[x]?{ok:true,exists:true,data:JSON.parse(JSON.stringify(DB[x]))}:{ok:true,exists:false}; const list=(c,w)=>({ok:true,docs:Object.keys(DB).filter(k=>k.startsWith(c+'/')&&(!w||(DB[k]||{})[w.campo]===w.valor)).map(k=>({id:k.split('/')[1],data:DB[k]}))});
@@ -27,13 +27,13 @@ function servir(p,DB){ return p.route('**/arraigo-app/**', async r=>{ const path
  await p.selectOption(`#v-rsg select[data-v3="riesgo.${k}.rc"]`,'alto'); await p.waitForTimeout(700);
  await p.fill(`#v-rsg textarea[data-v3="riesgo.${k}.resp"]`,'Cotejar todas las facturas del diésel con su registro.'); await p.press(`#v-rsg textarea[data-v3="riesgo.${k}.resp"]`,'Tab'); await p.waitForTimeout(500);
  const cel=await p.evaluate(()=>{ const c=document.querySelector('#v-rsg [data-rsgk]'); return c?c.closest('[data-rsgc]').dataset.rsgc:''; });
- await p.screenshot({path:'/home/claude/capturas/31-analisis-riesgos.png'});
+ await p.screenshot({path:require('os').tmpdir()+'/31-analisis-riesgos.png'});
  // arrastre a otra casilla
  const k2=await p.evaluate(()=>{ const c=[...document.querySelectorAll('#v-rsg [data-rsgk]')].pop(); return c?c.dataset.rsgk:''; });
  await p.dragAndDrop(`#v-rsg [data-rsgk="${k2}"]`,'#v-rsg [data-rsgc="bajo|medio"]'); await p.waitForTimeout(800);
  const cel2=await p.evaluate(k=>{ const c=document.querySelector(`#v-rsg [data-rsgk="${k}"]`); return c?c.closest('[data-rsgc]').dataset.rsgc:''; },k2);
  ch.arrastre=cel2==='bajo|medio';
- await p.evaluate(()=>window.scrollTo(0,0)); await p.waitForTimeout(300); await p.screenshot({path:'/home/claude/capturas/32-mapa-riesgos.png'});
+ await p.evaluate(()=>window.scrollTo(0,0)); await p.waitForTimeout(300); await p.screenshot({path:require('os').tmpdir()+'/32-mapa-riesgos.png'});
  // el informe muestra lo mismo
  await p.click('#v-rsg [data-vista="ici"][data-rsgir="ici-v3riesgos"]'); await p.waitForTimeout(1200);
  const inf=await p.evaluate(k=>({ri:(document.querySelector(`#v-ici select[data-v3="riesgo.${k}.ri"]`)||{}).value,rc:(document.querySelector(`#v-ici select[data-v3="riesgo.${k}.rc"]`)||{}).value,resp:(document.querySelector(`#v-ici textarea[data-v3="riesgo.${k}.resp"]`)||{}).value,enlace:!!document.querySelector('#v-ici [data-vista="rsg"]')}),k);

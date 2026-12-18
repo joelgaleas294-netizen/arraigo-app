@@ -1,5 +1,5 @@
 // 14/12/2026: inventario del año base (ciclo anterior) por categoría y por fuente, a mano y leído por la IA de un documento
-const {chromium}=require('playwright'); const fs=require('fs'); const os=require('os'); const html=fs.readFileSync('/home/claude/arraigo-app/index.html','utf8');
+const {chromium}=require('playwright'); const fs=require('fs'); const os=require('os'); const html=fs.readFileSync(require('path').join(__dirname,'..')+'/index.html','utf8');
 const B='pry-ab'; const fic=(id,cod,m)=>({id,codigo:cod,empresa:'Cafes Finos',ciclo:'2025',pais:'HN',orgId:'o',estado:'activo',_m:m});
 fs.writeFileSync(os.tmpdir()+'/inventario-2024.txt','Inventario de GEI 2024. Alcance 1: 2000 t CO2e (diésel 300, compostaje 1700). Alcance 2: 200 t. Transporte 150 t. Productos usados 300 t.');
 (async()=>{ const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{}); const p=await (await b.newContext({viewport:{width:1300,height:900}})).newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
@@ -26,7 +26,7 @@ fs.writeFileSync(os.tmpdir()+'/inventario-2024.txt','Inventario de GEI 2024. Alc
  const prev=await p.evaluate(()=>document.getElementById('v-invab').innerText);
  await p.click('#v-invab [data-ab-aplicar]'); await p.waitForTimeout(800);
  const ia=await p.evaluate(()=>window.__nucleo.abDatos());
- await p.screenshot({path:'/home/claude/capturas/16-anio-base.png',fullPage:true});
+ await p.screenshot({path:require('os').tmpdir()+'/16-anio-base.png',fullPage:true});
  const txt=await p.evaluate(()=>document.getElementById('v-invab').innerText);
  const ch={manual:m.cats['1']==='1500'&&m.origen==='manual', leyo:!!leido&&/inventario consolidado/.test(leido.instruccion||'')&&/Alcance 1/.test(leido.texto||''), vista:/Cifras leídas de «inventario-2024.txt»/.test(prev), ia:ia.origen==='ia'&&ia.cats['1']==='2000'&&ia.cats['4']==='300'&&ia.fuentes.length===3&&ia.anio==='2024'&&ia.doc==='inventario-2024.txt', pantalla:/Inventario del año base/i.test(txt)&&/Leídas por la IA de «inventario-2024.txt»/.test(txt)};
  console.log(JSON.stringify(ch)); const ok=Object.values(ch).every(Boolean)&&!errs.length; console.log(ok?'OK: año base por categoría y fuente, a mano y con la IA':'FALLA'); console.log('errores',errs.slice(0,3)); await b.close(); process.exit(ok?0:1); })();

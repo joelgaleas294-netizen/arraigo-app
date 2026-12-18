@@ -1,6 +1,6 @@
 // 18/12/2026, pedido de Joel Galeas (ISO 14068, 3.2.4, 8.1 y 10.2; ISO 14067, 6.4.9.6): las remociones no se restan por defecto y el
 // criterio se justifica en informes y declaración; pueden restarse solo con las cinco condiciones, mostrando huella sin restar y neta.
-const {chromium}=require('playwright'); const fs=require('fs'); const html=fs.readFileSync('/home/claude/arraigo-app/index.html','utf8');
+const {chromium}=require('playwright'); const fs=require('fs'); const html=fs.readFileSync(require('path').join(__dirname,'..')+'/index.html','utf8');
 function servir(p,DB){ return p.route('**/arraigo-app/**', async r=>{ const path=new URL(r.request().url()).pathname;
   if(path==='/arraigo-app/')return r.fulfill({contentType:'text/html',body:html});
   if(path.endsWith('/api/db')){ const q=JSON.parse(r.request().postData()||'{}'); const get=x=>DB[x]?{ok:true,exists:true,data:JSON.parse(JSON.stringify(DB[x]))}:{ok:true,exists:false}; const list=(c,w)=>({ok:true,docs:Object.keys(DB).filter(k=>k.startsWith(c+'/')&&(!w||(DB[k]||{})[w.campo]===w.valor)).map(k=>({id:k.split('/')[1],data:DB[k]}))});
@@ -39,6 +39,6 @@ function servir(p,DB){ return p.route('**/arraigo-app/**', async r=>{ const path
  await p.click('#nav [data-neutab="balance"]'); await p.waitForTimeout(300); await p.click('#nav [data-neutab="remociones"]'); await p.waitForTimeout(500);
  t=await p.evaluate(()=>document.getElementById('v-neu').textContent); ch.pantallaNeta=/Huella neta/.test(t)&&/se restan, verificadas/.test(t);
  await p.evaluate(()=>{ const e=[...document.querySelectorAll('#v-neu th')].find(x=>/Condición/.test(x.textContent)); e&&e.scrollIntoView({block:'start'}); window.scrollBy(0,-260); });
- await p.waitForTimeout(300); await p.screenshot({path:'/home/claude/capturas/38-remociones-condiciones.png'});
+ await p.waitForTimeout(300); await p.screenshot({path:require('os').tmpdir()+'/38-remociones-condiciones.png'});
  ch.sinErrores=!errs.length; if(errs.length)console.log(errs.slice(0,3));
  await b.close(); console.log(JSON.stringify(ch)); const ok=Object.values(ch).every(Boolean); console.log(ok?'OK: remociones con criterio justificado y opción condicionada':'FALLA'); process.exit(ok?0:1); })();

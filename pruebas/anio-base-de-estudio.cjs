@@ -1,5 +1,5 @@
 // 14/12/2026: el año base del inventario se trae del estudio de ese año en ARRAIGO, si existe; si no, a mano o con la IA
-const {chromium}=require('playwright'); const fs=require('fs'); const html=fs.readFileSync('/home/claude/arraigo-app/index.html','utf8');
+const {chromium}=require('playwright'); const fs=require('fs'); const html=fs.readFileSync(require('path').join(__dirname,'..')+'/index.html','utf8');
 const A='pry-26', B='pry-25'; const fic=(id,cod,ciclo,m)=>({id,codigo:cod,empresa:'Cafes Finos',ciclo,pais:'HN',orgId:'o',estado:'activo',_m:m});
 async function caso(conResumen){
  const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{}); const p=await (await b.newContext({viewport:{width:1300,height:900}})).newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
@@ -26,7 +26,7 @@ async function caso(conResumen){
  const vista=/Cifras del estudio CFC2025/.test(txt);
  if(vista){ await p.click('#v-invab [data-ab-aplicar]'); await p.waitForTimeout(800); }
  const ab=await p.evaluate(()=>window.__nucleo.abDatos());
- if(conResumen)await p.screenshot({path:'/home/claude/capturas/19-anio-base-de-estudio.png',fullPage:false});
+ if(conResumen)await p.screenshot({path:require('os').tmpdir()+'/19-anio-base-de-estudio.png',fullPage:false});
  const txt2=await p.evaluate(()=>document.getElementById('v-invab').innerText);
  await b.close();
  return {res,sel,auto,vista,enA,ab,origen:/Tomadas del estudio CFC2025/.test(txt2),errs};

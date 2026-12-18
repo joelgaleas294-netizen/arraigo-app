@@ -1,6 +1,6 @@
 // Inventario y facturas: si otro equipo guardó el inventario sin las fuentes de combustible, al abrir el estudio quien
 // edita las repone con lo anotado aparte más la suma de sus facturas (09/12/2026)
-const {chromium}=require('playwright'); const fs=require('fs'); const html=fs.readFileSync('/home/claude/arraigo-app/index.html','utf8'); const P='pry-cfc';
+const {chromium}=require('playwright'); const fs=require('fs'); const html=fs.readFileSync(require('path').join(__dirname,'..')+'/index.html','utf8'); const P='pry-cfc';
 const reg=(id,linea,c,f)=>({id,cat:'org',linea,lineaNom:linea,cantidad:c,unidad:'L',cantidadLinea:c,unidadLinea:'L',fecha:f,mes:f.slice(0,7),estado:'vigente',pry:P,cuando:f+'T10:00:00Z'});
 (async()=>{ const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{}); const p=await (await b.newContext()).newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
  const DB={[`proyectos/${P}`]:{proyecto:{id:P,codigo:'CFC2026',empresa:'Cafes Finos',ciclo:'2026',pais:'HN',orgId:'o',estado:'activo'}},

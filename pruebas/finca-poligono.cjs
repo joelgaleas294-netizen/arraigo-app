@@ -1,7 +1,7 @@
 // 16/12/2026, pedido de Joel Galeas: el mapa de la Medición 2026 muestra el polígono completo de cada finca para comprobar
 // que el centro, las esquinas y los árboles de cada parcela quedan dentro; «Polígonos de fincas» elige qué fincas se ven,
 // carga el polígono desde un archivo (KML, GeoJSON…) o lo dibuja sobre el mapa. Los puntos fuera van al control de calidad.
-const {chromium}=require('playwright'); const fs=require('fs'); const path=require('path'); const RAIZ='/home/claude/arraigo-app'; const html=fs.readFileSync(RAIZ+'/index.html','utf8');
+const {chromium}=require('playwright'); const fs=require('fs'); const path=require('path'); const RAIZ=require('path').join(__dirname,'..'); const html=fs.readFileSync(RAIZ+'/index.html','utf8');
 (async()=>{ const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{}), ch={};
  const P='pry-bio', F={id:P,codigo:'BIOCFC2026',empresa:'Cafes Finos',ciclo:'2026',pais:'HN',orgId:'o',estado:'activo',tipo:'biomasa',bioModo:'lev',bioEnAlcance:true};
  const DB={[`proyectos/${P}`]:{proyecto:F}};
@@ -48,7 +48,7 @@ const {chromium}=require('playwright'); const fs=require('fs'); const path=requi
  await p.selectOption('#bfp-ver',''); await p.waitForTimeout(300);
  const conPol=await p.evaluate(()=>document.querySelectorAll('#blm-mapa path[stroke="#ffd54a"]').length);
  ch.seleccion=sinPol===0&&conPol>=1;
- await p.screenshot({path:'/home/claude/capturas/35-poligono-finca.png'});
+ await p.screenshot({path:require('os').tmpdir()+'/35-poligono-finca.png'});
  // Ficha de la parcela
  await p.click('#v-bio [data-blm="full"]'); await p.waitForTimeout(300);
  await p.setInputFiles('#blm-fin input[data-bfp="arch"]','/tmp/finca-prueba.kml'); await p.waitForTimeout(700);

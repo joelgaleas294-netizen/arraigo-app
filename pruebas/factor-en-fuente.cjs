@@ -1,6 +1,6 @@
 // 14/12/2026: informe interno de control en los tres estudios, criterio por criterio de su norma: huella ISO 14067,
 // inventario ISO 14064-1 (9.3.1) y biomasa ISO 14064-2 (6.13 b). Redacción editable, borradores con datos y guardado aparte.
-const {chromium}=require('playwright'); const fs=require('fs'); const html=fs.readFileSync('/home/claude/arraigo-app/index.html','utf8');
+const {chromium}=require('playwright'); const fs=require('fs'); const html=fs.readFileSync(require('path').join(__dirname,'..')+'/index.html','utf8');
 function servir(p,DB){ return p.route('**/arraigo-app/**', async r=>{ const path=new URL(r.request().url()).pathname;
   if(path==='/arraigo-app/')return r.fulfill({contentType:'text/html',body:html});
   if(path.endsWith('/api/db')){ const q=JSON.parse(r.request().postData()||'{}'); const get=x=>DB[x]?{ok:true,exists:true,data:JSON.parse(JSON.stringify(DB[x]))}:{ok:true,exists:false}; const list=(c,w)=>({ok:true,docs:Object.keys(DB).filter(k=>k.startsWith(c+'/')&&(!w||(DB[k]||{})[w.campo]===w.valor)).map(k=>({id:k.split('/')[1],data:DB[k]}))});
@@ -21,6 +21,6 @@ async function abrir(b,F,norma,DB){ const p=await (await b.newContext({viewport:
  await p.click('#v-calc tr[data-cxrow]'); await p.waitForTimeout(600);
  const pie=await p.evaluate(()=>{ const e=document.querySelector('#v-calc tr.tg-pie'); return e?e.innerText:''; });
  await p.evaluate(()=>{ const e=document.querySelector('#v-calc tr.tg-pie'); if(e)e.scrollIntoView({block:'center'}); }); await p.waitForTimeout(300);
- await p.screenshot({path:'/home/claude/capturas/30-factor-en-fuente.png'});
+ await p.screenshot({path:require('os').tmpdir()+'/30-factor-en-fuente.png'});
  console.log(pie); const ok=/Factor utilizado: [\d.,]+ kg CO₂e por \S+/.test(pie)&&/Fuente:/.test(pie)&&!errs.length; if(errs.length)console.log(errs);
  await b.close(); console.log(ok?'OK: la fuente dice el factor utilizado':'FALLA'); process.exit(ok?0:1); })();

@@ -1,6 +1,6 @@
 // 17/12/2026, pedido de Joel Galeas: ISO 14067, 6.4.6. La huella ya no se asigna toda al café exportable: lo exclusivo del
 // exportable va completo y lo común hasta la trilla y clasificación se reparte con los coproductos de la reclasificación.
-const {chromium}=require('playwright'); const fs=require('fs'); const html=fs.readFileSync('/home/claude/arraigo-app/index.html','utf8');
+const {chromium}=require('playwright'); const fs=require('fs'); const html=fs.readFileSync(require('path').join(__dirname,'..')+'/index.html','utf8');
 function servir(p,DB){ return p.route('**/arraigo-app/**', async r=>{ const path=new URL(r.request().url()).pathname;
   if(path==='/arraigo-app/')return r.fulfill({contentType:'text/html',body:html});
   if(path.endsWith('/api/db')){ const q=JSON.parse(r.request().postData()||'{}'); const get=x=>DB[x]?{ok:true,exists:true,data:JSON.parse(JSON.stringify(DB[x]))}:{ok:true,exists:false}; const list=(c,w)=>({ok:true,docs:Object.keys(DB).filter(k=>k.startsWith(c+'/')&&(!w||(DB[k]||{})[w.campo]===w.valor)).map(k=>({id:k.split('/')[1],data:DB[k]}))});
@@ -39,6 +39,6 @@ function servir(p,DB){ return p.route('**/arraigo-app/**', async r=>{ const path
  ch.texto=/ISO 14067, 6\.4\.6/.test(c.texto)&&/por valor económico/.test(c.texto)&&/la suma de lo asignado/.test(c.texto);
  await p.evaluate(()=>{ window.__nucleo.estado().prod.asignacion='Por masa'; window.__nucleo.estado().prod.asigExcl={}; window.__nucleo.ir('hcp'); }); await p.waitForTimeout(600);
  await p.evaluate(()=>{ const e=[...document.querySelectorAll('#v-hcp h4')].find(x=>/Productos que salen/.test(x.textContent)); e&&e.scrollIntoView(); }); await p.waitForTimeout(300);
- await p.screenshot({path:'/home/claude/capturas/37-asignacion-6-4-6.png'});
+ await p.screenshot({path:require('os').tmpdir()+'/37-asignacion-6-4-6.png'});
  ch.sinErrores=!errs.length; if(errs.length)console.log(errs.slice(0,3));
  await b.close(); console.log(JSON.stringify(ch)); const ok=Object.values(ch).every(Boolean); console.log(ok?'OK: asignación ISO 14067 6.4.6 con coproductos de la reclasificación':'FALLA'); process.exit(ok?0:1); })();

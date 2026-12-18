@@ -1,7 +1,7 @@
 // 14/12/2026: estudio «Neutralidad · ISO 14068» sobre el proyecto de la huella. Menú por etapas del proceso, pasos con
 // datos propios, créditos con sus criterios, balance conservador, declaración bloqueada sin verificación independiente
 // e informe de neutralidad criterio por criterio (ISO 14068:2026, cláusula 12). La biomasa se llama «ISO 14064-2».
-const {chromium}=require('playwright'); const fs=require('fs'); const html=fs.readFileSync('/home/claude/arraigo-app/index.html','utf8');
+const {chromium}=require('playwright'); const fs=require('fs'); const html=fs.readFileSync(require('path').join(__dirname,'..')+'/index.html','utf8');
 function servir(p,DB){ return p.route('**/arraigo-app/**', async r=>{ const path=new URL(r.request().url()).pathname;
   if(path==='/arraigo-app/')return r.fulfill({contentType:'text/html',body:html});
   if(path.endsWith('/api/db')){ const q=JSON.parse(r.request().postData()||'{}'); const get=x=>DB[x]?{ok:true,exists:true,data:JSON.parse(JSON.stringify(DB[x]))}:{ok:true,exists:false}; const list=(c,w)=>({ok:true,docs:Object.keys(DB).filter(k=>k.startsWith(c+'/')&&(!w||(DB[k]||{})[w.campo]===w.valor)).map(k=>({id:k.split('/')[1],data:DB[k]}))});
@@ -20,7 +20,7 @@ function servir(p,DB){ return p.route('**/arraigo-app/**', async r=>{ const path
  const nav=await p.evaluate(()=>document.getElementById('nav').innerText);
  const sel=await p.evaluate(()=>{ const s=document.getElementById('sel-prog-pry'); return s?[].map.call(s.options,o=>o.textContent):[]; });
  let t=await p.evaluate(()=>document.getElementById('v-neu').innerText);
- await p.screenshot({path:'/home/claude/capturas/23-neutralidad-ruta.png',fullPage:false});
+ await p.screenshot({path:require('os').tmpdir()+'/23-neutralidad-ruta.png',fullPage:false});
  ch.menu=/Panel de la neutralidad/.test(nav)&&/1\. Comprometerse y delimitar/i.test(nav)&&/5\. Informar, verificar y declarar/i.test(nav)&&/Créditos de carbono/.test(nav)&&/Informe de neutralidad/.test(nav);
  ch.selector=sel.includes('Neutralidad · ISO 14068')&&sel.includes('ISO 14064-2')&&!sel.some(x=>/Biomasa de sombra/.test(x));
  const tc=await p.evaluate(()=>document.getElementById('v-neu').textContent);
@@ -41,7 +41,7 @@ function servir(p,DB){ return p.route('**/arraigo-app/**', async r=>{ const path
  for(const [k,v] of [['programa','Verra VCS'],['serie','1234-5678'],['cantidad','5000']]){ await p.fill(`#v-neu [data-neufila="cred"][data-k="${k}"]`,v); await p.press(`#v-neu [data-neufila="cred"][data-k="${k}"]`,'Tab'); await p.waitForTimeout(300); }
  await p.fill('#v-neu [data-neufila="cred"][data-k="fechaRetiro"]','2026-11-30'); await p.press('#v-neu [data-neufila="cred"][data-k="fechaRetiro"]','Tab'); await p.waitForTimeout(300);
  for(const k of ['adicional','permanente','unico','verificado','reconocido','retirado']){ await p.check(`#v-neu [data-neufila="cred"][data-k="${k}"]`); await p.waitForTimeout(250); }
- await p.screenshot({path:'/home/claude/capturas/24-neutralidad-creditos.png'});
+ await p.screenshot({path:require('os').tmpdir()+'/24-neutralidad-creditos.png'});
  let c=await p.evaluate(()=>window.__nucleo.neuCaso());
  ch.creditos=c.modo&&c.tipo==='neu'&&c.Cv===5000&&c.neu.firmante==='Sergio Romero'&&c.req[0]===true;
  ch.sinDeclarar=c.declarable===false&&c.req[7]===false;
@@ -54,7 +54,7 @@ function servir(p,DB){ return p.route('**/arraigo-app/**', async r=>{ const path
  await p.click('#nav [data-vista="sgd"]'); await p.waitForTimeout(600);
  const tsg=await p.evaluate(()=>document.getElementById('v-sgd').innerText);
  ch.sgPropio=!/JJG-ARR-POE/.test(tsg)&&/Todavía no hay documentos de este estudio/.test(tsg)&&/ISO 14068:2026/.test(tsg)&&/ISO 14064-3:2019/.test(tsg);
- await p.screenshot({path:'/home/claude/capturas/27-neutralidad-sistema-gestion.png'});
+ await p.screenshot({path:require('os').tmpdir()+'/27-neutralidad-sistema-gestion.png'});
  // informe de neutralidad
  await p.click('#nav [data-vista="ici"]'); await p.waitForTimeout(800);
  t=await p.evaluate(()=>document.getElementById('v-ici').innerText);
@@ -62,11 +62,11 @@ function servir(p,DB){ return p.route('**/arraigo-app/**', async r=>{ const path
  const ci=await p.evaluate(()=>window.__nucleo.iciCaso());
  const tx=await p.evaluate(()=>[].map.call(document.querySelectorAll('#v-ici textarea'),x=>x.value).join(' '));
  await p.evaluate(()=>{ const e=document.getElementById('ici-balance'); if(e)e.scrollIntoView({block:'start'}); }); await p.waitForTimeout(300);
- await p.screenshot({path:'/home/claude/capturas/25-informe-neutralidad.png'});
+ await p.screenshot({path:require('os').tmpdir()+'/25-informe-neutralidad.png'});
  console.log(JSON.stringify({a:/Informe de neutralidad de carbono/.test(t),b:/ISO 14068:2026/.test(t),c:/Sergio Romero/.test(tx),d:/no constituye declaración de neutralidad/i.test(tx)}));
  ch.informe=/Informe de neutralidad de carbono/.test(t)&&/ISO 14068:2026/.test(t)&&ci.tipo==='neu'&&ci.var_==='n68'&&ci.n===26&&ci.red===26 /* 19 de ISO 14068 más 7 de la verificación ISO 14064-3 */&&/^INF-NEU-/.test(ci.codigo)&&/NEU-FOR-003$/.test(ci.formato)&&/Sergio Romero/.test(tx)&&/no constituye declaración de neutralidad/i.test(tx);
  const [pop]=await Promise.all([ctx.waitForEvent('page'),p.click('#v-ici [data-ici="imprimir"]')]); await pop.waitForLoadState(); await pop.waitForTimeout(600);
- const tp=await pop.evaluate(()=>document.body.innerText); await pop.screenshot({path:'/home/claude/capturas/26-informe-neutralidad-impreso.png'}); await pop.close();
+ const tp=await pop.evaluate(()=>document.body.innerText); await pop.screenshot({path:require('os').tmpdir()+'/26-informe-neutralidad-impreso.png'}); await pop.close();
  ch.impreso=/INFORME DE NEUTRALIDAD DE CARBONO/i.test(tp)&&/Informe preparatorio/.test(tp)&&!/Informe interno de control/i.test(tp.split('\n').slice(0,40).join(' '));
  // 15/12/2026: el análisis de riesgos de la neutralidad incluye sus áreas propias, calculadas con los datos de la ruta
  const triesgos=await p.evaluate(()=>{ const e=document.getElementById('ici-v3riesgos'); return e?e.textContent:''; });

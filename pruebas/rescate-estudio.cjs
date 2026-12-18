@@ -2,7 +2,7 @@
 // facturas cargadas. El servidor rechaza todo lo de ese estudio. Al abrir, las facturas deben pasar al estudio vivo.
 const {chromium}=require('playwright'); const fs=require('fs');
 const P='pry-vivo-2026', V='pry-viejo-2026';
-const html=fs.readFileSync('/home/claude/arraigo-app/index.html','utf8');
+const html=fs.readFileSync(require('path').join(__dirname,'..')+'/index.html','utf8');
 (async()=>{
  const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{}); const ctx=await b.newContext(); const p=await ctx.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
  const DB={ [`proyectos/${P}`]:{proyecto:{id:P,codigo:'CFC2026',empresa:'Cafes Finos Corquin S.A',ciclo:'2026',pais:'HN',orgId:'org-1',estado:'activo',_m:1}},

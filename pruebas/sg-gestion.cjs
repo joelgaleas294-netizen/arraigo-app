@@ -1,6 +1,6 @@
 // 15/12/2026: archivos del Sistema de gestión que se editan, reemplazan, retiran o eliminan dentro de ARRAIGO.
 // Programa (JJ Global, todos los proyectos) y proyecto (solo el abierto, documentos propios en la carpeta 10).
-const {chromium}=require('playwright'); const fs=require('fs'); const html=fs.readFileSync('/home/claude/arraigo-app/index.html','utf8');
+const {chromium}=require('playwright'); const fs=require('fs'); const html=fs.readFileSync(require('path').join(__dirname,'..')+'/index.html','utf8');
 const SUBIDAS=[];
 function servir(p,DB){ return p.route('**/arraigo-app/**', async r=>{ const u=new URL(r.request().url()), path=u.pathname;
   if(path==='/arraigo-app/')return r.fulfill({contentType:'text/html',body:html});
@@ -53,12 +53,12 @@ const TXT=(n)=>({name:n,mimeType:'application/pdf',buffer:Buffer.from('%PDF-1.4\
  await p.setInputFiles('input[data-sgpropiofile="'+idp+'"]',TXT('Procedimiento interno de compras v2.pdf')); await p.waitForTimeout(1500);
  const t2=await p.evaluate(()=>document.getElementById('v-sgd').innerText);
  await p.evaluate(()=>window.scrollTo(0,document.body.scrollHeight)); await p.waitForTimeout(200);
- await p.screenshot({path:'/home/claude/capturas/36-sg-gestion.png'});
+ await p.screenshot({path:require('os').tmpdir()+'/36-sg-gestion.png'});
  const idp2=await p.evaluate(()=>{ const i=document.querySelector('input[data-sgpropiofile]'); return i&&i.dataset.sgpropiofile; });
  await p.click('tr:has(input[data-sgpropiofile="'+idp2+'"]) .sgd-menu summary'); await p.click('[data-sgpropio="eliminar"][data-id="'+idp2+'"]'); await p.waitForTimeout(300); await p.click('[data-dlg="si"]'); await p.waitForTimeout(700);
  const t3=await p.evaluate(()=>document.getElementById('v-sgd').innerText);
  ch.propios=/Procedimiento interno de compras/.test(t1)&&/compras v2/.test(t2)&&!/compras v2/.test(t3);
  await p.evaluate(()=>{ window.scrollTo(0,0); const d=document.querySelector('tr:has(td b) .sgd-menu'); if(d)d.open=true; }); await p.waitForTimeout(200);
- await p.screenshot({path:'/home/claude/capturas/37-sg-gestionar-menu.png'});
+ await p.screenshot({path:require('os').tmpdir()+'/37-sg-gestionar-menu.png'});
  ch.sinErrores=!errs.length; if(errs.length)console.log(errs.slice(0,4));
  await b.close(); console.log(JSON.stringify(ch)); process.exit(Object.values(ch).every(Boolean)?0:1); })();

@@ -1,6 +1,6 @@
 // 15/12/2026 (pedido de Joel Galeas): el informe ISO 14067 recorre la norma completa, de la cláusula 5 a la 8 y sus anexos
 // normativos, con la tabla de cumplimiento al inicio; no solo los apartados 7.2 y 7.3.
-const {chromium}=require('playwright'); const fs=require('fs'); const html=fs.readFileSync('/home/claude/arraigo-app/index.html','utf8');
+const {chromium}=require('playwright'); const fs=require('fs'); const html=fs.readFileSync(require('path').join(__dirname,'..')+'/index.html','utf8');
 function servir(p,DB){ return p.route('**/arraigo-app/**', async r=>{ const path=new URL(r.request().url()).pathname;
   if(path==='/arraigo-app/')return r.fulfill({contentType:'text/html',body:html});
   if(path.endsWith('/api/db')){ const q=JSON.parse(r.request().postData()||'{}'); const get=x=>DB[x]?{ok:true,exists:true,data:JSON.parse(JSON.stringify(DB[x]))}:{ok:true,exists:false}; const list=(c,w)=>({ok:true,docs:Object.keys(DB).filter(k=>k.startsWith(c+'/')&&(!w||(DB[k]||{})[w.campo]===w.valor)).map(k=>({id:k.split('/')[1],data:DB[k]}))});
@@ -19,7 +19,7 @@ function servir(p,DB){ return p.route('**/arraigo-app/**', async r=>{ const path
  const t=await p.evaluate(()=>{ const v=document.querySelector('#v-inf'); return v?v.innerText:''; });
  r.vista=/Tabla de cumplimiento de ISO 14067:2018/.test(t)&&/Principios aplicados/.test(t)&&/Análisis del inventario del ciclo de vida/i.test(t)&&/Evaluación del impacto/i.test(t)&&/Revisión crítica/.test(t)&&/Limitaciones de la huella de carbono/.test(t);
  await p.evaluate(()=>{ const e=document.querySelector('#inf-anCum'); if(e)e.scrollIntoView({block:'start'}); }); await p.waitForTimeout(300);
- await p.screenshot({path:'/home/claude/capturas/42-informe-14067-cumplimiento.png'});
+ await p.screenshot({path:require('os').tmpdir()+'/42-informe-14067-cumplimiento.png'});
  r.word=await p.evaluate(async()=>{ try{ await window.__nucleo.inf67Word(); return true; }catch(e){ return String(e); } });
  r.errores=errs; await b.close(); console.log(JSON.stringify(r,null,1));
  const ok=r.primero==='anCum'&&!r.sinSec.length&&r.cubre&&r.ordenado&&r.priNum==='2'&&r.revNum==='9.1'&&/6\.4\.9\.4/.test(r.eleCl)&&r.vista&&r.word===true&&!errs.length;

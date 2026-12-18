@@ -1,7 +1,7 @@
 // 15/12/2026 (pedido de Joel Galeas): la huella ISO 14067 se trabaja por etapas del ciclo de vida del producto, no por las
 // categorías de ISO 14064-1. Captura, límite del sistema, tablero, panel, calculadora e informe interno por etapa; el
 // inventario sigue por categorías.
-const {chromium}=require('playwright'); const fs=require('fs'); const html=fs.readFileSync('/home/claude/arraigo-app/index.html','utf8');
+const {chromium}=require('playwright'); const fs=require('fs'); const html=fs.readFileSync(require('path').join(__dirname,'..')+'/index.html','utf8');
 function servir(p,DB){ return p.route('**/arraigo-app/**', async r=>{ const path=new URL(r.request().url()).pathname;
   if(path==='/arraigo-app/')return r.fulfill({contentType:'text/html',body:html});
   if(path.endsWith('/api/db')){ const q=JSON.parse(r.request().postData()||'{}'); const get=x=>DB[x]?{ok:true,exists:true,data:JSON.parse(JSON.stringify(DB[x]))}:{ok:true,exists:false}; const list=(c,w)=>({ok:true,docs:Object.keys(DB).filter(k=>k.startsWith(c+'/')&&(!w||(DB[k]||{})[w.campo]===w.valor)).map(k=>({id:k.split('/')[1],data:DB[k]}))});
@@ -22,11 +22,11 @@ function base(A){ const FA={id:A,codigo:'CV2026',empresa:'Demo',ciclo:'2026',pai
  await p.evaluate(()=>window.__nucleo.ir('ben')); await p.waitForTimeout(900);
  const ben=await p.evaluate(()=>{ const v=document.querySelector('#v-ben'); return {t:v?v.innerText:'',n:v?v.querySelectorAll('.cv-etapa').length:0}; });
  r.capturaEtapas=ben.n>=2&&/Beneficiado y procesamiento/.test(ben.t)&&!/Categoría 1 ·/.test(ben.t);
- await p.screenshot({path:'/home/claude/capturas/40-huella-captura-etapas.png'});
+ await p.screenshot({path:require('os').tmpdir()+'/40-huella-captura-etapas.png'});
  await p.evaluate(()=>window.__nucleo.ir('dsh')); await p.waitForTimeout(900);
  const dsh=await p.evaluate(()=>document.body.innerText);
  r.tablero=/Emisiones del sistema por etapa del ciclo de vida/.test(dsh)&&!/categoría ISO 14064-1/i.test(dsh);
- await p.screenshot({path:'/home/claude/capturas/41-huella-tablero-etapas.png'});
+ await p.screenshot({path:require('os').tmpdir()+'/41-huella-tablero-etapas.png'});
  await p.evaluate(()=>window.__nucleo.ir('cal')); await p.waitForTimeout(900);
  r.hojaTxt=await p.evaluate(()=>{ const v=document.querySelector('#v-cal'); return v?v.innerHTML.slice(0,300)+' … '+((v.querySelector('table.hoja thead')||{}).innerText||'')+' | '+((v.querySelector('label[for=hf-cat]')||{}).innerText||''):'sin vista'; });
  r.hoja=/ETAPA/i.test(r.hojaTxt); delete r.hojaTxt;

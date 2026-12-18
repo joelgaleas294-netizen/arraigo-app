@@ -1,5 +1,5 @@
 // 13/12/2026: teléfono con encabezado verde (menú, logo con punto de estado, título), cámara al centro de la barra y sin desbordes
-const {chromium}=require('playwright'); const fs=require('fs'); const html=fs.readFileSync('/home/claude/arraigo-app/index.html','utf8'); const P='pry-cfc';
+const {chromium}=require('playwright'); const fs=require('fs'); const html=fs.readFileSync(require('path').join(__dirname,'..')+'/index.html','utf8'); const P='pry-cfc';
 let n=0; const reg=(linea,c,f)=>({id:'r'+(++n),cat:'org',linea,lineaNom:linea,proveedor:'Prov '+linea,numero:'001-001-01-'+String(10000+n),cantidad:c,unidad:'L',cantidadLinea:c,unidadLinea:'L',fecha:f,mes:f.slice(0,7),estado:'vigente',origen:'manual',pry:P,cuando:f+'T10:00:00Z',archivo:'f'+n+'.jpg',hash:'H'+n});
 const R=[]; ['01','02','03','04'].forEach(m=>{ R.push(reg('diesel_org',3000,'2026-'+m+'-05')); R.push(reg('gasolina_org',800,'2026-'+m+'-06')); R.push(reg('diesel_gen',400,'2026-'+m+'-07')); R.push(reg('glp',200,'2026-'+m+'-08')); R.push(reg('lubricantes',30,'2026-'+m+'-09')); R.push(reg('refrigerante_org',1,'2026-'+m+'-10')); });
 (async()=>{ const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{}); const p=await (await b.newContext({...require("playwright").devices["iPhone 13"]})).newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));

@@ -1,6 +1,6 @@
 // 14/12/2026: el informe de biomasa recorre ISO 14064-2:2019, cláusula 6.13 b), y trae permanencia y declaraciones. Basado en: Medición 2026, parcelas con código automático, productor y ubicación, coordenada del centro
 // al abrir la parcela, árboles con nombre común, circunferencia y altura; el estudio anterior queda archivado (10/12/2026)
-const {chromium}=require('playwright'); const fs=require('fs'); const os=require('os'); const R='/home/claude/arraigo-app'; const html=fs.readFileSync(R+'/index.html','utf8'); const P='pry-bio';
+const {chromium}=require('playwright'); const fs=require('fs'); const os=require('os'); const R=require('path').join(__dirname,'..'); const html=fs.readFileSync(R+'/index.html','utf8'); const P='pry-bio';
 const SAL=process.argv[2]||os.tmpdir();
 const hoja=['Finca\tParcela\tSuperficie (m2)\tFecha\tEstrato\tPlaca\tEspecie\tDAP (cm)\tAltura (m)\tEstado\tIntervención\tLatitud\tLongitud\tAltitud (msnm)\tOrigen de la coordenada'];
 for(let k=1;k<=3;k++) hoja.push(['Adelmo Paz · El Sapote, San Pedro, Copán','A07',900,'16/07/2025','Zona baja (hasta 1 100 msnm)','A'+k,'Guanijiquil',12+k*4,8,'Vivo','',14.59974,-88.83768,1076,'GPS'].join('\t'));

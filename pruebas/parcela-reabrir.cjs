@@ -1,7 +1,7 @@
 // 15/12/2026, pedido de Joel Galeas: una parcela cerrada de la Medición 2026 se reabre para corregir productor, lugar, nombre,
 // circunferencia o DAP y altura. Solo la reabren y modifican quien la reportó, el administrador de la empresa y el de JJ Global;
 // reabrir pide el motivo y queda en la bitácora y en q.reaperturas.
-const {chromium}=require('playwright'); const fs=require('fs'); const html=fs.readFileSync('/home/claude/arraigo-app/index.html','utf8');
+const {chromium}=require('playwright'); const fs=require('fs'); const html=fs.readFileSync(require('path').join(__dirname,'..')+'/index.html','utf8');
 async function abrir(b,cuenta){
  const P='pry-bio', F={id:P,codigo:'BIOCFC2026',empresa:'Cafes Finos',ciclo:'2026',pais:'HN',orgId:'o',estado:'activo',tipo:'biomasa',bioModo:'lev',bioEnAlcance:true};
  const DB={[`proyectos/${P}`]:{proyecto:F}};
@@ -53,11 +53,11 @@ async function abrir(b,cuenta){
  await p.evaluate(()=>{ const x=document.querySelector('#v-bio [data-bio="lev-arbol-salir"]'); x&&x.click(); }); await p.waitForTimeout(500);
  t=await p.evaluate(()=>document.getElementById('v-bio').innerText);
  ch.volverCerrar=/Volver a cerrar la parcela/.test(t);
- await p.screenshot({path:'/home/claude/capturas/33-parcela-reabierta.png'});
+ await p.screenshot({path:require('os').tmpdir()+'/33-parcela-reabierta.png'});
  ch.errAutor=!errs.length; if(errs.length)console.log(errs.slice(0,3)); await p.context().close();
  // 3. administrador de la empresa: puede reabrir
  ({p,errs}=await abrir(b,{superadmin:false,rol:'admin',nombre:'Ana Admin',empresaId:'e1'}));
  ch.adminBoton=!!(await p.$('#v-bio [data-bio="lev-reabrir-lista"][data-id="q1"]'));
- await p.screenshot({path:'/home/claude/capturas/34-lista-reabrir.png'});
+ await p.screenshot({path:require('os').tmpdir()+'/34-lista-reabrir.png'});
  await p.context().close();
  await b.close(); console.log(JSON.stringify(ch)); const ok=Object.values(ch).every(Boolean); console.log(ok?'OK: reabrir y corregir una parcela cerrada con permisos':'FALLA'); process.exit(ok?0:1); })();
