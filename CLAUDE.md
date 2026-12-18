@@ -13,6 +13,11 @@ como borrador y no declara conformidad.
 | Neutralidad · ISO 14068 | ISO 14068:2026, cláusula 12, con ISO 14067 o 14064-1, 14064-2 y 14064-3 | `neuRequisitos()`, informe `ici` variante `n68` |
 
 - Al agregar o cambiar un informe, se actualiza su tabla de cumplimiento y su prueba en `pruebas/`.
+- Textos de las normas (18/12/2026, aportados por Joel Galeas para consulta): INTE/ISO/IEC 17029:2019, ISO 14065:2020,
+  INTE/ISO 14064-1:2019, INTE/ISO 14067:2019, ISO 14064-2:2019, INTE/ISO 14068-1:2025, INTE/ISO 14064-3:2019, INTE/ISO 14066:2025
+  (consulta), ISO 14044:2006 e ISO 14040. Licencia de un solo usuario: se consultan en la sesión de trabajo y nunca se suben al
+  repositorio, a `sg/` ni a la plataforma; los informes citan la cláusula y resumen, no copian el texto. ISO 14068:2026 tiene el
+  mismo contenido que ISO 14068-1:2023 (solo cambió número y título), así que las cláusulas 4 a 13 de la INTE 14068-1 aplican.
 - PAS 2060 fue retirada por BSI el 30/11/2025; la sustituyó ISO 14068-1:2023, a su vez reemplazada por ISO 14068:2026
   (septiembre de 2026). Ningún informe declara neutralidad de
   carbono: las remociones se informan aparte y nunca se restan de las emisiones.
