@@ -19,8 +19,8 @@ como borrador y no declara conformidad.
   repositorio, a `sg/` ni a la plataforma; los informes citan la cláusula y resumen, no copian el texto. ISO 14068:2026 tiene el
   mismo contenido que ISO 14068-1:2023 (solo cambió número y título), así que las cláusulas 4 a 13 de la INTE 14068-1 aplican.
 - PAS 2060 fue retirada por BSI el 30/11/2025; la sustituyó ISO 14068-1:2023, a su vez reemplazada por ISO 14068:2026
-  (septiembre de 2026). Ningún informe declara neutralidad de
-  carbono: las remociones se informan aparte y nunca se restan de las emisiones.
+  (septiembre de 2026). Las remociones se informan aparte y, por defecto, no se restan; el criterio se justifica en los
+  informes (ISO 14068, 8.1; ISO 14067, 6.4.9.6). Solo la neutralidad puede restarlas, con las cinco condiciones de `neuRemCond`.
 
 ## Inventario ISO 14064-1 (control operacional)
 - Es un programa con panel y menú propios, como la biomasa, y usa la misma captura (facturas, fuentes, evidencias) de
@@ -208,7 +208,7 @@ como borrador y no declara conformidad.
   informe (vista `ici`, variante `n68`, secciones `ICI_SEC_N68`), validación y verificación (ISO 14064-3, 14065, 14066,
   ISO/IEC 17029) y declaración (cl. 13, ISO 14021).
 - Datos en `S.neu`; informe en `S.iciN68`; ambos en el documento gestion/ici. Campos con `data-ruta="neu.x"`.
-- Reglas: existencias nunca en el balance; remociones aparte, sin restar; ajuste conservador por incertidumbre; un
+- Reglas: existencias nunca en el balance; remociones aparte y sin restar por defecto (ver abajo); ajuste conservador por incertidumbre; un
   crédito cuenta solo con los seis criterios, serie y fecha de retiro. La declaración se habilita sola cuando los ocho
   requisitos se cumplen, incluida la verificación de tercera parte favorable; si no, todo es informe preparatorio.
 - Único lugar de la neutralidad: no se agregan pestañas de neutralidad a la huella ni al inventario.
@@ -231,6 +231,14 @@ como borrador y no declara conformidad.
   «Proyecto de declaración» con la marca «BORRADOR, NO DECLARABLE» y la lista de lo pendiente. Con ellos se emite
   (`neuDecEmitir`, código DEC-NEU-<estudio>-<año>, versión, bitácora); los datos quedan congelados en `S.neu.decEmit` y
   una emisión nueva reemplaza a la anterior. Prueba: `pruebas/declaracion-neutralidad.cjs`.
+- Remociones en la huella (18/12/2026, pedido de Joel Galeas; ISO 14068, 3.2.4, 8.1 y 10.2): por defecto no se restan y
+  `neuRemJust` justifica el criterio en el informe n68 (cuantificación y remociones) y en la declaración; la huella ISO 14067
+  lo justifica con `hueRemJust` (6.4.9.6, apartado «Uso del suelo» y narrativa nBiogenico). Se restan solo si `neu.remIncluir`
+  es «Sí» y se cumplen las cinco condiciones de `neuRemCond`: dos remediciones (`remCiclos`), verificación de tercera parte del
+  ISO 14064-2 (`remVerOrg`, `remVerFecha`, `remVerConcl` favorable), constancia vigente con reserva y cifra igual a lo asignado
+  a la neutralidad, lo de terceros fuera, y reversiones del período declaradas (`remRev`, se suman). `neuBalance` da `E` (sin
+  restar), `En` (neta), `inc`, `remInc` y `rev`; la huella por compensar sale de `En`. Pantalla: tarjeta «Remociones en la
+  huella» (`neuRemHTML`) en el paso 5. Prueba: `pruebas/remociones-neutralidad.cjs`.
 - Prueba: `pruebas/neutralidad-14068.cjs`.
 
 ## Año base 2025 y remedición (biomasa, 15/12/2026, pedido de Joel Galeas)
