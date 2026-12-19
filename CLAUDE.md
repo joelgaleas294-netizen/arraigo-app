@@ -56,7 +56,8 @@ como borrador y no declara conformidad.
 
 ## Documentos que genera la plataforma
 - Todo documento (informes, POE) sale con la hoja membretada de JJ Global, formato JJG-SGC-FOR-001: tabla de control con
-  el sello de JJ Global y la insignia de ARRAIGO, sistema y título al centro, código, versión, vigencia y página a la
+  solo la insignia de ARRAIGO a la izquierda (19/12/2026, pedido de Joel Galeas: sin el sello de JJ Global, para que no se vea
+  amontonado; también en Word, Excel, la hoja de la neutralidad y los Word y PDF de `sg/`), sistema y título al centro, código, versión, vigencia y página a la
   derecha; pie con línea dorada, contacto y leyenda de documento controlado (`isoCabHTML`, `isoPieHTML`).
 
 ## Panel de la Medición 2026 (biomasa, 14/12/2026)
@@ -243,7 +244,7 @@ como borrador y no declara conformidad.
   (programa, paso, título, referencia normativa `NT_REF`, estado del paso y de la declaración), nota orientativa plegada
   (`neuQue`), secciones numeradas (`neuTarjeta`), campos en ficha de dos columnas (etiqueta y valor), «Revisar la
   redacción» como enlace discreto y pie con paso anterior y siguiente (`neuPie`). Nada de cajas enormes ni botones a lo ancho.
-- Portada «Ruta hacia la neutralidad» (15/12/2026): membrete con el sello de JJ Global y la insignia de ARRAIGO, cifras con
+- Portada «Ruta hacia la neutralidad» (15/12/2026): membrete con la insignia de ARRAIGO, cifras con
   barra superior de color, anillo de requisitos, barra de balance (huella frente a créditos válidos), requisitos numerados
   con estado y la jerarquía de gestión dibujada como pirámide (reducir, aumentar remociones, compensar, verificar).
 - `limpiarRemo` (limpieza antigua que borra tarjetas con «remociones» o «existencias») no toca `v-neu` ni `v-ici`.
@@ -436,6 +437,7 @@ como borrador y no declara conformidad.
   Montserrat gruesa y grande, aros más anchos, brote al centro. Se usa en membretes (`.iso-ins` 58 pt), firma de reportes
   (80 px / 60 pt), Word (0,75 pulgadas en el encabezado), portada, marca de agua y arranque. `MARCA_ARRAIGO` (sin letras) va en
   la barra lateral y la barra móvil (`marca-ins`, `marca-ins-cmp`, `tb-logo`), porque el nombre ya está escrito al lado.
+- Prueba `pruebas/membrete-insignia.cjs`: ni el membrete HTML ni la hoja de la neutralidad ni los Word de `sg/` llevan el sello.
 - Los Word y PDF de `sg/` llevan la misma insignia (se cambió la imagen y se agrandó 25 % en el encabezado, sin tocar el
   contenido ni la versión); `/home/claude/poe/INSIGNIA_ARRAIGO.png` es la nueva para los generadores.
 
