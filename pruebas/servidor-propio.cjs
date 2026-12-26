@@ -18,8 +18,8 @@ const {chromium}=require('playwright'); const fs=require('fs'); const R=require(
  await p.fill('#ne-nom','Empresa Dos'); await p.fill('#ne-sig','DOS'); await p.click('[data-usu-form="empresa"] button[type=submit]'); await p.waitForFunction(()=>document.querySelectorAll('[data-emp-nom]').length===2);
  await p.fill('#nu-nom','Ana Prueba'); await p.fill('#nu-mail','ana@prueba.hn'); await p.selectOption('#nu-rol','admin'); await p.selectOption('#nu-emp','e2'); await p.fill('#nu-cl','clave-ficticia'); await p.fill('#nu-cl2','clave-ficticia'); await p.click('[data-usu-form="crear"] button[type=submit]');
  await p.waitForFunction(()=>/Ana Prueba/.test(document.getElementById('v-usu').innerText)); await p.waitForSelector('[data-usu="tras-copiar"]');
- await p.click('[data-usu="tras-copiar"]'); await p.waitForFunction(()=>/Todo coincide: 45/.test(document.getElementById('v-usu').innerText));
+ await p.click('[data-usu="tras-copiar"]'); await p.waitForFunction(()=>/Todo\s+coincide:\s+45/.test((document.getElementById("tras-txt")||{}).innerText||""));
  const ancho=await p.evaluate(()=>{ const v=document.getElementById('v-usu'); return v.scrollWidth<=v.clientWidth+2; }), crea=pedidos.find(x=>x.op==='crear');
  await p.evaluate(()=>document.getElementById('ne-nom').scrollIntoView({block:'center'})); await p.waitForTimeout(300); await p.screenshot({path:require('os').tmpdir()+'/servidor-propio.png'});
  const ok=ancho&&crea.empresaId==='e2'&&pedidos.some(x=>x.tras==='sobrantes')&&!errs.length;
- console.log(ok?'OK: empresas, usuarios y traslado del servidor propio':'FALLA',JSON.stringify({ancho,errs:errs.slice(0,3)})); await b.close(); process.exit(ok?0:1); })().catch(e=>{ console.log('FALLA',e.message); process.exit(1); });
+ console.log(ok?'OK: empresas, usuarios y traslado del servidor propio':'FALLA',JSON.stringify({ancho,errs:errs.slice(0,3)})); await b.close(); process.exit(ok?0:1); })().catch(async e=>{ console.log('FALLA',e.stack.split('\n').filter(x=>/servidor-propio|Error|Timeout/.test(x)).join(' | ')); process.exit(1); });
