@@ -39092,7 +39092,7 @@ function trasladoHTML(){
  if(!TRAS.hab)return '';
  var R=TRAS.res;
  return '<section class="tarjeta"><h3>Traslado al servidor propio</h3><div class="cuerpo"><p>Copia los estudios, las evidencias, los usuarios y los respaldos de ARRAIGO desde Origen a su propio almacén y comprueba cada uno. En Origen no se borra ni se cambia nada. Antes de la copia final, todos los equipos deben haber sincronizado.</p>'+
-  '<p id="tras-txt" aria-live="polite"><b>'+esc(TRAS.txt)+'</b></p>'+(R?('<p>Iguales: '+R.igual+'. Copiados: '+R.copiado+'. Diferentes o faltantes: '+R.distinto+'. Con error: '+R.error+'.</p>'+(R.det.length?'<ul>'+R.det.slice(0,15).map(function(x){ return '<li>'+esc(x)+'</li>'; }).join('')+'</ul>':'')):'')+
+  '<div class="aviso" id="tras-txt" aria-live="polite">'+esc(TRAS.txt||'Todavía no se ha copiado ni comprobado nada en esta sesión.')+'</div>'+(R?('<div class="aviso" id="tras-res">Iguales: '+R.igual+'. Copiados: '+R.copiado+'. Diferentes o faltantes: '+R.distinto+'. Con error: '+R.error+'.</div>'+(R.det.length?'<ul>'+R.det.slice(0,15).map(function(x){ return '<li>'+esc(x)+'</li>'; }).join('')+'</ul>':'')):'')+
   '<div class="acciones"><button type="button" class="primario" data-usu="tras-copiar"'+(TRAS.corre?' disabled':'')+'>Copiar y comprobar</button><button type="button" data-usu="tras-comparar"'+(TRAS.corre?' disabled':'')+'>Solo comprobar</button></div></div></section>';
 }
 async function trasladoCorrer(op){
