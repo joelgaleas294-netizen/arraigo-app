@@ -19,11 +19,12 @@ export function destinoSeguro(r) {
   return r.startsWith('/') && !r.startsWith('//') && !r.includes('\\') ? r.slice(0, 300) : '/';
 }
 async function entradaOrigen(req) {
-  if (propio() || !origenSgd(req)) return ir('/login.html?e=origen'); // con servidor propio no hay entrada desde Origen
+  if (!origenSgd(req)) return ir('/login.html?e=origen');
   let pase = '', r = '/';
   try { const d = new URLSearchParams(await req.text()); pase = String(d.get('pase') || ''); r = destinoSeguro(d.get('r')); } catch { return ir('/login.html?e=entrada'); }
   // Dentro de Origen (sgd.jjglobalsa.com/arraigo-app) las direcciones llevan ese prefijo
   const B = r === '/arraigo-app' || r.startsWith('/arraigo-app/') || r.startsWith('/arraigo-app?') ? '/arraigo-app' : '';
+  if (propio()) return ir(B + '/login.html?e=entrada'); // con servidor propio no hay entrada con pase de Origen
   if (!pase || pase.length > 2000) return ir(B + '/login.html?e=entrada');
   let x, d = {};
   try {

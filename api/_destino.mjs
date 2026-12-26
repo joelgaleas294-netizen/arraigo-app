@@ -12,9 +12,10 @@ export async function directo(ruta, init = {}) {
   const { atender } = await import('./_servidor.mjs');
   return atender(new Request('http://arraigo.local' + ruta, i));
 }
-/** Mismo sitio. Mientras ARRAIGO se sirve dentro de Origen también se acepta ese dominio; con servidor propio, solo el suyo. */
+/** Mismo sitio. Mientras ARRAIGO se abre en sgd.jjglobalsa.com/arraigo-app se acepta también ese dominio, aunque el servidor ya
+    sea el propio: los equipos guardan ahí lo pendiente de subir. Con dominio propio (ARRAIGO_DOMINIO), solo el suyo. */
 export function mismoSitio(req) {
   const o = req.headers.get('origin');
   if (!o) return true;
-  try { const h = new URL(o).host; return h === req.headers.get('host') || h === req.headers.get('x-forwarded-host') || (!propio() && h === new URL(SGD).host); } catch { return false; }
+  try { const h = new URL(o).host; return h === req.headers.get('host') || h === req.headers.get('x-forwarded-host') || (!process.env.ARRAIGO_DOMINIO && h === new URL(SGD).host); } catch { return false; }
 }

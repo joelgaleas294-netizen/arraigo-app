@@ -77,11 +77,15 @@ test('se entra con la misma contraseña; una equivocada se rechaza y se frena', 
   assert.equal((await A.comprobar.GET(req('/api/comprobar', { metodo: 'GET', cab: { authorization: 'Bearer falso' } }))).status, 401);
   for (let i = 0; i < 5; i++) assert.equal((await entrar('nadie', 'x')).r.status, 401); assert.equal((await entrar('nadie', 'x')).r.status, 429);
 });
-test('ya no se aceptan solicitudes ni pases que vengan de Origen', async () => {
+test('se abre en la dirección de siempre hasta tener dominio propio, y los pases de Origen ya no entran', async () => {
   process.env.SGD_URL = 'https://sgd.jjglobalsa.com';
-  assert.equal((await A.db.POST(req('/api/db', { cookie: A.jj, cuerpo: { op: 'empresas' }, origen: 'https://sgd.jjglobalsa.com' }))).status, 403);
-  const p = await A.sesion.POST(new Request('http://arraigo.prueba/api/entrar', { method: 'POST', headers: { origin: 'https://sgd.jjglobalsa.com', 'content-type': 'application/x-www-form-urlencoded' }, body: 'pase=x&r=/' }));
-  assert.match(p.headers.get('location'), /login\.html\?e=origen/); process.env.SGD_URL = 'http://127.0.0.1:9';
+  const desde = async (origen) => (await A.db.POST(req('/api/db', { cookie: A.jj, cuerpo: { op: 'empresas' }, origen }))).status;
+  const D = await import('../../api/_destino.mjs?dominio'); const sitio = (o) => D.mismoSitio(req('/api/db', { cuerpo: {}, origen: o }));
+  assert.equal(await desde('https://ajeno.example'), 403);
+  assert.equal(sitio('https://sgd.jjglobalsa.com'), true);
+  process.env.ARRAIGO_DOMINIO = 'arraigo.prueba'; assert.equal(sitio('https://sgd.jjglobalsa.com'), false); assert.equal(sitio('http://arraigo.prueba'), true); delete process.env.ARRAIGO_DOMINIO;
+  const p = await (await import('../../api/sesion.mjs?dominio')).POST(new Request('http://arraigo.prueba/api/entrar', { method: 'POST', headers: { origin: 'https://sgd.jjglobalsa.com', 'content-type': 'application/x-www-form-urlencoded' }, body: 'pase=x&r=/arraigo-app/' }));
+  assert.match(p.headers.get('location'), /^\/arraigo-app\/login\.html\?e=/); assert.equal(p.headers.get('set-cookie'), null); process.env.SGD_URL = 'http://127.0.0.1:9';
 });
 test('cada empresa ve solo lo suyo', async () => {
   assert.deepEqual((await db(A.ana, { op: 'list', col: 'proyectos' })).docs.map((d) => d.id), ['pry-est1']);
