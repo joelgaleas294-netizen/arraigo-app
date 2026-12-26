@@ -15,6 +15,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Servidor propio (tipos, construcción y pruebas)
+        working-directory: servidor
+        run: npm ci --no-audit --no-fund && npm run verificar && git diff --exit-code ../api/_servidor.mjs
       - name: Instalar Playwright
         run: |
           npm i --no-save --no-audit --no-fund playwright@1.66.0

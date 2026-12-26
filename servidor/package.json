@@ -1,0 +1,14 @@
+{
+  "name": "arraigo-servidor",
+  "private": true,
+  "type": "module",
+  "description": "Servidor propio de ARRAIGO: usuarios, base, archivos y respaldos, sin depender de Origen",
+  "scripts": {
+    "construir": "node construir.mjs",
+    "tipos": "tsc --noEmit -p .",
+    "probar": "node construir.mjs && node --test pruebas/servidor-propio.test.mjs",
+    "verificar": "npm run tipos && npm run probar"
+  },
+  "dependencies": { "@vercel/blob": "2.8.2", "bcryptjs": "3.0.3", "jose": "6.2.13", "nodemailer": "10.2.1" },
+  "devDependencies": { "@types/node": "^22", "@types/nodemailer": "8.0.2", "esbuild": "^0.25.0", "typescript": "6.0.3" }
+}

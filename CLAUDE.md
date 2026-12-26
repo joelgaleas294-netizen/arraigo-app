@@ -448,3 +448,14 @@ como borrador y no declara conformidad.
 - Antes de recargar (`actualizarApp`, también el botón «Actualizar ARRAIGO») se guarda el punto de retorno en sessionStorage
   (`retornoGuardar`: estudio, vista, `sel`, `BIO`, `INF`, `NT`, altura) y al terminar el arranque se vuelve ahí
   (`retornoAplicar`, `retornoScroll`; vale seis horas y solo para el mismo estudio). Prueba: `pruebas/actualizacion-fondo.cjs`.
+
+## Servidor propio de ARRAIGO (25/12/2026, pedido de Joel Galeas: cada programa con su servidor y sus accesos)
+- ARRAIGO y Origen son independientes: usuarios, empresas, base, archivos, claves y respaldos propios. El código del servidor
+  está en `servidor/src` y se une en `api/_servidor.mjs` (generado, no se edita a mano): `cd servidor && npm run verificar`.
+- Interruptor: `ARRAIGO_SERVIDOR=propio` en Vercel. Sin esa variable, `api/_destino.mjs` sigue llamando a Origen. Con ella hacen
+  falta el almacén Blob propio (`BLOB_READ_WRITE_TOKEN`), `AUTH_SECRET` propio (32 o más), `CRON_SECRET` y la clave de IA.
+- Mientras el interruptor no esté activo, un cambio de reglas del servidor se hace en los dos lados (Origen `lib/arraigo-*` y
+  `servidor/src`). Al terminar la separación, se borran de Origen.
+- Traslado: `TRASLADO_SECRETO` igual en ambos proyectos; botón en «Usuarios y mi cuenta» (solo JJ Global). Solo lee de Origen y
+  compara cada registro por SHA-256. Se cierra solo al activar el servidor propio; después se borra la variable.
+- Las empresas las crea JJ Global en esa misma pantalla. Pruebas: `servidor/pruebas` y `pruebas/servidor-propio.cjs`.

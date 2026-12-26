@@ -3,6 +3,7 @@
 // (AI_GATEWAY_API_KEY o el token OIDC del despliegue). Las claves viven solo en las variables de entorno de Vercel.
 // La aplicación envía únicamente códigos (proyecto, finca, parcela, medidor): nunca nombres de personas ni de empresas.
 
+import { mismoSitio } from './_destino.mjs';
 const MODELO_ANT = process.env.IA_MODELO || 'claude-sonnet-5-5';
 const MODELO_GW = process.env.IA_MODELO_GW || 'anthropic/claude-sonnet-5.5';
 const MAX_CUERPO = 120000;      // caracteres por consulta
@@ -17,12 +18,6 @@ function token(req) {
 }
 const disponible = (req) => !!(process.env.ANTHROPIC_API_KEY || token(req));
 
-function origenPermitido(req) {
-  const o = req.headers.get('origin');
-  if (!o) return true;                       // misma página (algunos navegadores no envían Origin)
-  // También se acepta Origen: ARRAIGO se sirve dentro de sgd.jjglobalsa.com/arraigo-app (mismo sitio de JJ Global)
-  try { const h = new URL(o).host; return h === req.headers.get('host') || h === req.headers.get('x-forwarded-host') || h === new URL(process.env.SGD_URL || 'https://sgd.jjglobalsa.com').host; } catch { return false; }
-}
 function limitar(req) {
   const ip = (req.headers.get('x-forwarded-for') || '').split(',')[0].trim() || 'x';
   const ahora = Date.now(), v = (visitas.get(ip) || []).filter((t) => ahora - t < VENTANA_MS);
@@ -36,7 +31,7 @@ export async function GET(req) {
 }
 
 export async function POST(req) {
-  if (!origenPermitido(req)) return json({ code: 'forbidden', text: 'Origen no permitido.' }, 403);
+  if (!mismoSitio(req)) return json({ code: 'forbidden', text: 'Origen no permitido.' }, 403);
   if (!disponible(req)) return json({ code: 'unavailable', text: 'El asistente no está configurado en este despliegue.' }, 503);
   if (limitar(req)) return json({ code: 'rate_limited', text: 'Demasiadas consultas seguidas.' }, 429);
   let cuerpo;

@@ -78,5 +78,11 @@
       "source": "/arraigo-app/:path*",
       "destination": "/:path*"
     }
+  ],
+  "crons": [
+    {
+      "path": "/api/respaldo",
+      "schedule": "20 6 * * 1"
+    }
   ]
 }

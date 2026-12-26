@@ -6,6 +6,8 @@
 // Respaldo: si Origen no tiene la IA activa o no hay sesión de Origen, se usa la clave propia de este despliegue
 // (ANTHROPIC_API_KEY o Vercel AI Gateway), para que la lectura no se detenga.
 
+import { propio, mismoSitio } from './_destino.mjs';
+
 const ORIGEN = (process.env.SGD_URL || 'https://sgd.jjglobalsa.com').replace(/\/+$/, '');
 const MAX_CUERPO = 4_400_000;   // el límite de Vercel es 4,5 MB por solicitud
 const MAX_IMG = 6;
@@ -19,17 +21,13 @@ const gwToken = (req) => process.env.AI_GATEWAY_API_KEY || req.headers.get('x-ve
 const directoDisponible = (req) => !!(process.env.ANTHROPIC_API_KEY || gwToken(req));
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
 
-function origenPermitido(req) {
-  const o = req.headers.get('origin');
-  if (!o) return true;
-  // También se acepta Origen: ARRAIGO se sirve dentro de sgd.jjglobalsa.com/arraigo-app (mismo sitio de JJ Global)
-  try { const h = new URL(o).host; return h === req.headers.get('host') || h === req.headers.get('x-forwarded-host') || h === new URL(process.env.SGD_URL || 'https://sgd.jjglobalsa.com').host; } catch { return false; }
-}
 function sesion(req) {
   const c = req.headers.get('cookie') || '';
   const m = /(?:^|;\s*)arraigo_sesion=([^;]+)/.exec(c);
   return m ? decodeURIComponent(m[1]) : '';
 }
+const uso = new Map();
+function frenado(id) { const t = Date.now(), v = (uso.get(id) || []).filter((x) => t - x < 60_000); v.push(t); uso.set(id, v); if (uso.size > 500) uso.delete(uso.keys().next().value); return v.length > 60; }
 // Extrae el primer objeto JSON de una respuesta, aunque venga con texto alrededor
 export function extraerJSON(t) {
   const s = String(t || ''), i = s.indexOf('{'), j = s.lastIndexOf('}');
@@ -84,13 +82,14 @@ async function directo(req, { imagenes, texto, instruccion, calidad }) {
 }
 
 export async function GET(req) {
+  if (propio()) return json({ disponible: directoDisponible(req), motor: directoDisponible(req) ? 'arraigo' : '' });
   const r = await aOrigen(req, 'GET');
   if (r.o && r.o.disponible) return json({ disponible: true, motor: 'origen' });
   return json({ disponible: directoDisponible(req), motor: directoDisponible(req) ? 'arraigo' : '' });
 }
 
 export async function POST(req) {
-  if (!origenPermitido(req)) return json({ ok: false, code: 'forbidden', text: 'Origen no permitido.' }, 403);
+  if (!mismoSitio(req)) return json({ ok: false, code: 'forbidden', text: 'Origen no permitido.' }, 403);
   let c;
   try { const t = await req.text(); if (t.length > MAX_CUERPO) return json({ ok: false, code: 'too_large', text: 'El documento pesa demasiado para una sola lectura.' }, 413); c = JSON.parse(t); }
   catch { return json({ ok: false, code: 'bad_request', text: 'Solicitud no válida.' }, 400); }
@@ -101,6 +100,12 @@ export async function POST(req) {
   if (!instruccion || (!imagenes.length && texto.length < 20)) return json({ ok: false, code: 'bad_request', text: 'Faltan el documento o la instrucción.' }, 400);
   const calidad = c.calidad === 'alta' ? 'alta' : 'rapida';
   const datos = { imagenes, texto, instruccion, calidad };
+  // Servidor propio: lee con la clave de ARRAIGO (middleware.js ya comprobó la sesión)
+  if (propio()) {
+    if (!directoDisponible(req)) return json({ ok: false, code: 'unavailable', text: 'La lectura con IA no está activada en ARRAIGO.' }, 503);
+    if (frenado(sesion(req))) return json({ ok: false, code: 'rate_limited', text: 'Demasiadas lecturas seguidas.' }, 429);
+    return directo(req, datos);
+  }
   const r = await aOrigen(req, 'POST', JSON.stringify(datos));
   if (r.status === 200 && r.o && r.o.ok) return json({ ...r.o, motor: 'origen' });
   // Origen sin IA activa, sin sesión o caído: se lee con la clave de este despliegue, si la hay

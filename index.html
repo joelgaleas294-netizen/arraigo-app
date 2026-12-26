@@ -39068,7 +39068,45 @@ function vistaUsuarios(){
   '<div class="campo"><label for="nu-cl2">Repita la contraseña</label><input id="nu-cl2" type="password" autocomplete="new-password"></div>'+
   '<div class="acciones campo ancho"><button type="submit" class="primario">Crear usuario</button></div></form>'+
   '<ul class="usu-roles">'+Object.keys(R).filter(function(r){ return A.indexOf(r)>=0; }).map(function(r){ return '<li><b>'+esc(R[r].split(' (')[0])+'</b>'+(R[r].indexOf('(')>0?(' — '+esc(R[r].slice(R[r].indexOf('(')+1,-1))):'')+'</li>'; }).join('')+'</ul></div></section>';
+ if(D.empresasPropias)h+=usuEmpresasHTML(D.empresas||[]);
+ if(esJJ)h+=trasladoHTML();
  return h;
+}
+/* Empresas de ARRAIGO (25/12/2026): con servidor propio las crea JJ Global aquí; ya no vienen de Origen */
+function usuEmpresasHTML(L){
+ return '<section class="tarjeta"><h3>Empresas de ARRAIGO</h3><div class="cuerpo"><p>Cada empresa ve solo sus estudios y sus usuarios. Estas empresas son propias de ARRAIGO e independientes de las de Origen.</p>'+
+  '<div class="tabla-caja"><table class="usu-tabla"><thead><tr><th>Empresa</th><th>Siglas</th><th>Acciones</th></tr></thead><tbody>'+L.map(function(e){
+   return '<tr><td><input type="text" maxlength="160" data-emp-nom="'+esc(e.id)+'" value="'+esc(e.nombre)+'" aria-label="Nombre de la empresa"></td><td><input type="text" maxlength="8" data-emp-sig="'+esc(e.id)+'" value="'+esc(e.siglas||'')+'" aria-label="Siglas de la empresa"></td><td><button type="button" class="mini" data-usu="empresa" data-id="'+esc(e.id)+'">Guardar</button></td></tr>'; }).join('')+
+  '</tbody></table></div><form class="campos" data-usu-form="empresa" autocomplete="off" style="margin-top:12px">'+
+  '<div class="campo"><label for="ne-nom">Empresa nueva</label><input id="ne-nom" type="text" maxlength="160"></div>'+
+  '<div class="campo"><label for="ne-sig">Siglas</label><input id="ne-sig" type="text" maxlength="8" placeholder="2 a 8 letras"></div>'+
+  '<div class="acciones campo ancho"><button type="submit" class="primario">Crear empresa</button></div></form></div></section>';
+}
+/* Traslado al servidor propio (25/12/2026): copia los datos desde Origen y comprueba cada uno por su huella.
+   Solo aparece a JJ Global y mientras el servidor propio no esté activo. En Origen no se borra nada. */
+var TRAS={hab:null,corre:false,txt:'',res:null};
+async function trasladoPedir(c){ var r=await fetch(ARR_BASE+'/api/traslado',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(c),credentials:'same-origin',cache:'no-store'}), d={};
+ try{ d=await r.json(); }catch(e){} if(!r.ok||!d.ok)throw new Error(d.error||('Error '+r.status)); return d; }
+function trasladoHTML(){
+ if(TRAS.hab===null){ TRAS.hab=false; fetch(ARR_BASE+'/api/traslado',{credentials:'same-origin',cache:'no-store'}).then(function(r){ return r.ok?r.json():{}; }).then(function(d){ if(d&&d.habilitado){ TRAS.hab=true; if(vista==='usu')pintar(); } }).catch(function(){}); }
+ if(!TRAS.hab)return '';
+ var R=TRAS.res;
+ return '<section class="tarjeta"><h3>Traslado al servidor propio</h3><div class="cuerpo"><p>Copia los estudios, las evidencias, los usuarios y los respaldos de ARRAIGO desde Origen a su propio almacén y comprueba cada uno. En Origen no se borra ni se cambia nada. Antes de la copia final, todos los equipos deben haber sincronizado.</p>'+
+  '<p id="tras-txt" aria-live="polite"><b>'+esc(TRAS.txt)+'</b></p>'+(R?('<p>Iguales: '+R.igual+'. Copiados: '+R.copiado+'. Diferentes o faltantes: '+R.distinto+'. Con error: '+R.error+'.</p>'+(R.det.length?'<ul>'+R.det.slice(0,15).map(function(x){ return '<li>'+esc(x)+'</li>'; }).join('')+'</ul>':'')):'')+
+  '<div class="acciones"><button type="button" class="primario" data-usu="tras-copiar"'+(TRAS.corre?' disabled':'')+'>Copiar y comprobar</button><button type="button" data-usu="tras-comparar"'+(TRAS.corre?' disabled':'')+'>Solo comprobar</button></div></div></section>';
+}
+async function trasladoCorrer(op){
+ if(TRAS.corre)return; TRAS.corre=true; TRAS.txt='Preparando la lista…'; TRAS.res=null; pintar();
+ var R={igual:0,copiado:0,distinto:0,error:0,det:[]};
+ try{ var L=(await trasladoPedir({op:'lista'})).claves;
+  for(var i=0;i<L.length;i+=40){ var g=L.slice(i,i+40), d=await trasladoPedir({op:op,claves:g}), mal=d.resultados.filter(function(x){ return x.estado==='error'; }).map(function(x){ return x.clave; });
+   if(mal.length){ var d2=await trasladoPedir({op:op,claves:mal}); d.resultados=d.resultados.filter(function(x){ return x.estado!=='error'; }).concat(d2.resultados); }
+   d.resultados.forEach(function(x){ R[x.estado]++; if(x.estado==='error'||x.estado==='distinto')R.det.push(x.clave+': '+(x.detalle||x.estado)); });
+   TRAS.txt=Math.min(i+40,L.length)+' de '+L.length+' revisados'; var t=$('tras-txt'); if(t)t.textContent=TRAS.txt; }
+  if(op==='copiar')await trasladoPedir({op:'sobrantes'});
+  TRAS.txt=(R.error||R.distinto)?'Terminó con diferencias: revise la lista antes de activar el servidor propio.':'Todo coincide: '+L.length+' registros y archivos comprobados.';
+ }catch(e){ TRAS.txt='Se detuvo: '+e.message+'. Puede volver a empezar; lo ya copiado se conserva.'; }
+ TRAS.res=R; TRAS.corre=false; if(vista==='usu')pintar();
 }
 function usuHecho(d){ msg(d.aviso||'Listo'); USU.d=null; USU.yo=null; usuCargar(); }
 document.addEventListener('submit',function(ev){ var f=ev.target&&ev.target.closest&&ev.target.closest('[data-usu-form]'); if(!f)return; ev.preventDefault();
@@ -39077,6 +39115,7 @@ document.addEventListener('submit',function(ev){ var f=ev.target&&ev.target.clos
   if(v('mc-n')!==v('mc-r')){ msg('Las contraseñas nuevas no coinciden'); return; }
   llamarUsuarios({op:'miClave',actual:v('mc-a'),nueva:v('mc-n')}).then(function(d){ msg(d.aviso||'Contraseña cambiada'); setTimeout(function(){ salir(false); },1200); }).catch(function(e){ msg(e.message); });
   return; }
+ if(f.dataset.usuForm==='empresa'){ llamarUsuarios({op:'empresa',nombre:v('ne-nom'),siglas:v('ne-sig')}).then(usuHecho).catch(function(e){ msg(e.message); }); return; }
  if(f.dataset.usuForm==='crear'){
   if(v('nu-cl')!==v('nu-cl2')){ msg('Las contraseñas no coinciden'); return; }
   llamarUsuarios({op:'crear',nombre:v('nu-nom'),email:v('nu-mail'),cargo:v('nu-cargo'),rol:v('nu-rol'),empresaId:v('nu-emp'),clave:v('nu-cl')}).then(usuHecho).catch(function(e){ msg(e.message); });
@@ -39084,6 +39123,8 @@ document.addEventListener('submit',function(ev){ var f=ev.target&&ev.target.clos
 });
 document.addEventListener('click',function(ev){ var b=ev.target&&ev.target.closest&&ev.target.closest('[data-usu]'); if(!b)return;
  var a=b.dataset.usu, id=b.dataset.id, q=function(s){ return document.querySelector(s); };
+ if(a==='empresa'){ var en=q('[data-emp-nom="'+id+'"]'), es=q('[data-emp-sig="'+id+'"]'); llamarUsuarios({op:'empresa',id:id,nombre:en?en.value:'',siglas:es?es.value:''}).then(usuHecho).catch(function(x){ msg(x.message); }); return; }
+ if(a==='tras-copiar'||a==='tras-comparar'){ trasladoCorrer(a.slice(5)); return; }
  if(a==='recargar'){ USU.err=''; USU.yo=null; usuCargar(); pintar(); return; }
  if(a==='editar'){ var r=q('[data-usu-rol="'+id+'"]'), e=q('[data-usu-emp="'+id+'"]');
   llamarUsuarios({op:'editar',id:id,rol:r?r.value:undefined,empresaId:e?e.value:undefined}).then(usuHecho).catch(function(x){ msg(x.message); }); return; }

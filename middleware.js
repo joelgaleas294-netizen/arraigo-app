@@ -1,5 +1,5 @@
 // Puerta de ARRAIGO en el servidor: la aplicación y el asistente solo se entregan con una sesión válida.
-// La sesión se valida contra la plataforma de gestión (SGD); ARRAIGO no guarda contraseñas.
+// La sesión se valida contra el servidor propio (ARRAIGO_SERVIDOR=propio) o, mientras no se active, contra Origen.
 // Sin sesión: la página pide usuario y contraseña (/login.html) y no se descarga nada del programa.
 export const config = {
   matcher: ['/', '/index.html', '/api/asistente', '/api/leer-factura',
@@ -17,12 +17,12 @@ function leerCookie(req, nombre) {
   return m ? decodeURIComponent(m.slice(nombre.length + 1)) : '';
 }
 
-export async function sesionValida(token, f = fetch) {
+export async function sesionValida(token, f = fetch, sitio = '') {
   if (!token) return false;
   const v = cache.get(token);
   if (v && v > Date.now()) return true;
   try {
-    const r = await f(SGD + '/api/arraigo/sesion', { headers: { authorization: 'Bearer ' + token }, cache: 'no-store' });
+    const r = await f(process.env.ARRAIGO_SERVIDOR === 'propio' ? sitio + '/api/comprobar' : SGD + '/api/arraigo/sesion', { headers: { authorization: 'Bearer ' + token }, cache: 'no-store' });
     if (!r.ok) { cache.delete(token); return false; }
     cache.set(token, Date.now() + 5 * 60_000);
     if (cache.size > 500) cache.delete(cache.keys().next().value);
@@ -34,7 +34,7 @@ export async function sesionValida(token, f = fetch) {
 
 export default async function middleware(req) {
   const url = new URL(req.url);
-  if (await sesionValida(leerCookie(req, COOKIE))) {
+  if (await sesionValida(leerCookie(req, COOKIE), fetch, url.origin)) {
     return new Response(null, { headers: { 'x-middleware-next': '1' } });
   }
   // Servida dentro de Origen (sgd.jjglobalsa.com/arraigo-app): las direcciones llevan ese prefijo y no el dominio de Vercel
