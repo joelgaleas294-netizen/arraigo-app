@@ -4725,8 +4725,9 @@ function tocaEstado(){ _verEstado++; }
 function limpiarMemo(){ _memo={v:-1}; }
 function memo(clave,fn){
  if(_memo.v!==_verEstado)_memo={v:_verEstado};
- if(!(clave in _memo))_memo[clave]=fn();
- return _memo[clave];
+ /* 31/12/2026: si el cálculo cambia el estado (p. ej. crea el informe interno), _memo se renueva a mitad; se devuelve lo calculado */
+ if(clave in _memo)return _memo[clave];
+ var r=fn(); _memo[clave]=r; return r;
 }
 /* ====== capítulo 20 · instrumentos, medidores y remedición de control ======
    El 20.4 invalida los datos tomados con un instrumento sin comprobación

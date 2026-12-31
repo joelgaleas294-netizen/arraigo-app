@@ -11,7 +11,7 @@ function una(f) { return new Promise((ok) => {
   const p = spawn(process.execPath, [path.join(dir, f)], { env: process.env, cwd: path.join(dir, '..') });
   p.stdout.on('data', (d) => (out += d)); p.stderr.on('data', (d) => (out += d));
   const tm = setTimeout(() => { out += '\n[tiempo agotado]'; p.kill('SIGKILL'); }, LIMITE);
-  p.on('close', (code) => { clearTimeout(tm); const r = { f, ok: code === 0, s: Math.round((Date.now() - t0) / 1000), cola: out.split('\n').filter(Boolean).slice(-4).join(' | ').slice(0, 400) };
+  p.on('close', (code) => { clearTimeout(tm); const r = { f, ok: code === 0, s: Math.round((Date.now() - t0) / 1000), cola: out.split('\n').filter(Boolean).slice(-4).map((x) => x.slice(-900)).join(' | ') };
     res.push(r); console.log((r.ok ? 'OK    ' : 'FALLA ') + f + ' (' + r.s + ' s)' + (r.ok ? '' : '\n      ' + r.cola)); ok(); });
 }); }
 async function hilo() { while (i < lista.length) await una(lista[i++]); }
