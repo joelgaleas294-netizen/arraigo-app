@@ -21,14 +21,14 @@ function servir(p,DB){ return p.route('**/arraigo-app/**', async r=>{ const path
  const sel=await p.evaluate(()=>{ const s=document.getElementById('sel-prog-pry'); return s?[].map.call(s.options,o=>o.textContent):[]; });
  let t=await p.evaluate(()=>document.getElementById('v-neu').innerText);
  await p.screenshot({path:require('os').tmpdir()+'/23-neutralidad-ruta.png',fullPage:false});
- ch.menu=/Panel de la neutralidad/.test(nav)&&/1\. Comprometerse y delimitar/i.test(nav)&&/5\. Informar, verificar y declarar/i.test(nav)&&/Créditos de carbono/.test(nav)&&/Informe de neutralidad/.test(nav);
+ ch.menu=/Panel de la neutralidad/.test(nav)&&/Compromiso y objeto/.test(nav)&&/Créditos y balance/.test(nav)&&/Informe y declaración/.test(nav);
  ch.selector=sel.includes('Neutralidad, ISO 14068')&&sel.includes('ISO 14064-2')&&!sel.some(x=>/Biomasa de sombra/.test(x));
  const tc=await p.evaluate(()=>document.getElementById('v-neu').textContent);
- ch.ruta=/Ruta hacia la neutralidad/.test(t)&&/ISO 14064-3:2019/.test(tc)&&/ISO 14065:2020/.test(tc)&&/Conceptos del proceso/i.test(t)&&/Informe preparatorio/i.test(t)&&/Qué falta para declarar/.test(t)&&/paso 1 de 12/i.test(t);
+ ch.ruta=/Ruta hacia la neutralidad/.test(t)&&/ISO 14064-3:2019/.test(tc)&&/ISO 14065:2020/.test(tc)&&/Conceptos del proceso/i.test(t)&&/Informe preparatorio/i.test(t)&&/Qué falta para declarar/.test(t)&&/paso 1: compromiso y objeto/i.test(t);
  // 14/12/2026: la limpieza antigua de remociones ya no vacía la pestaña; pasos con anterior y siguiente
  await p.evaluate(()=>document.querySelector('#nav [data-neutab="remociones"]').click()); await p.waitForTimeout(500);
- ch.remociones=!!(await p.$('#v-neu [data-ruta="neu.remPeriodo"]'))&&!!(await p.$('#v-neu .neu-pie [data-neutab="plan"]'));
- await p.click('#v-neu .neu-pie [data-neutab="plan"]'); await p.waitForTimeout(400);
+ ch.remociones=!!(await p.$('#v-neu [data-ruta="neu.remPeriodo"]'))&&!!(await p.$('#v-neu .neu-pie [data-neutab="huella"]'));
+ await p.click('#v-neu .neu-pie [data-neutab="huella"]'); await p.waitForTimeout(400);
  ch.siguiente=!!(await p.$('#v-neu [data-ruta="neu.metaCorta"]'));
  // compromiso
  await p.evaluate(()=>document.querySelector('#nav [data-neutab="compromiso"]').click()); await p.waitForTimeout(500);
