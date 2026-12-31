@@ -491,3 +491,13 @@ Etapa 3, propuestas 4 a 7:
 - **Cinco datos por finca** (`vistaCinco`, vista `cin`): área, cosecha, fertilizantes, abonos y pulpa. Usan los mismos campos de la finca y de sus
   insumos; solo lo nuevo va en `f.cinco`. «Traer de Origen» lee GeoJSON, CSV o Excel; las plataformas siguen separadas.
 - Pruebas: `reingenieria-arranque.cjs` y `reingenieria-captura.cjs`; las imágenes quedan en el artefacto «pantallas» de GitHub.
+
+Etapa 4, propuestas 8 a 10:
+- **Resultados** (`resultadoHTML`, vista `dsh`): la huella por presentación, de dónde sale y los enlaces al detalle; el tablero anterior queda en un desplegable.
+  Evolución, intensidad y matriz se abren desde ahí. «Comparar con el año anterior» lee la instantánea `gestion/<proyecto>__auditoria` (`fuentesKg`).
+- **Informe** (`infAsistente`, `INF_PREG`): pregunta lo que falta, de uno en uno, con un texto propuesto que la persona acepta o cambia. Solo se emite
+  completo (`infEmitir`, `S.prod.infEmit`) y las firmas las ponen las personas en el documento.
+- **Revisión** (`revItems`, vista `rvs`): une hallazgos, lista de cierre, autoevaluación y requisitos. Si dos listas revisan la misma cláusula, manda lo que
+  decidió el evaluador. El enfoque de consolidación y el año base son de ISO 14064-1 y no se le exigen a la huella.
+- **Auditor** (`vistaAuditor`, vista `aud`; rol `auditor`): sus hallazgos van en `gestion/<proyecto>__hallazgos`, que en el servidor solo escriben el auditor y
+  JJ Global. La empresa responde en `S.perfil.audResp`. Prueba: `reingenieria-resultados.cjs`.

@@ -9,7 +9,7 @@
 //    anulada, pero no puede cambiar ni quitar las que ya existen: el servidor las restituye.
 // 3) La bitácora no se borra (su unión ya era solo de suma).
 
-export type RolArraigoCorto = 'jj' | 'admin' | 'revisor' | 'operario' | 'lector';
+export type RolArraigoCorto = 'jj' | 'admin' | 'revisor' | 'operario' | 'lector' | 'auditor';
 export type Quien = { nombre: string; rol: RolArraigoCorto };
 type R = Record<string, unknown>;
 

@@ -2,13 +2,14 @@
 // Reglas sin acceso al almacén, para poder probarlas: quién administra a quién y qué cuenta equivale en permisos.
 import type { Usuario } from './acceso';
 
-export type RolArraigo = 'jj' | 'admin' | 'revisor' | 'operario' | 'lector';
+export type RolArraigo = 'jj' | 'admin' | 'revisor' | 'operario' | 'lector' | 'auditor';
 export const ROLES_ARRAIGO: Record<RolArraigo, string> = {
   jj: 'Administrador de JJ Global (todo el programa)',
   admin: 'Administrador de la empresa (estudios y usuarios de su empresa)',
   revisor: 'Técnico y revisor (sube, corrige y verifica facturas)',
   operario: 'Operario de facturas (solo sube facturas)',
-  lector: 'Lector o auditor (solo consulta)',
+  lector: 'Lector (solo consulta)',
+  auditor: 'Auditor externo (consulta y registra sus hallazgos)',
 };
 export const esRolArraigo = (r: unknown): r is RolArraigo => typeof r === 'string' && r in ROLES_ARRAIGO;
 
@@ -22,7 +23,7 @@ export const publico = ({ hash: _h, ...x }: UsuarioArraigo): UsuarioArraigoPubli
 
 /** Roles que una cuenta puede dar. JJ Global, todos; el administrador de la empresa, todos menos el de JJ Global. */
 export const rolesAsignables = (a: Pick<UsuarioArraigo, 'rol'>): RolArraigo[] =>
-  a.rol === 'jj' ? ['jj', 'admin', 'revisor', 'operario', 'lector'] : a.rol === 'admin' ? ['admin', 'revisor', 'operario', 'lector'] : [];
+  a.rol === 'jj' ? ['jj', 'admin', 'revisor', 'operario', 'lector', 'auditor'] : a.rol === 'admin' ? ['admin', 'revisor', 'operario', 'lector', 'auditor'] : [];
 
 export const administraUsuarios = (a: Pick<UsuarioArraigo, 'rol' | 'activo'>) => a.activo && (a.rol === 'jj' || a.rol === 'admin');
 
@@ -51,6 +52,7 @@ export function comoUsuario(x: UsuarioArraigo): Usuario {
   if (x.rol === 'jj') return { ...base, rol: 'superadmin', empresaId: null };
   if (x.rol === 'admin' || x.rol === 'revisor') return { ...base, rol: 'editor', empresaId: x.empresaId, arraigoCompleto: true };
   if (x.rol === 'operario') return { ...base, rol: 'lector', empresaId: x.empresaId, operarioArraigo: true };
+  if (x.rol === 'auditor') return { ...base, rol: 'lector', empresaId: x.empresaId, arraigoLector: true, auditorArraigo: true };
   return { ...base, rol: 'lector', empresaId: x.empresaId, arraigoLector: true };
 }
 

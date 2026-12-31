@@ -33205,8 +33205,9 @@ var ROLES_ARRAIGO = {
   admin: "Administrador de la empresa (estudios y usuarios de su empresa)",
   revisor: "T\xE9cnico y revisor (sube, corrige y verifica facturas)",
   operario: "Operario de facturas (solo sube facturas)",
-  lector: "Lector o auditor (solo consulta)"
-}, esRolArraigo = (r) => typeof r == "string" && r in ROLES_ARRAIGO, publico = ({ hash: _h, ...x }) => x, rolesAsignables = (a) => a.rol === "jj" ? ["jj", "admin", "revisor", "operario", "lector"] : a.rol === "admin" ? ["admin", "revisor", "operario", "lector"] : [], administraUsuarios = (a) => a.activo && (a.rol === "jj" || a.rol === "admin");
+  lector: "Lector (solo consulta)",
+  auditor: "Auditor externo (consulta y registra sus hallazgos)"
+}, esRolArraigo = (r) => typeof r == "string" && r in ROLES_ARRAIGO, publico = ({ hash: _h, ...x }) => x, rolesAsignables = (a) => a.rol === "jj" ? ["jj", "admin", "revisor", "operario", "lector", "auditor"] : a.rol === "admin" ? ["admin", "revisor", "operario", "lector", "auditor"] : [], administraUsuarios = (a) => a.activo && (a.rol === "jj" || a.rol === "admin");
 function administraA(a, x) {
   return administraUsuarios(a) ? a.rol === "jj" ? !0 : !!a.empresaId && x.empresaId === a.empresaId && x.rol !== "jj" : !1;
 }
@@ -33218,7 +33219,7 @@ function quedaJJ(todos, id, rolNuevo, activoNuevo) {
 }
 function comoUsuario(x) {
   let base = { id: x.id, email: x.email, nombre: x.nombre, hash: x.hash, activo: x.activo, creado: x.creado, arraigoRol: x.rol };
-  return x.rol === "jj" ? { ...base, rol: "superadmin", empresaId: null } : x.rol === "admin" || x.rol === "revisor" ? { ...base, rol: "editor", empresaId: x.empresaId, arraigoCompleto: !0 } : x.rol === "operario" ? { ...base, rol: "lector", empresaId: x.empresaId, operarioArraigo: !0 } : { ...base, rol: "lector", empresaId: x.empresaId, arraigoLector: !0 };
+  return x.rol === "jj" ? { ...base, rol: "superadmin", empresaId: null } : x.rol === "admin" || x.rol === "revisor" ? { ...base, rol: "editor", empresaId: x.empresaId, arraigoCompleto: !0 } : x.rol === "operario" ? { ...base, rol: "lector", empresaId: x.empresaId, operarioArraigo: !0 } : x.rol === "auditor" ? { ...base, rol: "lector", empresaId: x.empresaId, arraigoLector: !0, auditorArraigo: !0 } : { ...base, rol: "lector", empresaId: x.empresaId, arraigoLector: !0 };
 }
 var claveValida = (c) => typeof c == "string" && c.length >= 8 && c.length <= 200, correoValido = (e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e) && e.length <= 200;
 
@@ -33318,7 +33319,7 @@ async function alcanceDe(u) {
   let operario = esOperarioArraigo(u), escribe = esEditor(u) || operario || arraigoDeEmpresa(u);
   if (u.rol === "superadmin") return { todo: !0, orgs: /* @__PURE__ */ new Set(), prys: /* @__PURE__ */ new Set(), empresaId: u.empresaId, escribe: !0 };
   let orgs = new Set((await organizaciones()).filter((o) => u.empresaId && o.sgdEmpresaId === u.empresaId).map((o) => o.id)), prys = new Set((await proyectos()).filter((p) => p.orgId && orgs.has(p.orgId)).map((p) => p.id));
-  return { todo: !1, orgs, prys, empresaId: u.empresaId, escribe, operario };
+  return { todo: !1, orgs, prys, empresaId: u.empresaId, escribe, operario, auditor: !!u.auditorArraigo };
 }
 function puedeLeer(a, col, id, data) {
   if (a.todo) return !0;
@@ -33334,6 +33335,7 @@ function puedeLeer(a, col, id, data) {
 function puedeEscribir(a, col, id, nuevo, previo) {
   if (col === "gestion" && esDocConfidencialidad(id)) return !1;
   if (a.todo) return !0;
+  if (col === "gestion" && id.endsWith("__hallazgos")) return !!a.auditor && a.prys.has(id.split("__")[0]);
   if (!a.escribe || a.operario && (!COL_OPERARIO.has(col) || col === "gestion" && !id.endsWith("__archivo"))) return !1;
   if (col === "sistema") return id === "sonda";
   if (col === "organizaciones") {

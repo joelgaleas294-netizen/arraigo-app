@@ -78,7 +78,7 @@ export function proyectoDeDoc(col: string, id: string, data?: Record<string, unk
   return null;
 }
 
-export type Alcance = { todo: boolean; orgs: Set<string>; prys: Set<string>; empresaId: string | null; escribe: boolean; operario?: boolean };
+export type Alcance = { todo: boolean; orgs: Set<string>; prys: Set<string>; empresaId: string | null; escribe: boolean; operario?: boolean; auditor?: boolean };
 // Lo que un operario de ARRAIGO puede escribir al subir facturas: sus registros, el recálculo de la fuente, la bitácora, el archivo
 // y el estado de su equipo (cuántas facturas tiene sin subir), que ve quien administra el estudio
 const COL_OPERARIO = new Set(['captura', 'beneficio', 'insumos', 'bitacora', 'gestion', 'sistema', 'equipos']);
@@ -89,7 +89,7 @@ export async function alcanceDe(u: Usuario): Promise<Alcance> {
   if (u.rol === 'superadmin') return { todo: true, orgs: new Set(), prys: new Set(), empresaId: u.empresaId, escribe: true };
   const orgs = new Set((await organizaciones()).filter((o) => u.empresaId && o.sgdEmpresaId === u.empresaId).map((o) => o.id));
   const prys = new Set((await proyectos()).filter((p) => p.orgId && orgs.has(p.orgId)).map((p) => p.id));
-  return { todo: false, orgs, prys, empresaId: u.empresaId, escribe, operario };
+  return { todo: false, orgs, prys, empresaId: u.empresaId, escribe, operario, auditor: !!u.auditorArraigo };
 }
 
 export function puedeLeer(a: Alcance, col: string, id: string, data?: Record<string, unknown> | null): boolean {
@@ -109,6 +109,8 @@ export function puedeEscribir(a: Alcance, col: string, id: string, nuevo: Record
   // Las firmas del acuerdo de confidencialidad solo las crea el servidor (op «firmarConf»); nadie las cambia ni las borra
   if (col === 'gestion' && esDocConfidencialidad(id)) return false;
   if (a.todo) return true;
+  // Los hallazgos del auditor los escribe solo el auditor (y JJ Global); la empresa los lee y responde en su estudio (31/12/2026)
+  if (col === 'gestion' && id.endsWith('__hallazgos')) return !!a.auditor && a.prys.has(id.split('__')[0]);
   if (!a.escribe) return false;
   if (a.operario && (!COL_OPERARIO.has(col) || (col === 'gestion' && !id.endsWith('__archivo')))) return false; // de «gestion», solo el archivo de evidencias
   if (col === 'sistema') return id === 'sonda';
