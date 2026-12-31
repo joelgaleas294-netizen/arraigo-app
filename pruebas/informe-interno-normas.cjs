@@ -16,7 +16,7 @@ async function abrir(b,F,norma,DB){ const p=await (await b.newContext({viewport:
  const A='pry-inv', FA={id:A,codigo:'CFC2026',empresa:'Cafes Finos',ciclo:'2026',pais:'HN',orgId:'o',estado:'activo',_m:1};
  const DBA={[`proyectos/${A}`]:{proyecto:FA},[`beneficio/${A}`]:{proyecto_id:A,beneficio:{uLitros:true,valores:{diesel_org:'1000'},conversiones:{}}},[`gestion/${A}`]:{proyecto_id:A,prod:{produccion:'100',kg:'46'}},[`captura/registros__${A}`]:{proyecto_id:A,registros:[],capBase:{}}};
  let {p,errs}=await abrir(b,FA,'i14064',DBA);
- const nav=await p.evaluate(()=>document.getElementById('nav').innerText);
+ const nav=await p.evaluate(()=>document.getElementById('nav').textContent);
  await p.evaluate(()=>window.__nucleo.ir('ici')); await p.waitForTimeout(800);
  let t=await p.evaluate(()=>document.getElementById('v-ici').innerText);
  await p.click('#v-ici [data-ici="borradores"]'); await p.waitForTimeout(800);
@@ -68,7 +68,7 @@ async function abrir(b,F,norma,DB){ const p=await (await b.newContext({viewport:
  // biomasa
  const B='pry-bio', FB={id:B,codigo:'BIOCFC2026',empresa:'Cafes Finos',ciclo:'2026',pais:'HN',orgId:'o',estado:'activo',tipo:'biomasa',bioModo:'lev'};
  ({p,errs}=await abrir(b,FB,null,{[`proyectos/${B}`]:{proyecto:FB}}));
- const navB=await p.evaluate(()=>document.getElementById('nav').innerText);
+ const navB=await p.evaluate(()=>document.getElementById('nav').textContent);
  const boton=await p.$('#nav [data-vista="ici"]'); if(boton){ await boton.click(); await p.waitForTimeout(900); }
  t=await p.evaluate(()=>document.getElementById('v-ici')?document.getElementById('v-ici').innerText:'');
  const bv=await p.$('#v-ici [data-ici="borradores"]'); if(bv){ await bv.click(); await p.waitForTimeout(800); }

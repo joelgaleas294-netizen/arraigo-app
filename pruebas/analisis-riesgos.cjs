@@ -16,7 +16,7 @@ function servir(p,DB){ return p.route('**/arraigo-app/**', async r=>{ const path
  await servir(p,DB); await p.addInitScript(([F,G])=>{ localStorage.setItem('arraigo-proyectos-v1',JSON.stringify({proy:[F,G],actual:F.id})); },[FA,FB]);
  await p.goto('http://localhost/arraigo-app/'); await p.waitForTimeout(9000);
  // huella
- let nav=await p.evaluate(()=>document.getElementById('nav').innerText); ch.menuHuella=/Análisis de riesgos/.test(nav);
+ let nav=await p.evaluate(()=>document.getElementById('nav').textContent); ch.menuHuella=/Análisis de riesgos/.test(nav);
  await p.click('#nav [data-vista="rsg"]'); await p.waitForTimeout(900);
  let t=await p.evaluate(()=>document.getElementById('v-rsg').innerText);
  const tc=await p.evaluate(()=>document.getElementById('v-rsg').textContent);
@@ -40,7 +40,7 @@ function servir(p,DB){ return p.route('**/arraigo-app/**', async r=>{ const path
  ch.vinculo=inf.ri==='alto'&&inf.rc==='alto'&&/Cotejar todas las facturas/.test(inf.resp||'')&&inf.enlace;
  // inventario, biomasa y neutralidad
  for(const [nor,et] of [['i14064','inv'],['i14068','neu']]){ await p.evaluate(n=>{ localStorage.setItem('arraigo-norma-pry-r',n); window.__nucleo.ir('portada'); },nor); await p.waitForTimeout(800);
-  await p.evaluate(()=>{ try{ pintarNav(); }catch(e){} }); nav=await p.evaluate(()=>document.getElementById('nav').innerText); ch['menu_'+et]=/Análisis de riesgos/.test(nav);
+  await p.evaluate(()=>{ try{ pintarNav(); }catch(e){} }); nav=await p.evaluate(()=>document.getElementById('nav').textContent); ch['menu_'+et]=/Análisis de riesgos/.test(nav);
   await p.evaluate(()=>window.__nucleo.ir('rsg')); await p.waitForTimeout(800); t=await p.evaluate(()=>document.getElementById('v-rsg').innerText); ch['vista_'+et]=/Mapa de riesgos/i.test(t); }
  ch.neuAreas=/Créditos de carbono: criterios de calidad/.test(t);
  ch.errores=!errs.length; if(errs.length)console.log(errs.slice(0,3));

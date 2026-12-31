@@ -3230,7 +3230,7 @@ html body .lateral .nv-hijos button{display:flex;align-items:center;gap:6px;widt
 .ini-pas{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}.ini-pas i{display:block;height:9px;border-radius:5px;background:var(--line);margin-bottom:8px}.ini-pas .ok i{background:#1F6E4E}.ini-pas .med i{background:#7dbb96}.ini-pas b,.ini-pas small{display:block}.ini-pas small{color:var(--ink-2)}
 .ini-h{display:flex;justify-content:space-between;align-items:center;gap:12px}.ini-h small{display:block;color:var(--ink-2)}.ini-num b{font-size:1.4rem}
 .ini-det{margin:18px 0}.ini-det>summary,.arq-sum{cursor:pointer;font-weight:600;padding:12px 16px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}.ini-det[open]>summary{margin-bottom:14px}
-.arq{max-width:760px;margin:0 auto}.arq-tit{margin:6px 0 2px}.arq-sub{color:var(--ink-2);margin:0 0 14px}.arq-p{display:block;font-weight:600;margin:0 0 10px}
+.arq{max-width:760px;margin:0 auto}.arq-tit{margin:6px 0 2px}.arq-sub{color:var(--ink-2);margin:0 0 14px}.arq-n{margin:10px 0 0;color:var(--ink-2);font-size:.9rem}.arq-p{display:block;font-weight:600;margin:0 0 10px}
 .arq-ops{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px}.arq-ops button{min-height:46px;font-weight:600}.arq-ops button[aria-pressed="true"]{background:#e1f1e7;border-color:#1F6E4E;color:#15513a;box-shadow:inset 0 0 0 1px #1F6E4E}
 .arq-chk{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px 16px}.arq-chk label,.arq-cop{display:flex;gap:9px;align-items:center;min-height:36px;cursor:pointer}.arq-chk input,.arq-cop input{width:20px;height:20px;flex:none;margin:0}
 .arq-cop{margin-top:14px;padding:12px;border:1px solid var(--line);border-radius:10px}.arq-cop small,.arq-fin small{display:block;color:var(--ink-2)}.arq-av{margin:12px 0 0;color:#8a5a00}
@@ -7403,9 +7403,9 @@ var HERRAM=[
 var ICO_ATRAS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>';
 function barraRegresar(contexto){
  var prev=VISTA_HIST.length?VISTA_HIST[VISTA_HIST.length-1]:'portada';
- var m=(typeof modulo==='function'&&modulo(prev))||HERR[prev]||null, nom=prev==='portada'?'Panel':(m?nomMod(m):'Panel');
+ var m=(typeof modulo==='function'&&modulo(prev))||HERR[prev]||null, nom=prev==='portada'?'Inicio':(m?nomMod(m):'Inicio');
  return '<div class="volver-barra"><button type="button" class="btn-volver" data-regresar="1">'+ICO_ATRAS+'Regresar a '+esc(nom)+'</button>'+
-  (prev!=='portada'?'<button type="button" class="btn-volver" data-vista="portada">Panel</button>':'')+(contexto?'<span class="volver-ctx">'+esc(contexto)+'</span>':'')+'</div>';
+  (prev!=='portada'?'<button type="button" class="btn-volver" data-vista="portada">Inicio</button>':'')+(contexto?'<span class="volver-ctx">'+esc(contexto)+'</span>':'')+'</div>';
 }
 document.addEventListener('click',function(ev){ var b=ev.target.closest&&ev.target.closest('[data-regresar]'); if(!b)return; var v=VISTA_HIST.pop()||'portada'; ir(v,true); });
 function barraVolver(accion,texto,contexto){
@@ -10137,7 +10137,6 @@ function portadaDetalle(){
  var h='<div class="hero hero-compacto">'+
   '<div class="hero-luz" aria-hidden="true"></div><img class="hero-sello" alt="" aria-hidden="true" src="'+INSIGNIA_ARRAIGO+'">'+
   '<div class="hero-izq">'+
-   '<span class="hero-saludo">'+esc(saludoHora())+(SES&&SES.usuario?', '+esc(String(SES.usuario).split(' ')[0]):'')+' · JJ Global te da la bienvenida</span>'+
    '<span class="hero-marca">'+esc((fpo&&fpo.empresa)||S.perfil.organizacion||'sin empresa declarada')+'</span>'+
    '<h1 class="hero-tit">Huella de carbono <span class="hero-ciclo">'+esc(String(S.perfil.ciclo||'').replace(/^(\d{4})\s*[-–\/]\s*\d{2,4}$/,'$1')||'sin año')+'</span></h1>'+
    '<p class="hero-lema">Construyendo un mundo mejor: cada cifra con su factura, su factor y su gas, lista para el verificador.</p>'+
@@ -34766,7 +34765,7 @@ function subPestanas(){ if(modoNeu()||esEstudioBio())return '';
 function leyendaMedicion(){
  if(S.perfil&&S.perfil.verificado)return '';
  /* En la biomasa el encabezado del estudio ya lo declara y la barra superior lleva «medición propia» */
- if(vista==='bio'||vista==='sgd'||vista==='conf'||vista==='emi'||vista==='neu')return ''; /* la neutralidad muestra su propio estado de declaración */
+ if(vista==='arq'||vista==='fic'||vista==='bio'||vista==='sgd'||vista==='conf'||vista==='emi'||vista==='neu')return ''; /* la neutralidad muestra su propio estado de declaración */
  return '<p class="leyenda-mp">Medición propia de la organización, sin verificación de un organismo independiente. No es una declaración de neutralidad.</p>';
 }
 ICO.emi='<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 13h6M10 17h4"/><circle cx="6" cy="18" r="0"/>';
@@ -34834,7 +34833,7 @@ function vistaArranque(){
  h+='<div class="tarjeta"><div class="cuerpo"><label class="arq-p" for="arq-empresa">1. ¿Cómo se llama la empresa?</label><div class="campos"><div class="campo ancho"><input id="arq-empresa" type="text" list="arq-emps" data-arq-c="empresa" value="'+esc(ARQ.empresa)+'" placeholder="Nombre completo" autocomplete="off"><datalist id="arq-emps">'+Object.keys(nom).sort().map(function(x){ return '<option value="'+esc(x)+'"></option>'; }).join('')+'</datalist></div>'+
   '<div class="campo"><label for="arq-pais">País</label><select id="arq-pais" data-arq-c="pais">'+PAISES.map(function(x){ return '<option'+(x[1]===ARQ.pais?' selected':'')+'>'+esc(x[1])+'</option>'; }).join('')+'</select></div>'+
   (pide?'<div class="campo"><label for="arq-siglas">Siglas, de 2 a 8 letras</label><input id="arq-siglas" type="text" maxlength="8" data-arq-c="siglas" value="'+esc(ARQ.siglas||arqSiglas(ARQ.empresa))+'"></div>':'')+'</div></div></div>';
- h+='<div class="tarjeta"><div class="cuerpo"><p class="arq-p">2. ¿Qué quiere medir?</p>'+ops('mide',[['h','Producto'],['i','Organización'],['s','Sombra']],ARQ.mide)+'<p class="pista">Los demás estudios se pueden abrir después, con los mismos datos.</p></div></div>';
+ h+='<div class="tarjeta"><div class="cuerpo"><p class="arq-p">2. ¿Qué quiere medir?</p>'+ops('mide',[['h','Producto'],['i','Organización'],['s','Sombra']],ARQ.mide)+'<p class="arq-n">Los demás estudios se pueden abrir después, con los mismos datos.</p></div></div>';
  h+='<div class="tarjeta"><div class="cuerpo"><p class="arq-p">3. ¿De qué año?</p>'+ops('anio',Object.keys(an).sort().map(function(a){ return [a,a]; }),ARQ.anio)+
   (ya?'<p class="arq-av">Esta empresa ya tiene un estudio de '+esc(ARQ.anio)+'. Al continuar se abre ese estudio y no se crea otro.</p>':'')+
   (fu&&!ya?'<label class="arq-cop"><input type="checkbox" data-arq-x="copia"'+(ARQ.copia?' checked':'')+'> <span><b>Copiar del estudio de '+esc(anioPry(fu))+'</b><small>Se copian la ficha, los proveedores, las fuentes y las firmas. Las cantidades y las facturas nunca se copian.</small></span></label>':'')+'</div></div>';
@@ -34976,7 +34975,7 @@ function inicioHTML(){
  var h='<div class="ini-cab"><div><small>'+esc(saludoHora())+(SES&&SES.usuario?', '+esc(String(SES.usuario).split(' ')[0]):'')+', JJ Global le da la bienvenida</small><h1>'+esc(fp.empresa||S.perfil.organizacion||'Empresa')+'</h1></div><div class="ini-acc"><span class="fic-n gris">'+(inv?'Inventario ':'Huella ')+esc(anioPry(fp)||'')+'</span><button type="button" class="mini" data-vista="pry">Cambiar de empresa</button></div></div>';
  h+='<div class="tarjeta ini-sig"><div class="cuerpo"><div class="ini-t"><h2>Lo que sigue</h2>'+(L.length?'<span class="ini-p">'+plural(L.length,'pendiente','pendientes')+'</span>':'<span class="fic-n">Al día</span>')+'</div>'+
   (L.length?L.map(function(x){ var a=sigAsig(x.k), ven=a.f&&a.f<hoyI, q=a.q?('Le toca a '+esc(a.q)+(a.f?', '+(ven?'venció el ':'vence el ')+sigFecha(a.f):'')):'';
-   return '<div class="ini-f '+x.u+(ven?' ven':'')+'"><span class="ini-txt"><b>'+esc(x.t)+'</b><small>'+(q?q+'. ':'')+esc(x.s)+(ed?' <button type="button" class="enlace" data-sig-asig="'+esc(x.k)+'">'+(q?'Cambiar':'Asignar')+'</button>':'')+'</small></span><button type="button" class="'+(x.u==='r'?'primario':'')+'" data-vista="'+x.v+'">'+esc(x.b)+'</button></div>'; }).join(''):'<p class="pista">No hay nada pendiente por ahora.</p>')+'</div></div>';
+   return '<div class="ini-f '+x.u+(ven?' ven':'')+'"><span class="ini-txt"><b>'+esc(x.t)+'</b><small>'+(q?q+'. ':'')+esc(x.s)+(ed?' <button type="button" class="enlace" data-sig-asig="'+esc(x.k)+'">'+(q?'Cambiar':'Asignar')+'</button>':'')+'</small></span><button type="button" class="'+(x.u==='r'?'primario':'')+'" data-vista="'+x.v+'">'+esc(x.b)+'</button></div>'; }).join(''):'<p class="arq-n">No hay nada pendiente por ahora.</p>')+'</div></div>';
  var res=!sin&&(inv?R.emisiones>0:(HP&&HP.prod>0&&HP.emis>0)), D=null; try{ D=!sin&&estadoDeclaracion(); }catch(e){}
  var ps=[['Empresa',E.n+' de '+E.de+' datos',E.n===E.de?1:E.n>3?.5:0],['Datos',V.de?V.hay+' de '+V.de+' meses':'sin facturas',V.de?(V.hay>=V.de?1:.5):0],['Resultado',res?(inv?fmt(R.emisiones,1)+' t CO₂e':'calculado'):'sin datos todavía',res?1:0],['Informe',D?(D.falta?plural(D.falta,'punto pendiente','puntos pendientes'):'listo'):'sin datos todavía',D&&!D.falta?1:0]];
  var paso=1; for(var i=0;i<4;i++)if(ps[i][2]===1&&paso===i+1&&i<3)paso=i+2;
@@ -35000,7 +34999,7 @@ var NAV_ENT={
 /* Cada persona ve lo que le toca. El operario conserva su pantalla propia de subir facturas. */
 var NAV_ROL={revisor:['fac','fin','rev','mas'],lector:['res','exp','inf','rev']};
 function navEntradas(){ var r=(CENTRAL&&!CENTRAL.superadmin&&CENTRAL.rol)||''; return (NAV_ROL[r]||['emp','fac','fin','res','inf','rev','mas']).map(function(k){ return NAV_ENT[k]; }); }
-function navHijoVisible(id){ if(id==='usu')return !!CENTRAL&&!(CENTRAL.rol==='lector'); if(id==='ods')return moduloVisible('ods'); if(id==='aju'||id==='rep'||id==='fic')return true; if(modoInv()&&(NAV_SOLO_HUELLA[id]||/^(hcp|per|exc|calc|evo|flu)$/.test(id)))return false; if(id==='inf'&&modoInv())return false; return navMiembroVisible(id); }
+function navHijoVisible(id){ if(id==='usu')return !!CENTRAL&&!(CENTRAL.rol==='lector'); if(id==='ods')return moduloVisible('ods'); if(id==='aju'||id==='rep'||id==='fic')return true; if(modoInv()&&(NAV_SOLO_HUELLA[id]||/^(hcp|per|exc|calc|evo|flu|bio)$/.test(id)))return false; if(id==='inf'&&modoInv())return false; return navMiembroVisible(id); }
 var NAV_NOM={fic:'Ficha del estudio',hcp:'Objetivo y alcance',per:'Presentación de la empresa',cfg:'Método y potenciales',exc:'Exclusiones',fla:'Flujograma de emisiones',flu:'Diagrama del proceso',invlim:'Límites de la organización',invab:'Año base y recálculo',
  cap:'Subir facturas',rvm:'Revisión del mes',cds:'Conciliar sustentos',arc:'Archivo de documentos',fot:'Fotografías',ben:'Fuentes de emisión',pai:'Factores de emisión',fincas:'Fincas y productores',ins:'Emisiones de la finca',bio:'Parcelas permanentes',
  dsh:'Panel de resultados',calc:'Calculadora',evo:'Evolución del estudio',sig:'Intensidad y significancia',sigm:'Matriz de significancia',invcat:'Inventario por categoría',invsig:'Matriz de significancia',inf:'Informe ISO 14067',rep:'Otros reportes',
@@ -36306,7 +36305,7 @@ function vistaRevisionMes(){
  if(!RVM.mes||ms.indexOf(RVM.mes)<0)RVM.mes=rvMesPorDefecto();
  var m=RVM.mes, C=rvClasificar(m), L=rvLitros(C.R), cer=rvCerrado(m), ed=puedeEditar(), pend=C.du.length+C.li.length+C.prop.length;
  var h='<div class="modcab" style="--mod:var(--m3)"><span><span class="mod-cod">FACTURAS</span><h1>Revisión del mes</h1></span>'+
-  '<button type="button" class="mini volver" data-vista="portada">Panel</button></div>'+
+  '<button type="button" class="mini volver" data-vista="portada">Inicio</button></div>'+
   '<p class="vista-sub">Primero las facturas dudosas, una por una con su foto; el resto se aprueba en un solo paso. Al final, el mes se cierra con su firma. Quien cargó una factura no puede aprobarla: la verificación la hace una segunda persona.</p>';
  if(!ms.length)return h+'<div class="aviso">Todavía no hay facturas en el período del estudio.</div>';
  h+='<div class="rv-meses" role="group" aria-label="Mes">'+ms.map(function(x){ var c=rvCerrado(x); return '<button type="button" data-rvm-mes="'+esc(x)+'"'+(x===m?' aria-pressed="true"':'')+'>'+esc(NOMMES[+x.slice(5,7)-1])+(c?' ✓':'')+'</button>'; }).join('')+'</div>';
@@ -39233,7 +39232,7 @@ function vistaEvolucion(){
  if(!PRY)return vistaPrimerPaso();
  evoFoto(true);
  var L=((S.prod||{}).evo||[]).slice(), m=evoMedir(), A=evoAcciones(), K=incCfg();
- var h='<div class="modcab" style="--mod:var(--m6)"><span><span class="mod-cod">RESULTADOS</span><h1>Evolución del estudio</h1></span><button type="button" class="mini volver" data-vista="portada">Panel</button></div>'+
+ var h='<div class="modcab" style="--mod:var(--m6)"><span><span class="mod-cod">RESULTADOS</span><h1>Evolución del estudio</h1></span><button type="button" class="mini volver" data-vista="portada">Inicio</button></div>'+
   '<p class="vista-sub">Cómo se mueven la huella y su incertidumbre al 95 % a medida que se cargan facturas, se mejoran los factores y se suben documentos de respaldo. Cada día queda una foto; la de hoy se actualiza mientras se trabaja.</p>';
  h+='<dl class="cifras">'+tarjetaCifra('Incertidumbre al 95 %',m.u!=null?('±'+fmt(m.u,1)+' %'):'—',m.grado?('grado '+m.grado.toLowerCase()+' · objetivo ±'+fmt(K.obj,0)+' %'):'falta la producción del estudio')+
   tarjetaCifra('Huella',m.kgkg!=null?fmt(m.kgkg,4):'—','kg CO₂e por kg de café oro')+
@@ -39275,7 +39274,7 @@ function usuCargar(){
 function usuEmpresaNom(id){ if(!id)return 'JJ Global (todas)'; var e=((USU.d&&USU.d.empresas)||[]).filter(function(x){ return x.id===id; })[0]; return e?(e.siglas||e.nombre):id; }
 function vistaUsuarios(){
  var h='<div class="modcab" style="--mod:var(--mE)"><span><span class="mod-cod">ARRAIGO</span><h1>Usuarios y mi cuenta</h1></span>'+
-  '<button type="button" class="mini volver" data-vista="portada">Panel</button></div>'+
+  '<button type="button" class="mini volver" data-vista="portada">Inicio</button></div>'+
   '<p class="vista-sub">Las cuentas de ARRAIGO son propias del programa e independientes de Origen: se crean, cambian y desactivan aquí, sin tocar las cuentas de Origen. JJ Global administra todas; el administrador de cada empresa, las de su empresa.</p>';
  if(!/^https?:$/.test(location.protocol)||!CENTRAL)return h+'<div class="aviso">Los usuarios se administran con conexión a la base central de ARRAIGO.</div>';
  if(!USU.yo&&!USU.err){ usuCargar(); return h+'<p class="pista">Cargando…</p>'; }

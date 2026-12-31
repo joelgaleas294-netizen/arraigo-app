@@ -27,3 +27,12 @@ jobs:
           PRUEBAS_A_LA_VEZ: '2'
           LIMITE_PRUEBA: '300000'
         run: node pruebas/correr-todas.cjs
+      # Imágenes de las pantallas con datos ficticios, para revisarlas a la vista antes de publicar
+      - name: Guardar las pantallas de la prueba
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pantallas
+          path: /tmp/arr-pantallas
+          if-no-files-found: ignore
+          retention-days: 7
