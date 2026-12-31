@@ -3235,6 +3235,11 @@ html body .lateral .nv-hijos button{display:flex;align-items:center;gap:6px;widt
 .arq-chk{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px 16px}.arq-chk label,.arq-cop{display:flex;gap:9px;align-items:center;min-height:36px;cursor:pointer}.arq-chk input,.arq-cop input{width:20px;height:20px;flex:none;margin:0}
 .arq-cop{margin-top:14px;padding:12px;border:1px solid var(--line);border-radius:10px}.arq-cop small,.arq-fin small{display:block;color:var(--ink-2)}.arq-av{margin:12px 0 0;color:#8a5a00}
 .arq-fin{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;background:#e1f1e7;border:1px solid #b9dcc6;border-radius:12px;padding:14px 18px;margin:14px 0 30px}
+main section:focus,main section:focus-visible{outline:none;box-shadow:none}@media (min-width:761px){.mv-actualizar:not(.hay){display:none}}
+.cuerpo>p.arq-n,.cuerpo>p.arq-av,.cuerpo>p.res-n,.cuerpo>p.res-c{font-family:inherit;max-width:none}.cuerpo>p.arq-p,label.arq-p{font-family:inherit;font-size:1.02rem;color:var(--ink);max-width:none;text-transform:none;letter-spacing:0;font-weight:600}
+.arq-chk label,label.arq-cop{text-transform:none;letter-spacing:0;font-size:.95rem;font-weight:500;color:var(--ink)}.arq-cop b{font-weight:600}
+main button.enlace:not(#_){background:none;border:0;padding:0;box-shadow:none;color:#1F6E4E}main .arq-ops button[aria-pressed="true"]:not(#_){background:#e1f1e7;border-color:#1F6E4E;color:#15513a}
+main button.fic-des:not(#_),main button.res-l:not(#_){background:none;border:0;border-top:1px solid var(--line);border-radius:0;font-size:1rem;padding:12px 2px;color:inherit}main button.fic-des:not(#_):first-child,main button.res-l:not(#_):first-child{border-top:0}main button.res-l:not(#_):hover,main button.fic-des:not(#_):hover{background:rgba(31,110,78,.06)}
 .fic-f{display:grid;grid-template-columns:minmax(150px,230px) minmax(0,1fr) auto;gap:8px 18px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}.fic-f:first-child{border-top:0}.fic-t small{display:block;color:var(--ink-2);font-size:.82rem}
 .fic-c>input,.fic-c>select,.fic-c>textarea,.fic-2 input,.fic-3 input{width:100%;min-width:0}.fic-2{display:flex;gap:8px;align-items:center}.fic-3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.fic-3 label{font-size:.82rem;color:var(--ink-2)}
 .fic-n{background:#e1f1e7;color:#15513a;border-radius:999px;padding:3px 11px;font-size:.82rem;white-space:nowrap}.fic-n.gris{background:var(--line);color:var(--ink-2)}
@@ -3243,7 +3248,7 @@ html body .lateral .nv-hijos button{display:flex;align-items:center;gap:6px;widt
 @media (max-width:760px){.fic-f{grid-template-columns:minmax(0,1fr) auto}.fic-c{grid-column:1/-1;order:3}.fic-3{grid-template-columns:1fr}.ini-pas small{font-size:.76rem}.arq-chk{grid-template-columns:1fr 1fr}.ini-f>button{min-width:84px}}
 
 /* ---- Reingeniería, etapa 3: bandeja, fuentes y cinco datos ---- */
-.ban-b{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:640px;margin:6px 0 8px}.ban-b label{display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;border-radius:10px;font-weight:700;cursor:pointer}.ban-foto{background:#1F6E4E;color:#fff}.ban-foto .ico{width:22px;height:22px}.ban-arch{border:1.5px solid #1F6E4E;color:#15513a;background:#fff}
+.ban-b{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:640px;margin:6px 0 8px}.ban-b label{display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;border-radius:10px;font-weight:700;cursor:pointer}.ban-b label.ban-foto,.ban-b label.ban-arch{text-transform:none;letter-spacing:0;font-size:1rem}.ban-foto{background:#1F6E4E;color:#fff}.ban-b label.ban-foto{color:#fff}.ban-b label.ban-arch{color:#15513a}.ban-foto .ico{width:22px;height:22px}.ban-arch{border:1.5px solid #1F6E4E;color:#15513a;background:#fff}
 .ban-f{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--line)}.ban-f:first-of-type{border-top:0}.ban-f.a .ini-txt b::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:#c08a12;margin-right:8px}.ban-f .ini-txt{min-width:190px}
 .fte{border-top:1px solid var(--line)}.fte:first-of-type{border-top:0}.fte>summary{display:flex;align-items:center;gap:12px;padding:11px 0;cursor:pointer;list-style:none}.fte>summary::-webkit-details-marker{display:none}.fte[open]>summary{color:#15513a}.fte .ini-txt small{color:var(--ink-2)}
 .fte-e{flex:none;border-radius:999px;padding:3px 11px;font-size:.82rem;background:var(--line);color:var(--ink-2)}.fte-e.ok{background:#e1f1e7;color:#15513a}.fte-e.av{background:#fbf0d9;color:#7a5200}.fte-e.fa{background:#fbe9e7;color:#9c2b1f}
@@ -15533,7 +15538,7 @@ function vistaPaises(){
    :'El modo abierto admite valores de otra jurisdicción como respaldo, y por eso la celda muestra la cifra y el país del que proviene.')+
   ' Escriba el valor del país solo cuando tenga la publicación oficial a la vista, y anote su fuente y su año: es lo primero que pide un evaluador.</p>';
  var AC=[].concat(fteLista('org').map(function(l){ return [l,'Planta']; }),(S.fincas||[]).length||!(S.perfil||{}).opera||(S.perfil.opera||{}).fincas?fteLista('finca').filter(function(l){ return (S.fincas||[]).some(function(f){ return cantidad(l,'finca',f.id)>0; }); }).map(function(l){ return [l,'Fincas']; }):[]);
- return cabP+tarjetaBiblioteca(cod)+'<div class="tarjeta"><h3>Factores de sus fuentes, '+AC.length+'</h3><div class="cuerpo"><div class="tabla-caja"><table class="tg"><thead><tr><th>Fuente</th><th class="n">Factor</th><th>Unidad</th><th>Origen</th><th>Año</th></tr></thead><tbody>'+AC.map(function(x){ var q=admisibleFactor(x[0],cod); return '<tr><td>'+esc(x[0].et)+'</td><td class="n">'+(q.ok?esc(String(q.f)):'—')+'</td><td>kg CO₂e por '+esc(x[0].unTec)+'</td><td title="'+esc(q.fuente||'')+'">'+esc(fteFactor(x[0]))+'</td><td>'+esc(q.anio||'')+'</td></tr>'; }).join('')+'</tbody></table></div></div></div>'+
+ return cabP+tarjetaBiblioteca(cod)+'<div class="tarjeta"><h3>Factores de sus fuentes, '+AC.length+'</h3><div class="cuerpo"><div class="tabla-caja"><table class="tg"><thead><tr><th>Fuente</th><th class="n">Factor</th><th>Unidad</th><th>Origen</th><th>Año</th></tr></thead><tbody>'+AC.map(function(x){ var q=admisibleFactor(x[0],cod); return '<tr><td>'+esc(x[0].et)+'</td><td class="n">'+(q.ok?esc(String(q.f)):'sin factor')+'</td><td>kg CO₂e por '+esc(String(x[0].unTec).replace(/·/g,'-'))+'</td><td title="'+esc(q.fuente||'')+'">'+esc(fteFactor(x[0]))+'</td><td>'+esc(q.anio||'')+'</td></tr>'; }).join('')+'</tbody></table></div></div></div>'+
   '<details class="ini-det" data-det="pai"><summary>Registro completo del país y método</summary>'+h+'</details>';
 }
 
@@ -27535,7 +27540,7 @@ function aligerar(sec){
   Array.prototype.forEach.call(c.children,function(n){
    if(corta)return;
    if(n.tagName==='P'){
-    if(n.classList&&(n.classList.contains('pista')||n.classList.contains('vacio')))return;
+    if(n.classList&&(n.classList.contains('pista')||n.classList.contains('vacio')||n.classList.contains('arq-p')))return;
     if(n.closest('.ayuda'))return;
     ps.push(n); return;
    }
@@ -35046,7 +35051,7 @@ function navNombre(id){ return id==='rep'&&modoInv()?'Informe ISO 14064-1':(NAV_
 function navNumero(id){ try{ if(id==='fic'){ var E=ficEstado(); return E.n+'/'+E.de; } if(id==='arc')return String(arcDocs().length||''); if(id==='cap')return String(registros().filter(function(r){ return r.estado!=='anulado'; }).length||''); if(id==='fincas')return String((S.fincas||[]).length||''); if(id==='cin'){ var C5=cinResumen(); return C5.de?C5.n+'/'+C5.de:''; } }catch(e){} return ''; }
 ICO.emp='<path d="M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16"/><path d="M15 9h4a1 1 0 0 1 1 1v11"/><path d="M3 21h18"/><path d="M8 8h3M8 12h3M8 16h3"/>'; ICO.rvs=ICO.rev; ICO.aud=ICO.rev; ICO.fic=ICO.emp; ICO.arq=ICO.emp; ICO.cin='<path d="M12 21v-9"/><path d="M12 12c0-4 3-6 7-6 0 4-3 6-7 6z"/>';
 ICO.fac='<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>'; ICO.fin='<path d="M12 21v-9"/><path d="M12 12c0-4 3-6 7-6 0 4-3 6-7 6z"/><path d="M12 15c0-3-2-5-6-5 0 3 2 5 6 5z"/>'; ICO.exp='<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>';
-ICO.rev='<path d="M4 12.5l5 5L20 6.5"/>'; ICO.mas='<path d="M5 12h.01M12 12h.01M19 12h.01"/>'; if(!ICO.res)ICO.res='<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>';
+ICO.rev='<path d="M4 12.5l5 5L20 6.5"/>'; ICO.mas='<g fill="currentColor" stroke="none"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></g>'; if(!ICO.res)ICO.res='<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>';
 function navOchoHTML(){ var nomP=modoInv()?'inv':'portada';
  return navEntradas().map(function(e){ var H=e[3].filter(navHijoVisible); if(!H.length)return ''; var act=H.indexOf(vista)>=0, uno=H.length===1;
   return '<div class="nv-ent'+(act?' act':'')+'"><button type="button" class="nv-e" data-vista="'+H[0]+'"'+(act&&uno?' aria-current="page"':'')+' aria-expanded="'+(act?'true':'false')+'"><span class="nv-ico">'+svgIco(e[0]==='res'?'dsh':e[0])+'</span><span class="nv-txt">'+esc(e[1])+'<small>'+esc(uno?navNombre(H[0]):e[2])+'</small></span></button>'+
