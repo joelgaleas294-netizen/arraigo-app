@@ -21,7 +21,7 @@ function base(A){ const FA={id:A,codigo:'CV2026',empresa:'Demo',ciclo:'2026',pai
  Object.assign(r,await p.evaluate(()=>window.__nucleo.cicloVida()));
  await p.evaluate(()=>window.__nucleo.ir('ben')); await p.waitForTimeout(900);
  const ben=await p.evaluate(()=>{ const v=document.querySelector('#v-ben'); return {t:v?v.innerText:'',n:v?v.querySelectorAll('.cv-etapa').length:0}; });
- r.capturaEtapas=ben.n>=2&&/Beneficiado y procesamiento/.test(ben.t)&&!/Categoría 1 ·/.test(ben.t);
+ r.capturaEtapas=ben.n>=2&&/Beneficiado y procesamiento/.test(ben.t)&&!/Categoría 1[,.] /.test(ben.t);
  await p.screenshot({path:require('os').tmpdir()+'/40-huella-captura-etapas.png'});
  await p.evaluate(()=>window.__nucleo.ir('dsh')); await p.waitForTimeout(900);
  const dsh=await p.evaluate(()=>document.body.innerText);

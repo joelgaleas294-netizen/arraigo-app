@@ -33844,10 +33844,13 @@ async function reiniciarFacturas(pry, por, motivo) {
 }
 
 // src/arraigo-parcela-numero.ts
-var PATRON = /^M26-(\d+)$/i, parcelaDe = (d) => d && typeof d.parcela == "object" && d.parcela ? d.parcela : null, numero = (c) => {
+var PATRON = /^M\d\d-(\d+)$/i, parcelaDe = (d) => d && typeof d.parcela == "object" && d.parcela ? d.parcela : null, numero = (c) => {
   let m = String(c ?? "").match(PATRON);
   return m ? parseInt(m[1], 10) : 0;
-}, codigoM26 = (n) => "M26-" + String(n).padStart(3, "0");
+}, anioDe = (p) => {
+  let a = String(p?.anioMed ?? "");
+  return /^20\d\d$/.test(a) ? a : "2026";
+}, codigoMedicion = (n, anio) => "M" + anio.slice(2) + "-" + String(n).padStart(3, "0");
 function hermanas(id, pry, docs) {
   return docs.filter((d) => {
     if (d.id === id || d.data.proyecto_id !== pry) return !1;
@@ -33860,7 +33863,7 @@ function numerarParcela(id, data, previo, docs) {
   if (!p || !p.bioLev) return null;
   let antes = parcelaDe(previo), n = antes && antes.bioLev ? numero(antes.codigo) : 0;
   n || (n = hermanas(id, data.proyecto_id, docs).reduce((mx, d) => Math.max(mx, numero(parcelaDe(d.data).codigo)), 0) + 1);
-  let codigo = codigoM26(n), parcela = { ...p, codigo, codServidor: !0 };
+  let codigo = antes && antes.bioLev && numero(antes.codigo) ? String(antes.codigo) : codigoMedicion(n, anioDe(p)), parcela = { ...p, codigo, codServidor: !0 };
   return delete parcela.codProv, { ...data, parcela };
 }
 function corregirChoque(id, data, docs) {
@@ -33869,7 +33872,7 @@ function corregirChoque(id, data, docs) {
   let otras = hermanas(id, data.proyecto_id, docs);
   if (!otras.some((d) => numero(parcelaDe(d.data).codigo) === numero(p.codigo) && d.id < id)) return null;
   let mx = otras.reduce((m, d) => Math.max(m, numero(parcelaDe(d.data).codigo)), numero(p.codigo));
-  return { ...data, parcela: { ...p, codigo: codigoM26(mx + 1), codServidor: !0 } };
+  return { ...data, parcela: { ...p, codigo: codigoMedicion(mx + 1, anioDe(p)), codServidor: !0 } };
 }
 
 // src/arraigo-protecciones.ts
@@ -35853,7 +35856,7 @@ async function POST5(req) {
     let empresaId = empresaDeCuenta(a, rol, txt2(b.empresaId, 80) || null);
     if (rol !== "jj" && (!empresaId || !empresas2.some((e) => e.id === empresaId))) return no("Seleccione la empresa del usuario.");
     let x2 = { id: nuevoId(), email, nombre, cargo: cargo || void 0, hash: await bcryptjs_default.hash(clave3, 10), rol, empresaId, activo: !0, creado: ahora, creadoPor: a.nombre };
-    return await guardarUsuarioArraigo(x2), await registrar2(empresaId, "Cre\xF3 un usuario de ARRAIGO", `${nombre} \xB7 ${ROLES_ARRAIGO[rol]}`), json5({ ok: !0, usuario: publico(x2), aviso: `Usuario creado en ARRAIGO (${nomEmpresa(empresaId)}). Entregue la contrase\xF1a inicial por un canal seguro.` });
+    return await guardarUsuarioArraigo(x2), await registrar2(empresaId, "Cre\xF3 un usuario de ARRAIGO", `${nombre}, ${ROLES_ARRAIGO[rol]}`), json5({ ok: !0, usuario: publico(x2), aviso: `Usuario creado en ARRAIGO (${nomEmpresa(empresaId)}). Entregue la contrase\xF1a inicial por un canal seguro.` });
   }
   let x = todos.find((y) => y.id === txt2(b.id, 80));
   if (!x || !administraA(a, x)) return no("Operaci\xF3n no permitida.", 403);
@@ -35862,7 +35865,7 @@ async function POST5(req) {
     let nombre = txt2(b.nombre, 120) || x.nombre, cargo = txt2(b.cargo, 120), rol = b.rol ?? x.rol;
     if (!esRolArraigo(rol) || rol !== x.rol && !rolesAsignables(a).includes(rol)) return no("Rol no permitido.", 403);
     let empresaId = empresaDeCuenta(a, rol, txt2(b.empresaId, 80) || x.empresaId);
-    return rol !== "jj" && (!empresaId || !empresas2.some((e) => e.id === empresaId)) ? no("Seleccione la empresa del usuario.") : quedaJJ(todos, x.id, rol, x.activo) ? (await guardarUsuarioArraigo({ ...x, nombre, cargo: cargo || void 0, rol, empresaId, actualizado: ahora }), await registrar2(empresaId, "Cambi\xF3 el acceso de un usuario de ARRAIGO", `${nombre} \xB7 ${ROLES_ARRAIGO[rol]}`), json5({ ok: !0, aviso: `Acceso de ${nombre} actualizado: ${ROLES_ARRAIGO[rol]}.` })) : no("Debe quedar al menos un administrador de JJ Global.");
+    return rol !== "jj" && (!empresaId || !empresas2.some((e) => e.id === empresaId)) ? no("Seleccione la empresa del usuario.") : quedaJJ(todos, x.id, rol, x.activo) ? (await guardarUsuarioArraigo({ ...x, nombre, cargo: cargo || void 0, rol, empresaId, actualizado: ahora }), await registrar2(empresaId, "Cambi\xF3 el acceso de un usuario de ARRAIGO", `${nombre}, ${ROLES_ARRAIGO[rol]}`), json5({ ok: !0, aviso: `Acceso de ${nombre} actualizado: ${ROLES_ARRAIGO[rol]}.` })) : no("Debe quedar al menos un administrador de JJ Global.");
   }
   if (op === "alternar")
     return x.id === a.id ? no("No puede desactivar su propia cuenta.", 403) : quedaJJ(todos, x.id, x.rol, !x.activo) ? (await guardarUsuarioArraigo({ ...x, activo: !x.activo, actualizado: ahora }), await registrar2(x.empresaId, x.activo ? "Desactiv\xF3 un usuario de ARRAIGO" : "Reactiv\xF3 un usuario de ARRAIGO", x.nombre), json5({ ok: !0, aviso: x.activo ? "Usuario desactivado: ya no puede entrar a ARRAIGO." : "Usuario reactivado." })) : no("Debe quedar al menos un administrador de JJ Global.");

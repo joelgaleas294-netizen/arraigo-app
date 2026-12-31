@@ -1,4 +1,4 @@
-// 14/12/2026: estudio «Neutralidad · ISO 14068» sobre el proyecto de la huella. Menú por etapas del proceso, pasos con
+// 14/12/2026: estudio «Neutralidad, ISO 14068» sobre el proyecto de la huella. Menú por etapas del proceso, pasos con
 // datos propios, créditos con sus criterios, balance conservador, declaración bloqueada sin verificación independiente
 // e informe de neutralidad criterio por criterio (ISO 14068:2026, cláusula 12). La biomasa se llama «ISO 14064-2».
 const {chromium}=require('playwright'); const fs=require('fs'); const html=fs.readFileSync(require('path').join(__dirname,'..')+'/index.html','utf8');
@@ -22,7 +22,7 @@ function servir(p,DB){ return p.route('**/arraigo-app/**', async r=>{ const path
  let t=await p.evaluate(()=>document.getElementById('v-neu').innerText);
  await p.screenshot({path:require('os').tmpdir()+'/23-neutralidad-ruta.png',fullPage:false});
  ch.menu=/Panel de la neutralidad/.test(nav)&&/1\. Comprometerse y delimitar/i.test(nav)&&/5\. Informar, verificar y declarar/i.test(nav)&&/Créditos de carbono/.test(nav)&&/Informe de neutralidad/.test(nav);
- ch.selector=sel.includes('Neutralidad · ISO 14068')&&sel.includes('ISO 14064-2')&&!sel.some(x=>/Biomasa de sombra/.test(x));
+ ch.selector=sel.includes('Neutralidad, ISO 14068')&&sel.includes('ISO 14064-2')&&!sel.some(x=>/Biomasa de sombra/.test(x));
  const tc=await p.evaluate(()=>document.getElementById('v-neu').textContent);
  ch.ruta=/Ruta hacia la neutralidad/.test(t)&&/ISO 14064-3:2019/.test(tc)&&/ISO 14065:2020/.test(tc)&&/Conceptos del proceso/i.test(t)&&/Informe preparatorio/i.test(t)&&/Qué falta para declarar/.test(t)&&/paso 1 de 12/i.test(t);
  // 14/12/2026: la limpieza antigua de remociones ya no vacía la pestaña; pasos con anterior y siguiente

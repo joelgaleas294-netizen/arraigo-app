@@ -69,7 +69,7 @@ export async function POST(req: Request) {
     if (rol !== 'jj' && (!empresaId || !empresas.some((e) => e.id === empresaId))) return no('Seleccione la empresa del usuario.');
     const x: UsuarioArraigo = { id: repo.nuevoId(), email, nombre, cargo: cargo || undefined, hash: await bcrypt.hash(clave, 10), rol, empresaId, activo: true, creado: ahora, creadoPor: a.nombre };
     await guardarUsuarioArraigo(x);
-    await registrar(empresaId, 'Creó un usuario de ARRAIGO', `${nombre} · ${ROLES_ARRAIGO[rol]}`);
+    await registrar(empresaId, 'Creó un usuario de ARRAIGO', `${nombre}, ${ROLES_ARRAIGO[rol]}`);
     return json({ ok: true, usuario: publico(x), aviso: `Usuario creado en ARRAIGO (${nomEmpresa(empresaId)}). Entregue la contraseña inicial por un canal seguro.` });
   }
 
@@ -85,7 +85,7 @@ export async function POST(req: Request) {
     if (rol !== 'jj' && (!empresaId || !empresas.some((e) => e.id === empresaId))) return no('Seleccione la empresa del usuario.');
     if (!quedaJJ(todos, x.id, rol, x.activo)) return no('Debe quedar al menos un administrador de JJ Global.');
     await guardarUsuarioArraigo({ ...x, nombre, cargo: cargo || undefined, rol, empresaId, actualizado: ahora });
-    await registrar(empresaId, 'Cambió el acceso de un usuario de ARRAIGO', `${nombre} · ${ROLES_ARRAIGO[rol]}`);
+    await registrar(empresaId, 'Cambió el acceso de un usuario de ARRAIGO', `${nombre}, ${ROLES_ARRAIGO[rol]}`);
     return json({ ok: true, aviso: `Acceso de ${nombre} actualizado: ${ROLES_ARRAIGO[rol]}.` });
   }
 

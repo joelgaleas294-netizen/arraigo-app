@@ -29,7 +29,9 @@ const tesela=fs.existsSync('/tmp/claude-0/-home-claude/50bc9491-bd0b-522c-bcdd-3
  // iniciar la Medición 2026
  await p.evaluate(()=>{ const b=(document.querySelector('[data-biotab="'+'tab'+'"]')||[...document.querySelectorAll('[data-bio="tab"]')].find(x=>x.dataset.t==='tab')); b&&b.click(); }); await p.waitForTimeout(300);
  const hayBoton=await p.evaluate(()=>!!document.querySelector('[data-bio="lev-estudio"]'));
- await p.evaluate(()=>document.querySelector('[data-bio="lev-estudio"]').click()); await p.waitForTimeout(800);
+ await p.evaluate(()=>document.querySelector('[data-bio="lev-estudio"]').click()); await p.waitForTimeout(300);
+ // 31/12/2026: el estudio pide el año de la medición
+ await p.fill('#lev-anio','2026'); await p.click('#dialogo [data-dlg="si"]'); await p.waitForTimeout(800);
  const est=await p.evaluate(()=>{ const f=window.__nucleo.pryActual(); return {cod:f.codigo,modo:f.bioModo,nombre:f.nombre,parcelas:(window.__nucleo.estado().parcelas||[]).length,fincas:(window.__nucleo.estado().fincas||[]).length,txt:document.querySelector('#v-bio').innerText.slice(0,200)}; });
  await p.screenshot({path:SAL+'/m26-lista.png'});
  // parcela nueva

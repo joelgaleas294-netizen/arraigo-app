@@ -31,5 +31,5 @@ const tesela=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQV
  const hay=await p.evaluate(()=>!!document.querySelector('[data-bio="informe"]'));
  if(hay){ await p.evaluate(()=>document.querySelector('[data-bio="informe"]').click()); await p.waitForTimeout(4000); }
  const t=await p.evaluate(()=>{ const m=document.getElementById('modal'); return m?m.innerText:''; });
- const ch={boton:hay, tabla:/Contenido mínimo del informe · ISO 14064-2:2019, cláusula 6.13 b\)/i.test(t), permanencia:/Permanencia y riesgo de reversión/i.test(t), pas:/PAS 2060/.test(t)&&/ISO 14068-1:2023/.test(t), quince:(t.match(/\n1[0-5]\t/g)||[]).length>=5};
+ const ch={boton:hay, tabla:/Contenido mínimo del informe, ISO 14064-2:2019, cláusula 6.13 b\)/i.test(t), permanencia:/Permanencia y riesgo de reversión/i.test(t), pas:/PAS 2060/.test(t)&&/ISO 14068-1:2023/.test(t), quince:(t.match(/\n1[0-5]\t/g)||[]).length>=5};
  console.log(JSON.stringify(ch)); const ok=Object.values(ch).every(Boolean)&&!errs.length; console.log(ok?'OK: informe de biomasa con la estructura de ISO 14064-2, 6.13 b)':'FALLA', t.slice(0,300).replace(/\n/g,' | ')); console.log('errores',errs.slice(0,3)); await b.close(); process.exit(ok?0:1); })();

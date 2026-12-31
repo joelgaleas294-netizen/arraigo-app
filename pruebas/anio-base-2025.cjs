@@ -24,7 +24,9 @@ fs.writeFileSync(os.tmpdir()+'/ab25.tsv',hoja.join('\n'));
  await p.setInputFiles('#bio-archivo', os.tmpdir()+'/ab25.tsv'); await p.waitForTimeout(500);
  await p.evaluate(()=>document.querySelector('[data-bio="cargar"]').click()); await p.waitForTimeout(500);
  await p.evaluate(()=>{ const b=[...document.querySelectorAll('[data-bio="tab"]')].find(x=>x.dataset.t==='tab'); b&&b.click(); }); await p.waitForTimeout(300);
- await p.evaluate(()=>document.querySelector('[data-bio="lev-estudio"]').click()); await p.waitForTimeout(800);
+ await p.evaluate(()=>document.querySelector('[data-bio="lev-estudio"]').click()); await p.waitForTimeout(300);
+ // 31/12/2026: el estudio pide el año de la medición
+ await p.fill('#lev-anio','2026'); await p.click('#dialogo [data-dlg="si"]'); await p.waitForTimeout(800);
  // tres parcelas de la Medición 2026, cerradas, con los mismos árboles un poco más grandes, uno muerto y uno nuevo
  await p.evaluate(()=>{ const N=window.__nucleo, S=N.estado(); S.fincas=S.fincas||[];
   const f={id:'f-ab',productor:'María Elena Romero',aldea:'Las Flores',municipio:'Corquín',nombre:'María Elena Romero · Las Flores'}; S.fincas.push(f);

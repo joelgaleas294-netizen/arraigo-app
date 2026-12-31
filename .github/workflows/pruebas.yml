@@ -4,7 +4,7 @@
 name: Pruebas de ARRAIGO
 on:
   push:
-    branches: [main]
+    branches: [main, 'reingenieria/**']
   pull_request:
 jobs:
   pruebas:

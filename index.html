@@ -3878,6 +3878,42 @@ function hayDatos(){return S.fincas.length||S.parcelas.length||S.podas.length;}
 
 /* ====== utilidades ====== */
 function $(id){return document.getElementById(id);}
+/* ====== Textos limpios en pantalla y en documentos (31/12/2026, pedido de Joel Galeas) ======
+   1) Las partes de un texto se separan con coma, nunca con punto intermedio. Entre números y variables el punto es una
+      multiplicación y se escribe ×. Sin espacios (t·km) es una unidad y se conserva.
+   2) El protocolo interno es confidencial: sus apartados no se citan en pantallas ni en documentos.
+   Se aplica a lo que se muestra (también a nombres ya guardados) y no cambia los datos. En la pantalla lo hace un
+   observador; en documentos, limpiaTexto() al componer el archivo. Los campos que se escriben no se tocan. */
+var LT_PROT='método del Programa ARRAIGO';
+function limpiaTexto(t){ t=String(t==null?'':t);
+ if(t.indexOf('·')>=0)t=t
+  .replace(/([ρ²³)\d]|\b[abcde]) · (?=[(ρ]|D²|[DH]\b|ln\b)/g,'$1 × ')
+  .replace(/(^|>)(\s*\d{1,2}(?:\.\d){0,2})\s+·\s+(?=[A-ZÁÉÍÓÚÑ¿«])/g,'$1$2. ')
+  .replace(/([.,;:(])\s*·\s+/g,'$1 ')
+  .replace(/\s+·(?:\s+|(?=<|$))/g,', ').replace(/·\s+/g,', ');
+ if(/PROT-01|[Pp]rotocolo|[Aa]partado|[Cc]ap[ií]tulo/.test(t)){
+  var N='(?:M\\d[\\d.]*\\d|M\\d|\\d[\\d.]*\\d|\\d|[A-Z]\\b)', LST=N+'(?:(?:,| y| e| a| o) (?:el )?(?:apartados? |cap[ií]tulos? )?'+N+')*';
+  var REF='(?:apartados?|cap[ií]tulos?|sections?|chapters?|clauses?|Anexos?)';
+  t=t.replace(new RegExp('(?:del )?(?:[Pp]rotocolo )?PROT-01(?: v(?:ersión )?[\\d.]*\\d| versión [\\d.]*\\d)?(?: del Programa ARRAIGO| protocol)?(?:,? '+REF+' '+LST+')?','g'),function(m){ if(/protocol\b|section|chapter|clause/.test(m))return 'ARRAIGO Programme method'; return (/^del /.test(m)?'del ':'')+LT_PROT; });
+  var P='(?:M\\d[\\d.]*\\d|M\\d|(?:2\\d|3\\d)\\.\\d(?:[\\d.]*\\d)?)', PL=P+'(?:(?:,| y| a| o) '+P+')*';
+  t=t.replace(new RegExp('\\b([Ee]l|[Dd]el|[Aa]l|[Ss]u|[Ll]os|[Dd]e los)? ?\\b([Aa]partados?) '+PL+'(?: del protocolo| de este protocolo)?','g'),function(m,a){
+   if(!a)return /^\s*A/.test(m)?'Método del Programa ARRAIGO':(/^ /.test(m)?' ':'')+LT_PROT;
+   var b={el:'el',del:'del',al:'al',su:'su',los:'el','de los':'del'}[a.toLowerCase()]; if(/^[A-Z]/.test(a))b=b.charAt(0).toUpperCase()+b.slice(1);
+   return b+' '+(b.toLowerCase()==='su'?'método':LT_PROT); });
+  t=t.replace(/\b([Ee]l|[Dd]el) cap[ií]tulo (?:7\.2|1[269]|2\d|3\d)\b(?: del protocolo)?/g,function(m,a){ return a+' '+LT_PROT; }).replace(/\bCap[ií]tulo (?:7\.2|1[269]|2\d|3\d)\b/g,'Método del Programa ARRAIGO');
+  t=t.replace(/(m[ée]todo del Programa ARRAIGO)(?:(?:,| y| o| del)? m[ée]todo del Programa ARRAIGO)+/gi,'$1'); }
+ return t; }
+var LT_FUERA={SCRIPT:1,STYLE:1,INPUT:1,CODE:1};
+function limpiaNodo(n){ if(!n)return;
+ var uno=function(x){ var p=x.parentNode; if(!p||LT_FUERA[p.nodeName]||p.isContentEditable)return; var v=x.nodeValue; if(!v||v.length<3)return; var w=limpiaTexto(v); if(w===v)return;
+  if(p.nodeName==='OPTION'&&!p.hasAttribute('value'))p.setAttribute('value',p.value); /* el valor que se guarda no cambia */
+  if(p.nodeName==='TEXTAREA')return; x.nodeValue=w; };
+ if(n.nodeType===3){ uno(n); return; } if(n.nodeType!==1||LT_FUERA[n.nodeName])return;
+ var W=document.createTreeWalker(n,4,null), x, L=[]; while((x=W.nextNode()))L.push(x); L.forEach(uno);
+ var at=function(e){ ['title','placeholder','aria-label','alt','label'].forEach(function(a){ var v=e.getAttribute&&e.getAttribute(a); if(v){ var w=limpiaTexto(v); if(w!==v)e.setAttribute(a,w); } }); };
+ at(n); Array.prototype.forEach.call(n.querySelectorAll('[title],[placeholder],[aria-label],[alt],optgroup[label]'),at); }
+try{ if(window.MutationObserver)new MutationObserver(function(M){ for(var i=0;i<M.length;i++){ var m=M[i]; if(m.type==='characterData')limpiaNodo(m.target); else for(var j=0;j<m.addedNodes.length;j++)limpiaNodo(m.addedNodes[j]); } })
+ .observe(document.documentElement,{childList:true,subtree:true,characterData:true}); }catch(e){}
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function fmt(x,d){ if(!isFinite(x))return '0';
  d=(d===undefined)?(Math.abs(x)>=100?0:Math.abs(x)>=10?1:2):d;
@@ -5143,14 +5179,15 @@ var MOD_SERV={lfe:['gei','huella','neutral','insetting'],lae:['insetting','credi
    tenían ambos bajo «huella»: se leen como los dos hasta que alguien vuelva a guardar los servicios.
    Carbono neutral necesita al menos una de las dos cuantificaciones; si no hay ninguna, se activan ambas. */
 /* El programa trabaja solo la huella de carbono de producto (ISO 14067), decisión del 07/11/2026:
-   el inventario de la organización, la neutralidad, el insetting y los créditos ya no se ofrecen. */
+   el inventario, la biomasa y la neutralidad se eligen en el selector de estudios (09 a 16/12/2026); esta lista decide solo
+   los módulos de captura de la huella. */
 function serviciosProyecto(){ return ['huella']; }
 function moduloEnServicio(id){var r=MOD_SERV[id]; if(!r)return true; var s=serviciosProyecto(); return r.some(function(x){return s.indexOf(x)>=0;});}
 function moduloEnAlcance(id){return moduloEnAlcanceBase(id)&&moduloEnServicio(id);}
 function tarjetaServicios(){
  var s=serviciosProyecto(), ed=puedeEditar(), dec=(S.perfil&&Array.isArray(S.perfil.servicios))?S.perfil.servicios:[];
- return '<div class="tarjeta"><h3>Servicios contratados</h3><div class="cuerpo">'+
-  '<p>El programa ARRAIGO cuantifica la huella de carbono de producto conforme a ISO 14067. La neutralidad, el inventario de la organización, el insetting y los créditos de carbono no forman parte del servicio.</p>'+
+ return '<div class="tarjeta"><h3>Estudios disponibles</h3><div class="cuerpo">'+
+  '<p>ARRAIGO lleva cuatro estudios, que se eligen arriba, en «Estudio»: huella de producto (ISO 14067), inventario de la organización (ISO 14064-1), biomasa de sombra (ISO 14064-2) y neutralidad (ISO 14068). Los tres primeros miden; la neutralidad usa lo medido. El insetting y la emisión de créditos no forman parte del servicio.</p>'+
   '<div class="clases" style="grid-template-columns:1fr">'+
   SERVICIOS.map(function(x){
    var on=s.indexOf(x[0])>=0, cuant=(x[0]==='gei'||x[0]==='huella'), otra=x[0]==='gei'?'huella':'gei';
@@ -7304,7 +7341,7 @@ var MODULOS=[
   des:'La cadena de la organización (fincas, acopio, beneficio húmedo y seco, aguas mieles, abonos orgánicos, almacén, flota, oficinas y exportación): se marcan las unidades que aplican y el flujograma muestra dónde nace cada emisión, qué dato pide, qué documento lo sustenta y por dónde empezar a verificar.'},
  {id:'flu',scol:'s5',codigo:'MOD-FLU',nom:'Diagrama del proceso',col:'m5',etapa:'cerrar',paso:15.1,
   des:'El diagrama de flujo del proceso de la organización, según su documento oficial, con cada fuente de emisión ubicada en su etapa, rotulada con su lugar y ordenada por peso.'},
- {id:'dsh',scol:'s1',codigo:'MOD-DSH',nom:'Dashboard',col:'m1',etapa:'cerrar',paso:15.2,
+ {id:'dsh',scol:'s1',codigo:'MOD-DSH',nom:'Panel de resultados',col:'m1',etapa:'cerrar',paso:15.2,
   des:'Las cifras del estudio y sus gráficos en una sola pantalla: emisiones, huella por unidad, categorías, etapas, gases, fuentes principales, meses y estado para declarar.'},
  {id:'sig',scol:'s6',codigo:'MOD-SIG',nom:'Intensidad y significancia',col:'m6',etapa:'cerrar',paso:15.5,
   des:'Cuánto pesa cada fuente, su intensidad por kilo de café oro, la calidad de su dato, el reparto por gas, la sensibilidad a cada supuesto y la huella por destino.'},
@@ -8863,6 +8900,12 @@ function factorMat(m,escTejido){
  var esc_=(escTejido==null)?1:escTejido;
  return M.partes.reduce(function(a,p){ return a+p.f*(p.est==='supuesto'?esc_:1); },0);
 }
+/* 31/12/2026, pedido de Joel Galeas: un estudio sin facturas, sin cantidades y sin producción no muestra resultados ni
+   porcentajes, porque los que salían eran del empaque y el flete de ejemplo. */
+function sinDatosEstudio(){ return memo('sinDatos',function(){ var n=0, HP=null, L=null;
+ try{ n=registros().filter(function(r){ return r.estado!=='anulado'; }).length; }catch(e){} if(n)return false;
+ try{ HP=huellaProducto(); }catch(e){} if(HP&&HP.prod>0)return false;
+ try{ L=emisionesEnLimite((S.prod||{}).limites); }catch(e){} return !(L&&L.total>0); }); }
 function presentacionesCalc(){
  var P=S.prod||{}, HP=huellaProducto();
  var LIM=emisionesEnLimite('De la cuna a la puerta de embarque',{empaque_exp:1,fin_empaque:1,yute:1,big_bag:1,bolsa_hermetica:1,bulk_liner:1});
@@ -8880,7 +8923,7 @@ function presentacionesCalc(){
     min:base+(kgU>0?empMin/kgU:0)+fl*0.85, max:base+(kgU>0?empMax/kgU:0)+fl*1.15});
   });
  });
- return {base:base,lim:LIM,asig:asig,kgTot:kgTot,res:res,generico:LIM.omitido};
+ return {base:base,lim:LIM,asig:asig,kgTot:kgTot,res:res,generico:LIM.omitido,ok:kgTot>0&&LIM.total>0};
 }
 /* Revisión con los ojos de un organismo verificador (ISO 14067:2018) */
 function revisionPresentaciones(C){
@@ -10104,7 +10147,7 @@ function vistaPortada(){
     y, cuando hay algo abierto, el camino para llegar a ello en un toque.     */
  h+='<dl class="cifras">'+
   tarjetaCifra('Declaración',E.falta?String(E.falta):'Lista',E.falta?'puntos pendientes':'sin puntos pendientes')+
-  tarjetaCifra('Auditoría',A.R.aplicables?(fmt(A.R.conformidad,0)+' %'):'—',A.R.aplicables?(A.R.t.mayor+' mayores, '+A.R.t.menor+' menores'):'sin norma declarada')+
+  tarjetaCifra('Auditoría',sinDatosEstudio()?'—':A.R.aplicables?(fmt(A.R.conformidad,0)+' %'):'—',sinDatosEstudio()?'se calcula con los primeros datos':A.R.aplicables?(A.R.t.mayor+' mayores, '+A.R.t.menor+' menores'):'sin norma declarada')+
   tarjetaCifra('Hallazgos abiertos',String(ncA.length),ncV.length?(ncV.length+' fuera de plazo'):'ninguno vencido')+
   tarjetaCifra('Fuentes conciliadas',SU.pct+' %',SU.con+' de '+SU.total+' fuentes con su evidencia')+
   tarjetaCifra('Fincas',String(S.fincas.length),fmt(R.superficie,1)+' ha')+
@@ -10757,7 +10800,7 @@ function estiloMembrete(){
 }
 function reporteSuelto(){
  var f=pryActual(), tipo=MODAL_TIPO;
- return '<!doctype html><html lang="es"><head><meta charset="utf-8">'+
+ return limpiaTexto('<!doctype html><html lang="es"><head><meta charset="utf-8">'+
   '<meta name="viewport" content="width=device-width,initial-scale=1">'+
   '<title>'+esc(nombreReporte(tipo))+' · '+esc((f&&f.codigo)||'')+'</title>'+
   estiloMembrete()+'<style>'+'html{background:#fff}body{background:transparent}.marca-agua{position:fixed;left:50%;top:50%;width:120mm;height:120mm;transform:translate(-50%,-50%);opacity:.07;z-index:-1;pointer-events:none}'+'</style></head><body>'+
@@ -10772,7 +10815,7 @@ function reporteSuelto(){
    '<div class="sello">Sello de trazabilidad '+esc(SELLO_ACTUAL?SELLO_ACTUAL.codigo:'')+' · emitido '+
     new Date().toISOString().slice(0,16).replace('T',' ')+' por '+esc(tecnico()||'sin declarar')+'</div>'+
   '</div></td></tr></tbody></table>'+
-  '</body></html>';
+  '</body></html>');
 }
 /* ====== impresión ======
    No se imprime la aplicación: se abre el reporte como documento suelto en su
@@ -10792,7 +10835,7 @@ function imprimirReporte(){
   return;
  }
  try{
-  w.document.open(); w.document.write(html); w.document.close();
+  w.document.open(); w.document.write(limpiaTexto(html)); w.document.close();
   var lanzar=function(){ try{ w.focus(); w.print(); }catch(e){} };
   if(w.document.readyState==='complete')setTimeout(lanzar,400);
   else { w.onload=function(){ setTimeout(lanzar,250); }; setTimeout(lanzar,1500); }
@@ -12437,6 +12480,7 @@ function auditarAlVuelo(){
  /* Corre sola cuando el estado del proyecto cambió: no en cada repintado. */
  if(!puedeGestionar())return 0;
  var f=pryActual(); if(!f)return 0;
+ if(sinDatosEstudio())return 0; /* un estudio vacío no levanta no conformidades */
  var sello=String(PRY)+'|'+String(_verEstado)+'|'+String((S.nc||[]).length);
  if(sello===AUI_ULTIMA)return 0;
  AUI_ULTIMA=sello;
@@ -13812,7 +13856,7 @@ function zipAlmacen(archivos){
  var tot=0; partes.forEach(function(x){tot+=x.length;}); var out=new Uint8Array(tot), o=0;
  partes.forEach(function(x){out.set(x,o);o+=x.length;}); return out;
 }
-function xmlEsc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,''); }
+function xmlEsc(s){ return limpiaTexto(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,''); }
 function colLetra(n){ var s=''; n++; while(n>0){ var m=(n-1)%26; s=String.fromCharCode(65+m)+s; n=Math.floor((n-1)/26); } return s; }
 function xlsxLibro(hojas,op){
  op=op||{}; var PR=op.proteccion||null, NXF=17;
@@ -16174,7 +16218,7 @@ function confConstancia(sello){
   '<p class="sello"><b>Firmó como:</b> '+esc(CONF_TIPOS[f.tipo]||f.tipo)+'<br><b>Huella del texto aceptado (SHA-256):</b> '+esc(f.textoSha256||'')+'<br><b>Código de verificación:</b> '+esc(f.sello||'')+'</p>'+
   isoPieHTML('Constancia emitida por ARRAIGO el '+esc(fechaDMA(hoy()))+'.')+'</main></body></html>';
  var w=window.open('','_blank'); if(!w){ msg('El navegador bloqueó la ventana: permita las ventanas emergentes'); return; }
- w.document.open(); w.document.write(h); w.document.close();
+ w.document.open(); w.document.write(limpiaTexto(h)); w.document.close();
 }
 function vistaConfidencialidad(){
  var h='<div class="sgd-cab"><h2>Confidencialidad de los datos</h2><p class="vista-sub">Acuerdo de confidencialidad y uso de datos del Programa ARRAIGO, '+CONF_COD+', versión '+CONF_VER+'. Protege los datos y la información de los clientes del programa. Lo firma una sola vez toda persona con acceso a la plataforma, incluidos los verificadores externos, y vale para todos los proyectos. Lo que corresponde a cada cliente se maneja en sus contratos aparte.</p></div>';
@@ -17612,10 +17656,10 @@ function tarjetaAltaPry(){
    ov.map(function(o){return '<option value="'+esc(o.id)+'">'+esc(o.nombre||o.codigo)+' · '+esc(o.pais||'')+'</option>';}).join('')+
    '</select></div>'+
   '<div class="campo"><label for="np-codigo">Código del proyecto</label><input id="np-codigo" type="text" value="'+esc((ENLACE_NUEVO&&ENLACE_NUEVO.codigo)||codigoLibre())+'"></div>'+
-  '<div class="campo"><label for="np-ciclo">Año</label><input id="np-ciclo" type="text" value="2026-2027"></div>'+
+  '<div class="campo"><label for="np-ciclo">Año</label><input id="np-ciclo" type="text" inputmode="numeric" value="'+esc(String(hoy()).slice(0,4))+'"></div>'+
   '</div>'+
-  '<h4 class="sub-tit">Servicios contratados</h4>'+
-  '<p>Marque solo lo que el cliente contrató. El menú del proyecto muestra únicamente los módulos de esos servicios; se puede ampliar después sin perder nada.</p>'+
+  '<h4 class="sub-tit">Estudios disponibles</h4>'+
+  '<p>El proyecto abre con la huella de producto. El inventario, la biomasa de sombra y la neutralidad se eligen después, arriba, en «Estudio», con los mismos datos.</p>'+
   '<div class="opciones-alc">'+
    SERVICIOS.map(function(x){
     return '<label class="opc-alc activa"><input type="checkbox" name="np-servicio" value="'+x[0]+'"'+((!ENLACE_NUEVO||!ENLACE_NUEVO.servicios.length||ENLACE_NUEVO.servicios.indexOf(x[0])>=0)?' checked':'')+'>'+
@@ -29183,7 +29227,7 @@ function cfeVerFicha(cual){
  var cod=paisProyecto(), c=CFE_CARPETAS.filter(function(x){return x[0]===cual;})[0]; if(!c)return;
  var L=cfeItems(cod).filter(function(x){return x.carpeta===cual;});
  var w=window.open('','_blank'); if(!w){ msg('El navegador bloqueó la ventana; use «Descargar»'); return; }
- w.document.open(); w.document.write(cfeFicha(c,L,cod)); w.document.close();
+ w.document.open(); w.document.write(limpiaTexto(cfeFicha(c,L,cod))); w.document.close();
 }
 function tarjetaCarpetaFactores(){
  var cod=paisProyecto(), I=cfeItems(cod);
@@ -30857,7 +30901,7 @@ function infPdf(){
    return pre+'<h'+(s.num.indexOf('.')>0?'3':'2')+'>'+(s.num?esc(s.num)+'. ':'')+esc(s.t)+' <span class="cl">ISO 14067, '+esc(s.cl)+'</span></h'+(s.num.indexOf('.')>0?'3':'2')+'>'+infHtmlBloques(s.b); }).join(''); })()+
   '<div class="firma"><img src="'+INSIGNIA_ARRAIGO+'" alt=""><span>Estudio medido con el Programa ARRAIGO de JJ Global, documento '+esc(T.cod)+', versión '+esc(T.ver)+'.</span></div>'+
   '</main></td></tr></tbody></table><script>(function(){ var im=[].slice.call(document.images), n=im.filter(function(i){ return !i.complete; }).length; var ir=function(){ setTimeout(function(){ print(); },300); }; if(!n)return ir(); im.forEach(function(i){ if(!i.complete)i.onload=i.onerror=function(){ if(--n<=0)ir(); }; }); setTimeout(ir,2500); })()<\/script></body></html>';
- var w=window.open(URL.createObjectURL(new Blob([h],{type:'text/html'})),'_blank'); if(!w)msg('Permita las ventanas emergentes para imprimir el informe');
+ var w=window.open(URL.createObjectURL(new Blob([limpiaTexto(h)],{type:'text/html'})),'_blank'); if(!w)msg('Permita las ventanas emergentes para imprimir el informe');
 }
 /* Word (.docx) armado aquí mismo: OOXML mínimo con estilos de título, párrafo y tabla */
 async function infWord(){
@@ -30943,9 +30987,9 @@ async function infWord(){
   {nombre:'[Content_Types].xml',datos:te.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>'+(hdrXml?'<Override PartName="/word/header1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"/><Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/>':'')+'</Types>')},
   {nombre:'_rels/.rels',datos:te.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>')},
   {nombre:'word/_rels/document.xml.rels',datos:te.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>'+relImg+'</Relationships>')},
-  {nombre:'word/document.xml',datos:te.encode(doc)},
+  {nombre:'word/document.xml',datos:te.encode(limpiaTexto(doc))},
   {nombre:'word/styles.xml',datos:te.encode(est)}
- ].concat(hdrXml?[{nombre:'word/header1.xml',datos:te.encode(hdrXml)},{nombre:'word/footer1.xml',datos:te.encode(ftrXml)},{nombre:'word/_rels/header1.xml.rels',datos:te.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdIns" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/insignia.png"/>'+(jjB?'<Relationship Id="rIdJJ" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/jj-global.png"/>':'')+(maB?'<Relationship Id="rIdMA" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/marca-agua.png"/>':'')+'</Relationships>')}]:[]).concat(medias));
+ ].concat(hdrXml?[{nombre:'word/header1.xml',datos:te.encode(limpiaTexto(hdrXml))},{nombre:'word/footer1.xml',datos:te.encode(limpiaTexto(ftrXml))},{nombre:'word/_rels/header1.xml.rels',datos:te.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdIns" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/insignia.png"/>'+(jjB?'<Relationship Id="rIdJJ" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/jj-global.png"/>':'')+(maB?'<Relationship Id="rIdMA" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/marca-agua.png"/>':'')+'</Relationships>')}]:[]).concat(medias));
  var blob=new Blob([zip],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
  var nom=cdsNomSeguro(T.cod+'-v'+T.ver+'-informe-huella-ISO14067')+'.docx';
  (async function(){
@@ -31361,7 +31405,7 @@ function tarjetaEstructura(){
      var M=MS.length?calcMensual(f.l,f.cat):{}, sm=0; MS.forEach(function(k){ sm+=M[k]||0; });
      var fuera=Math.max(0,(M.__tot||0)-sm), resto=Math.max(0,f.q-(M.__tot||0)); var NN=M.__n||{};
      return '<tr class="'+(f.q>0?'':'calc-sin')+'"><td>'+esc(f.l.et)+'</td><td>'+esc(f.l.un)+'</td>'+
-      MS.map(function(k){ return '<td class="n">'+(M[k]?(fmt(M[k],1)+'<small class="calc-nf">'+NN[k]+' fact.</small>'):'·')+'</td>'; }).join('')+
+      MS.map(function(k){ return '<td class="n">'+(M[k]?(fmt(M[k],1)+'<small class="calc-nf">'+NN[k]+' fact.</small>'):'—')+'</td>'; }).join('')+
       (MS.length?'<td class="n'+(fuera>0.0001?' falta':'')+'">'+(fuera>0.0001?fmt(fuera,1):'·')+'</td><td class="n">'+(resto>0.0001?fmt(resto,1):'·')+'</td>':'')+
       '<td class="n"><b>'+(f.q>0?fmt(f.q,2):'—')+'</b></td><td class="n" title="'+esc(fuenteDe(f.l))+'">'+(f.fac?(fmt(f.fac,4)+'<small class="calc-nf">kg CO₂e/'+esc(f.ut||'')+'</small>'):'—')+'</td><td class="n">'+(f.q>0?fmt(f.t,3):'—')+'</td>'+
       '<td>'+(f.q>0?(f.ev?('✓ '+f.ev):'<b class="falta">sin archivo</b>'):'')+'</td></tr>'; }).join('')+
@@ -32091,7 +32135,8 @@ function panelResultado(R){
   '<tr><td>Emisiones dentro del límite</td><td class="n">'+fmt(X?X.total:R.emisiones,2)+'<br><small>t CO₂e</small></td></tr>';
  if(HP&&HP.prod>0)h+='<tr><td>Café oro del período</td><td class="n">'+fmt(HP.prod*HP.kgU/1000,1)+'<br><small>t ('+fmt(HP.prod,1)+' '+esc(HP.unidad)+')</small></td></tr>'+
   '<tr><td>Huella por kilogramo</td><td class="n tg-res">'+fmt(HP.porKg,3)+'<br><small>kg CO₂e por kg de café oro</small></td></tr>';
- if(C&&C.res)C.res.forEach(function(x){ h+='<tr><td>'+esc(x.pres.nom)+' · '+esc(x.dest.nom)+'</td><td class="n">'+fmt(x.porU,1)+'<br><small>kg CO₂e por unidad</small></td></tr>'; });
+ if(C&&C.res&&!C.ok)h+='<tr><td>Huella por presentación</td><td class="n"><small>'+(C.kgTot>0?'faltan consumos':'falta la producción')+'</small></td></tr>';
+ if(C&&C.res&&C.ok)C.res.forEach(function(x){ h+='<tr><td>'+esc(x.pres.nom)+' · '+esc(x.dest.nom)+'</td><td class="n">'+fmt(x.porU,1)+'<br><small>kg CO₂e por unidad</small></td></tr>'; });
  if(X&&X.bio>0)h+='<tr class="tg-aparte"><td>CO₂ biogénico (se informa aparte)</td><td class="n">'+fmt(X.bio,1)+'<br><small>t CO₂, no suma</small></td></tr>';
  return h+'</tbody></table><div class="acciones"><button type="button" class="mini" data-vista="calc">Calculadora</button><button type="button" class="mini" data-vista="inf">Informe ISO 14067</button></div></div></div>';
 }
@@ -32108,7 +32153,7 @@ function panelCategorias(cat,totCat){
  return h+'</tbody><tfoot><tr><td colspan="2">Total</td><td class="n">'+fmt(totCat,1)+'</td><td class="n">'+fmt(100,1)+'</td><td></td></tr></tfoot></table></div></div>';
 }
 function panelCobertura(SU,A){
- var P=perAvance(), filas=[['Fuentes conciliadas con su evidencia',SU.pct,SU.con+' de '+SU.total,'cds'],['Perfil de la organización',P.pct,P.n+' de '+P.de,'per'],['Conformidad con la norma',A.R.aplicables?Math.round(A.R.conformidad):0,A.R.aplicables?(A.R.t.conforme+' de '+A.R.aplicables):'sin norma','ver']];
+ var P=perAvance(), filas=[['Fuentes conciliadas con su evidencia',SU.pct,SU.con+' de '+SU.total,'cds'],['Perfil de la organización',P.pct,P.n+' de '+P.de,'per'],['Conformidad con la norma',sinDatosEstudio()?0:A.R.aplicables?Math.round(A.R.conformidad):0,sinDatosEstudio()?'sin datos todavía':A.R.aplicables?(A.R.t.conforme+' de '+A.R.aplicables):'sin norma','ver']];
  return '<div class="tarjeta"><h3>Cobertura del inventario</h3><div class="cuerpo"><table class="tg"><thead><tr><th>Indicador</th><th class="n">%</th><th></th><th>Detalle</th><th></th></tr></thead><tbody>'+
   filas.map(function(f){ return '<tr><td>'+f[0]+'</td><td class="n">'+fmt(f[1],0)+'</td><td>'+tgBarra(f[1],f[1]>=90?'var(--ok)':(f[1]>=60?'var(--aviso)':'var(--grave)'))+'</td><td><small>'+esc(f[2])+'</small></td><td><button type="button" class="mini" data-vista="'+f[3]+'">Ir</button></td></tr>'; }).join('')+
   '</tbody></table></div></div>';
@@ -32188,7 +32233,7 @@ function vistaDashboard(){
  var Xc=cxFuentes(), sinT=0, totF=0; Xc.filas.forEach(function(x){ if(!(x.tLim>0))return; var tt=x.t+x.t2||1; sinT+=(x.tSin+x.tRep)*x.tLim/tt; totF+=x.tLim; });
  var resp=totF>0?Math.max(0,100-sinT/totF*100):0;
  var regs=registros().filter(function(r){return r.estado!=='anulado';}), ahora=Date.now(), r48=regs.filter(function(r){ var c=Date.parse(r.cuando||''); return c&&ahora-c<2*864e5; }).length;
- var porPres={}; if(C&&C.res)C.res.forEach(function(x){ var k=x.pres.nom; (porPres[k]=porPres[k]||[]).push(x.porU); });
+ var porPres={}; if(C&&C.res&&C.ok)C.res.forEach(function(x){ var k=x.pres.nom; (porPres[k]=porPres[k]||[]).push(x.porU); });
  var h=cabModulo('dsh','');
  /* En el inventario ISO 14064-1 el tablero es el del inventario; los indicadores por kilogramo son de la huella de producto */
  if(modoInv())return vistaDashboardInv();
@@ -32228,7 +32273,7 @@ function vistaDashboard(){
  h+=dshCaja('Emisiones por gas',gi.length?svgDona(gi.map(function(x){ return {et:x.et,v:x.v,lab:fmt(x.v,1)+' t · '+fmt(X.total>0?x.v/X.total*100:0,1)+' %',color:x.c}; }),{titulo:'Emisiones por gas'}):'<p class="dsh-vacio">Sin factores por gas.</p>','t CO₂e con los potenciales del AR6. El CO₂ biogénico no se incluye.');
  /* escenarios */
  var esc_=[], cortoP=function(n){ return String(n).replace(/ de polipropileno| de yute/g,''); }; if(E&&E.A)E.A.forEach(function(p){ esc_.push({et:cortoP(p.nom)+' · Puerto Cortés',v:p.porU,lab:fmt(p.porU,1)+' kg CO₂e',color:'#1f3a5f'}); p.dest.forEach(function(x){ esc_.push({et:cortoP(p.nom)+' · '+(x.dest.nom||''),v:x.porU,lab:fmt(x.porU,1)+' kg CO₂e',color:'#c9993d'}); }); });
- h+=dshCaja('Huella por unidad funcional',esc_.length?svgBarras(esc_,{ancho:460,et:200,val:100,fila:28,titulo:'Huella por unidad funcional'}):'<p class="dsh-vacio">Faltan las presentaciones del estudio.</p>','kg CO₂e por saco o por bolsa: azul hasta Puerto Cortés, dorado hasta el puerto de destino.');
+ h+=dshCaja('Huella por unidad funcional',esc_.length&&C&&C.ok?svgBarras(esc_,{ancho:460,et:200,val:100,fila:28,titulo:'Huella por unidad funcional'}):'<p class="dsh-vacio">Faltan la producción y los consumos del período.</p>','kg CO₂e por saco o por bolsa: azul hasta Puerto Cortés, dorado hasta el puerto de destino.');
  /* mensual */
  var M=dshMensual();
  h+=dshCaja('Emisiones con registro mensual, por mes',M.series.length?(svgMeses(M.meses,M.series)+dshTablaMeses(M.meses,M.series)):'<p class="dsh-vacio">No hay fuentes con facturas en tres meses o más.</p>',
@@ -32247,14 +32292,18 @@ function vistaDashboard(){
 document.addEventListener('click',function(ev){ var b=ev.target.closest&&ev.target.closest('[data-dsh-imp]'); if(b){ document.body.classList.add('dsh-imprimiendo'); setTimeout(function(){ window.print(); document.body.classList.remove('dsh-imprimiendo'); },50); } });
 
 /* ====== Flujograma de puntos de emisión (22/11/2026) ======
-   Las etapas del Diagrama de Flujo del Proceso de CAFICO (CAFICO-MAP-05-001, versión 2.0, tomado de Origen),
+   Las etapas del proceso del café, de la finca al puerto,
    con las fuentes de emisión de ARRAIGO ubicadas en la etapa donde ocurren y rotuladas con su lugar físico
    (las áreas de la evidencia fotográfica). Los subproductos (pulpa, aguas mieles, cascarilla y compost en
    fincas) no figuran en la versión vigente del diagrama: se dibujan como ramales y se señalan como tales. */
-var FLU_DOC={codigo:'CAFICO-MAP-05-001',version:'2.0',nombre:'Diagrama de Flujo del Proceso',vigente:'23/10/2026',drive:'1-bs4v_3txERubKXa8Bm0F9xQgCgQb2ew'};
+/* 31/12/2026, pedido de Joel Galeas: el diagrama controlado de una empresa solo se cita en los estudios de esa empresa. Las
+   demás ven el flujograma general; si en su archivo hay un diagrama fijado, se cita ese (fluDoc). */
+var FLU_DOC_ORG={CAFICO:{codigo:'CAFICO-MAP-05-001',version:'2.0',nombre:'Diagrama de Flujo del Proceso',vigente:'23/10/2026',drive:'1-bs4v_3txERubKXa8Bm0F9xQgCgQb2ew'}};
+function fluDoc(){ var o=FLU_DOC_ORG[siglasOrg()]; if(o)return o; return {codigo:'FLUJO-GENERAL',general:true,version:'1.0',nombre:'Flujograma general del proceso del café',vigente:'',drive:''}; }
+function fluDocTxt(){ var D=fluDoc(); return D.general?D.nombre:D.codigo+' v'+D.version; }
 var FLU_PASOS=[
- {id:'fincas',n:'0',t:'Fincas de los productores',tipo:'sub',lado:'izq',area:'fincas',lineas:['n_compost_fincas','poda','cultivo','compost_aplicado','estiercol_aplicado','pulpa_suelo','fert_urea','diesel_finca','gasolina_finca','diesel_est_finca','gasolina_est_finca'],nota:'Antes del inicio del diagrama: el compost de CAFICO aplicado al suelo'},
- {id:'p1',n:'1',t:'Transporte de las fincas a CAFICO',tipo:'act',area:'flota',lineas:['km_acopio','km_interno','km_planta','diesel_org','gasolina_org'],reg:'Guía de transporte y revisión del vehículo'},
+ {id:'fincas',n:'0',t:'Fincas de los productores',tipo:'sub',lado:'izq',area:'fincas',lineas:['n_compost_fincas','poda','cultivo','compost_aplicado','estiercol_aplicado','pulpa_suelo','fert_urea','diesel_finca','gasolina_finca','diesel_est_finca','gasolina_est_finca'],nota:'Antes del inicio del diagrama: el compost de la planta aplicado al suelo'},
+ {id:'p1',n:'1',t:'Transporte de las fincas a la planta',tipo:'act',area:'flota',lineas:['km_acopio','km_interno','km_planta','diesel_org','gasolina_org'],reg:'Guía de transporte y revisión del vehículo'},
  {id:'p2',n:'2',t:'Recepción y pesado del café',tipo:'act',area:'recepcion',lineas:[],reg:'Nota de peso y recepción de fincas'},
  {id:'p3',n:'3',t:'Beneficio húmedo: despulpe, fermentación o lavado',tipo:'act',area:'despulpado',lineas:[],reg:'Registro del beneficio húmedo'},
  {id:'pulpa',n:'3a',t:'Compostera de pulpa',tipo:'sub',lado:'izq',de:'p3',area:'compostera',lineas:['compostaje'],nota:'Ramal no dibujado en la versión vigente'},
@@ -32295,7 +32344,7 @@ function svgFlujoEmisiones(F){
  var pos={}; main.forEach(function(x,i){ pos[x.p.id]=y0+i*(bh+gap); });
  var h='<svg class="svg-g flu-svg" viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Flujograma de puntos de emisión" style="font-family:Times New Roman,Times,serif">';
  h+='<defs><marker id="fluA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6b7a72"/></marker></defs>';
- h+='<text x="'+cx+'" y="22" text-anchor="middle" font-size="15" font-weight="700" fill="#1f3a5f">Puntos de emisión en el flujo del proceso · '+esc(FLU_DOC.codigo)+' v'+FLU_DOC.version+'</text>';
+ h+='<text x="'+cx+'" y="22" text-anchor="middle" font-size="15" font-weight="700" fill="#1f3a5f">Puntos de emisión en el flujo del proceso · '+esc(fluDocTxt())+'</text>';
  h+='<rect x="'+(cx-50)+'" y="36" width="100" height="22" rx="11" fill="#1f3a5f"/><text x="'+cx+'" y="51" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">INICIO</text>';
  h+='<line x1="'+cx+'" y1="58" x2="'+cx+'" y2="'+(y0-2)+'" stroke="#6b7a72" stroke-width="1.4" marker-end="url(#fluA)"/>';
  var cajaRot=function(x,X0,Y0,anchoC,alto,sub_){
@@ -32351,7 +32400,7 @@ function fluTabla(F){
  if(F.otras.length)h+='<tr><td></td><td colspan="2"><b>Sin etapa asignada</b></td><td><small>'+F.otras.map(function(r){return esc(r.et)+' · '+fmt(r.t,1)+' t';}).join('<br>')+'</small></td><td class="n">'+fmt(F.otras.reduce(function(a,r){return a+r.t;},0),1)+'</td><td></td><td></td></tr>';
  return h+'</tbody><tfoot><tr><td></td><td colspan="3">Total dentro del límite</td><td class="n">'+fmt(F.X.total,1)+'</td><td class="n">'+fmt(100,1)+'</td><td></td></tr></tfoot></table></div>';
 }
-function fluDocFijado(){ return arcDocs().filter(function(d){return d.flujo===FLU_DOC.codigo;})[0]||null; }
+function fluDocFijado(){ return arcDocs().filter(function(d){return d.flujo===fluDoc().codigo;})[0]||null; }
 function fluRotulacion(F){
  return F.rank.map(function(x){ return x.rank+'. '+x.p.n+' '+x.p.t+' — '+x.lugar+' — '+fmt(x.t,1)+' t CO₂e ('+fmt(x.pct,1)+' %): '+x.fu.map(function(f){return f.et;}).join(', '); }).join('\n');
 }
@@ -32359,12 +32408,12 @@ async function fluFijar(silencio){
  if(!puedeEditar()){ if(!silencio)msg('Su rol no permite modificar el archivo'); return; }
  var F=fluDatos(); if(!(F.X.total>0)){ if(!silencio)msg('Todavía no hay emisiones para ubicar'); return; }
  var d=fluDocFijado(), nuevo=!d;
- if(!d){ d=arcNuevo('01'); d.flujo=FLU_DOC.codigo; arcDocs().push(d); }
- d.nombre='Flujograma de puntos de emisión · '+FLU_DOC.codigo+' v'+FLU_DOC.version;
- d.tipo='Diagrama de flujo con puntos de emisión'; d.emisor='CAFICO (diagrama de Origen) y ARRAIGO (ubicación de emisiones)';
+ if(!d){ d=arcNuevo('01'); d.flujo=fluDoc().codigo; arcDocs().push(d); }
+ d.nombre='Flujograma de puntos de emisión, '+fluDocTxt();
+ d.tipo='Diagrama de flujo con puntos de emisión'; d.emisor=(perV('razon')||S.perfil.organizacion||'La organización')+' (proceso) y ARRAIGO (ubicación de emisiones)';
  d.fecha=hoy(); d.periodo=(pv('per_inicio')||'')+' a '+(pv('per_fin')||'');
- d.referencia=FLU_DOC.codigo+' versión '+FLU_DOC.version+', vigente desde '+FLU_DOC.vigente;
- d.drive={id:FLU_DOC.drive}; d.estado='vigente';
+ d.referencia=fluDoc().general?fluDoc().nombre:fluDoc().codigo+' versión '+fluDoc().version+', vigente desde '+fluDoc().vigente;
+ if(fluDoc().drive)d.drive={id:fluDoc().drive}; d.estado='vigente';
  d.lineas=[]; F.rank.forEach(function(x){ x.fu.forEach(function(f){ if(d.lineas.indexOf(f.id)<0)d.lineas.push(f.id); }); });
  d.nota='Rotulación de los puntos de emisión, de mayor a menor (total '+fmt(F.X.total,1)+' t CO₂e):\n'+fluRotulacion(F)+'\n\nLa pulpa, las aguas mieles, la cascarilla y el compost aplicado en fincas no figuran en la versión vigente del diagrama: se ubicaron como ramales del beneficio húmedo y de la trilla.';
  /* imagen del flujograma anotado */
@@ -32372,7 +32421,7 @@ async function fluFijar(silencio){
   var tmp=document.createElement('div'); tmp.innerHTML=svgFlujoEmisiones(F); var el=tmp.firstChild; el.setAttribute('xmlns','http://www.w3.org/2000/svg');
   var svg=new XMLSerializer().serializeToString(el), vb0=svg.match(/viewBox="0 0 (\d+) (\d+)"/);
   svg=svg.replace('width="100%"','width="'+vb0[1]+'" height="'+vb0[2]+'"');
-  var img=new Image(), url=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));
+  var img=new Image(), url=URL.createObjectURL(new Blob([limpiaTexto(svg)],{type:'image/svg+xml'}));
   await new Promise(function(ok,no){ img.onload=ok; img.onerror=no; img.src=url; });
   var vb=svg.match(/viewBox="0 0 (\d+) (\d+)"/), cw=+vb[1]*2, ch=+vb[2]*2, cv=document.createElement('canvas'); cv.width=cw; cv.height=ch;
   var g=cv.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,cw,ch); g.drawImage(img,0,0,cw,ch); URL.revokeObjectURL(url);
@@ -32725,15 +32774,15 @@ function vistaFlujoDoc(){
  var F=fluDatos(), d=fluDocFijado();
  if(!d&&puedeEditar()&&F.X.total>0&&!window.__fluAuto){ window.__fluAuto=1; setTimeout(function(){ fluFijar(true); },400); }
  h+='<div class="flu">';
- h+='<dl class="tg-cifras"><div><dt>Documento base</dt><dd style="font-size:15px">'+esc(FLU_DOC.codigo)+' v'+FLU_DOC.version+'</dd></div><div><dt>Etapas del diagrama</dt><dd>'+FLU_PASOS.filter(function(p){return p.tipo==='act';}).length+'</dd></div>'+
+ h+='<dl class="tg-cifras"><div><dt>Documento base</dt><dd style="font-size:15px">'+esc(fluDocTxt())+'</dd></div><div><dt>Etapas del diagrama</dt><dd>'+FLU_PASOS.filter(function(p){return p.tipo==='act';}).length+'</dd></div>'+
   '<div><dt>Puntos con emisión</dt><dd>'+F.rank.length+'</dd></div><div><dt>Los 3 primeros suman</dt><dd>'+fmt(F.rank.slice(0,3).reduce(function(a,x){return a+x.pct;},0),1)+' %</dd></div>'+
   '<div><dt>En el archivo</dt><dd style="font-size:15px">'+(d?('Carpeta 01 · '+esc(d.fecha||'')):'sin fijar')+'</dd></div></dl>';
  h+='<div class="acciones no-imprimir"><button type="button" class="primario" data-flu-fijar="1">'+(d?'Actualizar en el archivo de evidencias':'Fijar en el archivo de evidencias')+'</button>'+
-  '<a class="boton mini" href="https://drive.google.com/file/d/'+FLU_DOC.drive+'/view" target="_blank" rel="noopener">Ver el diagrama original</a>'+
+  (fluDoc().drive?'<a class="boton mini" href="https://drive.google.com/file/d/'+fluDoc().drive+'/view" target="_blank" rel="noopener">Ver el diagrama original</a>':'')+
   '<button type="button" class="mini" data-flu-imp="1">Imprimir</button></div>';
  h+='<div class="dsh-c flu-lienzo">'+(F.X.total>0?svgFlujoEmisiones(F):'<p class="dsh-vacio">Todavía no hay emisiones calculadas.</p>')+'</div>';
  h+='<h2 class="calc-h2">Puntos de emisión rotulados, de mayor a menor</h2>'+fluTabla(F);
- h+='<p class="tg-leyenda">La versión vigente del diagrama no dibuja la pulpa, las aguas mieles, la cascarilla ni el compost aplicado en fincas, que concentran buena parte de la huella. Se muestran como ramales con línea punteada; conviene incluirlos en la próxima versión de '+esc(FLU_DOC.codigo)+'. La electricidad no tiene medición por área: se ubica en la trilla, su mayor consumidor.</p>';
+ h+='<p class="tg-leyenda">La versión vigente del diagrama no dibuja la pulpa, las aguas mieles, la cascarilla ni el compost aplicado en fincas, que concentran buena parte de la huella. Se muestran como ramales con línea punteada; conviene incluirlos en la próxima versión de '+esc(fluDocTxt())+'. La electricidad no tiene medición por área: se ubica en la trilla, su mayor consumidor.</p>';
  return h+'</div>';
 }
 document.addEventListener('click',function(ev){
@@ -32751,8 +32800,8 @@ var EXC_CAND=[
  {id:'dluc',et:'Cambio directo de uso del suelo (20 años)',etapa:'Fincas',lineas:[],guia:'Georreferenciación EUDR e imágenes de los últimos 20 años: si no hubo conversión de bosque, se declara cero con esa evidencia.'},
  {id:'insumos_finca',et:'Abonos orgánicos y enmiendas en fincas (gallinaza, bocashi, cal)',etapa:'Fincas',lineas:['estiercol_aplicado','cal','compost_comprado','compost_aplicado'],guia:'Encuesta a una muestra de fincas o registros del Sistema Interno de Control.'},
  {id:'agroquimicos',et:'Fungicidas y otros productos permitidos en orgánico',etapa:'Fincas',lineas:['plaguicidas'],guia:'Litros o kilos comprados por los productores; en orgánico suelen ser cúpricos.'},
- {id:'acarreo',et:'Traslado de la cereza por los productores',etapa:'1. Transporte a CAFICO',lineas:['km_acopio'],guia:'Viajes y distancia media de las fincas al centro de recepción.'},
- {id:'compost_fincas',et:'Traslado del compost de CAFICO a las fincas',etapa:'Fincas',lineas:[],guia:'Toneladas distribuidas, viajes y distancia media.'},
+ {id:'acarreo',et:'Traslado de la cereza por los productores',etapa:'1. Transporte a la planta',lineas:['km_acopio'],guia:'Viajes y distancia media de las fincas al centro de recepción.'},
+ {id:'compost_fincas',et:'Traslado del compost de la planta a las fincas',etapa:'Fincas',lineas:[],guia:'Toneladas distribuidas, viajes y distancia media.'},
  {id:'wtt',et:'Producción y transporte de los combustibles (aguas arriba)',etapa:'Toda la planta',lineas:[],guia:'Factor de aguas arriba por litro (por ejemplo, DESNZ) sobre el diésel, la gasolina y el GLP ya registrados.'},
  {id:'perdidas_red',et:'Pérdidas de la red eléctrica',etapa:'9. Trillado y clasificación',lineas:[],guia:'Porcentaje de pérdidas técnicas de transmisión y distribución sobre los kWh consumidos.'},
  {id:'refrigerantes',et:'Recargas de refrigerante (aire acondicionado y cámaras)',etapa:'7. Bodega y oficinas',lineas:['refrigerante_org','refrigerante_exp'],guia:'Libras recargadas en el período, según las órdenes del taller o del proveedor.'},
@@ -32797,7 +32846,7 @@ function excEstimadores(D){
    return '<div class="campo"><label>'+esc(c[1])+'</label><input type="text" inputmode="decimal" data-excest="'+f.c.id+'.'+c[0]+'" value="'+esc(v[c[0]]||'')+'"'+(ed?'':' disabled')+'></div>'; }).join('')+'</div>'+
    (excEstLleno(f.c.id,v)?'<p class="pista">'+esc(E.met(v))+' = <b>'+fmt(E.t(v),3)+' t CO₂e</b>'+(D.X.total>0?(', '+fmt(E.t(v)/D.X.total*100,3)+' % de la huella'):'')+'.'+(f.est!=='excluida'?' Marque el flujo como «Excluido por criterio de corte» para que cuente.':'')+'</p>':'<p class="pista">'+esc(f.c.guia)+'</p>')+'</div></div>';
  });
- h+='<div class="campos"><div class="campo"><label>Límite del total de exclusiones, % de la huella</label><input type="text" inputmode="decimal" data-excest="_lim" value="'+esc((S.prod||{}).exclLim||'1')+'"'+(ed?'':' disabled')+'></div></div>';
+ h+='<div class="campos"><div class="campo"><label>Límite del total de exclusiones, % de la huella (ARRAIGO usa 1; la norma ARRAIGO, C.13, admite hasta 5)</label><input type="text" inputmode="decimal" data-excest="_lim" value="'+esc((S.prod||{}).exclLim||'1')+'"'+(ed?'':' disabled')+'></div></div>';
  return h;
 }
 document.addEventListener('change',function(ev){ var t=ev.target; if(!t.dataset||!t.dataset.excest||!puedeEditar())return;
@@ -32984,14 +33033,14 @@ function rutaPasos(){ return memo('rutaPasos',function(){ var inv=modoInv(), HP=
    ['cap','Capturar',nFu?plural(nFu,'fuente con datos','fuentes con datos'):'facturas y fuentes',est(nFu>0,false)],
    ['dsh','Calcular',HP&&HP.porKg>0?fmt(HP.porKg,3)+' kg CO₂e por kg':'huella por unidad',est(HP&&HP.porKg>0&&HP.A&&!HP.A.falta.length,HP&&HP.porKg>0)],
    ['inf','Revisar',A?fmt(A.avance,0)+' % autoevaluado':'autoevaluación',est(A&&!A.n.pend,A&&A.avance>0)],
-   ['inf','Informar',Sx?nOk+' de '+Sx.length+' apartados':'informe ISO 14067',est(Sx&&nOk===Sx.length,nOk>0)],
+   ['inf','Informar',Sx&&sinDatosEstudio()?'sin datos todavía':Sx?nOk+' de '+Sx.length+' apartados':'informe ISO 14067',est(Sx&&nOk===Sx.length,nOk>0&&!sinDatosEstudio())],
    ['ici','Verificar',ver==='APROBADO'?'informe interno aprobado':(ver==='EN_REVISION'?'en revisión':'informe interno'),est(ver==='APROBADO',ver==='EN_REVISION')]]; }
  else { var C=null; try{ C=contenido9311(); }catch(e){} var cOk=C?C.filter(function(x){ return x.ok; }).length:0;
   P=[['invlim','Definir','límites y año base',est(C&&C.slice(0,4).every(function(x){ return x.ok; }),C&&C.slice(0,4).some(function(x){ return x.ok; }))],
    ['cap','Capturar',nFu?plural(nFu,'fuente con datos','fuentes con datos'):'facturas y fuentes',est(nFu>0,false)],
    ['invcat','Calcular',HP&&HP.emis>0?fmt(HP.emis,2)+' t CO₂e':'inventario por categoría',est(HP&&HP.emis>0,false)],
    ['rsg','Revisar','riesgos y materialidad',est(I&&I.v3&&I.v3.riesgo&&Object.keys(I.v3.riesgo).length,false)],
-   ['rep14','Informar',C?cOk+' de '+C.length+' literales':'informe ISO 14064-1',est(C&&cOk===C.length,cOk>0)],
+   ['rep14','Informar',C&&sinDatosEstudio()?'sin datos todavía':C?cOk+' de '+C.length+' literales':'informe ISO 14064-1',est(C&&cOk===C.length,cOk>0&&!sinDatosEstudio())],
    ['ici','Verificar',ver==='APROBADO'?'informe interno aprobado':(ver==='EN_REVISION'?'en revisión':'informe interno'),est(ver==='APROBADO',ver==='EN_REVISION')]]; }
  return P; }); }
 function rutaEstudio(){ var sec=$('v-'+vista); if(!sec)return; var vieja=sec.querySelector(':scope > .ruta-est'); if(vieja)vieja.remove();
@@ -33400,7 +33449,7 @@ function iciImprimirGen(){
  h+='<section class="sec"><h2>Control de firmas</h2><div class="firmas-fin">'+[['Elaboró',fl.elaboro],['Revisó',fl.reviso],['Aprobó',fl.aprobo]].map(function(x){return '<div><b>'+x[0]+'</b><br>'+(x[1]?esc(x[1].nombre)+'<br>'+esc(x[1].fecha.slice(0,10)):'&nbsp;<br>&nbsp;')+'</div>';}).join('')+'</div>'+
   '<p class="leyenda">'+esc(LEY)+'</p></section></main></body></html>';
  var w=window.open('','_blank'); if(!w){ msg('El navegador bloqueó la ventana: permita las ventanas emergentes'); return; }
- w.document.open(); w.document.write(h); w.document.close();
+ w.document.open(); w.document.write(limpiaTexto(h)); w.document.close();
 }
 function iciActaGen(){
  var I=ici(), fl=I.flujo, D=I.datos, M=iciMeta(), org=perV('razon')||S.perfil.organizacion||(pryActual()&&pryActual().empresa)||'', CU=iciCumple();
@@ -33416,7 +33465,7 @@ function iciActaGen(){
   '<p>El resultado se presenta como medición propia de la organización, sin verificación de un organismo de certificación independiente, y no constituye declaración de neutralidad.</p>'+
   '<div class="firmas-fin">'+[['Elaboró',fl.elaboro],['Revisó',fl.reviso],['Aprobó',fl.aprobo]].map(function(x){return '<div><b>'+x[0]+'</b><br>'+(x[1]?esc(x[1].nombre)+'<br>'+esc(x[1].fecha.slice(0,10)):'')+'</div>';}).join('')+'</div></main></body></html>';
  var w=window.open('','_blank'); if(!w){ msg('El navegador bloqueó la ventana: permita las ventanas emergentes'); return; }
- w.document.open(); w.document.write(h); w.document.close();
+ w.document.open(); w.document.write(limpiaTexto(h)); w.document.close();
 }
 /* ====== Informes internos por norma, con la estructura del informe de inspección interna de Origen (14/12/2026) ======
    Cada estudio tiene sus informes, uno por norma, elegidos con pestañas: huella (ISO 14067 e ISO 14068-1), inventario
@@ -33921,7 +33970,7 @@ function neuDecDocHTML(D,emi){ D=Object.assign({objeto:'',descObjeto:'',periodo:
  return '<!doctype html><html lang="es"><head><meta charset="utf-8"><title>'+esc(cod)+'</title><style>'+css+'</style></head><body><div class="barra"><b style="flex:1">'+esc(cod)+(br?' · borrador, no declarable':' · emitida')+'</b><button onclick="window.print()">Imprimir o guardar en PDF</button></div>'+(br?'<div class="marca">BORRADOR, NO DECLARABLE</div>':'')+
   '<table class="mb-hoja"><thead><tr><td>'+isoCabHTML({titulo:T,codigo:emi?emi.codigo:neuDecCodigo(D),version:emi?emi.version:'00',vigencia:emi?fechaDMA(emi.fecha):'sin emitir'})+'</td></tr></thead><tfoot><tr><td>'+isoPieHTML(esc(D.estudio)+'. '+esc(br?'Borrador: no constituye declaración de neutralidad.':'Declaración de neutralidad de carbono, ISO 14068:2026.'))+'</td></tr></tfoot><tbody><tr><td><main>'+c+'</main></td></tr></tbody></table></body></html>'; }
 function neuDecAbrir(i){ var N=neu(), L=N.decEmit||[], e=i!=null?L[i]:null, html=e?neuDecDocHTML(e.datos,e):neuDecDocHTML(neuDecDatos(),null);
- var w=window.open(URL.createObjectURL(new Blob([html],{type:'text/html'})),'_blank'); if(!w)msg('Permita las ventanas emergentes para ver la declaración'); }
+ var w=window.open(URL.createObjectURL(new Blob([limpiaTexto(html)],{type:'text/html'})),'_blank'); if(!w)msg('Permita las ventanas emergentes para ver la declaración'); }
 function neuDecEmitir(){ if(!puedeEditar())return; if(!neuDeclarable()){ msg('La declaración no está habilitada: faltan requisitos'); return; }
  var N=neu(), D=neuDecDatos(), L=N.decEmit=N.decEmit||[], base=neuDecCodigo(D), prev=L.filter(function(x){ return x.codigo===base&&!x.anulada; });
  pedir({titulo:'Emitir la declaración de neutralidad',texto:['Se emite '+base+(prev.length?' en versión '+String(prev.length+1).padStart(2,'0')+'; la anterior queda reemplazada':'')+'.','Los datos quedan congelados en el documento: '+fmt(D.Ec,2)+' t CO₂e por compensar y '+fmt(D.Cv,2)+' t CO₂e en créditos válidos retirados.'],ok:'Emitir'}).then(function(si){ if(!si)return;
@@ -34521,7 +34570,7 @@ function iciExcel(){
   t(['Opinión ISO 14064-3','Texto'],[[V3_OPI[v3().opi.tipo||v3OpinionSugerida()],v3OpinionTexto()]])+
   t(['Recomendación','Responsable','Plazo','Prioridad','Estado'],(I.recomendaciones||[]).map(function(r){ return [r.texto,r.resp,r.plazo,r.prio,r.estado]; }))+
   t(['Elaboró','Revisó','Aprobó'],[[fl.elaboro?fl.elaboro.nombre+' '+fl.elaboro.fecha.slice(0,10):'',fl.reviso?fl.reviso.nombre+' '+fl.reviso.fecha.slice(0,10):'',fl.aprobo?fl.aprobo.nombre+' '+fl.aprobo.fecha.slice(0,10):'']])+'</body></html>';
- var b=new Blob(['﻿'+h],{type:'application/vnd.ms-excel'}), a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=I.codigo+'.xls'; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },500);
+ var b=new Blob(['﻿'+limpiaTexto(h)],{type:'application/vnd.ms-excel'}), a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=I.codigo+'.xls'; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },500);
  msg('Excel del informe descargado');
 }
 document.addEventListener('click',function(ev){ var b=ev.target.closest&&ev.target.closest('[data-icivar]'); if(!b)return; iciPonerVar(b.dataset.icivar); pintar(); });
@@ -34604,7 +34653,7 @@ async function iciImprimir(){
   '<p class="leyenda">Medición propia de la organización, sin verificación de un organismo de certificación independiente. No constituye declaración de neutralidad de carbono.</p></section>';
  h+='</main></body></html>';
  var w=window.open('','_blank'); if(!w){ msg('El navegador bloqueó la ventana: permita las ventanas emergentes'); return; }
- w.document.open(); w.document.write(h); w.document.close();
+ w.document.open(); w.document.write(limpiaTexto(h)); w.document.close();
 }
 function iciActa(){
  if(iciVar()!=='h67')return iciActaGen();
@@ -34618,7 +34667,7 @@ function iciActa(){
   '<p>El resultado se presenta como medición propia de la organización, sin verificación de un organismo de certificación independiente, y no constituye declaración de neutralidad. El archivo de evidencias quedó congelado con el sello '+esc(((arcCongelados().slice(-1)[0])||{}).sello||'—')+'.</p>'+
   '<div class="firmas-fin">'+[['Elaboró',fl.elaboro],['Revisó',fl.reviso],['Aprobó',fl.aprobo]].map(function(x){return '<div><b>'+x[0]+'</b><br>'+(x[1]?esc(x[1].nombre)+'<br>'+esc(x[1].fecha.slice(0,10)):'')+'</div>';}).join('')+'</div></main></body></html>';
  var w=window.open('','_blank'); if(!w){ msg('El navegador bloqueó la ventana: permita las ventanas emergentes'); return; }
- w.document.open(); w.document.write(h); w.document.close();
+ w.document.open(); w.document.write(limpiaTexto(h)); w.document.close();
 }
 document.addEventListener('change',function(ev){ var t=ev.target; if(!t||!t.dataset||!t.dataset.neufila||!puedeEditar())return;
  var N=neu(), L=t.dataset.neufila==='red'?N.red:N.cred, r=L[+t.dataset.i]; if(!r)return; var k=t.dataset.k, a=r[k];
@@ -34697,7 +34746,7 @@ var NAV_GRUPOS=[
  ['ISO 14064-2',[
   ['bio','Parcelas permanentes',['bio']]]],
  ['Resultados',[
-  ['dsh','Dashboard',['dsh','evo']],
+  ['dsh','Panel de resultados',['dsh','evo']],
   ['calc','Calculadora',['calc']],
   ['sig','Intensidad y significancia',['sig']],
   ['rsg','Análisis de riesgos',['rsg']],
@@ -34724,7 +34773,7 @@ var NAV_GRUPOS_INV=[
   ['ben','Fuentes de emisión',['ben','fincas','ins']],
   ['arc','Archivo de evidencias',['arc','fot','flu']]]],
  ['Resultados',[
-  ['dsh','Dashboard',['dsh']],
+  ['dsh','Panel de resultados',['dsh']],
   ['invcat','Inventario por categoría',['invcat']],
   ['rsg','Análisis de riesgos',['rsg']],
   ['ici','Informe interno de control',['ici']],
@@ -34737,7 +34786,7 @@ var NAV_GRUPOS_INV=[
 ];
 function navGrupos(){ return (modoInv()&&!esEstudioBio())?NAV_GRUPOS_INV:NAV_GRUPOS; }
 var NAV_MAS=[['usu','Usuarios y mi cuenta'],['ods','Vinculación con los ODS'],['rep','Otros reportes'],['aju','Ajustes']];
-var SUBPEST_NOM={dsh:'Dashboard',evo:'Evolución del estudio',rvm:'Revisión del mes',exc:'Exclusiones y criterio de corte',hcp:'Estudio',per:'Perfil de la organización',cfg:'Configuración del cálculo',cap:'Subir facturas',cds:'Conciliar sustentos',
+var SUBPEST_NOM={dsh:'Panel de resultados',evo:'Evolución del estudio',rvm:'Revisión del mes',exc:'Exclusiones y criterio de corte',hcp:'Estudio',per:'Perfil de la organización',cfg:'Configuración del cálculo',cap:'Subir facturas',cds:'Conciliar sustentos',
  arc:'Documentos',fot:'Evidencia fotográfica',flu:'Diagrama del proceso',fla:'Flujograma de emisiones',ben:'Beneficio y planta',fincas:'Fincas y productores',ins:'Emisiones de la finca',ver:'Verificación',con:'Control de la medición'};
 /* 14/12/2026: menú separado por estudio. Con el inventario ISO 14064-1 elegido no aparece lo propio de la huella de
    producto (estudio por unidad funcional, flujograma, intensidad por kilogramo, informe interno e informe ISO 14067);
@@ -34752,7 +34801,8 @@ function navMiembroVisible(id){
  if(modoInv()&&id==='hcp')return false;
  if(esEstudioBio())return id==='bio'; /* 14/12/2026: el Archivo de evidencias de la huella no aplica a la biomasa */
  if(id==='bio')return bioActivo()||bioFincas().length>0||puedeEditar()||estudiosBioDeEmpresa().length>0;
- if(id==='fincas'||id==='ins')return moduloVisible(id)&&(S.fincas||[]).length>0;
+ if(id==='fincas')return moduloVisible(id); /* 31/12/2026: visible desde el inicio, para poder registrar la primera finca */
+ if(id==='ins')return moduloVisible(id)&&(S.fincas||[]).length>0;
  if(id==='sig'||id==='ici'||id==='fot'||id==='dsh'||id==='flu'||id==='fla'||id==='exc')return true;
  if(id==='rvm')return moduloVisible('cap');
  if(id==='evo')return true;
@@ -34779,7 +34829,7 @@ ICO.emi='<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 13h6M10 1
 ICO.conf='<rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14v2"/>';
 ICO.sgd='<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 13l2 2 4-4"/>';
 ICO.vin='<path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12h6M12 9v6"/>';
-var NAV_BIO_LEV=[['res','Resumen del estudio','b_res'],['lev','Campo','b_lev'],['par','Parcelas','b_par'],['ab','Año base 2025','b_ab'],['rmd','Remedición y remoción','b_rmd'],['map','Mapa','b_map'],['tab','Resultados','b_tab'],['cal','Calidad','b_cal'],['inf','Informe ISO 14064-2','inf']];
+var NAV_BIO_LEV=[['res','Resumen del estudio','b_res'],['lev','Campo','b_lev'],['par','Parcelas','b_par'],['ab','Año base','b_ab'],['rmd','Remedición y remoción','b_rmd'],['map','Mapa','b_map'],['tab','Resultados','b_tab'],['cal','Calidad','b_cal'],['inf','Informe ISO 14064-2','inf']];
 ICO.b_res='<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>';
 ICO.b_lev='<path d="M12 22V12"/><path d="M12 12c0-4 3-7 7-7 0 4-3 7-7 7z"/><path d="M12 15c0-3-2-5-6-5 0 3 2 5 6 5z"/>';
 ICO.b_ab='<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>';
@@ -34793,7 +34843,7 @@ function navBioLev(){ var n={}; try{ var Q=bioLevParcelas(); n.lev=String(Q.leng
 ICO.b_ici='<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h5"/><path d="M9 16l2 2 4-4"/>';
 function navBioLevItems(n){
  return NAV_BIO_LEV.map(function(x){ var act=vista==='bio'&&BIO.tab===x[0];
-  return '<button type="button" data-biotab="'+x[0]+'" style="--mod:var(--s2)"'+(act?' aria-current="page"':'')+'><span class="nv-ico">'+svgIco(x[2])+'</span><span class="nv-txt">'+esc(x[1])+'</span><span class="nv-num'+(x[0]==='cal'&&n.cal?' nv-alerta':'')+'">'+esc(n[x[0]]||'')+'</span></button>'; }).join(''); }
+  return '<button type="button" data-biotab="'+x[0]+'" style="--mod:var(--s2)"'+(act?' aria-current="page"':'')+'><span class="nv-ico">'+svgIco(x[2])+'</span><span class="nv-txt">'+esc(x[0]==='ab'?'Año base '+abAnio():x[1])+'</span><span class="nv-num'+(x[0]==='cal'&&n.cal?' nv-alerta':'')+'">'+esc(n[x[0]]||'')+'</span></button>'; }).join(''); }
 function pintarNavNuevo(){
  var n=$('nav'); if(!n)return;
  var h='<button type="button" class="nv-panel" data-vista="portada"'+((vista==='portada'||vista==='inv'||(vista==='neu'&&NT.tab==='ruta')||(vista==='bio'&&BIO.tab==='pan'&&esLev()))?' aria-current="page"':'')+' style="--mod:var(--lat-marca)">'+
@@ -37078,7 +37128,7 @@ function reporteBiomasa(){
  h+=sgSeccionRep('bio');
  h+=secc('Observaciones y limitaciones');
  var obs=[];
- if(esLev())obs.push('La línea base de la Medición 2026 se levantó directamente en campo con ARRAIGO, en parcelas nuevas: circunferencia a 1,30 m, altura y nombre común de cada árbol de 10 cm de DAP o más, y la coordenada del centro de la parcela.');
+ if(esLev())obs.push('La línea base de la '+bioMedNom()+' se levantó directamente en campo con ARRAIGO, en parcelas nuevas: circunferencia a 1,30 m, altura y nombre común de cada árbol de 10 cm de DAP o más, y la coordenada del centro de la parcela.');
  else obs.push('La primera medición se levantó con formularios de campo y se convirtió árbol por árbol; los arreglos de esa conversión (códigos de parcela, altitudes atípicas, nombres de especie) quedaron registrados en la bitácora del estudio.');
  if(PR&&!PR.propias)obs.push('El reparto del área de café bajo sombra entre pisos es un supuesto proporcional al número de parcelas.');
  obs.push('El cálculo no incluye la biomasa de las plantas de café, de las musáceas, la necromasa ni el carbono del suelo.');
@@ -37102,7 +37152,7 @@ function bioTableroHTML(R){
  var h='<div class="bt-grid">'+
   (esLev()?(function(){ var E=bioLevStats().S; return tile('Existencia contabilizable',E.li==null?'—':fmt(E.li,1),E.li==null?'hacen falta 2 parcelas cerradas':'t CO₂e/ha · límite inferior al 90 % · media '+fmt(E.m,1)+' · '+E.n+' cerradas','v'); })():tile('Existencia de la línea base',fmt(R.e1ha,1),'t CO₂e por hectárea · '+R.parcelas+' parcela'+(R.parcelas===1?'':'s'),'v'))+
   (PR&&PR.H>0?tile('Existencia del proyecto, conservador',fmt(Math.max(0,PR.T-PR.U),0),'t CO₂e en '+fmt(PR.H,0)+' ha · central '+fmt(PR.T,0),'v'):tile('Existencia del proyecto','—','declare el área de café bajo sombra'))+
-  (esLev()?tile('Remoción','—','se calcula cuando estas parcelas se vuelvan a medir')+tile('Parcelas cerradas',Object.keys(porPiso).reduce(function(a,k){ return a+porPiso[k].ok; },0)+' / '+R.parcelas,'Medición 2026 · levantamiento en campo','a'):
+  (esLev()?tile('Remoción','—','se calcula cuando estas parcelas se vuelvan a medir')+tile('Parcelas cerradas',Object.keys(porPiso).reduce(function(a,k){ return a+porPiso[k].ok; },0)+' / '+R.parcelas,bioMedNom()+', levantamiento en campo','a'):
   tile('Remoción contabilizada',cont==null?'—':fmt(cont,2),cont==null?'aparece con las parcelas remedidas':'t CO₂e/ha/año · '+H.length+' parcela'+(H.length===1?'':'s'),cont==null?'':'v')+
   tile('Avance de la 2.ª medición',R.hechas+' / '+R.parcelas,R.enCurso?R.enCurso+' en curso':'parcelas cerradas',R.hechas===R.parcelas&&R.parcelas?'v':'a'))+
   (esLev()?'':tile('Control de calidad',Rq.length+' / '+Math.max(1,Math.ceil(Math.max(R.hechas,1)*0.10)),Rq.length?(Rq.every(function(r){ return r.cumple; })?'cumple el criterio':'alguna parcela no cumple'):((QA.parcelas||[]).length?'sorteadas '+(QA.parcelas||[]).length+', sin cerrar':'sin sortear'),Rq.length?(Rq.every(function(r){ return r.cumple; })?'v':'r'):'a'))+
@@ -37199,6 +37249,13 @@ function bioGuardarResumen(R){ var f=pryActual(); if(!f||!esEstudioBio(f)||!R)re
    bioModo 'lev'; sus parcelas se crean en campo (bioLev) y son la línea base de este estudio: no se vinculan con ninguna
    medición anterior ni se comparan con ella. La remoción se calculará cuando estas mismas parcelas se vuelvan a medir. */
 function esLev(f){ f=f||pryActual(); return !!(f&&f.bioModo==='lev'); }
+/* 31/12/2026, pedido de Joel Galeas: el año de la medición es el del estudio (antes estaba fijo en 2026). Las parcelas llevan
+   M y las dos últimas cifras del año (M26-001, M27-001); el servidor toma el año de q.anioMed (arraigo-parcela-numero.ts).
+   El año base se declara en el estudio; si no, es el anterior a la medición. */
+function bioMedAnio(f){ f=f||pryActual(); var m=String((f&&f.ciclo)||'').match(/\d{4}/g); return m?m[m.length-1]:String(hoy()).slice(0,4); }
+function bioMedNom(f){ return 'Medición '+bioMedAnio(f); }
+function bioMedPref(a){ return 'M'+String(a||bioMedAnio()).slice(2)+'-'; }
+function abAnio(){ var a=String((S.perfil&&S.perfil.abAnio)||''); return /^\d{4}$/.test(a)?a:String(+bioMedAnio()-1); }
 function bioLevProv(q){ return q&&q.codProv?' <small class="m26-prov" title="El servidor confirma el número al sincronizar">por confirmar</small>':''; }
 function bioLevParcelas(){ return (S.parcelas||[]).filter(function(q){ return q.bioLev&&!q.borrada; }); }
 function bioLevSync(q){ var v=q.visita||{}, a=v.altDem!=null?v.altDem:v.altGps; if(!q.superficie)q.superficie='900'; if(!q.individuos)q.individuos=[];
@@ -37212,7 +37269,7 @@ function bioLevSync(q){ var v=q.visita||{}, a=v.altDem!=null?v.altDem:v.altGps; 
 function bioFincas(){
  if(esLev()){ var M={}, orden=[]; bioLevParcelas().forEach(function(q){ bioLevSync(q); var f=(S.fincas||[]).filter(function(x){ return x.id===q.fincaId; })[0]; if(!f)return;
    if(!M[f.id]){ M[f.id]={f:f,ps:[]}; orden.push(f.id); } M[f.id].ps.push(Object.assign({},q,{individuos:(q.individuos||[]).filter(function(t){ return !t.pendiente; })})); });
-  return orden.map(function(k){ var o=M[k]; return Object.assign({},o.f,{medAnt:{fecha:o.ps.map(function(q){ return q.fecha; }).sort()[0],origen:'el levantamiento en campo de la Medición 2026',parcelas:o.ps}}); }); }
+  return orden.map(function(k){ var o=M[k]; return Object.assign({},o.f,{medAnt:{fecha:o.ps.map(function(q){ return q.fecha; }).sort()[0],origen:'el levantamiento en campo de la '+bioMedNom(),parcelas:o.ps}}); }); }
  return (S.fincas||[]).filter(function(f){ return f.medAnt&&f.medAnt.parcelas&&f.medAnt.parcelas.length; }); }
 /* Parcela de la visita para mapas, fichas e informe: en la Medición 2026 es la misma parcela levantada */
 function bioQ(x){ return esLev()?x.p:bioActual(x.f,x.p.codigo); }
@@ -37309,7 +37366,7 @@ function bioGuardarFicha(cambio){ var f=pryActual(); if(!f||!puedeEditar())retur
 document.addEventListener('change',function(ev){ var t=ev.target; if(!t||!t.closest||!t.closest('#v-bio'))return;
  if(t.hasAttribute('data-bioarea-total'))bioGuardarFicha(function(f){ var v=numDe(t.value); f.bioArea=v>0?v:''; anotar('dato','Área de café bajo sombra del proyecto','',v>0?fmt(v,2)+' ha':'(vacía)'); });
  else if(t.hasAttribute('data-biometa'))bioGuardarFicha(function(f){ var v=numDe(t.value); f.bioMeta=v>0?v:10; });
- else if(t.hasAttribute('data-bioplan'))bioGuardarFicha(function(f){ var v=Math.round(numDe(t.value)); f.bioPlan=v>0?v:''; anotar('dato','Parcelas planificadas de la Medición 2026','',v>0?String(v):'(vacía)'); });
+ else if(t.hasAttribute('data-bioplan'))bioGuardarFicha(function(f){ var v=Math.round(numDe(t.value)); f.bioPlan=v>0?v:''; anotar('dato','Parcelas planificadas de la '+bioMedNom(),'',v>0?String(v):'(vacía)'); });
  else if(t.hasAttribute('data-bioarea-piso'))bioGuardarFicha(function(f){ var k=t.getAttribute('data-bioarea-piso'), v=numDe(t.value); f.bioAreaPiso=f.bioAreaPiso||{}; if(v>0)f.bioAreaPiso[k]=v; else delete f.bioAreaPiso[k]; anotar('dato','Área de café bajo sombra · '+k,'',v>0?fmt(v,2)+' ha':'(vacía)'); });
 });
 function bioEstadistica(L){ var n=L.length; if(!n)return {n:0,m:0,sd:0}; var m=L.reduce(function(a,x){ return a+x; },0)/n;
@@ -37557,7 +37614,7 @@ function bioPlantilla(){
  var h='Finca\tParcela\tSuperficie (m2)\tFecha\tEstrato\tPlaca\tEspecie\tDAP (cm)\tAltura (m)\tEstado\tIntervención\tSuperficie de la finca (ha)\n'+
   'El Aruco\tP-01\t900\t2025-03-12\tPiso medio 1100-1400 msnm\t0001\tInga punctata\t18.4\t9.5\tVivo\tI2\t12.5\n'+
   'El Aruco\tP-01\t900\t2025-03-12\tPiso medio 1100-1400 msnm\t0002\tCordia alliodora\t24.1\t14\tVivo\tI0\t12.5\n';
- var b=new Blob(['﻿'+h],{type:'text/tab-separated-values'}), a=document.createElement('a');
+ var b=new Blob(['﻿'+limpiaTexto(h)],{type:'text/tab-separated-values'}), a=document.createElement('a');
  a.href=URL.createObjectURL(b); a.download='ARRAIGO-plantilla-parcelas-permanentes.tsv'; document.body.appendChild(a); a.click(); a.remove();
 }
 /* ---- remedición ---- */
@@ -37640,30 +37697,39 @@ function bioUmbralMarcar(){ var i=$('bio-cap'); if(!i)return; var bajo=bioBajoUm
  if(w)w.classList.toggle('bio-rojo',bajo); if(f)f.classList.toggle('bio-rojo',bajo);
  Array.prototype.forEach.call(document.querySelectorAll('[data-bio="lev-guardar"],[data-bio="lev-forzar"]'),function(b){ b.disabled=bajo; }); }
 /* ---------- Medición 2026: estudio y levantamiento en campo ---------- */
-function bioLevEstudio(){
+function bioLevEstudios(){ var fp=pryActual(); return proyectosVisibles().filter(function(p){ return p.bioModo==='lev'&&p.estado!=='archivado'&&(!fp||!fp.orgId||p.orgId===fp.orgId); }); }
+async function bioLevPedirAnio(){ if(!pryActual()){ msg('Abra primero el estudio de la empresa'); return; }
+ var leido='', L=bioLevEstudios().map(function(p){ return bioMedAnio(p); }), a=String(hoy()).slice(0,4);
+ var ok=await pedir({titulo:'Medición de la sombra',texto:['Escriba el año en que se miden las parcelas. Cada año lleva su propio estudio y sus propios códigos.'],
+  html:'<div class="campo"><label for="lev-anio">Año de la medición</label><input id="lev-anio" type="text" inputmode="numeric" maxlength="4" value="'+esc(a)+'"></div>'+(L.length?'<p class="pista">Ya existe: '+esc(L.sort().join(', '))+'. Si escribe uno de esos años, se abre.</p>':''),
+  leer:function(){ leido=String(($('lev-anio')||{}).value||'').trim(); return /^20\d\d$/.test(leido)?{anio:leido}:'Escriba el año con cuatro cifras'; },ok:'Abrir la medición'});
+ if(ok&&ok.anio)bioLevEstudio(ok.anio); }
+function bioLevEstudio(anio){
  var fp=pryActual(); if(!fp){ msg('Abra primero el estudio de la empresa'); return; }
- var ya=proyectosVisibles().filter(function(p){ return p.bioModo==='lev'&&p.estado!=='archivado'&&(!fp.orgId||p.orgId===fp.orgId); })[0];
- if(ya){ abrirProyecto(ya.id,true); BIO.tab='lev'; BIO.pid=''; ir('bio'); pintarNav(); msg('Medición 2026 abierta'); return; }
+ anio=String(anio||String(hoy()).slice(0,4)); var nom='Medición '+anio;
+ var ya=bioLevEstudios().filter(function(p){ return bioMedAnio(p)===anio; })[0];
+ if(ya){ abrirProyecto(ya.id,true); BIO.tab='lev'; BIO.pid=''; ir('bio'); pintarNav(); msg(nom+' abierta'); return; }
+ /* Un estudio de biomasa anterior (primera medición de DataScope) se archiva como antes; una medición en campo de otro año se conserva abierta */
  var bioAnt=esEstudioBio(fp)?fp:null, padre=bioAnt?(proyectosVisibles().filter(function(p){ return p.id===bioAnt.bioDe; })[0]||bioAnt):fp;
- var cod='MEDICION-2026'; if(proyectosVisibles().some(function(p){ return p.codigo===cod; }))cod=cod+'-'+Math.random().toString(36).slice(2,4).toUpperCase();
- var nue=nuevoProyecto({empresa:padre.empresa,codigo:cod,registro:padre.registro,pais:padre.pais,cultivo:padre.cultivo,ciclo:'2026',responsable:padre.responsable,contacto:padre.contacto});
- nue.orgId=padre.orgId||fp.orgId; nue.alcance=padre.alcance; nue.tipo='biomasa'; nue.bioModo='lev'; nue.nombre='Medición 2026'; nue.bioEnAlcance=bioAnt?!!bioAnt.bioEnAlcance:true; nue.bioDe=bioAnt?(bioAnt.bioDe||''):padre.id;
- if(bioAnt){ bioAnt.estado='archivado'; bioAnt._m=Date.now(); marcar('__pry__/'+bioAnt.id); }
+ var cod='MEDICION-'+anio; if(proyectosVisibles().some(function(p){ return p.codigo===cod; }))cod=cod+'-'+Math.random().toString(36).slice(2,4).toUpperCase();
+ var nue=nuevoProyecto({empresa:padre.empresa,codigo:cod,registro:padre.registro,pais:padre.pais,cultivo:padre.cultivo,ciclo:anio,responsable:padre.responsable,contacto:padre.contacto});
+ nue.orgId=padre.orgId||fp.orgId; nue.alcance=padre.alcance; nue.tipo='biomasa'; nue.bioModo='lev'; nue.nombre=nom; nue.bioEnAlcance=bioAnt?!!bioAnt.bioEnAlcance:true; nue.bioDe=bioAnt?(bioAnt.bioDe||''):padre.id;
+ var archiva=!!bioAnt&&bioAnt.bioModo!=='lev'; if(archiva){ bioAnt.estado='archivado'; bioAnt._m=Date.now(); marcar('__pry__/'+bioAnt.id); }
  guardarIndice(); marcar('__pry__/'+nue.id);
  abrirProyecto(nue.id,true);
- S.perfil=S.perfil||{}; S.perfil.organizacion=padre.empresa; S.perfil.ciclo='2026'; S.perfil.pais=padre.pais; S.perfil.cultivo=padre.cultivo; S.perfil.alcance=padre.alcance;
+ S.perfil=S.perfil||{}; S.perfil.organizacion=padre.empresa; S.perfil.ciclo=anio; S.perfil.pais=padre.pais; S.perfil.cultivo=padre.cultivo; S.perfil.alcance=padre.alcance;
  S.perfil.modBio=true; S.perfil.tipoEstudio='biomasa'; S.demo=false; bioEcuaciones(); marcar('org/perfil');
- try{ anotar('dato','Medición 2026 iniciada','',cod,'Levantamiento de parcelas nuevas desde cero, con códigos y datos nuevos.'+(bioAnt?' El estudio '+bioAnt.codigo+' queda archivado, sin borrarse.':'')); }catch(e){}
+ try{ anotar('dato',nom+' iniciada','',cod,'Levantamiento de parcelas nuevas desde cero, con códigos y datos nuevos.'+(archiva?' El estudio '+bioAnt.codigo+' queda archivado, sin borrarse.':'')); }catch(e){}
  guardarLocal(); BIO.tab='lev'; BIO.pid=''; ir('bio'); pintarNav(); try{ sincronizar(true); }catch(e){}
- msg('Medición 2026 creada');
+ msg(nom+' creada');
 }
-function bioLevCodigo(){ var mx=0; bioLevParcelas().forEach(function(q){ var m=String(q.codigo||'').match(/^M26-(\d+)$/i); if(m)mx=Math.max(mx,parseInt(m[1],10)); }); return 'M26-'+String(mx+1).padStart(3,'0'); }
+function bioLevCodigo(){ var mx=0, pr=bioMedPref(); bioLevParcelas().forEach(function(q){ var m=String(q.codigo||'').match(/^(M\d\d-)(\d+)$/i); if(m&&m[1].toUpperCase()===pr)mx=Math.max(mx,parseInt(m[2],10)); }); return pr+String(mx+1).padStart(3,'0'); }
 function bioLevResumen(){ var Q=bioLevParcelas(), nA=0, nC=0, sha=0, nh=0, es={};
  Q.forEach(function(q){ var C=bioParcelaCalc(q).T; nA+=C.n; (q.individuos||[]).forEach(function(t){ if(!t.pendiente)es[normTxt(t.especie||t.nombre||'?')]=1; }); if(q.visita&&q.visita.cierre)nC++; if(C.n){ sha+=C.t*C.fha; nh++; } });
  return {n:Q.length,arb:nA,cerradas:nC,ha:nh?sha/nh:null,esp:Object.keys(es).length}; }
 function bioLevVista(ed){
  var q=BIO.pid?bioParcela():null, K=bioLevResumen(); if(BIO._navTab!==BIO.tab){ BIO._navTab=BIO.tab; setTimeout(function(){ try{ pintarNav(); }catch(e){} },0); }
- var h='<div class="m26-cab"><div class="m26-tit"><small>Biomasa de sombra · ISO 14064-2</small><h2>Medición 2026</h2><p>Línea base en parcelas permanentes nuevas. Medición propia; no se suma a la huella. Solo las parcelas cerradas entran en los resultados.</p></div>'+bioLevKpis(K)+'</div>';
+ var h='<div class="m26-cab"><div class="m26-tit"><small>Biomasa de sombra · ISO 14064-2</small><h2>'+esc(bioMedNom())+'</h2><p>Línea base en parcelas permanentes nuevas. Medición propia; no se suma a la huella. Solo las parcelas cerradas entran en los resultados.</p></div>'+bioLevKpis(K)+'</div>';
  if(q&&q.bioLev&&BIO.tab==='lev')return h+bioLevParcelaHTML(q,ed);
  h+=bioLevTitulo();
  if(BIO.tab==='pan')return h+bioPanelHTML();
@@ -37778,7 +37844,7 @@ function abPrep(q){ if(!q)return; if(!q.superficie)q.superficie='900'; q.individ
   if(q.medida==='dap'){ t.dap=m>0?String(Math.round(m*10)/10):''; t.cap=m>0?String(Math.round(m*Math.PI*10)/10):''; }
   else { t.cap=m>0?String(m):''; t.dap=m>0?String(Math.round(m/Math.PI*10)/10):''; }
   var G=bioGrupoDeNombre(t.nombre||''); t.especie=G.e?G.e[1]:''; if(!t.grupoManual)t.grupo=G.g; t.rho=G.e?String(G.e[3]):''; t.grupoSinEspecie=!G.conocido;
-  t.altura=numDe(t.alt)>0?String(numDe(t.alt)):''; t.clase=t.clase||'I0'; t.caso='normal'; t.estrato='sombra'; t.cohorte='Año base 2025'; t.medidaCon=q.medida==='dap'?'dap':'circunferencia'; t.fecha=q.fecha||''; }); }
+  t.altura=numDe(t.alt)>0?String(numDe(t.alt)):''; t.clase=t.clase||'I0'; t.caso='normal'; t.estrato='sombra'; t.cohorte='Año base '+abAnio(); t.medidaCon=q.medida==='dap'?'dap':'circunferencia'; t.fecha=q.fecha||''; }); }
 /* Para el cálculo solo cuentan las filas completas; una fila a medio llenar no suma ni resta */
 function abCalcQ(q){ abPrep(q); return bioParcelaCalc({superficie:q.superficie,individuos:abArboles(q)}); }
 function abCifra(q){ var C=abCalcQ(q).T; return C.n?C.t*C.fha:null; }
@@ -37819,12 +37885,13 @@ function abKpis(){ var A=abStats(), S0=A.S, R=abRemocion(), arb=0; abL().forEach
   kp('t CO₂e/ha, año base',bioF(S0.li,1),S0.m!=null?'límite inferior al 90 % · media '+bioF(S0.m,1):'sin parcelas tabuladas')+
   kp('t CO₂e/ha/año, remoción',bioF(R.cont,2),R.E.n?R.E.n+' pares válidos · media '+bioF(R.E.m,2):'sin pares remedidos')+'</div>'; }
 function abVistaTab(ed){ var q=abQ(); if(q)return abFormHTML(q,ed);
- var h='<details class="m26-que"><summary>Cómo se tabula el año base</summary><p class="pista">Cada boleta de campo de 2025 se pasa a una parcela: datos generales y, renglón por renglón, el número del árbol, el nombre común, la circunferencia (o el DAP, si así se anotó), la altura y la intervención. ARRAIGO reconoce la especie, el grupo y la densidad, y calcula igual que en la Medición 2026. Al terminar, quien tabuló la marca como tabulada; otra persona la compara con la boleta y la marca como revisada. Solo las parcelas revisadas y vinculadas con su parcela de 2026 cerrada entran en la remoción contabilizable.</p></details>';
+ var h='<details class="m26-que"><summary>Cómo se tabula el año base</summary><p class="pista">Cada boleta de campo de '+abAnio()+' se pasa a una parcela: datos generales y, renglón por renglón, el número del árbol, el nombre común, la circunferencia (o el DAP, si así se anotó), la altura y la intervención. ARRAIGO reconoce la especie, el grupo y la densidad, y calcula igual que en la '+bioMedNom()+'. Al terminar, quien tabuló la marca como tabulada; otra persona la compara con la boleta y la marca como revisada. Solo las parcelas revisadas y vinculadas con su parcela de '+bioMedAnio()+' cerrada entran en la remoción contabilizable.</p></details>';
  h+=abKpis();
  var L=abL().slice().sort(function(a,b){ return String(a.codigo).localeCompare(String(b.codigo),'es',{numeric:true}); }), E=abEstados();
  var filas=L.map(function(x){ var c=abCifra(x), q2=x.vinc?abLev(x.vinc):null, e=E[x.estado||'tabulando']||E.tabulando;
   return '<tr data-ab="abrir" data-id="'+esc(x.id)+'" class="ab-fila"><td><b>'+esc(x.codigo||'Sin código')+'</b>'+(x.boleta?'<br><small>Boleta '+esc(x.boleta)+'</small>':'')+'</td><td>'+esc(x.productor||'')+'<br><small>'+esc([x.aldea,x.municipio].filter(Boolean).join(', '))+'</small></td><td>'+esc(x.fecha?fechaCorta(x.fecha):'Sin fecha')+'</td><td class="n">'+abArboles(x).length+'</td><td class="n">'+(c!=null?fmt(c,1):'—')+'</td><td>'+(q2?esc(q2.codigo):'Sin vincular')+'</td><td><span class="bio-e '+e[1]+'">'+e[0]+'</span></td></tr>'; }).join('');
- h+=bioTar('Parcelas del año base 2025',(L.length?'<div class="tabla-scroll"><table class="tabla m26-t ab-t"><thead><tr><th>Parcela</th><th>Productor y lugar</th><th>Fecha de medición</th><th class="n">Árboles</th><th class="n">t CO₂e/ha</th><th>Parcela 2026</th><th>Estado</th></tr></thead><tbody>'+filas+'</tbody></table></div>':'<p>Todavía no hay boletas tabuladas.</p>')+
+ if(ed)h+='<div class="campos"><div class="campo"><label for="ab-anio">Año base</label><input id="ab-anio" type="text" inputmode="numeric" maxlength="4" data-abanio="1" value="'+esc(abAnio())+'"></div></div>';
+ h+=bioTar('Parcelas del año base '+abAnio(),(L.length?'<div class="tabla-scroll"><table class="tabla m26-t ab-t"><thead><tr><th>Parcela</th><th>Productor y lugar</th><th>Fecha de medición</th><th class="n">Árboles</th><th class="n">t CO₂e/ha</th><th>Parcela '+bioMedAnio()+'</th><th>Estado</th></tr></thead><tbody>'+filas+'</tbody></table></div>':'<p>Todavía no hay boletas tabuladas.</p>')+
   (ed?'<div class="bio-acc"><button type="button" class="primario" data-ab="nueva">Tabular una boleta del año base</button></div>':'<p class="pista">Solo quien edita el estudio puede tabular.</p>'),'Toque una parcela para abrir su boleta.');
  return h; }
 function fechaCorta(f){ var m=String(f||'').match(/^(\d{4})-(\d{2})-(\d{2})/); return m?(m[3]+'/'+m[2]+'/'+m[1]):String(f||''); }
@@ -37843,9 +37910,9 @@ function abFormHTML(q,ed){ abPrep(q); var E=abEstados(), e=E[q.estado||'tabuland
  h+=bioTar('Datos de la boleta','<div class="campos">'+abCampo('Código de la parcela','codigo',q.codigo,'text','Como está en la boleta')+abCampo('Número de boleta o formulario','boleta',q.boleta)+abCampo('Fecha de medición','fecha',q.fecha,'date')+abCampo('Medidor de campo en 2025','medidor25',q.medidor25)+'</div>'+
   '<div class="campos">'+abCampo('Productor','productor',q.productor)+abCampo('Aldea','aldea',q.aldea)+abCampo('Municipio','municipio',q.municipio)+abCampo('Departamento','departamento',q.departamento)+'</div>'+
   '<div class="campos">'+abCampo('Superficie de la parcela, m²','superficie',q.superficie,'text')+abSel('Medida anotada en la boleta','medida',[['circ','Circunferencia a 1,30 m'],['dap','DAP (diámetro)']],q.medida||'circ')+abCampo('Altitud, msnm','altitud',q.altitud,'text')+abCampo('Latitud','lat',q.lat,'text')+abCampo('Longitud','lon',q.lon,'text')+'</div>'+
-  '<div class="campos">'+abSel('Parcela de la Medición 2026 (remedición)','vinc',[['','Sin vincular']].concat(bioLevParcelas().map(function(x){ return [x.id,abNombreLev(x)]; })),q.vinc||'')+abCampo('Observaciones','obs',q.obs,'text','',true)+'</div>'+
-  (sug?'<p class="pista">La parcela '+esc(sug.codigo)+' de 2026 es del mismo productor. <button type="button" class="mini" data-ab="vincular" data-v="'+esc(sug.id)+'"'+dis+'>Vincularla</button></p>':'')+
-  (q.fecha&&!/^2025-/.test(q.fecha)?'<p class="bio-alerta">La fecha no es de 2025. Revise la boleta.</p>':''));
+  '<div class="campos">'+abSel('Parcela de la '+bioMedNom()+' (remedición)','vinc',[['','Sin vincular']].concat(bioLevParcelas().map(function(x){ return [x.id,abNombreLev(x)]; })),q.vinc||'')+abCampo('Observaciones','obs',q.obs,'text','',true)+'</div>'+
+  (sug?'<p class="pista">La parcela '+esc(sug.codigo)+' de '+bioMedAnio()+' es del mismo productor. <button type="button" class="mini" data-ab="vincular" data-v="'+esc(sug.id)+'"'+dis+'>Vincularla</button></p>':'')+
+  (q.fecha&&String(q.fecha).slice(0,4)!==abAnio()?'<p class="bio-alerta">La fecha no es de '+abAnio()+'. Revise la boleta.</p>':''));
  var ml=q.medida==='dap'?'DAP, cm':'Circunferencia, cm', cls=CLASES.map(function(c){ return [c[0],c[0]+' · '+c[1]]; });
  var filas=(q.individuos||[]).map(function(t,i){
   return '<tr id="ab-r'+i+'"><td><input class="ab-in ab-pl" data-abt="placa" data-i="'+i+'" value="'+esc(t.placa||'')+'"'+dis+'></td>'+
@@ -37869,7 +37936,7 @@ function abFormHTML(q,ed){ abPrep(q); var E=abEstados(), e=E[q.estado||'tabuland
  return h; }
 function abTotHTML(q){ var C=abCalcQ(q).T, n=(q.individuos||[]).length, av=0; (q.individuos||[]).forEach(function(t){ if(abAvisos(q,t).length)av++; });
  return '<b>'+C.n+' árboles completos</b> de '+n+' renglones · '+fmt(C.t,3)+' t CO₂e en la parcela · <b>'+fmt(C.n?C.t*C.fha:0,2)+' t CO₂e/ha</b> (parcela de '+fmt(nv(q.superficie)||900,0)+' m²)'+(av?' · '+av+' renglones con aviso':''); }
-function a25Guardar(q,que,de,a){ q.modif=new Date().toISOString(); marcar('parcelas/'+q.id); guardarLocal(); if(que)try{ anotar('dato','Año base 2025 · '+que,de==null?'':String(de).slice(0,120),a==null?'':String(a).slice(0,120),q.codigo||''); }catch(e){} }
+function a25Guardar(q,que,de,a){ q.modif=new Date().toISOString(); marcar('parcelas/'+q.id); guardarLocal(); if(que)try{ anotar('dato','Año base '+abAnio()+', '+que,de==null?'':String(de).slice(0,120),a==null?'':String(a).slice(0,120),q.codigo||''); }catch(e){} }
 function abReabrirSiHace(q){ if(q.estado==='revisada'||q.estado==='tabulada'){ var ant=q.estado; q.estado='tabulando'; q.revisor=''; q.revisadaEl=''; a25Guardar(q,'corrección después de '+(ant==='revisada'?'la revisión':'tabular'),ant,'borrador'); return true; } return false; }
 function abNueva(){ S.ab25=S.ab25||[]; var q={id:uid('ab25'),ab25:true,codigo:'',fecha:'',superficie:'900',medida:'circ',estado:'tabulando',tabulador:quienEdita(),individuos:[],creada:new Date().toISOString()};
  for(var i=1;i<=10;i++)q.individuos.push({placa:String(i),clase:'I0'}); S.ab25.push(q); AB.abId=q.id; a25Guardar(q,'boleta nueva','',''); }
@@ -37900,22 +37967,24 @@ document.addEventListener('change',function(ev){ var t=ev.target; if(!t||!t.getA
 });
 
 /* ---------- Pantalla 2: remedición y remoción ---------- */
+document.addEventListener('change',function(ev){ var t=ev.target; if(!t||!t.dataset||!t.dataset.abanio||!puedeEditar())return; var v=String(t.value||'').trim(), a=abAnio(); if(!/^20\d\d$/.test(v)||+v>=+bioMedAnio()){ t.value=a; msg('El año base debe ser anterior a la medición'); return; } if(v===a)return;
+ S.perfil.abAnio=v; marcar('org/perfil'); anotar('dato','Año base de la biomasa',a,v); guardarLocal(); pintar(); pintarNav(); });
 function abVistaRmd(){ var R=abRemocion(), E=R.E, A=abStats();
- var h='<details class="m26-que"><summary>Cómo se calcula la remoción</summary><p class="pista">Cada parcela del año base 2025 se compara con su remedición de 2026. La remoción de la parcela es el cambio de existencias por hectárea dividido entre los años transcurridos entre las dos fechas. El desglose compara los árboles por su número: crecimiento de los que siguen en pie, pérdida de los que murieron o se cortaron e ingreso de los que alcanzaron el umbral. La cifra contabilizable es el límite inferior del intervalo al 90 % de los pares válidos: boleta revisada, parcela 2026 cerrada y al menos medio año entre mediciones. La remoción se informa aparte: no se resta de ninguna huella.</p></details>';
+ var h='<details class="m26-que"><summary>Cómo se calcula la remoción</summary><p class="pista">Cada parcela del año base '+abAnio()+' se compara con su remedición de '+bioMedAnio()+'. La remoción de la parcela es el cambio de existencias por hectárea dividido entre los años transcurridos entre las dos fechas. El desglose compara los árboles por su número: crecimiento de los que siguen en pie, pérdida de los que murieron o se cortaron e ingreso de los que alcanzaron el umbral. La cifra contabilizable es el límite inferior del intervalo al 90 % de los pares válidos: boleta revisada, parcela '+bioMedAnio()+' cerrada y al menos medio año entre mediciones. La remoción se informa aparte: no se resta de ninguna huella.</p></details>';
  h+=abKpis();
  var filas=R.P.map(function(p){ var D=p.D;
   return '<tr><td><b>'+esc(p.q.codigo)+'</b> y <b>'+esc(p.q2.codigo)+'</b><br><small>'+esc(fechaCorta(p.q.fecha))+' a '+esc(fechaCorta(abFecha26(p.q2)))+(isFinite(p.anios)?' · '+fmt(p.anios,2)+' años':'')+'</small></td>'+
    '<td class="n">'+fmt(p.e1,2)+'</td><td class="n">'+fmt(p.e2,2)+'</td><td class="n">'+(p.rem!=null?fmt(p.rem,2):'—')+'</td>'+
    '<td>'+plural(D.vivos,'sigue','siguen')+' · '+plural(D.muertos,'muerto o cortado','muertos o cortados')+' · '+plural(D.nuevos,'nuevo','nuevos')+'<br><small>crecimiento '+fmt(D.crec,2)+' · pérdida '+fmt(D.mort,2)+' · ingreso '+fmt(D.ing,2)+' t CO₂e/ha</small>'+(p.coinc<0.5&&p.D.vivos+p.D.muertos>0?'<br><small class="ab-av">Menos de la mitad de los números coincide: confirme que es la misma parcela o si se renumeraron los árboles</small>':'')+'</td>'+
-   '<td>'+(p.valido?'<span class="bio-e ok">Válido</span>':'<span class="bio-e a">'+esc(p.q.estado!=='revisada'?'Boleta sin revisar':(!p.cerrada?'Parcela 2026 abierta':'Menos de medio año'))+'</span>')+'</td></tr>'; }).join('');
- h+=bioTar('Parcelas remedidas',R.P.length?'<div class="tabla-scroll"><table class="tabla m26-t ab-t"><thead><tr><th>Año base y remedición</th><th class="n">2025, t CO₂e/ha</th><th class="n">2026, t CO₂e/ha</th><th class="n">Remoción, t CO₂e/ha/año</th><th>Árboles por número</th><th>Estado</th></tr></thead><tbody>'+filas+'</tbody></table></div>':'<p>Todavía no hay parcelas del año base vinculadas con su parcela de 2026. Vincúlelas en la boleta de cada parcela, en «Año base 2025».</p>');
+   '<td>'+(p.valido?'<span class="bio-e ok">Válido</span>':'<span class="bio-e a">'+esc(p.q.estado!=='revisada'?'Boleta sin revisar':(!p.cerrada?'Parcela '+bioMedAnio()+' abierta':'Menos de medio año'))+'</span>')+'</td></tr>'; }).join('');
+ h+=bioTar('Parcelas remedidas',R.P.length?'<div class="tabla-scroll"><table class="tabla m26-t ab-t"><thead><tr><th>Año base y remedición</th><th class="n">'+abAnio()+', t CO₂e/ha</th><th class="n">'+bioMedAnio()+', t CO₂e/ha</th><th class="n">Remoción, t CO₂e/ha/año</th><th>Árboles por número</th><th>Estado</th></tr></thead><tbody>'+filas+'</tbody></table></div>':'<p>Todavía no hay parcelas del año base vinculadas con su parcela de '+bioMedAnio()+'. Vincúlelas en la boleta de cada parcela, en «Año base '+abAnio()+'».</p>');
  var est=[['Pares válidos',String(E.n||0)],['Remoción media, t CO₂e/ha/año',bioF(E.m,2)],['Desviación estándar',bioF(E.sd,2)],['Error estándar',bioF(E.se,2)],['t de Student al 90 %',bioF(E.t,3)],
   ['Intervalo al 90 %',E.li!=null?fmt(E.li,2)+' a '+fmt(E.ls,2):'—'],['Incertidumbre',E.u!=null?fmt(E.u,1)+' %':'—'],['Remoción contabilizable (límite inferior, nunca negativa)',bioF(R.cont,2)]];
  h+=bioTar('Remoción del período',bioTablaH(['Concepto','Valor'],est.map(function(x,i){ return i===est.length-1?['<b>'+x[0]+'</b>','<b>'+x[1]+'</b>']:x; })),
   E.n<2?'Hacen falta al menos dos pares válidos para calcular el intervalo.':(E.u!=null&&E.u>bioMetaU()?'La incertidumbre pasa la meta de ± '+fmt(bioMetaU(),0)+' %: conviene remedir más parcelas del año base.':''));
  var S1=A.S, S2=bioLevStats().S;
  h+=cirHTML();
- h+=bioTar('Comparación de existencias medias (referencia)',bioTablaH(['Medición','Parcelas','Media, t CO₂e/ha','Límite inferior al 90 %'],[['Año base 2025',String(S1.n),bioF(S1.m,2),bioF(S1.li,2)],['Medición 2026',String(S2.n),bioF(S2.m,2),bioF(S2.li,2)]]),'Sirve de contraste. La remoción se calcula con los pares de la misma parcela, que es más precisa que restar dos promedios de parcelas distintas.');
+ h+=bioTar('Comparación de existencias medias (referencia)',bioTablaH(['Medición','Parcelas','Media, t CO₂e/ha','Límite inferior al 90 %'],[['Año base '+abAnio(),String(S1.n),bioF(S1.m,2),bioF(S1.li,2)],[bioMedNom(),String(S2.n),bioF(S2.m,2),bioF(S2.li,2)]]),'Sirve de contraste. La remoción se calcula con los pares de la misma parcela, que es más precisa que restar dos promedios de parcelas distintas.');
  return h; }
 /* ---------- Constancia interna de remociones (15/12/2026, pedido de Joel Galeas) ----------
    Documento que respalda, ante el verificador y ante el estudio de neutralidad, que la remoción existe: sale de los pares
@@ -37946,7 +38015,7 @@ function cirHTML(){ var C=cirCalc(), B=cirBorr(), L=cirLista(), ed=puedeEditar()
    '<td><button type="button" class="mini" data-cir-a="ver" data-i="'+i+'">Ver e imprimir</button>'+(ed&&!c.anulada?' <button type="button" class="mini peligro" data-cir-a="anular" data-i="'+i+'">'+(AB.cirAnular===i?'Toque otra vez para anularla':'Anular')+'</button>':'')+'</td></tr>'; }).join('')+'</tbody></table></div>';
  return bioTar('Constancia interna de remociones',h,'La constancia congela las cifras del día en que se emite. El estudio de neutralidad toma la vigente; si cambian los datos, se emite una nueva y la anterior queda reemplazada.'); }
 function cirEmitir(){ var C=cirCalc(), F=cirFaltas(C); if(F.length){ msg('Falta '+F.join(', ')); return; } var f=pryActual()||{}, L=cirLista(), B=cirBorr();
- var c={codigo:'CIR-'+(f.codigo||'BIO')+'-'+String(L.length+1).padStart(2,'0'),fecha:hoy(),emitidaPor:quienEdita(),estudio:f.codigo||'',estudioId:PRY,
+ var c={codigo:'CIR-'+(f.codigo||'BIO')+'-'+String(L.length+1).padStart(2,'0'),fecha:hoy(),emitidaPor:quienEdita(),estudio:f.codigo||'',estudioId:PRY,aBase:abAnio(),aMed:bioMedAnio(),
   pares:C.R.V.map(function(p){ return {base:p.q.codigo,boleta:p.q.boleta||'',rem26:p.q2.codigo,f1:p.q.fecha,f2:abFecha26(p.q2),anios:p.anios,e1:p.e1,e2:p.e2,rem:p.rem,revisor:p.q.revisor||''}; }),
   n:C.E.n,m:C.E.m,sd:C.E.sd,li:C.E.li,ls:C.E.ls,u:C.E.u,cont:C.R.cont,ha:C.ha,res:C.res,tAnio:C.tAnio,reserva:C.reserva,neta:C.neta,aN:C.aN,aT:C.aT,destino:B.destino||'',libre:C.libre};
  L.push(c); marcar('org/perfil'); guardarLocal(); try{ anotar('dato','Constancia interna de remociones emitida',c.codigo,fmt(c.neta,2)+' t CO₂e netas, '+fmt(c.aN,2)+' a la neutralidad',''); }catch(e){} msg('Constancia '+c.codigo+' emitida'); pintar(); }
@@ -37955,9 +38024,9 @@ function cirDocHTML(c){ var f=fmt, T='Constancia interna de remociones de la som
   '.mb-hoja{width:100%;border-collapse:collapse}.mb-hoja>thead>tr>td,.mb-hoja>tfoot>tr>td,.mb-hoja>tbody>tr>td{border:0;padding:0}@media print{.mb-hoja>thead{display:table-header-group}.mb-hoja>tfoot{display:table-footer-group}}@media screen{.mb-hoja{max-width:180mm;margin:12px auto}}'+isoCSS()+
   'table{border-collapse:collapse;width:100%;margin:6pt 0;font:10.5pt "Times New Roman",Times,serif}th,td{border:1pt solid #000;padding:3pt 5pt;text-align:left;vertical-align:top}td.n{text-align:right}.fir td{height:46pt;vertical-align:bottom}';
  var cuerpo='<h1>'+T+'</h1><p>Código '+esc(c.codigo)+', emitida el '+esc(fechaCorta(c.fecha))+' por '+esc(c.emitidaPor)+(c.anulada?'. <b>Anulada</b> el '+esc(fechaCorta(c.anuladaEl||''))+': '+esc(c.motivo||''):'')+'.</p>'+
-  '<h2>1. Objeto</h2><p>Esta constancia deja registro de la remoción de dióxido de carbono que la sombra de los cafetales logró entre la medición del año base 2025 y la remedición de 2026, dentro del estudio '+esc(c.estudio)+' del Programa ARRAIGO, cuantificado según ISO 14064-2:2019. Indica además a qué se asigna esa remoción, para que no se cuente dos veces.</p>'+
-  '<h2>2. Parcelas que la sustentan</h2><p>Se usaron '+c.pares.length+' parcelas permanentes medidas en las dos fechas. Cada boleta del año base fue tabulada y revisada contra el papel por una persona distinta de quien la tabuló, y cada parcela de 2026 estaba cerrada.</p>'+
-  tab(['Año base (boleta)','Remedición','Fechas','Años','2025, t CO₂e/ha','2026, t CO₂e/ha','Remoción, t CO₂e/ha/año'],c.pares.map(function(p){ return [esc(p.base)+(p.boleta?' ('+esc(p.boleta)+')':''),esc(p.rem26),esc(fechaCorta(p.f1))+' a '+esc(fechaCorta(p.f2)),f(p.anios,2),f(p.e1,2),f(p.e2,2),f(p.rem,2)]; }))+
+  '<h2>1. Objeto</h2><p>Esta constancia deja registro de la remoción de dióxido de carbono que la sombra de los cafetales logró entre la medición del año base '+esc(c.aBase||'2025')+' y la remedición de '+esc(c.aMed||'2026')+', dentro del estudio '+esc(c.estudio)+' del Programa ARRAIGO, cuantificado según ISO 14064-2:2019. Indica además a qué se asigna esa remoción, para que no se cuente dos veces.</p>'+
+  '<h2>2. Parcelas que la sustentan</h2><p>Se usaron '+c.pares.length+' parcelas permanentes medidas en las dos fechas. Cada boleta del año base fue tabulada y revisada contra el papel por una persona distinta de quien la tabuló, y cada parcela de '+esc(c.aMed||'2026')+' estaba cerrada.</p>'+
+  tab(['Año base (boleta)','Remedición','Fechas','Años',esc(c.aBase||'2025')+', t CO₂e/ha',esc(c.aMed||'2026')+', t CO₂e/ha','Remoción, t CO₂e/ha/año'],c.pares.map(function(p){ return [esc(p.base)+(p.boleta?' ('+esc(p.boleta)+')':''),esc(p.rem26),esc(fechaCorta(p.f1))+' a '+esc(fechaCorta(p.f2)),f(p.anios,2),f(p.e1,2),f(p.e2,2),f(p.rem,2)]; }))+
   '<h2>3. Resultado estadístico</h2>'+tab(['Concepto','Valor'],[['Pares válidos',String(c.n)],['Remoción media, t CO₂e/ha/año',f(c.m,2)],['Desviación estándar',f(c.sd,2)],['Intervalo al 90 %',f(c.li,2)+' a '+f(c.ls,2)],['Incertidumbre',c.u!=null?f(c.u,1)+' %':'—'],['Remoción contabilizable (límite inferior, nunca negativa), t CO₂e/ha/año',f(c.cont,2)]])+
   '<h2>4. Remoción del período en el proyecto</h2>'+tab(['Concepto','Valor'],[['Superficie de sombra del proyecto',f(c.ha,2)+' ha'],['Remoción del período',f(c.tAnio,2)+' t CO₂e/año'],['Reserva por riesgo de reversión ('+f(c.res,0)+' %)',f(c.reserva,2)+' t CO₂e/año'],['Remoción neta disponible',f(c.neta,2)+' t CO₂e/año']])+
   '<h2>5. Registro de uso</h2>'+tab(['Destino','t CO₂e/año'],[['Neutralidad de carbono de la organización (ISO 14068)',f(c.aN,2)],['Terceros'+(c.destino?': '+esc(c.destino):''),f(c.aT,2)],['Sin asignar',f(c.libre,2)]])+
@@ -37966,7 +38035,7 @@ function cirDocHTML(c){ var f=fmt, T='Constancia interna de remociones de la som
  return '<!doctype html><html lang="es"><head><meta charset="utf-8"><title>'+esc(c.codigo)+'</title><style>'+css+'</style></head><body><table class="mb-hoja"><thead><tr><td>'+isoCabHTML({titulo:T,codigo:c.codigo,version:'01',vigencia:fechaDMA(c.fecha)})+'</td></tr></thead><tfoot><tr><td>'+isoPieHTML(esc(c.estudio)+'.')+'</td></tr></tfoot><tbody><tr><td><main>'+cuerpo+'</main></td></tr></tbody></table><script>setTimeout(function(){ print(); },400);<\/script></body></html>'; }
 document.addEventListener('change',function(ev){ var t=ev.target; if(!t||!t.getAttribute)return; var k=t.getAttribute('data-cir'); if(!k||!puedeEditar())return; var B=cirBorr(), ant=B[k]; B[k]=String(t.value||'').trim().slice(0,160); if(ant===B[k])return; marcar('org/perfil'); guardarLocal(); pintar(); });
 document.addEventListener('click',function(ev){ var b=ev.target.closest&&ev.target.closest('[data-cir-a]'); if(!b)return; var a=b.getAttribute('data-cir-a'), L=cirLista(), i=+b.getAttribute('data-i');
- if(a==='ver'){ var c=L[i]; if(!c)return; var w=window.open(URL.createObjectURL(new Blob([cirDocHTML(c)],{type:'text/html'})),'_blank'); if(!w)msg('Permita las ventanas emergentes para ver la constancia'); return; }
+ if(a==='ver'){ var c=L[i]; if(!c)return; var w=window.open(URL.createObjectURL(new Blob([limpiaTexto(cirDocHTML(c))],{type:'text/html'})),'_blank'); if(!w)msg('Permita las ventanas emergentes para ver la constancia'); return; }
  if(!puedeEditar())return;
  if(a==='emitir'){ cirEmitir(); return; }
  if(a==='anular'){ if(AB.cirAnular!==i){ AB.cirAnular=i; pintar(); return; } var c2=L[i]; if(!c2)return; c2.anulada=true; c2.anuladaEl=hoy(); c2.anuladaPor=quienEdita(); c2.motivo='Anulada por '+quienEdita(); AB.cirAnular=null; marcar('org/perfil'); guardarLocal(); try{ anotar('dato','Constancia interna de remociones anulada',c2.codigo,'',''); }catch(e){} pintar(); }
@@ -38004,7 +38073,7 @@ function bioLevFichaHTML(){
  var h='<table class="tabla m26-ficha"><tbody>'+
   fila('Organización',esc(S.perfil.organizacion||f.empresa||'—'))+
   fila('Código del estudio',esc(f.codigo||'—')+' · ciclo '+esc(f.ciclo||'—'))+
-  fila('Tipo de estudio','Línea base de existencias de carbono en la sombra del cafetal, en parcelas permanentes nuevas (Medición 2026)')+
+  fila('Tipo de estudio','Línea base de existencias de carbono en la sombra del cafetal, en parcelas permanentes nuevas ('+bioMedNom()+')')+
   fila('Normas y guías','ISO 14064-2:2019 (cuantificación e informe, cláusula 6.13 b) · Directrices del IPCC 2006 y Refinamiento 2019, volumen 4, capítulo 4')+
   fila('Diseño de muestreo','Parcelas de '+Object.keys(sups).map(function(s){ return fmt(+s,0)+' m²'; }).join(', ')+' · árboles de '+fmt(bioUmbral(),0)+' cm de DAP o más, medidos a 1,30 m · coordenada del centro con GPS')+
   fila('Ecuaciones alométricas',ecuTxt||'Se muestran al registrar los primeros árboles')+
@@ -38164,7 +38233,7 @@ function bioLevTrazaHTML(){
  var h=bioTablaH(['Parcela','Técnico','Inicio','Cierre','Cerrada por','Cambios después del cierre'],Q.map(function(q){ var v=q.visita||{}, cod=String(q.codigo||''),
   post=v.cierre?B.filter(function(e){ return e.t>v.cierre&&cod&&((e.que||'').indexOf(cod)>=0||(e.a||'').indexOf(cod)>=0||(e.de||'').indexOf(cod)>=0)&&!/cerrada/i.test(e.que||''); }).length:null;
   return [esc(cod),esc(v.tecnico||'—'),d(v.inicio||v.fecha||q.fecha),v.cierre?d(v.cierre):'abierta',(v.cierre?esc(v.cierrePor||'no registrado'):'—'),post==null?'—':(post?'<b class="m26-rojo">'+post+'</b>':'0')]; }));
- var mod=B.filter(function(e){ return /Medición 2026|parcela|árbol/i.test(e.que||''); }).slice(-8).reverse();
+ var mod=B.filter(function(e){ return /Medición 20\d\d|parcela|árbol/i.test(e.que||''); }).slice(-8).reverse();
  if(mod.length)h+='<h4>Últimos registros de la bitácora</h4>'+bioTablaH(['Fecha','Usuario','Registro','Valor'],mod.map(function(e){ return [d(e.t)+' '+String(e.t||'').slice(11,16),esc(e.u||''),esc(e.que||''),esc(e.a||'')]; }));
  h+='<p class="pista">Versión de cálculo: ecuaciones y parámetros vigentes del estudio (ficha A). Un cambio de metodología obliga a recalcular todas las parcelas y queda en la bitácora.</p>';
  return bioTar('G. Trazabilidad',h);
@@ -38235,7 +38304,7 @@ function bioLevListaHTML(ed){
    return '<button type="button" class="m26-par e-'+E.k+'" data-bio="lev-abrir" data-id="'+esc(q.id)+'"><div class="m26-pt"><b>'+esc(q.codigo)+bioLevProv(q)+'</b><span class="bio-e '+E.k+'">'+esc(E.k==='ok'?'Cerrada':E.k==='cur'?'En levantamiento':'Sin árboles')+'</span></div>'+
     '<div class="m26-pp">'+esc(U.F.productor||'Sin productor')+'</div><div class="m26-pl">'+esc(U.lug||'')+'</div>'+
     '<div class="m26-pm"><span><b>'+C.n+'</b> árboles</span><span class="'+(v.lat?'si':'no')+'">'+(v.lat?'GPS ±'+fmt(v.precision,0)+' m':'Sin GPS')+'</span><span class="'+(nf>=3?'si':'no')+'">Fotos '+nf+'/3</span>'+(C.n?'<span><b>'+fmt(C.t*C.fha,2)+'</b> t CO₂e/ha</span>':'')+'</div></button>'; }).join('')+'</div>';
- else h+='<p class="m26-vacio">Todavía no hay parcelas en la Medición 2026. Toque «+ Nueva parcela» para empezar.</p>';
+ else h+='<p class="m26-vacio">Todavía no hay parcelas en la '+esc(bioMedNom())+'. Toque «+ Nueva parcela» para empezar.</p>';
  h+='<details class="m26-ayuda"><summary>Cómo se levanta una parcela</summary><ol><li>Toque «+ Nueva parcela» y escriba el productor, la aldea, el municipio y el departamento. El código lo pone ARRAIGO.</li><li>Párese en el centro de la parcela: ARRAIGO toma la coordenada y la altitud al abrirla.</li><li>Registre cada árbol de '+fmt(bioUmbral(),0)+' cm de DAP o más (circunferencia desde '+fmt(bioCapMin(),1)+' cm): número, nombre común, circunferencia a 1,30 m y altura.</li><li>Tome las tres fotos y cierre la parcela.</li></ol><p class="pista">Funciona sin señal: lo medido se guarda en el teléfono y se sube al volver la conexión.</p></details>';
  return h+'</section>';
 }
@@ -38261,7 +38330,7 @@ function bioLevTablaHTML(ed){
    '<td class="n plv-g1">'+fmt(C.agb/1000,3)+'</td><td class="n">'+fmt(C.bgb/1000,3)+'</td><td class="n">'+fmt(C.tot/1000,3)+'</td>'+
    '<td class="n plv-g1">'+fmt(C.t,3)+'</td><td class="n plv-ha"><b>'+fmt(C.t*C.fha,2)+'</b></td>'+
    '<td class="plv-est"><span class="bio-e '+E.k+'">'+esc(cer?'Cerrada':(E.k==='cur'?'En levantamiento':'Sin árboles'))+'</span>'+(cer&&x.p.bioLev&&bioPuedeReabrir(x.p)?'<button type="button" class="mini plv-reab" data-bio="lev-reabrir-lista" data-id="'+esc(x.p.id)+'" title="Reabrir la parcela para corregir sus datos">Reabrir</button>':'')+'<button type="button" class="mini plv-reab" data-bio="excel-par" data-cod="'+esc(x.p.codigo)+'" title="Descargar el Excel de esta parcela">Excel</button></td></tr>'; }).join('');
- var h='<div class="tarjeta"><h3>Parcelas de la Medición 2026</h3><div class="cuerpo"><div class="bio-acc"><button type="button" class="primario" data-bio="excel-bio">Descargar Excel de biomasa</button><span class="pista">Una hoja por parcela con el cálculo de cada árbol y sus fórmulas, resumen, ecuaciones y parámetros.</span></div>'+
+ var h='<div class="tarjeta"><h3>Parcelas de la '+esc(bioMedNom())+'</h3><div class="cuerpo"><div class="bio-acc"><button type="button" class="primario" data-bio="excel-bio">Descargar Excel de biomasa</button><span class="pista">Una hoja por parcela con el cálculo de cada árbol y sus fórmulas, resumen, ecuaciones y parámetros.</span></div>'+
   '<div class="tabla-scroll m26-solo-pc"><table class="plv"><colgroup><col style="width:9%"><col style="width:27%"><col style="width:7%"><col style="width:9%"><col style="width:9%"><col style="width:9%"><col style="width:9%"><col style="width:9%"><col style="width:12%"></colgroup>'+
   '<thead><tr class="plv-grupos"><th colspan="3">Parcela</th><th colspan="3" class="plv-g1">Biomasa en materia seca</th><th colspan="2" class="plv-g1">CO₂ equivalente contabilizado</th><th></th></tr>'+
   '<tr><th>Código</th><th>Productor, lugar y piso</th><th class="n">Árboles</th><th class="n plv-g1">Aérea<small>t</small></th><th class="n">Raíces<small>t</small></th><th class="n">Total<small>t</small></th><th class="n plv-g1">En la parcela<small>t CO₂e</small></th><th class="n">Por hectárea<small>t CO₂e/ha</small></th><th>Estado</th></tr></thead>'+
@@ -38379,7 +38448,7 @@ if(bioBajoUmbral(C)){ msg('DAP de '+fmt(D,1)+' cm: menor de '+fmt(Uu,0)+' cm, es
  var e=bioEspecieDe(nom);
  t.placa=pl; t.nombre=nom; t.especie=e?e[1]:''; t.grupo=e?e[2]:'A'; t.grupoSinEspecie=!e; t.rho=e?String(e[3]):''; t.cap=String(C); t.dap=String(D); t.altura=String(H); t.medidaCon='circunferencia';
  if(fuera.length){ t.justMedida=just; t.justPor=quienEdita(); t.justEl=new Date().toISOString(); try{ anotar('dato','Medida fuera de lo común justificada',fuera.join(' y '),just.slice(0,120),q.codigo+' · árbol '+pl); }catch(e){} } else { delete t.justMedida; delete t.justPor; delete t.justEl; }
- t.altMetodo=bioHmMetodo(q.id+'|'+BIO.i,H); t.caso='normal'; t.estrato='sombra'; t.clase=BIO.clase||t.clase||'I0'; t.cohorte='Medición 2026'; t.fecha=hoy(); t.medidor=tecnico()||quienEdita(); if(!t.token)t.token=tokenArbol(q,BIO.i); delete t.pendiente;
+ t.altMetodo=bioHmMetodo(q.id+'|'+BIO.i,H); t.caso='normal'; t.estrato='sombra'; t.clase=BIO.clase||t.clase||'I0'; t.cohorte=bioMedNom(); t.fecha=hoy(); t.medidor=tecnico()||quienEdita(); if(!t.token)t.token=tokenArbol(q,BIO.i); delete t.pendiente;
  BIO.clase=''; BIO.aviso=''; BIO.levJust=''; BIO.tmp=''; BIO.tmpH=''; BIO.levPlaca=null; BIO.levNom=null; BIO.levBorrar=null;
  bioLevSync(q); marcar('parcelas/'+q.id); limpiarMemo(); guardarLocal(); var Ub=umbralDe(t); msg('Árbol '+pl+' guardado'+(Ub>0&&D<Ub?' · DAP bajo el umbral de '+fmt(Ub,0)+' cm: se registra, no suma a la existencia':'')+(e?'':' · nombre fuera del catálogo: se calcula con la densidad de la especie no identificada'));
  if(sig){ bioLevNuevoArbol(q); } else { BIO.levArbol=false; } pintar();
@@ -38398,9 +38467,9 @@ function bioLevCrearParcela(){
  var nombre=pr+' · '+[al,mu,de].filter(Boolean).join(', ');
  var f=(S.fincas||[]).filter(function(x){ var F=bioFincaPartes(x); return normTxt(F.productor)===normTxt(pr)&&normTxt(F.aldea)===normTxt(al)&&normTxt(F.municipio)===normTxt(mu); })[0];
  if(!f){ f={id:uid('f'),codigo:nombre,nombre:nombre,productor:pr,aldea:al,municipio:mu,departamento:de,superficie:''}; S.fincas=S.fincas||[]; S.fincas.push(f); marcar('fincas/'+f.id); }
- var q={id:uid('q'),fincaId:f.id,codigo:bioLevCodigo(),codProv:true,bioLev:true,superficie:'900',individuos:[],visita:{inicio:new Date().toISOString()},fecha:hoy(),medidor:tecnico()||quienEdita()};
+ var q={id:uid('q'),fincaId:f.id,codigo:bioLevCodigo(),anioMed:bioMedAnio(),codProv:true,bioLev:true,superficie:'900',individuos:[],visita:{inicio:new Date().toISOString()},fecha:hoy(),medidor:tecnico()||quienEdita()};
  S.parcelas=S.parcelas||[]; S.parcelas.push(q); marcar('parcelas/'+q.id); guardarLocal();
- try{ anotar('dato','Parcela nueva de la Medición 2026','',q.codigo,nombre); }catch(e){}
+ try{ anotar('dato','Parcela nueva de la '+bioMedNom(),'',q.codigo,nombre); }catch(e){}
  BIO.levNueva=false; BIO.pid=q.id; BIO.tab='lev'; BIO.levArbol=false; if(puedeEditar())bioGpsIniciar(q); pintar(); window.scrollTo(0,0); msg('Parcela '+q.codigo+' creada · el número queda confirmado al sincronizar');
 }
 /* ---------- Cálculo por árbol y por parcela, y Excel de biomasa (10/12/2026) ----------
@@ -38624,7 +38693,7 @@ function vistaBiomasaCuerpo(){
  if(esLev()){ if(['rem','car'].indexOf(BIO.tab)>=0)BIO.tab='lev';
   /* Si una pantalla de la Medición 2026 falla, se muestra el detalle y la lista sigue a mano, en lugar de quedar en la pantalla anterior */
   try{ return bioLevVista(ed); }catch(er){ try{ console.error(er); }catch(e2){} var det=String((er&&er.message)||er)+' · '+String((er&&er.stack)||'').split('\n').slice(1,3).join(' ').replace(/https?:\/\/[^\s)]+/g,'').trim();
-   try{ anotar('error','Pantalla de la Medición 2026 ('+BIO.tab+')','',det.slice(0,300),''); }catch(e3){}
+   try{ anotar('error','Pantalla de la '+bioMedNom()+' ('+BIO.tab+')','',det.slice(0,300),''); }catch(e3){}
    BIO.pid=''; BIO.levArbol=false; var h2='';
    try{ h2=bioLevTabs()+bioLevListaHTML(ed); }catch(e4){ h2=bioLevTabs(); }
    return '<div class="bio-alerta"><b>No se pudo abrir esta pantalla.</b> Se muestra la lista de parcelas. Detalle para soporte: '+esc(det.slice(0,300))+'</div>'+h2; } }
@@ -38640,7 +38709,7 @@ function vistaBiomasaCuerpo(){
    return '<button type="button" class="bio-par" data-bio="abrir-est" data-id="'+esc(p.id)+'"><b>'+esc(p.codigo)+'</b><span>'+(p.bioEnAlcance?'Dentro del alcance de la organización':'Fuera del alcance de la organización')+'</span>'+
     (r.parcelas?'<span>'+r.parcelas+' parcelas · '+fmt(r.e1ha||0,1)+' t CO₂e/ha en pie'+(r.remedidas?' · remoción '+fmt(r.anualHa||0,2)+' t CO₂e/ha/año'+(r.u!=null?' ± '+fmt(r.u,1)+' %':''):'')+'</span>':'<span>Sin primera medición cargada</span>')+'</button>'; }).join('')+'</div>';
   else h+='<p>La biomasa de la sombra se lleva en un estudio propio, aparte de la huella de producto. Al crearlo se declara si forma parte del alcance de la organización.</p>';
-  if(ed)h+='<div class="bio-acc"><button type="button" class="primario" data-bio="lev-estudio">Iniciar la Medición 2026 · parcelas nuevas</button></div>';
+  if(ed)h+='<div class="bio-acc"><button type="button" class="primario" data-bio="lev-estudio">Iniciar una medición en campo</button></div>';
   if(ed)h+='<div class="bio-acc"><button type="button" class="'+(B.length?'mini':'primario')+'" data-bio="crear" data-alc="1">Crear estudio de biomasa · dentro del alcance</button><button type="button" class="mini" data-bio="crear" data-alc="0">Crear · fuera del alcance</button></div>'+
    '<p class="pista">Dentro del alcance: la existencia y la remoción de la sombra se informan junto a este estudio como información complementaria de la organización. Fuera del alcance: el estudio de biomasa queda independiente. En ningún caso se suma ni se resta de la huella.</p>';
   else if(!B.length)h+='<p class="pista">Solo quien edita el estudio puede crearlo.</p>';
@@ -38648,7 +38717,7 @@ function vistaBiomasaCuerpo(){
  }
  if(esEstudioBio()){ var fa=pryActual();
   h+='<div class="bio-alc"><span>¿Forma parte del alcance de la organización?</span><button type="button" data-bio="alc" data-v="1" class="'+(fa.bioEnAlcance?'act':'')+'"'+(ed?'':' disabled')+'>Sí</button><button type="button" data-bio="alc" data-v="0" class="'+(!fa.bioEnAlcance?'act':'')+'"'+(ed?'':' disabled')+'>No</button></div>'; }
- if(esEstudioBio()&&ed&&!esLev())h+='<div class="bio-cierre bio-m26"><p><b>Medición 2026 · parcelas nuevas desde cero.</b> Para levantar parcelas nuevas, con códigos y datos nuevos, toque el botón: se crea el estudio «Medición 2026» vacío y este estudio queda archivado, sin borrarse y sin mezclarse con el nuevo.</p><button type="button" class="primario" data-bio="lev-estudio">Iniciar la Medición 2026</button></div>';
+ if(esEstudioBio()&&ed&&!esLev())h+='<div class="bio-cierre bio-m26"><p><b>Medición en campo, parcelas nuevas desde cero.</b> Para levantar parcelas nuevas, con códigos y datos nuevos, toque el botón: se crea el estudio de la medición, vacío, y este estudio queda archivado, sin borrarse y sin mezclarse con el nuevo.</p><button type="button" class="primario" data-bio="lev-estudio">Iniciar la medición</button></div>';
  var tabs=[['tab','Tablero'],['map','Mapa satelital'],['par','Parcelas permanentes'],['rem','Remedición en campo'],['res','Remoción del período'],['cal','Control de calidad'],['car','Primera medición']];
  if(bioFincas().length)h+='<div class="bio-inf"><button type="button" class="primario" data-bio="informe">Informe de biomasa</button><span class="pista">Documento formal para imprimir o guardar en PDF, con método, resultados, control de calidad y evidencia.</span></div>';
  h+='<div class="bio-tabs" role="tablist">'+tabs.map(function(t){ return '<button type="button" role="tab" data-bio="tab" data-t="'+t[0]+'" aria-selected="'+(BIO.tab===t[0])+'"'+(BIO.tab===t[0]?' class="act"':'')+'>'+t[1]+'</button>'; }).join('')+'</div>';
@@ -38869,7 +38938,7 @@ document.addEventListener('click',function(ev){
  else if(a==='hm-cam')bioHmEncender();
  else if(a==='hm-tomar'){ var ag=bioHmAngulo(); if(ag==null){ msg('Encienda el sensor y apunte primero'); return; } BIO_HM.tel[b.getAttribute('data-p')]=Math.round(ag*10)/10; bioHmRepintar(); }
  else if(a==='hm-usar'){ var Rh=bioHmCalc(); if(!(Rh.h>0))return; var tg=$(b.getAttribute('data-t')); if(tg)tg.value=String(Rh.h); BIO_HM.usado={k:BIO_HM.k,h:Rh.h,metodo:BIO_HM.modo==='telefono'?'telefono':'clino',d:Rh.d,c:Rh.c,b:Rh.b,unidad:BIO_HM.modo==='telefono'?'grados':BIO_HM.unidad}; BIO_HM.abierto=false; bioHmApagar(); bioHmRepintar(); msg('Altura '+fmt(Rh.h,1)+' m puesta en el campo. Revise y guarde el árbol'); }
- else if(a==='lev-estudio')bioLevEstudio();
+ else if(a==='lev-estudio')bioLevPedirAnio();
  else if(a==='excel-ecu'){ b.disabled=true; bioEcuExcel().then(function(){ b.disabled=false; },function(e){ b.disabled=false; msg('No se pudo preparar el Excel: '+((e&&e.message)||e)); }); }
  else if(a==='excel-par'){ ev.stopPropagation(); bioExcel(b.getAttribute('data-cod')).catch(function(e){ msg('No se pudo preparar el Excel: '+((e&&e.message)||e)); }); }
  else if(a==='excel-bio'){ b.disabled=true; bioExcel().then(function(){ b.disabled=false; },function(e){ b.disabled=false; msg('No se pudo preparar el Excel: '+((e&&e.message)||e)); }); }
@@ -38880,7 +38949,7 @@ document.addEventListener('click',function(ev){
  else if(a==='lev-eliminar'){ var qd=bioParcela(); if(!qd||!puedeEditar())return; var cd=qd.codigo||'', nd=(qd.individuos||[]).length;
   pedir({titulo:'Eliminar la parcela '+cd,peligro:true,texto:['Se elimina la parcela '+esc(cd)+' con sus '+nd+' árbol'+(nd===1?'':'es')+', fotos y coordenadas, en este equipo y en el servidor.','No se puede deshacer. Las demás parcelas no cambian.'],ok:'Eliminar la parcela'})
    .then(function(ok){ if(!ok)return; try{ bioLevLimpiar(qd); }catch(e){} var idd=qd.id; S.parcelas=(S.parcelas||[]).filter(function(x){ return x.id!==idd; }); try{ delete pendientes['parcelas/'+idd]; }catch(e){} borrarDoc('parcelas/'+idd);
-    anotar('dato','Parcela '+cd+' (Medición 2026) eliminada',cd+' · '+nd+' árboles','(eliminada)'); BIO.pid=''; BIO.levArbol=false; guardarLocal(); pintar(); window.scrollTo(0,0); msg('Parcela '+cd+' eliminada'); }); }
+    anotar('dato','Parcela '+cd+' ('+bioMedNom()+') eliminada',cd+' · '+nd+' árboles','(eliminada)'); BIO.pid=''; BIO.levArbol=false; guardarLocal(); pintar(); window.scrollTo(0,0); msg('Parcela '+cd+' eliminada'); }); }
  else if(a==='lev-volver'){ bioLevLimpiar(bioParcela()); BIO.pid=''; pintar(); window.scrollTo(0,0); }
  else if(a==='lev-arbol-nuevo'){ var qn=bioParcela(); if(qn){ bioLevNuevoArbol(qn); pintar(); setTimeout(function(){ var e=$('lev-nom'); if(e){ e.scrollIntoView({block:'center'}); e.focus(); } },60); } }
  else if(a==='lev-arbol'){ var qa2=bioParcela(); if(qa2){ bioLevLimpiar(qa2); BIO.i=parseInt(b.getAttribute('data-k'),10)||0; BIO.levArbol=true; pintar(); } }
@@ -38888,7 +38957,7 @@ document.addEventListener('click',function(ev){
  else if(a==='lev-guardar')bioLevGuardarArbol(false,!!b.getAttribute('data-sig'));
  else if(a==='lev-forzar')bioLevGuardarArbol(true,false);
  else if(a==='lev-arbol-borrar'){ var qb=bioParcela(); if(qb){ if(BIO.levBorrar!==BIO.i){ BIO.levBorrar=BIO.i; pintar(); } else { var tb=qb.individuos[BIO.i]; qb.individuos.splice(BIO.i,1); try{ anotar('dato','Árbol quitado de la parcela '+qb.codigo,(tb&&tb.placa)||'',''); }catch(e){} bioLevLimpiar(qb); marcar('parcelas/'+qb.id); guardarLocal(); msg('Árbol quitado'); pintar(); } } }
- else if(a==='lev-cerrar'){ var qc=bioParcela(); if(qc){ bioLevLimpiar(qc); var nn=qc.individuos.length; if(!(qc.visita&&qc.visita.lat)){ msg('Falta la coordenada del centro de la parcela'); return; } if(!nn){ msg('Registre al menos un árbol'); return; } qc.visita.cierre=new Date().toISOString(); qc.visita.cierrePor=quienEdita(); qc.bioFin=hoy(); bioLevSync(qc); marcar('parcelas/'+qc.id); guardarLocal(); try{ anotar('dato','Parcela cerrada · Medición 2026','',qc.codigo,nn+' árboles'); }catch(e){} msg('Parcela '+qc.codigo+' cerrada'); pintar(); } }
+ else if(a==='lev-cerrar'){ var qc=bioParcela(); if(qc){ bioLevLimpiar(qc); var nn=qc.individuos.length; if(!(qc.visita&&qc.visita.lat)){ msg('Falta la coordenada del centro de la parcela'); return; } if(!nn){ msg('Registre al menos un árbol'); return; } qc.visita.cierre=new Date().toISOString(); qc.visita.cierrePor=quienEdita(); qc.bioFin=hoy(); bioLevSync(qc); marcar('parcelas/'+qc.id); guardarLocal(); try{ anotar('dato','Parcela cerrada, '+bioMedNom(),'',qc.codigo,nn+' árboles'); }catch(e){} msg('Parcela '+qc.codigo+' cerrada'); pintar(); } }
  else if(a==='lev-reabrir'){ var qr2=bioParcela(); if(qr2)bioLevReabrir(qr2); }
  else if(a==='lev-reabrir-lista'){ ev.stopPropagation&&ev.stopPropagation(); var qr3=bioLevParcelas().filter(function(x){ return x.id===b.getAttribute('data-id'); })[0]; if(qr3)bioLevReabrir(qr3); }
  else if(a==='lev-cab'){ BIO.levCab=true; pintar(); }
@@ -39246,6 +39315,7 @@ document.addEventListener('change',function(ev){ var t=ev.target; if(!t||!t.data
  try{ limpiarMemo(); tocaEstado(); }catch(e){} pintar(); });
 document.addEventListener('change',function(ev){ var t=ev.target; if(!t||!t.dataset||!t.dataset.selAnio)return;
  var v=t.value;
+ if(v==='__nuevo__'&&esEstudioBio()){ t.value=PRY||''; bioLevPedirAnio(); return; }
  if(v==='__nuevo__'){ t.value=PRY||''; ir('pry'); setTimeout(function(){ var z=$('np-codigo'); if(z){ z.scrollIntoView({block:'center'}); z.focus(); } },150); return; }
  if(!v||v===PRY)return;
  abrirProyecto(v); pintar(); if(typeof pintarNav==='function')pintarNav();
@@ -39586,7 +39656,8 @@ function vistaSignificancia(){
  /* 5 · por destino y presentación */
  var PC=null; try{ PC=presentacionesCalc(); }catch(e){}
  h+='<div class="tarjeta"><h3>Huella por destino y presentación</h3><div class="cuerpo">';
- if(PC&&PC.res&&PC.res.length){
+ if(PC&&PC.res&&PC.res.length&&!PC.ok)h+='<p>'+(PC.kgTot>0?'Faltan los consumos del período':'Falta la producción del período')+' para mostrar la huella de cada presentación.</p>';
+ else if(PC&&PC.res&&PC.res.length){
   h+='<p>La huella es común hasta el puerto de embarque ('+fmt(PC.base,3)+' kg CO₂e/kg); cambian el empaque y el flete marítimo de cada destino.</p>'+
    '<div class="cx-tabla"><table class="tabla sx-tab"><thead><tr><th>Presentación</th><th>Destino</th><th class="n">Hasta embarque</th><th class="n">Empaque</th><th class="n">Flete</th><th class="n">kg CO₂e/kg</th><th class="n">Por unidad</th></tr></thead><tbody>'+
    PC.res.map(function(x){ return '<tr><td>'+esc(x.pres.nom||'')+'</td><td>'+esc(x.dest.nom||'')+'</td><td class="n">'+fmt(x.base,3)+'</td><td class="n">'+fmt(x.emp,3)+'</td><td class="n">'+fmt(x.flete,3)+'</td><td class="n"><b>'+fmt(x.tot,3)+'</b></td><td class="n">'+fmt(x.porU,1)+' kg</td></tr>'; }).join('')+
@@ -39620,6 +39691,8 @@ function listaCierre(){ return memo('lcierre',function(){
  out.push({cl:'M3.6',t:'Evidencia recuperable de cada dato',estado:X.tSin>0.005?'aviso':(ab.length?'aviso':'ok'),nota:fmt(X.tSin,2)+' t CO₂e sin factura · '+plural(ab.length,'pendiente abierto','pendientes abiertos')+'.',ir:'arc'});
  out.push({cl:'7',t:'Archivo de evidencias congelado para la declaración',estado:arcCongelados().length?'ok':'aviso',nota:arcCongelados().length?('Última copia: '+String(arcCongelados()[arcCongelados().length-1].fecha).slice(0,10)):'Sin copia congelada.',ir:'arc'});
  try{ var Ic=ici(); out.push({cl:'Control interno',t:'Informe interno de control aprobado',estado:Ic.flujo.estado==='APROBADO'?'ok':'aviso',nota:ICI_EST[Ic.flujo.estado]+(Ic.dictamen.resultado?(' · '+Ic.dictamen.resultado):''),ir:'ici'}); }catch(e){}
+ /* Sin datos, lo que figuraba listo era el valor inicial del programa: queda por confirmar */
+ if(sinDatosEstudio())out.forEach(function(x){ if(x.estado==='ok'){ x.estado='aviso'; x.nota='Valor inicial, por confirmar con los datos del estudio. '+x.nota; } });
  var ok=out.filter(function(x){return x.estado==='ok';}).length;
  return {items:out,ok:ok,total:out.length};
 }); }

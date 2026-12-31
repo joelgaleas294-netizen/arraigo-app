@@ -461,3 +461,17 @@ como borrador y no declara conformidad.
 - Traslado: `TRASLADO_SECRETO` igual en ambos proyectos; botón en «Usuarios y mi cuenta» (solo JJ Global). Solo lee de Origen y
   compara cada registro por SHA-256. Se cierra solo al activar el servidor propio; después se borra la variable.
 - Las empresas las crea JJ Global en esa misma pantalla. Pruebas: `servidor/pruebas` y `pruebas/servidor-propio.cjs`.
+
+## Reingeniería por etapas (31/12/2026, pedido de Joel Galeas: «Publícalo todos me parecen perfectos tus mejoras propuestas»)
+
+Quince mejoras aprobadas, publicadas por etapas. Etapa 1, correcciones:
+- **Textos.** `limpiaTexto()` es el único lugar que limpia lo que se muestra: parte los textos con coma (nunca « · »), escribe ×
+  en las fórmulas y quita las citas del protocolo interno, que es confidencial. Un observador la aplica a la pantalla y se llama
+  al componer cada documento (impresión, HTML, Word, Excel, SVG). No cambia los datos guardados ni lo que el usuario escribe.
+  Al escribir textos nuevos, use coma directamente; en pruebas, busque el texto ya limpio.
+- **Nada del cliente en el código.** El documento propio de una empresa va en `FLU_DOC_ORG`, por siglas; los textos fijos dicen «la planta».
+- **Medición por año.** El estudio de biomasa pide el año (`bioLevPedirAnio`); las parcelas llevan `anioMed` y código `M27-001`. El
+  servidor numera con ese año y conserva el código de las que ya existen. El año base es `S.perfil.abAnio` (por defecto, el anterior).
+- **Estudio vacío.** `sinDatosEstudio()`: sin datos no hay calificaciones, porcentajes ni hallazgos, dice «sin datos todavía».
+- **Fincas y productores** siempre está en el menú. «Dashboard» se llama «Panel de resultados».
+- Pruebas: `pruebas/reingenieria-correcciones.cjs`. En GitHub también corren en las ramas `reingenieria/**`.
