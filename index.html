@@ -2940,7 +2940,7 @@ main table.tg tr[style*="acento-suave"]>td,main table.tg tr.tg-total>td,main tab
  .mv-orig{display:flex;align-items:center;gap:10px;justify-content:space-between;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:12px 14px}
  .mv-orig-rojo{background:#FBEDEA;border-color:#C9573F}.mv-orig-rojo b{color:#8E2E1D}
  .mv-orig span{display:flex;flex-direction:column;gap:3px}.mv-orig b{font-size:14px}.mv-orig small{font-size:12.5px;color:var(--ink-2)}
- .nav-movil{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:70;background:var(--surface);border-top:1px solid var(--line);padding:6px 4px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -4px 14px rgba(0,0,0,.08)}
+ .nav-movil{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:70;background:var(--surface);border-top:1px solid var(--line);padding:6px 4px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -4px 14px rgba(0,0,0,.08)}
  .nav-movil button{display:flex;flex-direction:column;align-items:center;gap:3px;font:inherit;font-size:12px;font-weight:600;color:var(--ink-2);background:transparent;border:0;min-height:48px;cursor:pointer;border-radius:10px}
  .nav-movil button[aria-current="page"]{color:#16392C;font-weight:800;background:color-mix(in srgb,var(--acento) 12%,transparent)}
  .lateral{display:none!important}
@@ -3211,6 +3211,36 @@ main nav.subpest button[aria-current="page"]{background:#15513a!important;color:
  .topbar .btn-buscar{flex:1 1 180px;min-width:150px}
  .topbar .tb-acciones{margin-left:auto}
 }
+
+/* ---- Reingeniería, etapa 2: menú de ocho entradas, inicio, arranque y ficha ---- */
+html body .lateral .nv-ent{border-radius:10px;margin:0 0 2px}
+html body .lateral .nv-ent.act{background:rgba(255,255,255,.05)}
+html body .lateral .nv-ent .nv-e .nv-txt small{display:block;font-size:.72em;font-weight:400;opacity:.68;margin-top:1px}
+html body .lateral .nv-ent.act>.nv-e{font-weight:700}
+html body .lateral .nv-hijos{display:flex;flex-direction:column;gap:1px;padding:0 4px 6px 38px}
+html body .lateral .nv-hijos[hidden]{display:none}
+html body .lateral .nv-hijos button{display:flex;align-items:center;gap:6px;width:100%;min-height:34px;padding:6px 10px;font-size:.86rem;text-align:left}
+@media (min-width:761px){main nav.subpest.sp-ent{display:none!important}}
+.ini-cab{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin:4px 0 14px}.ini-cab h1{margin:2px 0 0;font-size:1.5rem}.ini-cab small{color:var(--ink-2)}.ini-acc{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ini-t{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:4px}.ini-t h2{margin:0;font-size:1.15rem}
+.ini-p{background:#fbe9e7;color:#9c2b1f;border-radius:999px;padding:3px 12px;font-size:.85rem;font-weight:600}
+.ini-f{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--line)}.ini-f::before{content:"";flex:none;width:5px;align-self:stretch;border-radius:3px;background:#c08a12}.ini-f.r::before{background:#b3392c}
+.ini-txt{flex:1;min-width:0}.ini-txt b{display:block}.ini-txt small{color:var(--ink-2)}.ini-f.ven .ini-txt small{color:#9c2b1f}.ini-f>button{flex:none;min-width:96px}
+.ini-txt .enlace{background:none;border:0;padding:0;min-height:0;color:#1F6E4E;text-decoration:underline;font:inherit;cursor:pointer}
+.ini-pas{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}.ini-pas i{display:block;height:9px;border-radius:5px;background:var(--line);margin-bottom:8px}.ini-pas .ok i{background:#1F6E4E}.ini-pas .med i{background:#7dbb96}.ini-pas b,.ini-pas small{display:block}.ini-pas small{color:var(--ink-2)}
+.ini-h{display:flex;justify-content:space-between;align-items:center;gap:12px}.ini-h small{display:block;color:var(--ink-2)}.ini-num b{font-size:1.4rem}
+.ini-det{margin:18px 0}.ini-det>summary,.arq-sum{cursor:pointer;font-weight:600;padding:12px 16px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}.ini-det[open]>summary{margin-bottom:14px}
+.arq{max-width:760px;margin:0 auto}.arq-tit{margin:6px 0 2px}.arq-sub{color:var(--ink-2);margin:0 0 14px}.arq-p{display:block;font-weight:600;margin:0 0 10px}
+.arq-ops{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px}.arq-ops button{min-height:46px;font-weight:600}.arq-ops button[aria-pressed="true"]{background:#e1f1e7;border-color:#1F6E4E;color:#15513a;box-shadow:inset 0 0 0 1px #1F6E4E}
+.arq-chk{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px 16px}.arq-chk label,.arq-cop{display:flex;gap:9px;align-items:center;min-height:36px;cursor:pointer}.arq-chk input,.arq-cop input{width:20px;height:20px;flex:none;margin:0}
+.arq-cop{margin-top:14px;padding:12px;border:1px solid var(--line);border-radius:10px}.arq-cop small,.arq-fin small{display:block;color:var(--ink-2)}.arq-av{margin:12px 0 0;color:#8a5a00}
+.arq-fin{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;background:#e1f1e7;border:1px solid #b9dcc6;border-radius:12px;padding:14px 18px;margin:14px 0 30px}
+.fic-f{display:grid;grid-template-columns:minmax(150px,230px) minmax(0,1fr) auto;gap:8px 18px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}.fic-f:first-child{border-top:0}.fic-t small{display:block;color:var(--ink-2);font-size:.82rem}
+.fic-c>input,.fic-c>select,.fic-c>textarea,.fic-2 input,.fic-3 input{width:100%;min-width:0}.fic-2{display:flex;gap:8px;align-items:center}.fic-3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.fic-3 label{font-size:.82rem;color:var(--ink-2)}
+.fic-n{background:#e1f1e7;color:#15513a;border-radius:999px;padding:3px 11px;font-size:.82rem;white-space:nowrap}.fic-n.gris{background:var(--line);color:var(--ink-2)}
+.fic-des{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;text-align:left;background:none;border:0;border-top:1px solid var(--line);border-radius:0;padding:12px 0;font:inherit;cursor:pointer}.fic-des small{display:block;color:var(--ink-2)}.fic-des:first-child{border-top:0}
+.fic-dif{border-left:5px solid #c08a12}.fic-d{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:6px 0}.fic-d b{min-width:160px}
+@media (max-width:760px){.fic-f{grid-template-columns:minmax(0,1fr) auto}.fic-c{grid-column:1/-1;order:3}.fic-3{grid-template-columns:1fr}.ini-pas small{font-size:.76rem}.arq-chk{grid-template-columns:1fr 1fr}.ini-f>button{min-width:84px}}
 </style>
 </head>
 <body>
@@ -3295,6 +3325,8 @@ try{ if(navigator.onLine!==false)document.getElementById('arranque').hidden=fals
    <section id="v-calc" hidden></section>
    <section id="v-dsh" hidden></section>
    <section id="v-flu" hidden></section>
+   <section id="v-fic" hidden></section>
+   <section id="v-arq" hidden></section>
    <section id="v-fla" hidden></section>
    <section id="v-sgd" hidden></section>
    <section id="v-conf" hidden></section>
@@ -7335,6 +7367,8 @@ var MODULOS=[
   des:'Revisión interna del estudio por secciones, con firmas de quien elabora, revisa y aprueba, dictamen y acta de aprobación interna.'},
  {id:'fot',scol:'s7',codigo:'MOD-FOT',nom:'Evidencia fotográfica',col:'m7',etapa:'campo',paso:11.5,
   des:'Fotografías y verificación de cada área del alcance de la medición, con fecha, autor y coordenada.'},
+ {id:'fic',scol:'s1',codigo:'MOD-FIC',nom:'Ficha del estudio',col:'m1',etapa:'preparar',paso:1,
+  des:'Los doce datos para empezar. Cada dato se escribe una vez y se guarda en todos los lugares donde se usa.'},
  {id:'exc',scol:'s2',codigo:'MOD-EXC',nom:'Exclusiones y criterio de corte',col:'m2',etapa:'preparar',paso:3.5,
   des:'Cada flujo que normalmente existe en la operación, con su estado (incluido, excluido, no ocurre o fuera del límite), su razón y su peso frente al criterio de corte.'},
  {id:'fla',scol:'s5',codigo:'MOD-FLA',nom:'Flujograma de emisiones',col:'m5',etapa:'definir',paso:2.5,
@@ -9286,7 +9320,7 @@ function repCFPPresentaciones(){
 }
 
 /* ====== navegación ====== */
-var VISTAS=['rsg','neu','bio','sgd','conf','emi','inv','invlim','invab','invcat','invsig','sigm','evo','fla','usu','rvm','calc','dsh','flu','exc','sig','ici','fot','ing','per','hcp','inf','portada','cap','cds','pre','asi','aju','map','rep','apr','org','pry','pai','bib','cfg','tal','fincas','pod','ins','ben','cal','ods','car','con','evi','arc','dia','res','mit','ver','aui','iai','vqr'];
+var VISTAS=['fic','arq','rsg','neu','bio','sgd','conf','emi','inv','invlim','invab','invcat','invsig','sigm','evo','fla','usu','rvm','calc','dsh','flu','exc','sig','ici','fot','ing','per','hcp','inf','portada','cap','cds','pre','asi','aju','map','rep','apr','org','pry','pai','bib','cfg','tal','fincas','pod','ins','ben','cal','ods','car','con','evi','arc','dia','res','mit','ver','aui','iai','vqr'];
 var VISTA_HIST=[];
 /* Botón «Regresar» en la barra superior (13/12/2026, pedido de Joel Galeas): en toda pantalla que no es Inicio vuelve a la
    pantalla anterior; si no hay anterior, a Inicio. */
@@ -10065,21 +10099,7 @@ function porCategoria(){
  });
  return t;
 }
-function vistaPrimerPaso(){
- return '<div class="hero"><div class="hero-luz" aria-hidden="true"></div>'+
-  '<div class="hero-izq">'+LOGO_OSCURO+
-  '<span class="hero-marca">JJ Global</span>'+
-  '<h1 class="hero-tit">Programa ARRAIGO</h1>'+
-  '<p class="hero-lema">'+esc(BIENVENIDA.titulo)+'. '+esc(BIENVENIDA.parrafos[2])+'</p>'+
-  '<div class="hero-acc"><button type="button" class="primario" data-vista="pry">Crear el primer proyecto</button></div>'+
-  '</div><div class="hero-der"><div class="hero-bal"><span class="hb-et">Estado</span>'+
-  '<span class="hb-n" style="font-size:28px;color:var(--ink-2)">Sin proyectos</span>'+
-  '<span class="hb-nota">Un proyecto es una empresa. Créelo primero y dentro se captura todo lo demás.</span></div></div></div>'+
-  '<div class="rejilla3">'+
-  ETAPAS.filter(function(e){return MODULOS.some(function(m){return m.etapa===e[0]&&moduloVisible(m.id);});}).map(function(e,i){return '<div class="tarjeta"><h3>'+(i+1)+' · '+esc(e[1])+'</h3><div class="cuerpo"><p>'+esc(e[2])+'</p>'+
-   '<p class="pista">'+MODULOS.filter(function(m){return m.etapa===e[0]&&moduloVisible(m.id);}).map(function(m){return esc(nomMod(m));}).join(' · ')+'</p></div></div>';}).join('')+
-  '</div>';
-}
+function vistaPrimerPaso(){ return vistaArranque(); }
 
 /* En los módulos de captura, lleno o vacío dice lo que hay que saber. En los
    de control no: doce no conformidades abiertas no son un módulo vacío, son un
@@ -10097,6 +10117,13 @@ function avisoRespaldoHTML(){ if(centralArchivos()&&Date.now()-ORIG_LOCAL.t>6000
 function pintarAvisoRespaldo(){ if(vista==='portada')pintar(); }
 function vistaPortada(){
  if(!PRY)return vistaPrimerPaso();
+ var h=avisoSinCentralHTML()+avisoRespaldoHTML()+progSwitchHTML()+capRepAvisoHTML()+capSinEvidenciaHTML()+movilInicioHTML()+inicioHTML()+leyendaMedicion();
+ if(S.demo)h+='<div class="aviso"><b>Datos de ejemplo.</b> Lo cargado es ilustrativo y no corresponde a ninguna organización. <button type="button" class="mini" data-accion="limpiar-ejemplo">Empezar de cero</button> <button type="button" class="mini" data-vista="pry">Cargar el ejemplo completo</button></div>';
+ return h+rvAvanceHTML()+'<details class="ini-det"'+(INI_DET?' open':'')+'><summary>Ver el detalle del estudio</summary>'+portadaDetalle()+'</details>';
+}
+var INI_DET=false;
+document.addEventListener('toggle',function(ev){ if(ev.target&&ev.target.classList&&ev.target.classList.contains('ini-det'))INI_DET=ev.target.open; },true);
+function portadaDetalle(){
  var R=resumenGlobal(), SU=sustento(), fpo=pryActual();
  var cat=porCategoria(), maxCat=Math.max.apply(null,cat.concat([0.0001]));
  var totCat=cat.slice(1).reduce(function(a,b){return a+b;},0);
@@ -10107,7 +10134,7 @@ function vistaPortada(){
  /* ---- encabezado: quién, qué ciclo, y las tres cifras que se venden ---- */
  /* El aviso «equipos con datos sin subir» ya no se muestra en Inicio (13/12/2026, a pedido del usuario).
     Cada equipo sigue informando al servidor y sincronizando igual; solo se quita el panel. */
- var h=avisoSinCentralHTML()+avisoRespaldoHTML()+progSwitchHTML()+capRepAvisoHTML()+capSinEvidenciaHTML()+movilInicioHTML()+'<div class="hero hero-compacto">'+
+ var h='<div class="hero hero-compacto">'+
   '<div class="hero-luz" aria-hidden="true"></div><img class="hero-sello" alt="" aria-hidden="true" src="'+INSIGNIA_ARRAIGO+'">'+
   '<div class="hero-izq">'+
    '<span class="hero-saludo">'+esc(saludoHora())+(SES&&SES.usuario?', '+esc(String(SES.usuario).split(' ')[0]):'')+' · JJ Global te da la bienvenida</span>'+
@@ -10134,12 +10161,6 @@ function vistaPortada(){
    '</div>'+
   '</div>'+
  '</div>';
-
- h+=leyendaMedicion();
- h+=rvAvanceHTML();
- if(S.demo)h+='<div class="aviso"><b>Datos de ejemplo.</b> Lo cargado es ilustrativo y no corresponde a ninguna organización. '+
-  '<button type="button" class="mini" data-accion="limpiar-ejemplo" style="margin-left:6px">Empezar de cero</button>'+
-  '<button type="button" class="mini" data-vista="pry" style="margin-left:6px">Cargar el ejemplo completo</button></div>';
 
  /* ---- estado en cinco cifras ----
     La lista de pendientes se quitó del panel: vive donde le corresponde, en la
@@ -10177,34 +10198,6 @@ function vistaPortada(){
 
  /* ---- cierre y lo que más pesa ---- */
  h+=tarjetaListaCierre();
- /* ---- la ruta del estudio, con los mismos grupos que el menú ---- */
- h+='<h2 class="tit-seccion">La ruta del estudio</h2>';
- h+='<div class="etapas">';
- var numEt=0;
- NAV_GRUPOS.forEach(function(g){
-  var its=g[1].filter(function(it){ return it[2].some(navMiembroVisible); });
-  if(!its.length)return;
-  var ds=its.map(function(it){ var m=modulo(it[0]), d=['','',false]; try{ if(m)d=datoModulo(m)||d; }catch(e){} return {it:it,m:m,d:d}; });
-  var listos=ds.filter(function(x){return x.d[2];}).length, pct=Math.round(listos*100/ds.length);
-  h+='<section class="etapa"><header class="et-cab"><span class="et-n">'+(++numEt)+'</span>'+
-   '<span class="et-txt"><span class="et-nom">'+esc(g[0])+'</span>'+
-   '<span class="et-barra"><span class="et-relleno" style="width:'+pct+'%"></span></span></span>'+
-   '<span class="et-cont">'+listos+'/'+ds.length+'</span></header><div class="et-mods">';
-  ds.forEach(function(x){
-   var it=x.it, m=x.m||{codigo:'',col:'m6',des:''}, dest=navMiembroVisible(it[0])?it[0]:it[2].filter(navMiembroVisible)[0];
-   h+='<button type="button" class="mod mod-corto" data-vista="'+dest+'" style="--mod:var(--'+(m.col||'m6')+')" title="'+esc(m.des||'')+'">'+
-    '<span class="mod-rail"></span>'+
-    '<span class="mod-int"><span class="mod-ico">'+svgIco(it[0])+'</span>'+
-    '<span class="mod-txt"><span class="mod-cod">'+esc(m.codigo||'')+'</span>'+
-    '<span class="mod-nom">'+esc(it[1])+'</span></span></span>'+
-    '<span class="mod-pie"><span class="mod-dato">'+esc(String(x.d[0]||''))+'<small>'+esc(String(x.d[1]||''))+'</small></span>'+
-    '<span class="mod-estado'+(x.d[2]?' con':'')+'">'+etiquetaModulo(it[0],x.d[2])+'</span></span>'+
-    '</button>';
-  });
-  h+='</div></section>';
- });
- h+='</div>';
-
  return h;
 }
 
@@ -17642,14 +17635,14 @@ function tarjetaAltaPry(){
  if(!ov.length){
   return '<div class="tarjeta"><h3>Crear un proyecto</h3><div class="cuerpo">'+
    '<p>Un proyecto es el ciclo de una organización, y por eso nace de una ficha del directorio. Todavía no hay organizaciones dadas de alta.</p>'+
-   '<div class="acciones"><button type="button" class="primario" data-vista="org">Ir a organizaciones</button></div>'+
+   '<div class="acciones"><button type="button" class="primario" data-arq-ir="nueva">Abrir una empresa</button><button type="button" data-vista="org">Ir a organizaciones</button></div>'+
    '</div></div>';
  }
  /* El alcance decide qué renglones del catálogo entran, cuál es la unidad
     declarada y hasta dónde llega el límite del sistema. Elegirlo después,
     con datos ya capturados, obliga a revisar todo lo anotado: por eso se
     elige aquí, antes de que exista el primer dato. Apartado M1.4.        */
- return '<div class="tarjeta"><h3>Crear un proyecto</h3><div class="cuerpo">'+
+ return '<div class="tarjeta"><h3>Abrir una empresa o un año</h3><div class="cuerpo"><p>Cinco preguntas abren la empresa. Para un año nuevo se copia la ficha del anterior, sin cantidades.</p><div class="acciones"><button type="button" class="primario" data-arq-ir="nueva">Abrir una empresa</button>'+(pryActual()&&!esEstudioBio()?'<button type="button" data-arq-ir="anio">Abrir otro año de '+esc(pryActual().empresa||'esta empresa')+'</button>':'')+'</div></div></div><details class="tarjeta"><summary class="arq-sum">Crear un proyecto con todas las opciones</summary><div class="cuerpo">'+
   '<p>Elija la organización, el ciclo y el alcance. El país, el cultivo y la gente vienen de la ficha de la organización, de modo que el cálculo use la tabla de factores de ese país.</p>'+
   '<div class="campos">'+
   '<div class="campo ancho"><label for="np-org">Organización</label><select id="np-org">'+
@@ -17680,7 +17673,7 @@ function tarjetaAltaPry(){
   '</div>'+
   '<div class="acciones"><button type="button" class="primario" data-accion="pry-crear">Crear el proyecto y abrirlo</button></div>'+
   '<p class="pista" style="margin-top:10px">Una misma organización puede tener un proyecto por ciclo. Lo capturado en uno no se mezcla con el del ciclo anterior. El alcance elegido queda asentado en la configuración y en el sello del método.</p>'+
-  '</div></div>';
+  '</div></details>';
 }
 function vistaProyectos(){
  var h=cabModulo('pry');
@@ -33023,7 +33016,7 @@ function odsParrafo(S7){ var n=odshResumen(S7), L=ODSH.filter(function(f){return
 /* Línea de pasos del proceso en la huella y el inventario (18/12/2026, pedido de Joel Galeas): definir, capturar,
    calcular, revisar, informar y verificar, con el estado de cada paso calculado con los datos y clic para ir. La
    neutralidad tiene su propia línea de 12 pasos (neuCab) y la Medición 2026 su portada por etapas (bioPanelHTML). */
-var RUTA_VISTAS={portada:1,inv:1,hcp:1,cap:1,ben:1,dsh:1,calc:1,rsg:1,inf:1,ici:1,ver:1,invlim:1,invab:1,invsig:1,invcat:1,rep:1,sigm:1,fla:1,emi:1};
+var RUTA_VISTAS={inv:1,hcp:1,cap:1,ben:1,dsh:1,calc:1,rsg:1,inf:1,ici:1,ver:1,invlim:1,invab:1,invsig:1,invcat:1,rep:1,sigm:1,fla:1,emi:1};
 function rutaPasos(){ return memo('rutaPasos',function(){ var inv=modoInv(), HP=null, LIM=null, I=null; try{ HP=huellaProducto(); }catch(e){} try{ LIM=emisionesEnLimite((S.prod||{}).limites); }catch(e){} try{ I=ici(); }catch(e){}
  var est=function(ok,par){ return ok?'ok':(par?'par':'vac'); }, nFu=LIM?(LIM.partes||[]).filter(function(x){ return x.t>0; }).length:0;
  var ver=I&&I.flujo?I.flujo.estado:'', P=[];
@@ -34733,58 +34726,16 @@ ICO.inv='<path d="M3 12l9-8 9 8"/><path d="M5 10v10h14V10"/>';
 ICO.flu='<rect x="8" y="2" width="8" height="5" rx="1"/><rect x="8" y="17" width="8" height="5" rx="1"/><path d="M12 7v3M12 14v3"/><path d="M12 10l3 2-3 2-3-2z"/>';
 ICO.dsh='<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>';
 ICO.sig='<path d="M4 20h16"/><path d="M7 16v-4"/><path d="M12 16V8"/><path d="M17 16V5"/>';
+/* La biomasa conserva su menú propio; la huella y el inventario usan las ocho entradas de NAV_ENT */
 var NAV_GRUPOS=[
- ['Definir el estudio',[
-  ['hcp','Estudio ISO 14067',['hcp','per','cfg','exc']],
-  ['fla','Flujograma de emisiones',['fla']],
-  ['sigm','Matriz de significancia',['sigm']],
-  ['pai','Factores de emisión',['pai']]]],
- ['Capturar datos',[
-  ['cap','Facturas y registros',['cap','rvm','cds']],
-  ['ben','Fuentes de emisión',['ben','fincas','ins']],
-  ['arc','Archivo de evidencias',['arc','fot','flu']]]],
  ['ISO 14064-2',[
   ['bio','Parcelas permanentes',['bio']]]],
- ['Resultados',[
-  ['dsh','Panel de resultados',['dsh','evo']],
-  ['calc','Calculadora',['calc']],
-  ['sig','Intensidad y significancia',['sig']],
-  ['rsg','Análisis de riesgos',['rsg']],
-  ['ici','Informe interno de control',['ici']],
-  ['inf','Informe ISO 14067',['inf']],
-  ['rep14','Informe ISO 14064-1',['rep']],
-  ['ver','Verificación externa',['ver','con']]]],
  ['Sistema de gestión',[
   ['sgd','POE, manuales y vinculantes',['sgd']],
   ['emi','Documentos emitidos',['emi']],
   ['conf','Confidencialidad de los datos',['conf']]]]
 ];
-/* 14/12/2026: el inventario ISO 14064-1 es un programa con su propio panel y su propio menú, como la biomasa. Los
-   datos de captura (facturas, fuentes y evidencias) son los mismos de la huella del mismo año. */
-var NAV_GRUPOS_INV=[
- ['Definir el inventario',[
-  ['invlim','Límites de la organización',['invlim']],
-  ['fla','Flujograma de emisiones',['fla']],
-  ['invsig','Matriz de significancia',['invsig']],
-  ['invab','Período, año base y recálculo',['invab']],
-  ['pai','Factores de emisión',['pai']]]],
- ['Capturar datos',[
-  ['cap','Facturas y registros',['cap','rvm','cds']],
-  ['ben','Fuentes de emisión',['ben','fincas','ins']],
-  ['arc','Archivo de evidencias',['arc','fot','flu']]]],
- ['Resultados',[
-  ['dsh','Panel de resultados',['dsh']],
-  ['invcat','Inventario por categoría',['invcat']],
-  ['rsg','Análisis de riesgos',['rsg']],
-  ['ici','Informe interno de control',['ici']],
-  ['rep14','Informe ISO 14064-1',['rep']],
-  ['ver','Verificación externa',['ver','con']]]],
- ['Sistema de gestión',[
-  ['sgd','POE, manuales y vinculantes',['sgd']],
-  ['emi','Documentos emitidos',['emi']],
-  ['conf','Confidencialidad de los datos',['conf']]]]
-];
-function navGrupos(){ return (modoInv()&&!esEstudioBio())?NAV_GRUPOS_INV:NAV_GRUPOS; }
+function navGrupos(){ return NAV_GRUPOS; }
 var NAV_MAS=[['usu','Usuarios y mi cuenta'],['ods','Vinculación con los ODS'],['rep','Otros reportes'],['aju','Ajustes']];
 var SUBPEST_NOM={dsh:'Panel de resultados',evo:'Evolución del estudio',rvm:'Revisión del mes',exc:'Exclusiones y criterio de corte',hcp:'Estudio',per:'Perfil de la organización',cfg:'Configuración del cálculo',cap:'Subir facturas',cds:'Conciliar sustentos',
  arc:'Documentos',fot:'Evidencia fotográfica',flu:'Diagrama del proceso',fla:'Flujograma de emisiones',ben:'Beneficio y planta',fincas:'Fincas y productores',ins:'Emisiones de la finca',ver:'Verificación',con:'Control de la medición'};
@@ -34808,17 +34759,10 @@ function navMiembroVisible(id){
  if(id==='evo')return true;
  return moduloVisible(id);
 }
-function navItemDe(v){
- var GR=navGrupos(); for(var g=0;g<GR.length;g++)for(var i=0;i<GR[g][1].length;i++){ var it=GR[g][1][i]; if(!navItemVisible(it))continue; if(it[2].indexOf(v)>=0)return it; }
- return null;
-}
-function subPestanas(){
- var it=navItemDe(vista); if(!it)return '';
- var ms=it[2].filter(navMiembroVisible); if(ms.length<2)return '';
- return '<nav class="subpest no-imprimir" aria-label="Pestañas de '+esc(it[1])+'">'+ms.map(function(id){
-  var ic=(typeof ICO[id]==='string'&&/^<(path|rect|circle|polyline|line)/.test(ICO[id]))?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICO[id]+'</svg>':'';
-  return '<button type="button" data-vista="'+id+'"'+(vista===id?' aria-current="page"':'')+'>'+ic+'<span>'+esc(SUBPEST_NOM[id]||id)+'</span></button>'; }).join('')+'</nav>';
-}
+/* En el teléfono el menú lateral está plegado: las pantallas hermanas van arriba. En la computadora solo van en el menú. */
+function subPestanas(){ if(modoNeu()||esEstudioBio())return '';
+ var e=navEntradas().filter(function(x){ return x[3].indexOf(vista)>=0; })[0]; if(!e)return ''; var H=e[3].filter(navHijoVisible); if(H.length<2)return '';
+ return '<nav class="subpest sp-ent no-imprimir" aria-label="Pantallas de '+esc(e[1])+'">'+H.map(function(id){ return '<button type="button" data-vista="'+id+'"'+(vista===id?' aria-current="page"':'')+'><span>'+esc(navNombre(id))+'</span></button>'; }).join('')+'</nav>'; }
 function leyendaMedicion(){
  if(S.perfil&&S.perfil.verificado)return '';
  /* En la biomasa el encabezado del estudio ya lo declara y la barra superior lleva «medición propia» */
@@ -34844,12 +34788,244 @@ ICO.b_ici='<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12
 function navBioLevItems(n){
  return NAV_BIO_LEV.map(function(x){ var act=vista==='bio'&&BIO.tab===x[0];
   return '<button type="button" data-biotab="'+x[0]+'" style="--mod:var(--s2)"'+(act?' aria-current="page"':'')+'><span class="nv-ico">'+svgIco(x[2])+'</span><span class="nv-txt">'+esc(x[0]==='ab'?'Año base '+abAnio():x[1])+'</span><span class="nv-num'+(x[0]==='cal'&&n.cal?' nv-alerta':'')+'">'+esc(n[x[0]]||'')+'</span></button>'; }).join(''); }
+/* ====================================================================
+   Reingeniería, etapa 2 (31/12/2026, pedido de Joel Galeas): propuestas 1 a 3
+   1. Una empresa se abre con cinco preguntas; el segundo año se copia del anterior, sin cantidades.
+   2. Menú de ocho entradas según la función de la persona; el Inicio dice qué sigue, a quién le toca y para cuándo.
+   3. Ficha única de doce datos: cada dato se escribe una vez y se guarda en todos los lugares donde se usa.
+   ==================================================================== */
+/* ---- 1. Qué tiene la operación: de ahí salen las fuentes activas y las unidades del flujograma ---- */
+var OPERA=[['fincas','Fincas de productores',['fincas']],['humedo','Beneficio húmedo',['bhumedo','aguas']],['lena','Secadora con leña',['secado']],['trillado','Planta de trillado',['bseco']],
+ ['vehiculos','Vehículos propios',['flota']],['compost','Compostaje de pulpa',['compost']],['frio','Refrigeración',[]],['cacao','Cacao',[]]];
+/* Fuente → respuesta que la activa. Las que no están aquí ni en OPERA_APARTE aplican siempre. */
+var OPERA_FTE={aguas_mieles:'humedo',quimicos:'humedo',diesel_gen:'humedo',gasolina_gen:'humedo',lena_secado:'lena',cascarilla:'lena',maquila:'trillado',diesel_org:'vehiculos',gasolina_org:'vehiculos',lubricantes:'vehiculos',
+ compostaje:'compost',compostaje_cascarilla:'compost',n_compost_fincas:'compost',refrigerante_org:'frio',mucilago:'cacao'};
+/* Poco frecuentes: quedan guardadas y se agregan a mano si la empresa las tiene */
+var OPERA_APARTE={fincas_c1:1,vapor:1,capital_org:1,producto_term:1,inversiones:1,km_personal:1,km_nacional:1,km_puerto:1,tm_maritimo:1,mar_teu_as:1};
+function operaTxt(){ var o=(S.perfil||{}).opera; return o?OPERA.filter(function(x){ return o[x[0]]; }).map(function(x){ return x[1]; }):[]; }
+/* Un estudio sin respuestas (los abiertos antes) conserva todas sus fuentes. Una fuente con dato nunca se oculta. */
+function fuenteActivaSegun(id,o){ if(!o)return true; if(OPERA_APARTE[id])return false; var r=OPERA_FTE[id]; return !r||!!o[r]; }
+function fuenteActiva(id,cat){ var P=S.perfil||{}; if(!P.opera||(P.fuentesMas||{})[id])return true; if(fuenteActivaSegun(id,P.opera)&&(cat!=='finca'||P.opera.fincas))return true;
+ try{ if(nv(((S.beneficio||{}).valores||{})[id])>0)return true; }catch(e){} try{ return registros().some(function(r){ return r.linea===id&&r.estado!=='anulado'; }); }catch(e){ return true; } }
+/* En un estudio sin respuestas se propone lo que ya dice su flujograma */
+function operaVer(){ var o=(S.perfil||{}).opera; if(o)return o; var m=(S.prod||{}).alcUnid||{}, r={}; OPERA.forEach(function(x){ r[x[0]]=x[0]==='cacao'?esCultivoCacao():x[2].length?x[2].some(function(u){ return m[u]!==false; }):true; }); return r; }
+function operaPoner(o){ S.perfil.opera=o; S.prod=S.prod||{}; var m=S.prod.alcUnid=S.prod.alcUnid||{}; OPERA.forEach(function(x){ x[2].forEach(function(u){ m[u]=!!o[x[0]]; }); }); marcar('org/perfil'); marcar('gestion/declaraciones'); }
+
+/* ---- Arranque de cinco preguntas ---- */
+var ARQ={};
+function arqLimpio(){ return {empresa:'',siglas:'',pais:'Honduras',mide:'h',anio:String(hoy()).slice(0,4),producto:'Café oro',pres:{saco69:true,bigbag1t:false},opera:{fincas:true,humedo:true,lena:true,trillado:true,vehiculos:true},copia:false,ocupado:false}; }
+function arqNorm(t){ return String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,''); }
+function arqSiglas(n){ var w=String(n||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().split(/[^A-Z0-9]+/).filter(function(x){ return x&&!/^(DE|DEL|LA|LAS|LOS|EL|Y|SA|S|A|RL|CV)$/.test(x); });
+ var s=w.length>1?w.map(function(x){ return x.charAt(0); }).join(''):(w[0]||''); if(s.length<2)s=(w[0]||'').slice(0,4); return s.slice(0,8); }
+/* Estudio del que se copia: el que está abierto, si es de la misma empresa y de un año anterior */
+function arqFuente(){ var f=pryActual(); return f&&!esEstudioBio(f)&&arqNorm(f.empresa)===arqNorm(ARQ.empresa)&&anioPry(f)&&anioPry(f)<ARQ.anio?f:null; }
+function arqYa(){ return proyectosVisibles().filter(function(p){ return p.tipo!=='biomasa'&&arqNorm(p.empresa)===arqNorm(ARQ.empresa)&&anioPry(p)===ARQ.anio; })[0]||null; }
+function arqAbrirVista(conCopia){ ARQ=arqLimpio(); var f=pryActual(); if(conCopia&&f&&!esEstudioBio(f)){ ARQ.empresa=f.empresa||''; ARQ.pais=f.pais||'Honduras'; ARQ.anio=String(Math.max(+anioPry(f)+1||0,+String(hoy()).slice(0,4))); ARQ.copia=true; if(S.perfil.opera)ARQ.opera=JSON.parse(JSON.stringify(S.perfil.opera)); } ir('arq'); }
+function arqNFuentes(){ var L=[]; try{ L=lineasDe('org'); }catch(e){} return L.filter(function(l){ return fuenteActivaSegun(l.id,ARQ.opera); }).length; }
+function vistaArranque(){
+ if(!ARQ.anio)ARQ=arqLimpio();
+ if(!puedeCrearEstudio())return '<div class="tarjeta"><div class="cuerpo"><h3>Todavía no hay un estudio abierto</h3><p>El responsable de la empresa abre el primer estudio. En cuanto exista, aparece aquí.</p></div></div>';
+ var y=+String(hoy()).slice(0,4), an={}; [y-1,y,y+1,+ARQ.anio].forEach(function(a){ if(a)an[a]=1; });
+ var ops=function(g,L,v){ return '<div class="arq-ops" role="group">'+L.map(function(x){ return '<button type="button" data-arq="'+g+'" data-v="'+esc(x[0])+'" aria-pressed="'+(String(v)===String(x[0])?'true':'false')+'">'+esc(x[1])+'</button>'; }).join('')+'</div>'; };
+ var nom={}; (ORGS||[]).forEach(function(o){ if(o.estado!=='archivada'&&o.nombre)nom[o.nombre]=1; }); ((CENTRAL&&CENTRAL.empresas)||[]).forEach(function(e){ if(e.nombre)nom[e.nombre]=1; });
+ var pide=CENTRAL&&CENTRAL.superadmin&&ARQ.empresa&&!Object.keys(nom).some(function(n){ return arqNorm(n)===arqNorm(ARQ.empresa); });
+ var ya=arqYa(), fu=arqFuente(), n=arqNFuentes();
+ var h='<div class="arq"><h1 class="arq-tit">Abrir una empresa</h1><p class="arq-sub">Cinco preguntas. De las respuestas salen el menú, las fuentes y los textos.</p>'+(PRY?barraRegresar('Abrir una empresa'):'');
+ h+='<div class="tarjeta"><div class="cuerpo"><label class="arq-p" for="arq-empresa">1. ¿Cómo se llama la empresa?</label><div class="campos"><div class="campo ancho"><input id="arq-empresa" type="text" list="arq-emps" data-arq-c="empresa" value="'+esc(ARQ.empresa)+'" placeholder="Nombre completo" autocomplete="off"><datalist id="arq-emps">'+Object.keys(nom).sort().map(function(x){ return '<option value="'+esc(x)+'"></option>'; }).join('')+'</datalist></div>'+
+  '<div class="campo"><label for="arq-pais">País</label><select id="arq-pais" data-arq-c="pais">'+PAISES.map(function(x){ return '<option'+(x[1]===ARQ.pais?' selected':'')+'>'+esc(x[1])+'</option>'; }).join('')+'</select></div>'+
+  (pide?'<div class="campo"><label for="arq-siglas">Siglas, de 2 a 8 letras</label><input id="arq-siglas" type="text" maxlength="8" data-arq-c="siglas" value="'+esc(ARQ.siglas||arqSiglas(ARQ.empresa))+'"></div>':'')+'</div></div></div>';
+ h+='<div class="tarjeta"><div class="cuerpo"><p class="arq-p">2. ¿Qué quiere medir?</p>'+ops('mide',[['h','Producto'],['i','Organización'],['s','Sombra']],ARQ.mide)+'<p class="pista">Los demás estudios se pueden abrir después, con los mismos datos.</p></div></div>';
+ h+='<div class="tarjeta"><div class="cuerpo"><p class="arq-p">3. ¿De qué año?</p>'+ops('anio',Object.keys(an).sort().map(function(a){ return [a,a]; }),ARQ.anio)+
+  (ya?'<p class="arq-av">Esta empresa ya tiene un estudio de '+esc(ARQ.anio)+'. Al continuar se abre ese estudio y no se crea otro.</p>':'')+
+  (fu&&!ya?'<label class="arq-cop"><input type="checkbox" data-arq-x="copia"'+(ARQ.copia?' checked':'')+'> <span><b>Copiar del estudio de '+esc(anioPry(fu))+'</b><small>Se copian la ficha, los proveedores, las fuentes y las firmas. Las cantidades y las facturas nunca se copian.</small></span></label>':'')+'</div></div>';
+ if(!(fu&&ARQ.copia)){
+  h+='<div class="tarjeta"><div class="cuerpo"><p class="arq-p">4. ¿Qué vende y en qué presentación?</p><div class="campos"><div class="campo"><label for="arq-producto">Producto</label><select id="arq-producto" data-arq-c="producto">'+['Café oro','Café pergamino seco','Cacao seco'].map(function(x){ return '<option'+(x===ARQ.producto?' selected':'')+'>'+x+'</option>'; }).join('')+'</select></div></div>'+
+   '<div class="arq-chk">'+presDefecto().map(function(x){ return '<label><input type="checkbox" data-arq-pres="'+x.id+'"'+(ARQ.pres[x.id]?' checked':'')+'> <span>'+esc(x.nom)+'</span></label>'; }).join('')+'</div></div></div>';
+  h+='<div class="tarjeta"><div class="cuerpo"><p class="arq-p">5. ¿Qué tiene su operación?</p><div class="arq-chk">'+OPERA.map(function(x){ return '<label><input type="checkbox" data-arq-op="'+x[0]+'"'+(ARQ.opera[x[0]]?' checked':'')+'> <span>'+esc(x[1])+'</span></label>'; }).join('')+'</div></div></div>';
+ }
+ h+='<div class="arq-fin"><span><b>'+(ya?'El estudio de '+esc(ARQ.anio)+' ya existe':(fu&&ARQ.copia?'Se copian la ficha y las fuentes de '+esc(anioPry(fu)):n+' fuentes de la planta quedarán activas'))+'</b><small>'+(ya||(fu&&ARQ.copia)?'Las cantidades empiezan en cero en cada año.':(ARQ.opera.fincas?'Además de las de las fincas. ':'')+'Las demás no se muestran; se agregan si hacen falta.')+'</small></span>'+
+  '<button type="button" class="primario" data-arq-abrir="1"'+(ARQ.ocupado?' disabled':'')+'>'+(ARQ.ocupado?'Abriendo':'Abrir el estudio')+'</button></div></div>';
+ return h;
+}
+function puedeCrearEstudio(){ return !esOperario()&&puedeEditarBase()&&!proyectoBloqueado()&&!(CENTRAL&&CENTRAL.rol==='lector'); }
+/* Lo que pasa de un año al siguiente. Lista cerrada: nada que lleve cantidades, facturas, firmas de cierre o verificación. */
+var ARQ_PERFIL=['alcance','servicios','servSep','gwp','gwpOrigen','modoPais','materialidad','significancia','fc','rs','a','b','umbralDap','umbralReg','consolidacion','consolidacionJustif','politicaRecalculo','anioBase','anioBaseJustif','anioBaseInv','firmas','logoOrg','logoOrgNom','registroFactores','descripcion','opera','fuentesMas','operaBeneficio','conFincas','conservador'];
+var ARQ_PROD=['producto','descripcion','unidad','kg','tipoUnidad','limites','limitesParcial','lim_geografico','lim_excluidos','obj_aplicacion','obj_razones','obj_publico','obj_comunica','corte_desc','asig_coproductos','asig_justif','asignacion','dat_primarios','dat_calidad','dat_elec','rev_tipo','rev_organismo','limitaciones','seguimiento','pcr','pcr_id','pcr_comp','pcr_nombre','pcr_operador','pcr_vigencia','pcr_justif','pcr_desv','pres','dest','proveedores','rtnEmpresa','reglasMes','flaUnid','alcUnid','flujo'];
+function arqPaquete(){ var P=S.perfil||{}, D=S.prod||{}, o={perfil:{},prod:{},esq:S.esq,unidadesOp:S.unidadesOp||[]};
+ Object.keys(P).forEach(function(k){ if(ARQ_PERFIL.indexOf(k)>=0||(/^emp_/.test(k)&&k!=='emp_volumen'))o.perfil[k]=P[k]; }); ARQ_PROD.forEach(function(k){ if(D[k]!=null)o.prod[k]=D[k]; }); return JSON.parse(JSON.stringify(o)); }
+async function arqAbrir(){
+ var nom=String(ARQ.empresa||'').trim(); if(!nom){ msg('Escriba el nombre de la empresa'); var e0=$('arq-empresa'); if(e0)e0.focus(); return; }
+ var ya=arqYa(); if(ya){ if(ya.id!==PRY)abrirProyecto(ya.id,true); ARQ={}; if(!esEstudioBio())arqNorma(); ir('portada'); msg('Estudio de '+anioPry(ya)+' abierto'); return; }
+ if(ARQ.ocupado)return;
+ var org=(ORGS||[]).filter(function(o){ return o.estado!=='archivada'&&arqNorm(o.nombre)===arqNorm(nom); })[0], fu=arqFuente(), paq=fu&&ARQ.copia?arqPaquete():null, A=ARQ, orgAnt=fu&&fu.orgId?orgDe(fu.orgId):null;
+ if(!org&&orgAnt)org=orgAnt;
+ if(!org){ var emp='';
+  if(CENTRAL&&CENTRAL.superadmin){ var ex=(CENTRAL.empresas||[]).filter(function(x){ return arqNorm(x.nombre)===arqNorm(nom); })[0];
+   if(ex)emp=ex.id; else { var sg=String(A.siglas||arqSiglas(nom)).toUpperCase(); A.ocupado=true; pintar();
+    try{ var r=await llamarUsuarios({op:'empresa',nombre:nom,siglas:sg}); if(r&&r.empresa){ emp=r.empresa.id; (CENTRAL.empresas=CENTRAL.empresas||[]).push(r.empresa); } }catch(e){ A.ocupado=false; pintar(); msg(e.message); return; } A.ocupado=false; } }
+  org=nuevaOrg({nombre:nom,pais:A.pais,cultivo:/cacao/i.test(A.producto)?'Cacao':(A.opera.cacao?'Café y cacao':'Café'),sgdEmpresaId:emp}); }
+ var base=(arqSiglas(org.nombre)||'EST')+A.anio, cod=base, i=2; while(PROY.some(function(p){ return p.codigo===cod; }))cod=base+'-'+(i++);
+ var nue=nuevoProyecto({empresa:org.nombre,codigo:cod,registro:org.registro,pais:org.pais||A.pais,cultivo:org.cultivo,ciclo:A.anio,responsable:org.responsable,contacto:org.contacto});
+ nue.orgId=org.id; nue.alcance=(paq&&paq.perfil.alcance)||'alc2'; guardarIndice(); marcar('__pry__/'+nue.id);
+ abrirProyecto(nue.id,true); S.prod=S.prod||{};
+ if(paq){ Object.assign(S.perfil,paq.perfil); Object.assign(S.prod,paq.prod); if(paq.esq)S.esq=paq.esq; if(paq.unidadesOp.length)S.unidadesOp=paq.unidadesOp; }
+ else { S.perfil.servicios=SERVICIOS.map(function(x){ return x[0]; }); S.perfil.servSep=true; S.esq=S.esq||{}; S.esq.i14064=true; S.esq.i14067=true; S.prod.producto=A.producto==='Café oro'?'Café verde (oro) exportado':A.producto;
+  var pr=presDefecto().filter(function(x){ return A.pres[x.id]; }); if(pr.length&&pr.length<presDefecto().length)S.prod.pres=pr; operaPoner(A.opera); }
+ S.perfil.alcance=nue.alcance; S.perfil.organizacion=org.nombre; S.perfil.ciclo=nue.ciclo; S.perfil.pais=nue.pais; S.perfil.cultivo=org.cultivo||'Café';
+ S.prod.per_inicio=A.anio+'-01-01'; S.prod.per_fin=A.anio+'-12-31'; S.perfil.periodoDesde=S.prod.per_inicio; S.perfil.periodoHasta=S.prod.per_fin;
+ S.demo=false; marcar('org/perfil'); marcar('gestion/declaraciones'); guardarLocal();
+ anotar('dato',paq?'Estudio abierto con la ficha del año anterior':'Estudio abierto con cinco preguntas','',nue.codigo,paq?('Copiado de '+fu.codigo+', sin cantidades ni facturas'):operaTxt().join(', '));
+ ARQ={}; if(A.mide==='s'){ sincronizar(true); bioLevEstudio(A.anio); return; }
+ arqNorma(A.mide); limpiarMemo(); ir('portada'); pintarNav(); sincronizar(true); msg('Estudio '+nue.codigo+' abierto');
+}
+function arqNorma(m){ m=m||ARQ.mide; try{ localStorage.setItem('arraigo-norma-'+PRY,m==='i'?'i14064':'i14067'); }catch(e){} }
+document.addEventListener('click',function(ev){ var b=ev.target.closest&&ev.target.closest('[data-arq],[data-arq-abrir],[data-arq-ir]'); if(!b)return;
+ if(b.dataset.arqAbrir){ arqAbrir(); return; }
+ if(b.dataset.arqIr){ arqAbrirVista(b.dataset.arqIr==='anio'); return; }
+ ARQ[b.dataset.arq]=b.dataset.v; pintar(); });
+document.addEventListener('change',function(ev){ var t=ev.target; if(!t||!t.dataset)return; var d=t.dataset;
+ if(d.arqC){ ARQ[d.arqC]=t.value; if(d.arqC==='empresa'){ var o=(ORGS||[]).filter(function(x){ return arqNorm(x.nombre)===arqNorm(t.value); })[0]; if(o&&o.pais)ARQ.pais=o.pais; ARQ.siglas=''; } if(d.arqC!=='siglas')pintar(); }
+ else if(d.arqX){ ARQ[d.arqX]=t.checked; pintar(); }
+ else if(d.arqPres)ARQ.pres[d.arqPres]=t.checked;
+ else if(d.arqOp){ ARQ.opera[d.arqOp]=t.checked; pintar(); } });
+
+/* ---- 3. Ficha única ---- */
+function ficPry(k,v){ var f=pryActual(); if(f){ f[k]=v; f._m=Date.now(); guardarIndice(); marcar('__pry__/'+f.id); } }
+function ficLugar(r){ var p=r.split('.'); return p[0]==='pry'?{v:(pryActual()||{})[p[1]],p:function(v){ ficPry(p[1],v); }}:{v:p[1]==='firmas'?firmas()[p[2]]:((p[0]==='perfil'?S.perfil:p[0]==='verif'?S.verif:S.prod)||{})[p[1]],p:function(v){ ponRuta(r,v); }}; }
+/* dato, etiqueta, lugares donde vive, dónde se usa */
+var FICHA=[
+ ['empresa','Empresa',['perfil.organizacion','perfil.emp_razon','pry.empresa'],'Inicio, perfil, informes, documentos emitidos y registro de proyectos'],
+ ['pais','País',['perfil.pais','perfil.emp_pais','pry.pais'],'Factores de emisión, perfil, informes y registro de proyectos'],
+ ['desde','Período, desde',['prod.per_inicio','perfil.periodoDesde'],'Facturas, cálculo, huella, inventario, informes y neutralidad'],
+ ['hasta','Período, hasta',['prod.per_fin','perfil.periodoHasta'],'Facturas, cálculo, huella, inventario, informes y neutralidad'],
+ ['producto','Producto',['prod.producto'],'Huella, calculadora, informe y constancias'],
+ ['responsable','Responsable',['pry.responsable','perfil.emp_responsable'],'Perfil, informes y documentos emitidos'],
+ ['elabora','Elabora',['perfil.firmas.elaboraN','prod.inf_elabora'],'Actas e informes'],['revisa','Revisa',['perfil.firmas.revisaN','prod.inf_revisa'],'Actas e informes'],['aprueba','Aprueba',['perfil.firmas.apruebaN','prod.inf_aprueba'],'Actas e informes'],
+ ['verificador','Organismo verificador',['verif.organismo','prod.rev_organismo','perfil.verificador'],'Estado de verificación, estudio e informes'],
+ ['descripcion','Descripción de la empresa',['perfil.emp_descripcion','perfil.descripcion'],'Perfil, inventario e informes']];
+function ficDe(k){ return FICHA.filter(function(x){ return x[0]===k; })[0]; }
+function ficValores(k){ var v=[], L=[]; ficDe(k)[2].forEach(function(r){ var x=String(ficLugar(r).v||'').trim(); if(x&&v.indexOf(x)<0){ v.push(x); L.push([x,r]); } }); return L; }
+function ficV(k){ var L=ficValores(k); if(L.length)return L[0][0]; if(k==='empresa')return String(perV('razon')||''); if(k==='pais')return String(perV('pais')||''); if(k==='responsable')return String(perV('responsable')||''); return ''; }
+function ficPoner(k,v){ var a=ficV(k); FIC_SIG=true; try{ ficDe(k)[2].forEach(function(r){ ficLugar(r).p(v); }); }finally{ FIC_SIG=false; } if(k==='hasta'||k==='desde'){ var y=String(ficV('hasta')||v).slice(0,4); if(/^20\d\d$/.test(y)){ S.perfil.ciclo=y; ficPry('ciclo',y); } }
+ if(a!==v)anotar('dato','Ficha del estudio, '+ficDe(k)[1].toLowerCase(),String(a).slice(0,120),String(v).slice(0,120)); limpiarMemo(); }
+/* Lo mismo escrito desde otra pantalla llega a los demás lugares si estaban vacíos o tenían el valor anterior */
+function ficSeguir(ruta,antes,v){ if(FIC_SIG)return; FIC_SIG=true; try{ FICHA.forEach(function(x){ if(x[2].indexOf(ruta)<0)return; x[2].forEach(function(r){ if(r===ruta)return; var L=ficLugar(r), a=String(L.v||'').trim(); if(!a||a===String(antes||'').trim())L.p(v); }); }); }finally{ FIC_SIG=false; } }
+var FIC_SIG=false;
+var FIC_LUG={'perfil.organizacion':'Inicio','perfil.emp_razon':'Perfil','pry.empresa':'Proyecto','perfil.pais':'Cálculo','perfil.emp_pais':'Perfil','pry.pais':'Proyecto','prod.per_inicio':'Huella','perfil.periodoDesde':'Inventario','prod.per_fin':'Huella','perfil.periodoHasta':'Inventario','pry.responsable':'Proyecto','perfil.emp_responsable':'Perfil','perfil.firmas.elaboraN':'Firmas','prod.inf_elabora':'Informe','perfil.firmas.revisaN':'Firmas','prod.inf_revisa':'Informe','perfil.firmas.apruebaN':'Firmas','prod.inf_aprueba':'Informe','verif.organismo':'Verificación','prod.rev_organismo':'Estudio','perfil.verificador':'Perfil','perfil.emp_descripcion':'Perfil','perfil.descripcion':'Inventario'};
+function ficDiferencias(){ return FICHA.filter(function(x){ return ficValores(x[0]).length>1; }); }
+/* Los doce datos para empezar */
+function ficEstado(){ var P=S.prod||{}, L=[['Empresa',ficV('empresa')],['País',ficV('pais')],['Período',ficV('desde')&&ficV('hasta')],['Producto',ficV('producto')],['Presentación',P.pres instanceof Array?P.pres.length:presLista().length],['Producción exportada',nv(P.produccion)>0||produccionTotal()>0],
+  ['Responsable',ficV('responsable')],['Firmas',ficV('elabora')&&ficV('aprueba')],['Límite del estudio',P.limites||'puerto'],['Operación',S.perfil.opera||(S.prod||{}).alcUnid||!sinDatosEstudio()],['Descripción de la empresa',ficV('descripcion')],['Organismo verificador',ficV('verificador')||'por definir']];
+ var ok=L.filter(function(x){ return !!x[1]; }).length; return {n:ok,de:L.length,falta:L.filter(function(x){ return !x[1]; }).map(function(x){ return x[0]; })}; }
+function vistaFicha(){
+ var ed=puedeEditar(), E=ficEstado(), P=S.prod||{}, dis=ed?'':' disabled', DF=ficDiferencias();
+ var f=function(k,tipo){ var x=ficDe(k); return '<input id="fic-'+k+'" type="'+(tipo||'text')+'" data-fic="'+k+'" value="'+esc(ficV(k))+'" aria-label="'+esc(x[1])+'"'+dis+'>'; };
+ var fila=function(t,cont,usa,n){ return '<div class="fic-f"><div class="fic-t"><b>'+t+'</b>'+(usa?'<small>'+usa+'</small>':'')+'</div><div class="fic-c">'+cont+'</div>'+(n?'<span class="fic-n">Se usa en '+n+' partes</span>':'<span></span>')+'</div>'; };
+ var usaT=function(k){ return esc(ficDe(k)[3]); }, usaN=function(k){ return ficDe(k)[3].split(/, | y | e /).length; };
+ var h=cabModulo('fic','<p class="vista-sub">Cada dato se escribe una vez y se guarda en todos los lugares donde se usa. Van '+E.n+' de '+E.de+'.</p>');
+ if(DF.length)h+='<div class="tarjeta fic-dif"><h3>Datos que están distintos en dos lugares</h3><div class="cuerpo"><p>Elija el correcto. Queda igual en todas partes y el cambio se anota en la bitácora.</p>'+DF.map(function(x){
+  return '<div class="fic-d"><b>'+esc(x[1])+'</b>'+ficValores(x[0]).map(function(v){ return '<button type="button" class="mini" data-fic-eli="'+x[0]+'" data-v="'+esc(v[0])+'"'+dis+'>'+esc(v[0].slice(0,90))+' <small>en '+esc(FIC_LUG[v[1]]||'')+'</small></button>'; }).join('')+'</div>'; }).join('')+'</div></div>';
+ h+='<div class="tarjeta"><h3>Lo necesario para empezar</h3><div class="cuerpo">'+
+  fila('Empresa',f('empresa'),usaT('empresa'),usaN('empresa'))+
+  fila('País','<select id="fic-pais" data-fic="pais" aria-label="País"'+dis+'>'+PAISES.map(function(x){ return '<option'+(x[1]===ficV('pais')?' selected':'')+'>'+esc(x[1])+'</option>'; }).join('')+'</select>',usaT('pais'),usaN('pais'))+
+  fila('Período','<span class="fic-2">'+f('desde','date')+'<span>a</span>'+f('hasta','date')+'</span>',usaT('desde'),usaN('desde'))+
+  fila('Producto',f('producto'),usaT('producto'),usaN('producto'))+
+  fila('Presentación','<span class="fic-v">'+esc(presLista().map(function(x){ return x.nom; }).join(', '))+'</span> <button type="button" class="mini" data-vista="hcp">Cambiar</button>','Huella, calculadora e informe',3)+
+  fila('Producción exportada','<span class="fic-2"><input id="fic-prod" type="text" inputmode="decimal" data-num="1" data-ruta="prod.produccion" value="'+esc(P.produccion||'')+'" aria-label="Producción exportada"'+dis+'><input type="text" data-ruta="prod.unidad" value="'+esc(pv('unidad','quintal de café oro'))+'" aria-label="Unidad"'+dis+'></span>','Huella por saco, reparto de emisiones e informe',3)+
+  fila('Responsable',f('responsable'),usaT('responsable'),usaN('responsable'))+
+  fila('Firmas','<span class="fic-3"><label>Elabora'+f('elabora')+'</label><label>Revisa'+f('revisa')+'</label><label>Aprueba'+f('aprueba')+'</label></span>',usaT('elabora'),usaN('elabora'))+
+  fila('Límite del estudio','<select data-ruta="prod.limites" aria-label="Límite del estudio"'+dis+'>'+LIMITES_PROD.map(function(x){ return '<option'+(x[0]===(P.limites||'De la cuna al puerto de destino')?' selected':'')+'>'+esc(x[0])+'</option>'; }).join('')+'</select>','Cálculo, flujograma e informe',3)+
+  fila('Operación','<span class="arq-chk">'+OPERA.map(function(x){ var o=operaVer(); return '<label><input type="checkbox" data-fic-op="'+x[0]+'"'+(o[x[0]]?' checked':'')+dis+'> <span>'+esc(x[1])+'</span></label>'; }).join('')+'</span>',S.perfil.opera?'Fuentes activas y flujograma':'Sin confirmar: se muestran todas las fuentes',S.perfil.opera?2:0)+
+  fila('Descripción de la empresa','<textarea id="fic-descripcion" data-fic="descripcion" rows="3" aria-label="Descripción de la empresa" lang="es" spellcheck="true"'+dis+'>'+esc(ficV('descripcion'))+'</textarea>',usaT('descripcion'),usaN('descripcion'))+
+  fila('Organismo verificador',f('verificador').replace('data-fic','placeholder="Por definir" data-fic'),usaT('verificador'),usaN('verificador'))+'</div></div>';
+ var desp=function(t,s,et,v){ return '<button type="button" class="fic-des" data-vista="'+v+'"><span><b>'+t+'</b><small>'+s+'</small></span><span class="fic-n gris">'+et+'</span></button>'; };
+ h+='<div class="tarjeta"><h3>Lo que se pide después</h3><div class="cuerpo">'+
+  (modoInv()?desp('Límites de la organización','Enfoque de consolidación y sedes','Inventario','invlim')+desp('Año base','Con su razón y cuándo se recalcula','Inventario','invab'):desp('Objetivo y público del estudio','Con texto propuesto, al llegar al informe','Informe','hcp')+desp('Exclusiones','Solo si una fuente activa no tiene dato','Revisión','exc'))+
+  desp('Presentación de la empresa','Actividad, sitios, mercados y certificaciones','Informe','per')+desp('Método y potenciales de calentamiento','Ya vienen puestos, se abren si hay que cambiarlos','Más','cfg')+'</div></div>';
+ return h;
+}
+document.addEventListener('change',function(ev){ var t=ev.target; if(!t||!t.dataset||!puedeEditar())return;
+ if(t.dataset.fic){ ficPoner(t.dataset.fic,String(t.value).trim()); guardarLocal(); pintar(); pintarNav(); }
+ else if(t.dataset.ficOp){ var o=Object.assign({},operaVer()); o[t.dataset.ficOp]=t.checked; operaPoner(o); limpiarMemo(); guardarLocal(); pintar(); } });
+document.addEventListener('click',function(ev){ var b=ev.target.closest&&ev.target.closest('[data-fic-eli]'); if(!b||!puedeEditar())return; ficPoner(b.dataset.ficEli,b.dataset.v); guardarLocal(); pintar(); pintarNav(); });
+
+/* ---- 2. Inicio: lo que sigue ---- */
+var SIG_NM=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+function sigMes(m){ return SIG_NM[+String(m).slice(5,7)-1]||m; }
+/* Una fuente se espera cada mes si ya tiene facturas en tres meses o si es la electricidad */
+function sigAvance(){ return memo('sigAv',function(){ var A=rvAvance(), pas=A.meses.filter(function(m){ return m<A.hoyM; }), F=[], hay=0, de=0;
+ A.orden.forEach(function(k){ var f=A.F[k], con=A.meses.filter(function(m){ return !!f.m[m]; }); if(con.length<3&&k!=='elec_org')return; var fa=pas.filter(function(m){ return !f.m[m]; }); F.push({k:k,nom:f.nom,falta:fa}); hay+=con.length; de+=A.meses.length; });
+ return {A:A,F:F,hay:hay,de:de}; }); }
+function loQueSigue(){ return memo('sigL',function(){ var L=[], E=ficEstado(), P=S.prod||{}, V=sigAvance(), inv=modoInv(), sin=sinDatosEstudio(), DF=ficDiferencias();
+ var p=function(k,u,t,s,b,v,x){ L.push({k:k,u:u,t:t,s:s,b:b,v:v,x:x||''}); };
+ if(DF.length)p('dif','r','Elegir el dato correcto en la ficha',DF.map(function(x){ return x[1]; }).join(', ')+': está distinto en dos lugares','Elegir','fic');
+ var fal=E.falta.filter(function(x){ return x!=='Producción exportada'; }); if(fal.length)p('ficha',fal.length>4?'r':'a','Completar la ficha del estudio','Falta: '+fal.join(', ').toLowerCase(),'Completar','fic');
+ var rg=registros().filter(function(r){ return r&&r.estado!=='anulado'; }), REP=rvRepetidas(), pv0=rg.filter(function(r){ return r.porVerificar; }).length, du=rg.filter(function(r){ return rvDudaRapida(r,REP); }).length;
+ if(!rg.length)p('primera','r','Subir la primera factura','Una foto basta: ARRAIGO lee la fecha, la cantidad y la fuente','Subir','cap');
+ if(!inv&&E.falta.indexOf('Producción exportada')>=0)p('produccion','r','Anotar la producción exportada','Sin este dato no hay huella por saco','Anotar','fic');
+ if(pv0||du)p('revisar',du?'r':'a','Revisar '+plural(Math.max(pv0,du),'factura leída','facturas leídas'),du?(plural(du,'tiene','tienen').replace(/^(\d+) /,'$1 ')+' dudas'):'Sin dudas: se aprueban en un solo paso','Revisar','rvm');
+ V.F.forEach(function(f){ if(f.falta.length)p('mes-'+f.k,'r','Subir '+f.nom.charAt(0).toLowerCase()+f.nom.slice(1)+' de '+f.falta.slice(0,3).map(sigMes).join(', ')+(f.falta.length>3?' y '+(f.falta.length-3)+' meses más':''),'Sin factura en '+plural(f.falta.length,'mes','meses')+' ya cerrado'+(f.falta.length===1?'':'s'),'Subir','cap'); });
+ var ncV=[]; try{ ncV=ncVencidas(); }catch(e){} if(ncV.length)p('nc','r','Atender '+plural(ncV.length,'hallazgo vencido','hallazgos vencidos'),'Pasó la fecha acordada','Atender','aui');
+ if(!sin&&!L.some(function(x){ return x.u==='r'; })){ var D=null; try{ D=estadoDeclaracion(); }catch(e){} if(D&&D.falta)p('puntos','a','Resolver '+plural(D.falta,'punto','puntos')+' antes del informe','La lista está en Revisión','Ver','ver'); else p('informe','a','Revisar y emitir el informe','Los datos del período están completos','Abrir',inv?'rep':'inf'); }
+ return L; }); }
+function sigAsig(k){ return ((S.perfil||{}).asig||{})[k]||{}; }
+function sigFecha(f){ return /^\d{4}-\d{2}-\d{2}$/.test(f||'')?f.slice(8,10)+'/'+f.slice(5,7)+'/'+f.slice(0,4):''; }
+function inicioHTML(){
+ var fp=pryActual()||{}, L=loQueSigue(), V=sigAvance(), sin=sinDatosEstudio(), inv=modoInv(), HP=null, R=resumenGlobal(), E=ficEstado(), hoyI=hoyLocal(), ed=puedeEditar();
+ try{ HP=huellaProducto(); }catch(e){}
+ var h='<div class="ini-cab"><div><small>'+esc(saludoHora())+(SES&&SES.usuario?', '+esc(String(SES.usuario).split(' ')[0]):'')+', JJ Global le da la bienvenida</small><h1>'+esc(fp.empresa||S.perfil.organizacion||'Empresa')+'</h1></div><div class="ini-acc"><span class="fic-n gris">'+(inv?'Inventario ':'Huella ')+esc(anioPry(fp)||'')+'</span><button type="button" class="mini" data-vista="pry">Cambiar de empresa</button></div></div>';
+ h+='<div class="tarjeta ini-sig"><div class="cuerpo"><div class="ini-t"><h2>Lo que sigue</h2>'+(L.length?'<span class="ini-p">'+plural(L.length,'pendiente','pendientes')+'</span>':'<span class="fic-n">Al día</span>')+'</div>'+
+  (L.length?L.map(function(x){ var a=sigAsig(x.k), ven=a.f&&a.f<hoyI, q=a.q?('Le toca a '+esc(a.q)+(a.f?', '+(ven?'venció el ':'vence el ')+sigFecha(a.f):'')):'';
+   return '<div class="ini-f '+x.u+(ven?' ven':'')+'"><span class="ini-txt"><b>'+esc(x.t)+'</b><small>'+(q?q+'. ':'')+esc(x.s)+(ed?' <button type="button" class="enlace" data-sig-asig="'+esc(x.k)+'">'+(q?'Cambiar':'Asignar')+'</button>':'')+'</small></span><button type="button" class="'+(x.u==='r'?'primario':'')+'" data-vista="'+x.v+'">'+esc(x.b)+'</button></div>'; }).join(''):'<p class="pista">No hay nada pendiente por ahora.</p>')+'</div></div>';
+ var res=!sin&&(inv?R.emisiones>0:(HP&&HP.prod>0&&HP.emis>0)), D=null; try{ D=!sin&&estadoDeclaracion(); }catch(e){}
+ var ps=[['Empresa',E.n+' de '+E.de+' datos',E.n===E.de?1:E.n>3?.5:0],['Datos',V.de?V.hay+' de '+V.de+' meses':'sin facturas',V.de?(V.hay>=V.de?1:.5):0],['Resultado',res?(inv?fmt(R.emisiones,1)+' t CO₂e':'calculado'):'sin datos todavía',res?1:0],['Informe',D?(D.falta?plural(D.falta,'punto pendiente','puntos pendientes'):'listo'):'sin datos todavía',D&&!D.falta?1:0]];
+ var paso=1; for(var i=0;i<4;i++)if(ps[i][2]===1&&paso===i+1&&i<3)paso=i+2;
+ h+='<div class="tarjeta"><div class="cuerpo"><div class="ini-t"><h2>Avance</h2><b>Paso '+paso+' de 4</b></div><div class="ini-pas">'+ps.map(function(x){ return '<div class="'+(x[2]===1?'ok':x[2]?'med':'')+'"><i></i><b>'+x[0]+'</b><small>'+esc(x[1])+'</small></div>'; }).join('')+'</div></div></div>';
+ if(!inv){ h+='<div class="tarjeta"><div class="cuerpo ini-h"><div><b>Huella por '+(res&&HP?esc(HP.unidad):'saco')+'</b><small>'+(res?'Medición propia, sin verificación independiente':'Aparece cuando estén la producción y las facturas')+'</small></div>'+(res?'<button type="button" class="ini-num" data-vista="dsh"><b>'+fmt(HP.porU,2)+'</b> kg CO₂e</button>':'<span class="fic-n gris">Aún sin resultado</span>')+'</div></div>'; }
+ return h; }
+document.addEventListener('click',function(ev){ var b=ev.target.closest&&ev.target.closest('[data-sig-asig]'); if(!b||!puedeEditar())return; var k=b.dataset.sigAsig, a=sigAsig(k), x=loQueSigue().filter(function(z){ return z.k===k; })[0]||{};
+ pedir({titulo:x.t||'Asignar',html:'<div class="campos"><div class="campo"><label for="sig-q">¿A quién le toca?</label><input id="sig-q" type="text" value="'+esc(a.q||'')+'"></div><div class="campo"><label for="sig-f">¿Para cuándo?</label><input id="sig-f" type="date" value="'+esc(a.f||'')+'"></div></div>',ok:'Guardar',
+  leer:function(){ return {q:String(($('sig-q')||{}).value||'').trim(),f:String(($('sig-f')||{}).value||'')}; }}).then(function(r){ if(!r)return; S.perfil.asig=S.perfil.asig||{}; if(r.q||r.f)S.perfil.asig[k]=r; else delete S.perfil.asig[k]; marcar('org/perfil'); guardarLocal(); pintar(); }); });
+
+/* ---- 2. Menú de ocho entradas ---- */
+var NAV_ENT={
+ emp:['emp','Empresa y estudio','ficha única',['fic','hcp','per','cfg','exc','fla','flu','invlim','invab']],
+ fac:['fac','Facturas y evidencias','una bandeja',['cap','rvm','cds','arc','fot','ben','pai']],
+ fin:['fin','Fincas y sombra','datos de campo',['fincas','ins','bio']],
+ res:['res','Resultados','de dónde sale la huella',['dsh','calc','evo','sig','sigm','invcat','invsig']],
+ exp:['exp','Expediente','en lectura',['fic','fla','ben','pai','arc','fot','emi','sgd']],
+ inf:['inf','Informe','según la norma',['inf','rep']],
+ rev:['rev','Revisión','lo que no cumple',['ver','con','rsg','ici']],
+ mas:['mas','Más','documentos, usuarios, ajustes',['sgd','emi','conf','usu','ods','aju']]};
+/* Cada persona ve lo que le toca. El operario conserva su pantalla propia de subir facturas. */
+var NAV_ROL={revisor:['fac','fin','rev','mas'],lector:['res','exp','inf','rev']};
+function navEntradas(){ var r=(CENTRAL&&!CENTRAL.superadmin&&CENTRAL.rol)||''; return (NAV_ROL[r]||['emp','fac','fin','res','inf','rev','mas']).map(function(k){ return NAV_ENT[k]; }); }
+function navHijoVisible(id){ if(id==='usu')return !!CENTRAL&&!(CENTRAL.rol==='lector'); if(id==='ods')return moduloVisible('ods'); if(id==='aju'||id==='rep'||id==='fic')return true; if(modoInv()&&(NAV_SOLO_HUELLA[id]||/^(hcp|per|exc|calc|evo|flu)$/.test(id)))return false; if(id==='inf'&&modoInv())return false; return navMiembroVisible(id); }
+var NAV_NOM={fic:'Ficha del estudio',hcp:'Objetivo y alcance',per:'Presentación de la empresa',cfg:'Método y potenciales',exc:'Exclusiones',fla:'Flujograma de emisiones',flu:'Diagrama del proceso',invlim:'Límites de la organización',invab:'Año base y recálculo',
+ cap:'Subir facturas',rvm:'Revisión del mes',cds:'Conciliar sustentos',arc:'Archivo de documentos',fot:'Fotografías',ben:'Fuentes de emisión',pai:'Factores de emisión',fincas:'Fincas y productores',ins:'Emisiones de la finca',bio:'Parcelas permanentes',
+ dsh:'Panel de resultados',calc:'Calculadora',evo:'Evolución del estudio',sig:'Intensidad y significancia',sigm:'Matriz de significancia',invcat:'Inventario por categoría',invsig:'Matriz de significancia',inf:'Informe ISO 14067',rep:'Otros reportes',
+ ver:'Requisitos y verificación',con:'Control de la medición',rsg:'Análisis de riesgos',ici:'Informe interno de control',sgd:'Procedimientos y manuales',emi:'Documentos emitidos',conf:'Confidencialidad de los datos',usu:'Usuarios y mi cuenta',ods:'Vinculación con los ODS',aju:'Ajustes'};
+function navNombre(id){ return id==='rep'&&modoInv()?'Informe ISO 14064-1':(NAV_NOM[id]||(modulo(id)||{}).nom||id); }
+function navNumero(id){ try{ if(id==='fic'){ var E=ficEstado(); return E.n+'/'+E.de; } if(id==='arc')return String(arcDocs().length||''); if(id==='cap')return String(registros().filter(function(r){ return r.estado!=='anulado'; }).length||''); if(id==='fincas')return String((S.fincas||[]).length||''); }catch(e){} return ''; }
+ICO.emp='<path d="M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16"/><path d="M15 9h4a1 1 0 0 1 1 1v11"/><path d="M3 21h18"/><path d="M8 8h3M8 12h3M8 16h3"/>'; ICO.fic=ICO.emp; ICO.arq=ICO.emp;
+ICO.fac='<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>'; ICO.fin='<path d="M12 21v-9"/><path d="M12 12c0-4 3-6 7-6 0 4-3 6-7 6z"/><path d="M12 15c0-3-2-5-6-5 0 3 2 5 6 5z"/>'; ICO.exp='<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>';
+ICO.rev='<path d="M4 12.5l5 5L20 6.5"/>'; ICO.mas='<path d="M5 12h.01M12 12h.01M19 12h.01"/>'; if(!ICO.res)ICO.res='<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>';
+function navOchoHTML(){ var nomP=modoInv()?'inv':'portada';
+ return navEntradas().map(function(e){ var H=e[3].filter(navHijoVisible); if(!H.length)return ''; var act=H.indexOf(vista)>=0, uno=H.length===1;
+  return '<div class="nv-ent'+(act?' act':'')+'"><button type="button" class="nv-e" data-vista="'+H[0]+'"'+(act&&uno?' aria-current="page"':'')+' aria-expanded="'+(act?'true':'false')+'"><span class="nv-ico">'+svgIco(e[0]==='res'?'dsh':e[0])+'</span><span class="nv-txt">'+esc(e[1])+'<small>'+esc(e[2])+'</small></span></button>'+
+   (uno?'':'<div class="nv-hijos"'+(act?'':' hidden')+'>'+H.map(function(id){ var n=navNumero(id); return '<button type="button" data-vista="'+id+'"'+(vista===id?' aria-current="page"':'')+'><span class="nv-txt">'+esc(navNombre(id))+'</span>'+(n?'<span class="nv-num">'+esc(n)+'</span>':'')+'</button>'; }).join('')+
+    (e[0]==='mas'?'<button type="button" data-nav-equiv="1"><span class="nv-txt">¿Dónde quedó cada pantalla?</span></button>':'')+'</div>')+'</div>'; }).join('');
+}
+/* Tabla de equivalencias entre el menú anterior y el de ocho entradas */
+var NAV_ANTES=[['Panel','Inicio'],['Estudio ISO 14067','Empresa y estudio, objetivo y alcance'],['Flujograma de emisiones','Empresa y estudio'],['Matriz de significancia','Resultados'],['Factores de emisión','Facturas y evidencias'],['Facturas y registros','Facturas y evidencias'],['Fuentes de emisión','Facturas y evidencias'],['Archivo de evidencias','Facturas y evidencias'],['Parcelas permanentes','Fincas y sombra'],['Dashboard y evolución','Resultados'],['Calculadora','Resultados'],['Intensidad y significancia','Resultados'],['Análisis de riesgos','Revisión'],['Informe interno de control','Revisión'],['Informe ISO 14067 u ISO 14064-1','Informe'],['Verificación externa','Revisión'],['POE, documentos emitidos y confidencialidad','Más'],['Usuarios, ODS y ajustes','Más'],['Otros reportes','Informe']];
+document.addEventListener('click',function(ev){ if(!ev.target.closest||!ev.target.closest('[data-nav-equiv]'))return; pedir({titulo:'Dónde quedó cada pantalla',html:'<table class="tg"><thead><tr><th>Antes</th><th>Ahora</th></tr></thead><tbody>'+NAV_ANTES.map(function(x){ return '<tr><td>'+esc(x[0])+'</td><td>'+esc(x[1])+'</td></tr>'; }).join('')+'</tbody></table>',ok:'Entendido',cancelar:'Cerrar'}); });
+
 function pintarNavNuevo(){
  var n=$('nav'); if(!n)return;
  var h='<button type="button" class="nv-panel" data-vista="portada"'+((vista==='portada'||vista==='inv'||(vista==='neu'&&NT.tab==='ruta')||(vista==='bio'&&BIO.tab==='pan'&&esLev()))?' aria-current="page"':'')+' style="--mod:var(--lat-marca)">'+
   '<span class="nv-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICO_INICIO+'</svg></span>'+
-  '<span class="nv-txt">'+(modoInv()&&!esEstudioBio()?'Panel del inventario':(modoNeu()?'Panel de la neutralidad':'Panel'))+'</span></button>'+selectorComponente();
- if(modoNeu())h+=navNeuHTML(); else navGrupos().forEach(function(g){
+  '<span class="nv-txt">'+(modoInv()&&!esEstudioBio()?'Panel del inventario':(modoNeu()?'Panel de la neutralidad':esEstudioBio()?'Panel':'Inicio'))+'</span></button>'+selectorComponente();
+ var ocho=!modoNeu()&&!esEstudioBio(); if(ocho)h+=PRY?navOchoHTML():''; else if(modoNeu())h+=navNeuHTML(); else navGrupos().forEach(function(g){
   var items=g[1].filter(function(it){ return navItemVisible(it)&&it[2].some(navMiembroVisible); });
   if(!items.length)return;
   h+='<div class="nv-bloque"><span class="nv-grupo">'+esc(g[0])+'</span>';
@@ -34869,14 +35045,14 @@ function pintarNavNuevo(){
   h+='</div>';
  });
  var masAct=NAV_MAS.some(function(t){return t[0]===vista;});
- h+='<details class="nv-bloque nv-mas"'+(masAct?' open':'')+'><summary class="nv-grupo">Más</summary>';
+ if(!ocho){ h+='<details class="nv-bloque nv-mas"'+(masAct?' open':'')+'><summary class="nv-grupo">Más</summary>';
  NAV_MAS.forEach(function(t){
   if(t[0]==='ods'&&!moduloVisible('ods'))return;
   if(t[0]==='usu'&&!CENTRAL)return;
   h+='<button type="button" data-vista="'+t[0]+'" style="--mod:var(--lat-marca)"'+(vista===t[0]?' aria-current="page"':'')+'>'+
    '<span class="nv-ico">'+svgIco(t[0])+'</span><span class="nv-txt">'+esc(t[1])+'</span></button>';
  });
- h+='</details>';
+ h+='</details>'; }
  n.innerHTML=h;
  var c=$('ctx');
  if(c){var fp=pryActual();
@@ -36212,9 +36388,9 @@ function busIndice(){
  LINEAS_TODAS().forEach(function(x,i){ var l=x.l; if(I.some(function(y){ return y.g==='Factores'&&y.l.id===l.id; }))return;
   I.push({g:'Factores',l:l,k:rvNorm([l.id,l.et,l.unTec,l.un,l.or,'factor'].join(' '))}); });
  arcDocs().forEach(function(d){ I.push({g:'Documentos',d:d,k:rvNorm([d.nombre,d.carpeta,((carpetaArc(d.carpeta)||[])[1]||''),d.emisor,d.tipo,d.fecha,d.periodo,d.referencia,d.nota,d.estado].concat((d.adjuntos||[]).map(function(a){ return a.nombre; })).join(' '))}); });
- var P=[['portada','Panel'],['rvm','Revisión del mes'],['cap','Subir facturas'],['calc','Calculadora']];
- NAV_GRUPOS.forEach(function(g){ g[1].forEach(function(it){ it[2].forEach(function(id){ if(navMiembroVisible(id))P.push([id,SUBPEST_NOM[id]||it[1]]); }); }); });
- NAV_MAS.forEach(function(x){ P.push([x[0],x[1]]); });
+ var P=[['portada','Inicio'],['rvm','Revisión del mes'],['cap','Subir facturas'],['calc','Calculadora']];
+ if(esEstudioBio()){ NAV_GRUPOS.forEach(function(g){ g[1].forEach(function(it){ it[2].forEach(function(id){ if(navMiembroVisible(id))P.push([id,SUBPEST_NOM[id]||it[1]]); }); }); }); NAV_MAS.forEach(function(x){ P.push([x[0],x[1]]); }); }
+ else navEntradas().forEach(function(e){ e[3].forEach(function(id){ if(navHijoVisible(id))P.push([id,navNombre(id)]); }); });
  var vis={}; P.forEach(function(p){ if(vis[p[0]])return; vis[p[0]]=1; I.push({g:'Pantallas',id:p[0],t:p[1],k:rvNorm(p[1]+' '+p[0])}); });
  BUS.LT=LT; return I;
 }
@@ -36371,14 +36547,14 @@ document.addEventListener('click',function(ev){ var b=ev.target&&ev.target.close
 })();
 function pintarNavMovil(){
  var n=$('nav-movil'); if(!n)return;
- var bioE=esEstudioBio(), grupo=function(v){ if(v==='portada'||(bioE&&v==='bio'))return 'ini'; if(v==='cap'||v==='rvm'||v==='cds')return 'fac'; if(['calc','dsh','sig','ici','inf','ver','con'].indexOf(v)>=0)return 'res'; return 'menu'; }, g=grupo(vista);
+ var bioE=esEstudioBio(), grupo=function(v){ if(v==='portada'||(bioE&&v==='bio'))return 'ini'; if(v==='cap'||v==='rvm'||v==='cds')return 'fac'; if(['calc','dsh','sig','evo','sigm','invcat','invsig'].indexOf(v)>=0)return 'res'; if(v==='fincas'||v==='ins')return 'fin'; return 'menu'; }, g=grupo(vista);
  var it=function(k,v,et,svg){ return '<button type="button" '+(k==='menu'?'data-menu-movil="1"':'data-vista="'+v+'"')+(g===k&&!document.body.classList.contains('menu-movil')?' aria-current="page"':'')+'><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+svg+'</svg>'+et+'</button>'; };
  n.classList.toggle('nm-bio',bioE); pintarTbMovil(g,bioE);
  if(bioE){ n.innerHTML=it('ini','bio','Parcelas','<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>'); return; }
  var cam=puedeSubirFacturas()?'<label class="nm-cam" title="Subir factura"><input type="file" accept="image/*,application/pdf" capture="environment" data-subir-factura="1" hidden><span><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.6-2.2A1.5 1.5 0 0 1 9.8 5h4.4a1.5 1.5 0 0 1 1.2.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg></span><small>Subir</small></label>':'';
  n.innerHTML=it('ini','portada','Inicio','<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>')+
   it('fac',puedeEditar()?'rvm':'cap','Facturas','<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>')+
-  cam+(esOperario()?'':it('res','calc','Resultados','<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'));
+  cam+(esOperario()?'':it('fin','fincas','Fincas',ICO.fin)+it('res',modoInv()?'invcat':'dsh','Resultados','<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'));
  n.style.gridTemplateColumns='repeat('+n.children.length+',minmax(0,1fr))';
 }
 document.addEventListener('click',function(ev){ var t=ev.target; if(!t||!t.closest)return;
@@ -39316,7 +39492,7 @@ document.addEventListener('change',function(ev){ var t=ev.target; if(!t||!t.data
 document.addEventListener('change',function(ev){ var t=ev.target; if(!t||!t.dataset||!t.dataset.selAnio)return;
  var v=t.value;
  if(v==='__nuevo__'&&esEstudioBio()){ t.value=PRY||''; bioLevPedirAnio(); return; }
- if(v==='__nuevo__'){ t.value=PRY||''; ir('pry'); setTimeout(function(){ var z=$('np-codigo'); if(z){ z.scrollIntoView({block:'center'}); z.focus(); } },150); return; }
+ if(v==='__nuevo__'){ t.value=PRY||''; arqAbrirVista(true); return; }
  if(!v||v===PRY)return;
  abrirProyecto(v); pintar(); if(typeof pintarNav==='function')pintarNav();
  var f=pryActual(); msg('Año '+anioPry(f)+' abierto: '+(f?f.codigo:''));
@@ -39740,7 +39916,9 @@ function pintarBase(){
   var _p=document.querySelector('main');
   if(_p)_p.style.setProperty('--mod',_m?('var(--'+_m.col+')'):'var(--acento)');
  }catch(e){}
- if(vista==='portada'){ auditarAlVuelo(); $('v-portada').innerHTML=vistaPortada(); }
+ if(vista==='fic')$('v-fic').innerHTML=vistaFicha();
+ else if(vista==='arq')$('v-arq').innerHTML=vistaArranque();
+ else if(vista==='portada'){ auditarAlVuelo(); $('v-portada').innerHTML=vistaPortada(); }
  else if(vista==='pry')$('v-pry').innerHTML=vistaProyectos();
  else if(vista==='cfg')$('v-cfg').innerHTML=vistaConfig();
  else if(vista==='tal')$('v-tal').innerHTML=vistaTaller();
@@ -39901,6 +40079,9 @@ function claseElegida(){
 
 /* ====== escritura de estado ====== */
 function ponRuta(ruta,val){
+ var ant=(!FIC_SIG&&FIC_LUG[ruta])?ficLugar(ruta).v:null; ponRutaUna(ruta,val); if(!FIC_SIG&&FIC_LUG[ruta])ficSeguir(ruta,ant,val);
+}
+function ponRutaUna(ruta,val){
  var p=ruta.split('.');
  if(p[0]==='perfil'&&p[1]==='firmas'){ firmas()[p[2]]=val; marcar('org/perfil'); return;}
  if(p[0]==='perfil'&&p[1]==='rendim'){rendim()[p[2]]=val; marcar('org/perfil'); return;}
