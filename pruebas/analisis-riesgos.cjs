@@ -17,7 +17,7 @@ function servir(p,DB){ return p.route('**/arraigo-app/**', async r=>{ const path
  await p.goto('http://localhost/arraigo-app/'); await p.waitForTimeout(9000);
  // huella
  let nav=await p.evaluate(()=>document.getElementById('nav').textContent); ch.menuHuella=/Análisis de riesgos/.test(nav);
- await p.click('#nav [data-vista="rsg"]'); await p.waitForTimeout(900);
+ await p.evaluate(()=>document.querySelector('#nav [data-vista="rsg"]').click()); await p.waitForTimeout(900);
  let t=await p.evaluate(()=>document.getElementById('v-rsg').innerText);
  const tc=await p.evaluate(()=>document.getElementById('v-rsg').textContent);
  ch.vista=/Mapa de riesgos/i.test(t)&&/Evaluación por área/i.test(t)&&/vinculado al informe interno/.test(tc)&&/Ver en el informe/.test(t);

@@ -35031,7 +35031,7 @@ ICO.fac='<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h8
 ICO.rev='<path d="M4 12.5l5 5L20 6.5"/>'; ICO.mas='<path d="M5 12h.01M12 12h.01M19 12h.01"/>'; if(!ICO.res)ICO.res='<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>';
 function navOchoHTML(){ var nomP=modoInv()?'inv':'portada';
  return navEntradas().map(function(e){ var H=e[3].filter(navHijoVisible); if(!H.length)return ''; var act=H.indexOf(vista)>=0, uno=H.length===1;
-  return '<div class="nv-ent'+(act?' act':'')+'"><button type="button" class="nv-e" data-vista="'+H[0]+'"'+(act&&uno?' aria-current="page"':'')+' aria-expanded="'+(act?'true':'false')+'"><span class="nv-ico">'+svgIco(e[0]==='res'?'dsh':e[0])+'</span><span class="nv-txt">'+esc(e[1])+'<small>'+esc(e[2])+'</small></span></button>'+
+  return '<div class="nv-ent'+(act?' act':'')+'"><button type="button" class="nv-e" data-vista="'+H[0]+'"'+(act&&uno?' aria-current="page"':'')+' aria-expanded="'+(act?'true':'false')+'"><span class="nv-ico">'+svgIco(e[0]==='res'?'dsh':e[0])+'</span><span class="nv-txt">'+esc(e[1])+'<small>'+esc(uno?navNombre(H[0]):e[2])+'</small></span></button>'+
    (uno?'':'<div class="nv-hijos"'+(act?'':' hidden')+'>'+H.map(function(id){ var n=navNumero(id); return '<button type="button" data-vista="'+id+'"'+(vista===id?' aria-current="page"':'')+'><span class="nv-txt">'+esc(navNombre(id))+'</span>'+(n?'<span class="nv-num">'+esc(n)+'</span>':'')+'</button>'; }).join('')+
     (e[0]==='mas'?'<button type="button" data-nav-equiv="1"><span class="nv-txt">¿Dónde quedó cada pantalla?</span></button>':'')+'</div>')+'</div>'; }).join('');
 }
@@ -36712,7 +36712,7 @@ function pintarNavMovil(){
  if(bioE){ n.innerHTML=it('ini','bio','Parcelas','<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>'); return; }
  var cam=puedeSubirFacturas()?'<label class="nm-cam" title="Subir factura"><input type="file" accept="image/*,application/pdf" capture="environment" data-subir-factura="1" hidden><span><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.6-2.2A1.5 1.5 0 0 1 9.8 5h4.4a1.5 1.5 0 0 1 1.2.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg></span><small>Subir</small></label>':'';
  n.innerHTML=it('ini','portada','Inicio','<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>')+
-  it('fac',puedeEditar()?'rvm':'cap','Facturas','<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>')+
+  it('fac','cap','Facturas','<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>')+
   cam+(esOperario()?'':it('fin','cin','Fincas',ICO.fin)+it('res',modoInv()?'invcat':'dsh','Resultados','<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'));
  n.style.gridTemplateColumns='repeat('+n.children.length+',minmax(0,1fr))';
 }
