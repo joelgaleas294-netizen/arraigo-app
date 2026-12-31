@@ -33322,7 +33322,7 @@ async function alcanceDe(u) {
 }
 function puedeLeer(a, col, id, data) {
   if (a.todo) return !0;
-  if (col === "sistema") return ["sonda", "paises", "acceso", "proteccion", "sgdocs"].includes(id);
+  if (col === "sistema") return ["sonda", "paises", "acceso", "proteccion", "sgdocs", "biblioteca"].includes(id);
   if (col === "organizaciones") return a.orgs.has(id);
   if (col === "proyectos") {
     let p = data?.proyecto;

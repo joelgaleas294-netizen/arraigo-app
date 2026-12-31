@@ -475,3 +475,19 @@ Quince mejoras aprobadas, publicadas por etapas. Etapa 1, correcciones:
 - **Estudio vacío.** `sinDatosEstudio()`: sin datos no hay calificaciones, porcentajes ni hallazgos, dice «sin datos todavía».
 - **Fincas y productores** siempre está en el menú. «Dashboard» se llama «Panel de resultados».
 - Pruebas: `pruebas/reingenieria-correcciones.cjs`. En GitHub también corren en las ramas `reingenieria/**`.
+
+Etapa 2, propuestas 1 a 3:
+- **Arranque** (`vistaArranque`, vista `arq`): cinco preguntas o copia del año anterior sin cantidades (`arqPaquete`, listas `ARQ_PERFIL` y `ARQ_PROD`).
+  Las respuestas quedan en `S.perfil.opera` y deciden las fuentes (`fuenteActiva`). Un estudio sin respuestas conserva todas.
+- **Menú de ocho entradas** (`NAV_ENT`, `NAV_NOM`, `NAV_ROL`); lo nuevo se agrega ahí. `NAV_ANTES` dice dónde quedó cada pantalla.
+- **Inicio** con «Lo que sigue» (`loQueSigue`, `inicioHTML`): cada pendiente lleva su botón, responsable y fecha (`S.perfil.asig`).
+- **Ficha única** (`FICHA`, `vistaFicha`): cada dato se escribe una vez y `ficSeguir` lo copia a los demás lugares; si dos difieren, se elige.
+
+Etapa 3, propuestas 4 a 7:
+- **Biblioteca de factores** (`sistema/biblioteca`): versiones por país y año que solo aprueba JJ Global. El estudio guarda la que usó en
+  `S.factores.bib`; una versión nueva se avisa y nunca se aplica sola. Con versión aprobada, solo JJ Global cambia el factor (`facEditable`).
+- **Bandeja** (`bandejaHTML`): facturas, fotos y documentos por revisar, y lo que falta por fuente y mes. Lo que no es factura pasa al archivo.
+- **Fuentes** (`fteLista`, `fteFilas`): solo las de la operación; las demás con «Agregar una fuente» (`S.perfil.fuentesMas`).
+- **Cinco datos por finca** (`vistaCinco`, vista `cin`): área, cosecha, fertilizantes, abonos y pulpa. Usan los mismos campos de la finca y de sus
+  insumos; solo lo nuevo va en `f.cinco`. «Traer de Origen» lee GeoJSON, CSV o Excel; las plataformas siguen separadas.
+- Pruebas: `reingenieria-arranque.cjs` y `reingenieria-captura.cjs`; las imágenes quedan en el artefacto «pantallas» de GitHub.

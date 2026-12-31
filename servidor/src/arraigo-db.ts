@@ -95,8 +95,9 @@ export async function alcanceDe(u: Usuario): Promise<Alcance> {
 export function puedeLeer(a: Alcance, col: string, id: string, data?: Record<string, unknown> | null): boolean {
   if (a.todo) return true;
   // «proteccion» guarda solo la huella SHA-512 con sal de la clave de JJ Global (nunca la clave); se lee para proteger los libros exportados
+  // «biblioteca»: factores de emisión aprobados por JJ Global, por país y año (31/12/2026); solo JJ Global la escribe
   // «sgdocs»: cambios de JJ Global a los POE y manuales del programa, que valen para todos los proyectos
-  if (col === 'sistema') return ['sonda', 'paises', 'acceso', 'proteccion', 'sgdocs'].includes(id);
+  if (col === 'sistema') return ['sonda', 'paises', 'acceso', 'proteccion', 'sgdocs', 'biblioteca'].includes(id);
   if (col === 'organizaciones') return a.orgs.has(id);
   if (col === 'proyectos') { const p = data?.proyecto as PryArraigo | undefined; return a.prys.has(id) || !!(p?.orgId && a.orgs.has(p.orgId)); }
   const pry = proyectoDeDoc(col, id, data);

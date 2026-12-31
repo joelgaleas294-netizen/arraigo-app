@@ -35,4 +35,4 @@ async function abrir(b,F,DB){ const c=await b.newContext({viewport:{width:1366,h
   await p.evaluate(()=>document.querySelector('[data-bio="lev-nueva"]').click()); await p.waitForTimeout(300);
   const t=await p.evaluate(()=>document.getElementById('v-bio').innerText), nav=await p.evaluate(()=>document.getElementById('nav').innerText); console.log(t.slice(0,300).replace(/\n/g,' | '));
   ch.medicion=/Medición 2027/.test(t)&&/M27-001/.test(t)&&/Año base 2026/.test(nav); ch.errB=!errs.length; if(errs.length)console.log(errs.slice(0,3)); await c.close(); }
- await b.close(); console.log(JSON.stringify(ch)); const ok=Object.values(ch).every(Boolean); console.log(ok?'OK: correcciones de la reingeniería':'FALLA'); process.exit(ok?0:1); })();
+ await b.close(); console.log(JSON.stringify(ch)); const mal=Object.keys(ch).filter(k=>!ch[k]); console.log(mal.length?'FALLA: '+mal.join(', '):'OK: correcciones de la reingeniería'); process.exit(mal.length?1:0); })();
