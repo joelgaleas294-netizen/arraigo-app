@@ -27,6 +27,9 @@ jobs:
           PRUEBAS_A_LA_VEZ: '2'
           LIMITE_PRUEBA: '300000'
         run: node pruebas/correr-todas.cjs
+      - name: Pantallas de la prueba en el registro
+        if: always()
+        run: for f in /tmp/arr-pantallas/*.jpg; do [ -f "$f" ] && echo "IMG $(basename "$f")" && base64 -w 4000 "$f" && echo FIN; done; true
       # Imágenes de las pantallas con datos ficticios, para revisarlas a la vista antes de publicar
       - name: Guardar las pantallas de la prueba
         if: always()

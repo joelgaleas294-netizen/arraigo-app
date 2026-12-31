@@ -10,6 +10,7 @@ async function abrir(b,F,DB){ const c=await b.newContext({viewport:{width:1366,h
   if(path.endsWith('/api/db')){ const q=JSON.parse(r.request().postData()||'{}'); const get=x=>DB[x]?{ok:true,exists:true,data:DB[x]}:{ok:true,exists:false}; const list=(c)=>({ok:true,docs:Object.keys(DB).filter(k=>k.startsWith(c+'/')).map(k=>({id:k.split('/')[1],data:DB[k]}))});
    let o={ok:true}; if(q.op==='empresas')o={ok:true,empresas:[],superadmin:true,nombre:'Joel'}; else if(q.op==='get')o=get(q.ruta); else if(q.op==='list')o=list(q.col); else if(q.op==='varios')o={ok:true,respuestas:q.pedidos.map(x=>x.op==='get'?get(x.ruta):list(x.col))}; else if(q.op==='set')DB[q.ruta]=q.data;
    return r.fulfill({contentType:'application/json',body:JSON.stringify(o)}); }
+  if(path.includes('leer-factura'))return r.fulfill({contentType:'application/json',body:JSON.stringify({ok:true,disponible:true,datos:{proveedor:'',numero:'',fecha:'',items:[],ilegible:[],confianza:'baja',observacion:''}})});
   if(path.includes('/api/'))return r.fulfill({contentType:'application/json',body:'{"ok":true}'});
   return r.fulfill({status:404,body:''}); });
  await p.addInitScript(F=>{ if(sessionStorage.getItem('x'))return; sessionStorage.setItem('x','1'); localStorage.setItem('arraigo-proyectos-v1',JSON.stringify({proy:[F],actual:F.id})); },F);

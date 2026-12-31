@@ -18,7 +18,7 @@ function servir(p,DB){ return p.route('**/arraigo-app/**', async r=>{ const path
  await p.evaluate(()=>window.__nucleo.ir('portada')); await p.waitForTimeout(800);
  await p.evaluate(()=>{ window.__dec=[]; const o=URL.createObjectURL.bind(URL); URL.createObjectURL=function(x){ if(x&&x.text)x.text().then(t=>window.__dec.push(t)); return o(x); }; window.open=()=>({}); try{ CONF.pospuesto='x'; }catch(e){} });
  const ultimo=async()=>{ await p.waitForTimeout(400); return p.evaluate(()=>window.__dec[window.__dec.length-1]||''); };
- await p.click('#nav [data-neutab="declaracion"]'); await p.waitForTimeout(500);
+ await p.evaluate(()=>document.querySelector('#nav [data-neutab="declaracion"]').click()); await p.waitForTimeout(500);
  let t=await p.evaluate(()=>document.getElementById('v-neu').innerText);
  ch.tarjeta=/Documento de la declaración/.test(t)&&/Ver el proyecto de declaración/.test(t)&&!/Emitir la declaración/.test(t);
  await p.click('#v-neu [data-neudec="ver"]'); let d=await ultimo();
@@ -30,7 +30,7 @@ function servir(p,DB){ return p.route('**/arraigo-app/**', async r=>{ const path
    metaCorta:'Reducir 10 % al 2028',metaLarga:'Reducir 50 % al 2035',anioBase:'2025',responsablePlan:'Joel Galeas',verTipo:'Verificación de tercera parte',verOrg:'Organismo Verificador S.A.',verAcred:'ISO 14065, acreditación 123',verNivel:'Razonable',verMat:'5 %',verFecha:'2026-12-10',verNum:'VER-001',verConcl:'Favorable sin salvedades',medio:'el sitio web de la organización',
    red:[{medida:'Cambio a secado solar',t:'1',estado:'Implementada'}],cred:[{programa:'Verra VCS',proyecto:'VCS 1234',registro:'registry.verra.org',serie:'1234-5678',anada:'2024',cantidad:'5000',fechaRetiro:'2026-11-30',adicional:true,permanente:true,unico:true,verificado:true,reconocido:true,retirado:true}]});
   const I=S.iciN68=S.iciN68||{}; I.redaccion=I.redaccion||{}; ['introduccion','principios','compromiso','objeto','cuantificacion','remociones','plan','ambicion','revision','reducciones','compensacion','creditos','balance','verificacion','declaracion','comite','conclusiones','recomendaciones','dictamen'].forEach(k=>{ I.redaccion[k]='Texto de la sección.'; }); });
- await p.click('#nav [data-neutab="balance"]'); await p.waitForTimeout(300); await p.click('#nav [data-neutab="declaracion"]'); await p.waitForTimeout(500);
+ await p.evaluate(()=>document.querySelector('#nav [data-neutab="balance"]').click()); await p.waitForTimeout(300); await p.evaluate(()=>document.querySelector('#nav [data-neutab="declaracion"]').click()); await p.waitForTimeout(500);
  t=await p.evaluate(()=>document.getElementById('v-neu').innerText);
  ch.habilitada=/Emitir la declaración/.test(t)&&/Ver la declaración actual/.test(t);
  await p.click('#v-neu [data-neudec="emitir"]'); await p.waitForTimeout(500);
@@ -41,7 +41,7 @@ function servir(p,DB){ return p.route('**/arraigo-app/**', async r=>{ const path
  ch.documento=/<h1>Declaración de neutralidad de carbono<\/h1>/.test(d)&&!/BORRADOR, NO DECLARABLE/.test(d)&&/1234-5678/.test(d)&&/Organismo Verificador S.A./.test(d)&&/Sergio Romero, Gerente General/.test(d)&&/se informan aparte/.test(d)&&/DEC-NEU-CFC2026-2025/.test(d);
  // Los datos de la emitida quedan congelados
  await p.evaluate(()=>{ window.__nucleo.estado().neu.cred[0].cantidad='10'; });
- await p.click('#nav [data-neutab="balance"]'); await p.waitForTimeout(300); await p.click('#nav [data-neutab="declaracion"]'); await p.waitForTimeout(500);
+ await p.evaluate(()=>document.querySelector('#nav [data-neutab="balance"]').click()); await p.waitForTimeout(300); await p.evaluate(()=>document.querySelector('#nav [data-neutab="declaracion"]').click()); await p.waitForTimeout(500);
  await p.click('#v-neu [data-neudec="ver"][data-i="0"]'); d=await ultimo();
  ch.congelada=/5,000\.00|5 000,00|5000,00|5,000/.test(d.replace(/\u00a0/g,' '))&&/emitida/.test(d);
  await p.screenshot({path:require('os').tmpdir()+'/36-declaracion-neutralidad.png'});

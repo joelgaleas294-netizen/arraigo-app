@@ -21,6 +21,7 @@ const pres=[{id:'saco69',nom:'Saco de yute de 69 kg',kg:69,uds:'60000',udsOrigen
  await p.goto('http://localhost/arraigo-app/'); await p.waitForTimeout(9000);
  const r=await p.evaluate(()=>window.__nucleo.yuteCaso()); const e=await p.evaluate(()=>window.__nucleo.empCaso());
  await p.evaluate(()=>{ const x=document.querySelector('[data-vista="ben"]'); if(x)x.click(); }); await p.waitForTimeout(2500);
+ await p.evaluate(()=>document.querySelectorAll('#v-ben details').forEach(d=>d.open=true)); await p.waitForTimeout(300);
  const ben=await p.evaluate(()=>{ const i=document.querySelector('input[data-linea="yute"]'); return {txt:document.body.innerText, val:i&&i.value, dis:i&&i.disabled}; });
  await p.evaluate(()=>{ const x=document.querySelector('[data-vista="hcp"]'); if(x)x.click(); }); await p.waitForTimeout(2500);
  const hcp=await p.evaluate(()=>document.body.innerText);

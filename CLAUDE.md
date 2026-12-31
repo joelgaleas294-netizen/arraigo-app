@@ -501,3 +501,11 @@ Etapa 4, propuestas 8 a 10:
   decidió el evaluador. El enfoque de consolidación y el año base son de ISO 14064-1 y no se le exigen a la huella.
 - **Auditor** (`vistaAuditor`, vista `aud`; rol `auditor`): sus hallazgos van en `gestion/<proyecto>__hallazgos`, que en el servidor solo escriben el auditor y
   JJ Global. La empresa responde en `S.perfil.audResp`. Prueba: `reingenieria-resultados.cjs`.
+
+Etapa 5, propuestas 11 a 13:
+- **Inventario** (`invPreguntasHTML`): toma la ficha y las facturas de la huella y pregunta solo enfoque, instalaciones y año base. Si el año base es el
+  del propio estudio, su inventario es el mismo (`invBasePropia`).
+- **Sombra** (`vistaSombra`, `somMinimosHTML`, vista `som` y pestaña del estudio de biomasa): cobertura de 30 %, 5 especies, 3 nativas y podas por finca, en
+  `f.sombra`. Las especies salen de los árboles medidos, sin musáceas. `SOM_NAT` solo propone cuáles son nativas; la decisión queda en `S.perfil.espNat`.
+- **Neutralidad en cinco pasos** (`NT_CINCO`, `neuPasoHTML`): cada paso junta los apartados de antes en una hoja; los requisitos (`neuRequisitos`) y sus
+  cláusulas no cambiaron. Sin huella y sin nada escrito se muestra qué falta primero (`neuSinHuella`).

@@ -26,7 +26,7 @@ function servir(p,DB){ return p.route('**/arraigo-app/**', async r=>{ const path
  // Pide restar sin cumplir las condiciones: no se aplica
  await p.evaluate(()=>{ window.__nucleo.estado().neu.remIncluir='Sí, si se cumplen las cinco condiciones'; });
  c=await caso(); ch.sinCondiciones=c.pedido&&!c.inc&&near(c.En,c.E)&&c.cond.filter(Boolean).length===2;
- await p.click('#nav [data-neutab="remociones"]'); await p.waitForTimeout(500);
+ await p.evaluate(()=>document.querySelector('#nav [data-neutab="remociones"]').click()); await p.waitForTimeout(500);
  let t=await p.evaluate(()=>document.getElementById('v-neu').textContent);
  ch.pantalla=/Remociones en la huella/.test(t)&&/falta cumplir 3 de las cinco condiciones/.test(t)&&/Justificación que va al informe/.test(t);
  // Se cumplen las cinco: resta 2, suma 0,5 de reversión
@@ -36,7 +36,7 @@ function servir(p,DB){ return p.route('**/arraigo-app/**', async r=>{ const path
  // Solo lo asignado a la neutralidad: la cifra del período no puede pasar de la constancia
  await p.evaluate(()=>{ window.__nucleo.estado().neu.remPeriodo='5'; }); c=await caso(); ch.soloNeutralidad=!c.inc;
  await p.evaluate(()=>{ window.__nucleo.estado().neu.remPeriodo='2'; });
- await p.click('#nav [data-neutab="balance"]'); await p.waitForTimeout(300); await p.click('#nav [data-neutab="remociones"]'); await p.waitForTimeout(500);
+ await p.evaluate(()=>document.querySelector('#nav [data-neutab="balance"]').click()); await p.waitForTimeout(300); await p.evaluate(()=>document.querySelector('#nav [data-neutab="remociones"]').click()); await p.waitForTimeout(500);
  t=await p.evaluate(()=>document.getElementById('v-neu').textContent); ch.pantallaNeta=/Huella neta/.test(t)&&/se restan, verificadas/.test(t);
  await p.evaluate(()=>{ const e=[...document.querySelectorAll('#v-neu th')].find(x=>/Condición/.test(x.textContent)); e&&e.scrollIntoView({block:'start'}); window.scrollBy(0,-260); });
  await p.waitForTimeout(300); await p.screenshot({path:require('os').tmpdir()+'/38-remociones-condiciones.png'});

@@ -26,17 +26,17 @@ function servir(p,DB){ return p.route('**/arraigo-app/**', async r=>{ const path
  const tc=await p.evaluate(()=>document.getElementById('v-neu').textContent);
  ch.ruta=/Ruta hacia la neutralidad/.test(t)&&/ISO 14064-3:2019/.test(tc)&&/ISO 14065:2020/.test(tc)&&/Conceptos del proceso/i.test(t)&&/Informe preparatorio/i.test(t)&&/Qué falta para declarar/.test(t)&&/paso 1 de 12/i.test(t);
  // 14/12/2026: la limpieza antigua de remociones ya no vacía la pestaña; pasos con anterior y siguiente
- await p.click('#nav [data-neutab="remociones"]'); await p.waitForTimeout(500);
+ await p.evaluate(()=>document.querySelector('#nav [data-neutab="remociones"]').click()); await p.waitForTimeout(500);
  ch.remociones=!!(await p.$('#v-neu [data-ruta="neu.remPeriodo"]'))&&!!(await p.$('#v-neu .neu-pie [data-neutab="plan"]'));
  await p.click('#v-neu .neu-pie [data-neutab="plan"]'); await p.waitForTimeout(400);
  ch.siguiente=!!(await p.$('#v-neu [data-ruta="neu.metaCorta"]'));
  // compromiso
- await p.click('#nav [data-neutab="compromiso"]'); await p.waitForTimeout(500);
+ await p.evaluate(()=>document.querySelector('#nav [data-neutab="compromiso"]').click()); await p.waitForTimeout(500);
  await p.fill('#v-neu [data-ruta="neu.firmante"]','Sergio Romero'); await p.press('#v-neu [data-ruta="neu.firmante"]','Tab');
  await p.fill('#v-neu [data-ruta="neu.fechaCompromiso"]','2026-12-01'); await p.press('#v-neu [data-ruta="neu.fechaCompromiso"]','Tab');
  await p.fill('#v-neu [data-ruta="neu.compromiso"]','La gerencia se compromete a alcanzar y mantener la neutralidad.'); await p.press('#v-neu [data-ruta="neu.compromiso"]','Tab'); await p.waitForTimeout(400);
  // créditos: uno completo
- await p.click('#nav [data-neutab="creditos"]'); await p.waitForTimeout(400);
+ await p.evaluate(()=>document.querySelector('#nav [data-neutab="creditos"]').click()); await p.waitForTimeout(400);
  await p.click('#v-neu [data-neuacc="agregar"][data-tipo="cred"]'); await p.waitForTimeout(400);
  for(const [k,v] of [['programa','Verra VCS'],['serie','1234-5678'],['cantidad','5000']]){ await p.fill(`#v-neu [data-neufila="cred"][data-k="${k}"]`,v); await p.press(`#v-neu [data-neufila="cred"][data-k="${k}"]`,'Tab'); await p.waitForTimeout(300); }
  await p.fill('#v-neu [data-neufila="cred"][data-k="fechaRetiro"]','2026-11-30'); await p.press('#v-neu [data-neufila="cred"][data-k="fechaRetiro"]','Tab'); await p.waitForTimeout(300);
@@ -46,9 +46,9 @@ function servir(p,DB){ return p.route('**/arraigo-app/**', async r=>{ const path
  ch.creditos=c.modo&&c.tipo==='neu'&&c.Cv===5000&&c.neu.firmante==='Sergio Romero'&&c.req[0]===true;
  ch.sinDeclarar=c.declarable===false&&c.req[7]===false;
  // balance y declaración bloqueada
- await p.click('#nav [data-neutab="balance"]'); await p.waitForTimeout(400); t=await p.evaluate(()=>document.getElementById('v-neu').innerText);
+ await p.evaluate(()=>document.querySelector('#nav [data-neutab="balance"]').click()); await p.waitForTimeout(400); t=await p.evaluate(()=>document.getElementById('v-neu').innerText);
  ch.balance=/Balance del período/.test(t)&&/Existencias de carbono en la sombra/.test(t);
- await p.click('#nav [data-neutab="declaracion"]'); await p.waitForTimeout(400); t=await p.evaluate(()=>document.getElementById('v-neu').innerText);
+ await p.evaluate(()=>document.querySelector('#nav [data-neutab="declaracion"]').click()); await p.waitForTimeout(400); t=await p.evaluate(()=>document.getElementById('v-neu').innerText);
  ch.bloqueo=/La declaración no está habilitada/.test(t);
  // sistema de gestión propio: sin POE ni manuales de la huella o del inventario
  await p.evaluate(()=>document.querySelector('#nav [data-vista="sgd"]').click()); await p.waitForTimeout(600);
