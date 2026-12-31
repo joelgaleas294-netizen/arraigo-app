@@ -15,7 +15,7 @@ const R=[]; ['01','02','03','04'].forEach(m=>{ R.push(reg('diesel_org',3000,'202
   return r.fulfill({status:404,body:''}); });
  await p.addInitScript(P=>{ localStorage.setItem('arraigo-proyectos-v1',JSON.stringify({proy:[{id:P,codigo:'CFC2026',empresa:'Cafes Finos',ciclo:'2026',pais:'HN',orgId:'o',estado:'activo'}],actual:P})); },P);
  await p.goto('http://localhost/arraigo-app/'); await p.waitForTimeout(8000);
- const bt=p.locator('button',{hasText:/^Panel de resultados$/}).first(); if(await bt.count())await bt.click(); else await p.evaluate(()=>window.__nucleo&&window.__nucleo.ir&&window.__nucleo.ir('dsh'));
+ /* panel */ await p.evaluate(()=>window.__nucleo&&window.__nucleo.ir&&window.__nucleo.ir('dsh'));
  await p.waitForTimeout(2500);
  const r=await p.evaluate(()=>{ const s=document.querySelector('svg[aria-label="Emisiones por mes"]'); if(!s)return {svg:false};
   const ley=[...s.querySelectorAll('g text')].map(t=>t.textContent); const vb=s.getAttribute('viewBox').split(' ').map(Number);

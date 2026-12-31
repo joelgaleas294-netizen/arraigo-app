@@ -22,7 +22,7 @@ async function abrir(b,F,DB){ const c=await b.newContext({viewport:{width:1366,h
    const t=await p.evaluate(()=>[...document.querySelectorAll('[id^="v-"]')].filter(e=>!e.hidden).map(e=>e.innerText).join('\n')); if(v==='portada')portada=t;
    if(/ · /.test(t))malas.push(v+': '+(t.match(/.{0,30} · .{0,30}/)||[''])[0]); if(/PROT-01|CAFICO/.test(t))malas.push(v+': '+(t.match(/.{0,40}(PROT-01|CAFICO).{0,20}/)||[''])[0]); }
   console.log('malas',malas); console.log(portada.slice(0,700).replace(/\n/g,' | '));
-  ch.textos=!malas.length; ch.vacio=/se calcula con los primeros datos/.test(portada)&&/sin datos/.test(portada)&&!/hallazgos? abiertos?\s*\n\s*[1-9]/i.test(portada);
+  ch.textos=!malas.length; ch.vacio=/Aún sin resultado/.test(portada)&&/sin datos todavía/.test(portada)&&!/hallazgos? abiertos?\s*\n\s*[1-9]/i.test(portada);
   const nav=await p.evaluate(()=>document.getElementById('nav').textContent); ch.menu=/Fincas y productores/i.test(nav)&&/Panel de resultados/i.test(nav)&&!/Dashboard/.test(nav);
   ch.errV=!errs.length; if(errs.length)console.log(errs.slice(0,3)); await c.close(); }
  { const B={id:'pry-b',codigo:'BIODEMO2027',empresa:'Empresa de ejemplo',ciclo:'2027',pais:'HN',orgId:'o',estado:'activo',tipo:'biomasa',bioEnAlcance:true,_m:1};

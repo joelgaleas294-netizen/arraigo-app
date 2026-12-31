@@ -20,5 +20,5 @@ const R=[]; ['01','02','03','04'].forEach(m=>{ R.push(reg('diesel_org',3000,'202
  await p.context().setOffline(true); await p.evaluate(()=>window.dispatchEvent(new Event('offline'))); await p.waitForTimeout(300);
  r.sinred=await p.evaluate(()=>!document.getElementById('tb-sinred').hidden);
  console.log(JSON.stringify(r));
- const ok=r.tb==='rgb(34, 76, 64)'&&/Inicio/.test(r.tit)&&r.logo&&/ok|pend/.test(r.punto)&&r.nav.join('|')==='Inicio|Facturas|Subir|Resultados'&&r.ancho<=390&&r.flot==='none'&&r.ver===0&&r.sinred;
+ const ok=r.tb==='rgb(34, 76, 64)'&&/Inicio/.test(r.tit)&&r.logo&&/ok|pend/.test(r.punto)&&r.nav.join('|')==='Inicio|Facturas|Subir|Fincas|Resultados'&&r.ancho<=390&&r.flot==='none'&&r.ver===0&&r.sinred;
  console.log(ok?'OK: encabezado verde, barra con cámara, sin desborde y aviso sin señal':'FALLA'); await b.close(); process.exit(ok?0:1); })();

@@ -72,4 +72,4 @@ const B='pry-i'; const fic=(id,cod,m)=>({id,codigo:cod,empresa:'Cafes Finos',cic
   volver:h1.modo==='i14067'&&near(h1.T[1],h0.T[1])&&!h1.esq};
  console.log(JSON.stringify({h0,i1,i2,i3,repInv,repHue})); console.log(JSON.stringify(ch)); console.log("PINV",JSON.stringify(pInv.cat).slice(0,2500)); console.log("AB",/Año base del inventario/i.test(pInv.ab));
  const ok=Object.values(ch).every(Boolean)&&!errs.length;
- console.log(ok?'OK: huella de producto o inventario ISO 14064-1 con control operacional, significancia e informe':'FALLA'); console.log('errores',errs.slice(0,3)); await b.close(); process.exit(ok?0:1); })();
+ console.log(ok?'OK: huella de producto o inventario ISO 14064-1 con control operacional, significancia e informe':'FALLA: '+Object.keys(ch).filter(k=>!ch[k]).join(', ')); console.log('errores',errs.slice(0,3)); await b.close(); process.exit(ok?0:1); })();

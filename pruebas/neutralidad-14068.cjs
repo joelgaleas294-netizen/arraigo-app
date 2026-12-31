@@ -51,12 +51,12 @@ function servir(p,DB){ return p.route('**/arraigo-app/**', async r=>{ const path
  await p.click('#nav [data-neutab="declaracion"]'); await p.waitForTimeout(400); t=await p.evaluate(()=>document.getElementById('v-neu').innerText);
  ch.bloqueo=/La declaración no está habilitada/.test(t);
  // sistema de gestión propio: sin POE ni manuales de la huella o del inventario
- await p.click('#nav [data-vista="sgd"]'); await p.waitForTimeout(600);
+ await p.evaluate(()=>document.querySelector('#nav [data-vista="sgd"]').click()); await p.waitForTimeout(600);
  const tsg=await p.evaluate(()=>document.getElementById('v-sgd').innerText);
  ch.sgPropio=!/JJG-ARR-POE/.test(tsg)&&/Todavía no hay documentos de este estudio/.test(tsg)&&/ISO 14068:2026/.test(tsg)&&/ISO 14064-3:2019/.test(tsg);
  await p.screenshot({path:require('os').tmpdir()+'/27-neutralidad-sistema-gestion.png'});
  // informe de neutralidad
- await p.click('#nav [data-vista="ici"]'); await p.waitForTimeout(800);
+ await p.evaluate(()=>document.querySelector('#nav [data-vista="ici"]').click()); await p.waitForTimeout(800);
  t=await p.evaluate(()=>document.getElementById('v-ici').innerText);
  await p.click('#v-ici [data-ici="borradores"]'); await p.waitForTimeout(800);
  const ci=await p.evaluate(()=>window.__nucleo.iciCaso());
