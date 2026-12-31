@@ -67,7 +67,7 @@ const B='pry-i'; const fic=(id,cod,m)=>({id,codigo:cod,empresa:'Cafes Finos',cic
   compost:cmp.tc>0&&Math.abs(cmp.T[4]-(i2.T[4]+cmp.tc+cmp.tf))<1e-9&&Math.abs(cmp.T[1]-i2.T[1])<1e-9,
   asociada:iA.fincasFuera===1&&Math.abs(iA.T[4]-i2.T[4])<1e-9&&coh.some(x=>/finca de productor/.test(x)),
   pantallas:/Enfoque de consolidación/.test(pInv.lim)&&/Fichas de finca y su categoría/i.test(pInv.lim)&&/Año base del inventario/i.test(pInv.ab)&&/Fuentes de cada categoría/.test(pInv.cat)&&/Emisiones directas por tipo de fuente/.test(pInv.cat)&&/1\.2 Combustión móvil/.test(pInv.cat)&&/Diésel de vehículos/.test(pInv.cat),
-  menuHuella:/Matriz de significancia/.test(navHue)&&/Informe ISO 14067/.test(navHue)&&!/Informe ISO 14064-1/.test(navHue)&&/Objetivo y alcance/.test(navHue),
+  menuHuella:/Panel de resultados/.test(navHue)&&/Informe ISO 14067/.test(navHue)&&!/Informe ISO 14064-1/.test(navHue)&&/Objetivo y alcance/.test(navHue),
   sg:/Archivos del Sistema de Gestión/i.test(arcSG)&&/JJG-ARR-POE-001/.test(arcSG)&&/Sustentos metodológicos/i.test(rep)&&sgHref.length>0&&sgHref.every(h=>h.charAt(0)==='/'),
   volver:h1.modo==='i14067'&&near(h1.T[1],h0.T[1])&&!h1.esq};
  console.log(JSON.stringify({h0,i1,i2,i3,repInv,repHue})); console.log(JSON.stringify(ch)); console.log("PINV",JSON.stringify(pInv.cat).slice(0,2500)); console.log("AB",/Año base del inventario/i.test(pInv.ab));

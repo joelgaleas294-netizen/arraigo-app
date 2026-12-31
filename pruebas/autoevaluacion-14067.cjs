@@ -48,7 +48,7 @@ function servir(p,DB){ return p.route('**/arraigo-app/**', async r=>{ const path
  if(r.ici.ed){ await p.evaluate(()=>{ const s=document.querySelector('#ici-crit select[data-icicrit="ae:6_3_6"]'); s.value='parcial'; s.dispatchEvent(new Event('change',{bubbles:true})); }); await p.waitForTimeout(800); }
  await p.evaluate(()=>window.__nucleo.ir('inf')); await p.waitForTimeout(900);
  r.vuelta=await p.evaluate(()=>{ const s=document.querySelector('[data-ruta="ae67.6_3_6.est"]'); return s?s.value:null; });
- await p.evaluate(()=>document.querySelector('[data-inf="tab"][data-t="inf"]').click()); await p.waitForTimeout(900);
+ await p.evaluate(()=>document.querySelector('[data-inf="tab"][data-t="inf"]').click()); await p.waitForTimeout(900); await p.evaluate(()=>document.querySelectorAll('#v-inf details').forEach(d=>d.open=true));
  r.tablaInforme=await p.evaluate(()=>{ const t=document.querySelector('#inf-anCum'); const tx=t?t.innerText:''; return /No cumple/.test(tx)&&/Cumple en parte/.test(tx); });
  r.errores=errs; await b.close(); console.log(JSON.stringify(r));
  const ok=r.criterios===72&&r.preguntas===72&&r.sinEvaluar===0&&r.campoAccion&&r.dictamen&&r.porClausula&&r.guardado&&r.reporte&&r.membrete&&r.ici.n===72&&r.ici.s57==='no'&&(!r.ici.ed||r.vuelta==='parcial')&&r.tablaInforme&&!errs.length;
