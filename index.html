@@ -3235,6 +3235,11 @@ html body .lateral .nv-hijos button{display:flex;align-items:center;gap:6px;widt
 .arq-chk{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px 16px}.arq-chk label,.arq-cop{display:flex;gap:9px;align-items:center;min-height:36px;cursor:pointer}.arq-chk input,.arq-cop input{width:20px;height:20px;flex:none;margin:0}
 .arq-cop{margin-top:14px;padding:12px;border:1px solid var(--line);border-radius:10px}.arq-cop small,.arq-fin small{display:block;color:var(--ink-2)}.arq-av{margin:12px 0 0;color:#8a5a00}
 .arq-fin{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;background:#e1f1e7;border:1px solid #b9dcc6;border-radius:12px;padding:14px 18px;margin:14px 0 30px}
+main section:focus,main section:focus-visible{outline:none;box-shadow:none}@media (min-width:761px){.mv-actualizar:not(.hay){display:none}}
+.cuerpo>p.arq-n,.cuerpo>p.arq-av,.cuerpo>p.res-n,.cuerpo>p.res-c{font-family:inherit;max-width:none}.cuerpo>p.arq-p,label.arq-p{font-family:inherit;font-size:1.02rem;color:var(--ink);max-width:none;text-transform:none;letter-spacing:0;font-weight:600}
+.arq-chk label,label.arq-cop{text-transform:none;letter-spacing:0;font-size:.95rem;font-weight:500;color:var(--ink)}.arq-cop b{font-weight:600}
+main button.enlace:not(#_){background:none;border:0;padding:0;box-shadow:none;color:#1F6E4E}main .arq-ops button[aria-pressed="true"]:not(#_){background:#e1f1e7;border-color:#1F6E4E;color:#15513a}
+main button.fic-des:not(#_),main button.res-l:not(#_){background:none;border:0;border-top:1px solid var(--line);border-radius:0;font-size:1rem;padding:12px 2px;color:inherit}main button.fic-des:not(#_):first-child,main button.res-l:not(#_):first-child{border-top:0}main button.res-l:not(#_):hover,main button.fic-des:not(#_):hover{background:rgba(31,110,78,.06)}
 .fic-f{display:grid;grid-template-columns:minmax(150px,230px) minmax(0,1fr) auto;gap:8px 18px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}.fic-f:first-child{border-top:0}.fic-t small{display:block;color:var(--ink-2);font-size:.82rem}
 .fic-c>input,.fic-c>select,.fic-c>textarea,.fic-2 input,.fic-3 input{width:100%;min-width:0}.fic-2{display:flex;gap:8px;align-items:center}.fic-3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.fic-3 label{font-size:.82rem;color:var(--ink-2)}
 .fic-n{background:#e1f1e7;color:#15513a;border-radius:999px;padding:3px 11px;font-size:.82rem;white-space:nowrap}.fic-n.gris{background:var(--line);color:var(--ink-2)}
@@ -27511,7 +27516,7 @@ function aligerar(sec){
   Array.prototype.forEach.call(c.children,function(n){
    if(corta)return;
    if(n.tagName==='P'){
-    if(n.classList&&(n.classList.contains('pista')||n.classList.contains('vacio')))return;
+    if(n.classList&&(n.classList.contains('pista')||n.classList.contains('vacio')||n.classList.contains('arq-p')))return;
     if(n.closest('.ayuda'))return;
     ps.push(n); return;
    }
@@ -35009,7 +35014,7 @@ function navNombre(id){ return id==='rep'&&modoInv()?'Informe ISO 14064-1':(NAV_
 function navNumero(id){ try{ if(id==='fic'){ var E=ficEstado(); return E.n+'/'+E.de; } if(id==='arc')return String(arcDocs().length||''); if(id==='cap')return String(registros().filter(function(r){ return r.estado!=='anulado'; }).length||''); if(id==='fincas')return String((S.fincas||[]).length||''); }catch(e){} return ''; }
 ICO.emp='<path d="M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16"/><path d="M15 9h4a1 1 0 0 1 1 1v11"/><path d="M3 21h18"/><path d="M8 8h3M8 12h3M8 16h3"/>'; ICO.fic=ICO.emp; ICO.arq=ICO.emp;
 ICO.fac='<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>'; ICO.fin='<path d="M12 21v-9"/><path d="M12 12c0-4 3-6 7-6 0 4-3 6-7 6z"/><path d="M12 15c0-3-2-5-6-5 0 3 2 5 6 5z"/>'; ICO.exp='<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>';
-ICO.rev='<path d="M4 12.5l5 5L20 6.5"/>'; ICO.mas='<path d="M5 12h.01M12 12h.01M19 12h.01"/>'; if(!ICO.res)ICO.res='<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>';
+ICO.rev='<path d="M4 12.5l5 5L20 6.5"/>'; ICO.mas='<g fill="currentColor" stroke="none"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></g>'; if(!ICO.res)ICO.res='<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>';
 function navOchoHTML(){ var nomP=modoInv()?'inv':'portada';
  return navEntradas().map(function(e){ var H=e[3].filter(navHijoVisible); if(!H.length)return ''; var act=H.indexOf(vista)>=0, uno=H.length===1;
   return '<div class="nv-ent'+(act?' act':'')+'"><button type="button" class="nv-e" data-vista="'+H[0]+'"'+(act&&uno?' aria-current="page"':'')+' aria-expanded="'+(act?'true':'false')+'"><span class="nv-ico">'+svgIco(e[0]==='res'?'dsh':e[0])+'</span><span class="nv-txt">'+esc(e[1])+'<small>'+esc(uno?navNombre(H[0]):e[2])+'</small></span></button>'+
