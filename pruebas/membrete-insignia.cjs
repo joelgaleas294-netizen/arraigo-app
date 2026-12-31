@@ -17,7 +17,7 @@ function servir(p,DB){ return p.route('**/arraigo-app/**', async r=>{ const u=ne
  ch.sgPdf=docs.every(f=>fs.existsSync(raiz+'/sg/'+f.replace('.docx','.pdf')));
  const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{});
  const A='pry-neu', FA={id:A,codigo:'CFC2026',empresa:'Cafes Finos',ciclo:'2026',pais:'HN',orgId:'o',estado:'activo',_m:1};
- const DB={[`proyectos/${A}`]:{proyecto:FA},[`gestion/${A}`]:{proyecto_id:A,prod:{produccion:'100',kg:'46'}}};
+ const DB={[`proyectos/${A}`]:{proyecto:FA},[`gestion/${A}`]:{proyecto_id:A,prod:{produccion:'100',kg:'46'}},[`beneficio/${A}`]:{proyecto_id:A,beneficio:{uLitros:true,valores:{diesel_org:'1000'},conversiones:{}}}};
  const p=await (await b.newContext({viewport:{width:1300,height:900}})).newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
  await servir(p,DB); await p.addInitScript(([F])=>{ localStorage.setItem('arraigo-proyectos-v1',JSON.stringify({proy:[F],actual:F.id})); localStorage.setItem('arraigo-norma-'+F.id,'i14068'); },[FA]);
  await p.goto('http://localhost/arraigo-app/'); await p.waitForTimeout(9000); await p.evaluate(()=>{ try{ CONF.pospuesto='x'; }catch(e){} });

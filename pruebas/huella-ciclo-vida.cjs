@@ -24,6 +24,7 @@ function base(A){ const FA={id:A,codigo:'CV2026',empresa:'Demo',ciclo:'2026',pai
  r.capturaEtapas=ben.n>=2&&/Beneficiado y procesamiento/.test(ben.t)&&!/Categoría 1[,.] /.test(ben.t);
  await p.screenshot({path:require('os').tmpdir()+'/40-huella-captura-etapas.png'});
  await p.evaluate(()=>window.__nucleo.ir('dsh')); await p.waitForTimeout(900);
+ await p.evaluate(()=>document.querySelectorAll('#v-dsh details').forEach(d=>d.open=true)); await p.waitForTimeout(300);
  const dsh=await p.evaluate(()=>document.body.innerText);
  r.tablero=/Emisiones del sistema por etapa del ciclo de vida/.test(dsh)&&!/categoría ISO 14064-1/i.test(dsh);
  await p.screenshot({path:require('os').tmpdir()+'/41-huella-tablero-etapas.png'});
