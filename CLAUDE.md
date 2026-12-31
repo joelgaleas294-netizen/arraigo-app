@@ -509,3 +509,11 @@ Etapa 5, propuestas 11 a 13:
   `f.sombra`. Las especies salen de los árboles medidos, sin musáceas. `SOM_NAT` solo propone cuáles son nativas; la decisión queda en `S.perfil.espNat`.
 - **Neutralidad en cinco pasos** (`NT_CINCO`, `neuPasoHTML`): cada paso junta los apartados de antes en una hoja; los requisitos (`neuRequisitos`) y sus
   cláusulas no cambiaron. Sin huella y sin nada escrito se muestra qué falta primero (`neuSinHuella`).
+
+Etapa 6, propuestas 14 y 15:
+- **Lo que pide la norma ARRAIGO** (`vistaNorma`, vista `nor`): resumen por apartado, con enlace a la pantalla donde se cumple. No emite ni promete el sello.
+  La norma ARRAIGO no lleva requisitos sociales ni laborales: no agregarlos aquí.
+- **Plan de reducción** (`vistaPlanRed`, `plr`, en `S.perfil.planRed`), **adaptación** (`vistaAdapta`, `ada`, en `S.perfil.adap`) e **inspección y acuerdo por
+  finca** (`vistaInspec`, `isp`, en `f.insp`). Una visita no se guarda sin declarar que quien inspecciona es independiente de la finca.
+- **Documentos** (`sgd`): desde ahí se abren los emitidos y los ODS; el menú los muestra solo cuando están abiertos.
+- **Cómo se hace** (`COMO_HACE`, `comoSeHaceHTML`): botón del encabezado de cada módulo con el procedimiento o manual que le toca.
